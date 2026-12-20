@@ -8,27 +8,30 @@ namespace Dyna.App;
 /// <summary>Microphone, camera and location in use, connected Bluetooth devices, Wi-Fi and battery.</summary>
 public partial class StatusIcons : StackPanel
 {
-    internal event Action? SensorsWanted;
+    internal event Action? SensorsWanted, CallWanted;
 
     public StatusIcons()
     {
         InitializeComponent();
         Sensing.Click += (_, _) => SensorsWanted?.Invoke();
+        Calling.Click += (_, _) => CallWanted?.Invoke();
+        Calling.Content = Glyph.Make(Glyph.Answer, 15);
+        System.Windows.Documents.TextElement.SetForeground((UIElement)Calling.Content, (Brush)FindResource("Accent"));
     }
 
     const int MostDevices = 4;
     List<(string Name, string Glyph)> shown = [];
 
     /// <summary>Between the parts.</summary>
-    public double Gap { set => (Sensing.Margin, Connected.Margin, Battery.Margin) = (new(0, 0, value, 0), new(0, 0, value, 0), new(value, 0, 0, 0)); }
+    public double Gap { set => (Calling.Margin, Sensing.Margin, Connected.Margin, Battery.Margin) = (new(0, 0, value, 0), new(0, 0, value, 0), new(0, 0, value, 0), new(value, 0, 0, 0)); }
 
     /// <summary>All of it below each other.</summary>
     internal void StandUp(double gap)
     {
         Orientation = Connected.Orientation = Sensors.Orientation = Battery.Orientation = Orientation.Vertical;
         foreach (FrameworkElement part in Children.OfType<FrameworkElement>().Concat(Battery.Children.OfType<FrameworkElement>())) part.HorizontalAlignment = HorizontalAlignment.Center;
-        (Sensing.Margin, Connected.Margin, Battery.Margin) = (new(0, 0, 0, gap), new(0, 0, 0, gap), new(0, BatteryOnly ? 0 : gap, 0, 0));
-        (Sensing.Height, Percent.FontSize) = (double.NaN, 10.5);
+        (Calling.Margin, Sensing.Margin, Connected.Margin, Battery.Margin) = (new(0, 0, 0, gap), new(0, 0, 0, gap), new(0, 0, 0, gap), new(0, BatteryOnly ? 0 : gap, 0, 0));
+        (Calling.Height, Sensing.Height, Percent.FontSize) = (double.NaN, double.NaN, 10.5);
         UseLayoutRounding = false; // it would cut off the edge of the battery
         (Percent.Margin, Bolt.Margin) = (new(0, 0, 0, 3), new(0, 0, 0, 3));
     }
@@ -43,11 +46,12 @@ public partial class StatusIcons : StackPanel
     /// <summary>The battery alone, always with its percentage.</summary>
     public bool BatteryOnly { get; set; }
 
-    public IEnumerable<FrameworkElement> Parts => [Sensing, Connected, Wifi, Battery];
+    public IEnumerable<FrameworkElement> Parts => [Calling, Sensing, Connected, Wifi, Battery];
 
     /// <param name="sensors">Whether each is heard, or only gets silence.</param>
-    internal void Show(IReadOnlyList<(Sensor Sensor, bool Lit)> sensors)
+    internal void Show(IReadOnlyList<(Sensor Sensor, bool Lit)> sensors, bool isCalling)
     {
+        Calling.Visibility = isCalling ? Visibility.Visible : Visibility.Collapsed;
         Sensors.Children.Clear();
         foreach (var (sensor, lit) in sensors)
         {

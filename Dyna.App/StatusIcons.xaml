@@ -2,6 +2,8 @@
             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             Orientation="Horizontal" Opacity="0.9">
+    <!-- A call goes on. A click brings its island. -->
+    <Button x:Name="Calling" Style="{StaticResource Tool}" Focusable="False" Cursor="Hand" Width="Auto" Height="24" VerticalAlignment="Center" Visibility="Collapsed" AutomationProperties.Name="Show the call" />
     <!-- What apps use at the moment. A click tells which. -->
     <Button x:Name="Sensing" Style="{StaticResource Tool}" Focusable="False" Cursor="Hand" Width="Auto" Height="24" VerticalAlignment="Center" Visibility="Collapsed">
         <StackPanel x:Name="Sensors" Orientation="Horizontal" />

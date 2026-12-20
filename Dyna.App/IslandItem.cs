@@ -27,7 +27,8 @@ sealed record ShareItem(Phone.ShareState State) : IslandItem(Name)
 
 /// <summary>A call of WhatsApp, or of another app that tells Windows about it.</summary>
 /// <param name="Open">With the buttons, while talking.</param>
-sealed record CallItem(Call Call, bool Open) : IslandItem(Name)
+/// <param name="Outputs">With the speakers and headphones to choose from.</param>
+sealed record CallItem(Call Call, bool Open, bool Outputs = false) : IslandItem(Name)
 {
     public const string Name = "call";
 }

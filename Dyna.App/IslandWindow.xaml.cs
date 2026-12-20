@@ -8,7 +8,8 @@ namespace Dyna.App;
 /// <summary>All islands that are on screen, next to each other. It leaves with the last one, and the next one gets a new window.</summary>
 public partial class IslandWindow : Window
 {
-    const double Margins = 40, NoticeWidth = 440 /* with buttons */, NoticeHeight = 60, Widest = 600, Highest = 330;
+    const double Margins = 40, NoticeWidth = 440 /* with buttons */, NoticeHeight = 60, Widest = 600, Highest = 330, WithFilm = 520;
+    bool hasFilm; // until it leaves, or the film would be cut off while it closes
     readonly Place place = Place.Chosen;
     readonly bool upright = Settings.Current.Upright;
     readonly Desktop.Monitor monitor;
@@ -29,7 +30,8 @@ public partial class IslandWindow : Window
     internal event Action<SensorUse, SensorAct>? SensorAsked;
     internal event Action<CallAct>? CallAsked;
     /// <summary>Their icon in the status island was clicked.</summary>
-    internal event Action? SensorsWanted;
+    internal event Action? SensorsWanted, CallWanted;
+    bool calling;
     IReadOnlyList<(Sensor Sensor, bool Lit)> sensing = [];
     internal ControlPanel ControlPanel => panel;
     internal Desktop.Monitor Monitor => monitor;
@@ -42,6 +44,7 @@ public partial class IslandWindow : Window
         (this.monitor, this.status, this.announcing) = (monitor, status, announcing);
         InitializeComponent();
         panel.Icons.SensorsWanted += () => SensorsWanted?.Invoke();
+        panel.Icons.CallWanted += () => CallWanted?.Invoke();
         if (place.IsColumn) (Row.HorizontalAlignment, Row.VerticalAlignment) = (place.Edge == Edge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right, (VerticalAlignment)(int)place.Spot);
         else (Row.Orientation, Row.VerticalAlignment, Row.HorizontalAlignment) = (Orientation.Horizontal, place.Edge == Edge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom, (HorizontalAlignment)(int)place.Spot);
         Row.Margin = new(0, place.Free.Top, place.Free.Right, 0);
@@ -82,7 +85,7 @@ public partial class IslandWindow : Window
     void TakeSize()
     {
         var (work, scale) = (monitor.Work, VisualTreeHelper.GetDpi(this).DpiScaleX);
-        (Width, Height) = place.IsColumn ? (Widest, (work.Bottom - work.Top) / scale) : ((work.Right - work.Left) / scale, Highest);
+        (Width, Height) = place.IsColumn ? (Widest, (work.Bottom - work.Top) / scale) : ((work.Right - work.Left) / scale, hasFilm ? WithFilm : Highest);
     }
 
     List<Slot> Slots => [.. Row.Children.OfType<Slot>()];
@@ -109,6 +112,11 @@ public partial class IslandWindow : Window
     /// <summary>Brings in what is new, takes away what is gone, and changes the rest. Asked many times a second, so it does nothing when nothing has changed.</summary>
     internal void Show(IReadOnlyList<IslandItem> items)
     {
+        if (!hasFilm && items.Any(i => i is CallItem { Open: true, Call.IsVideo: true }))
+        {
+            hasFilm = true;
+            TakeSize();
+        }
         var slots = Slots;
         var gone = slots.Where(s => !s.IsLeaving && !items.Any(i => i.Key == s.Key)).ToList();
         foreach (var item in items)
@@ -146,7 +154,8 @@ public partial class IslandWindow : Window
                 {
                     slot.Own = time = new StatusView { Cursor = System.Windows.Input.Cursors.Hand };
                     time.Icons.SensorsWanted += () => SensorsWanted?.Invoke();
-                    time.Icons.Show(sensing);
+                    time.Icons.CallWanted += () => CallWanted?.Invoke();
+                    time.Icons.Show(sensing, calling);
                     time.Update(status);
                 }
                 Turn(slot, s.Panel ? panel : time);
@@ -273,17 +282,17 @@ public partial class IslandWindow : Window
     }
 
     /// <summary>As small icons in the status island. Asked many times a second.</summary>
-    internal void ShowSensors(IReadOnlyList<SensorUse> uses)
+    internal void ShowUses(IReadOnlyList<SensorUse> uses, bool isCalling)
     {
         var now = uses.GroupBy(u => u.Sensor).OrderBy(g => g.Key).Select(g => (g.Key, g.Any(u => !u.Stopped))).ToList();
-        if (now.SequenceEqual(sensing)) return;
-        sensing = now;
-        panel.Icons.Show(now);
+        if (now.SequenceEqual(sensing) && calling == isCalling) return;
+        (sensing, calling) = (now, isCalling);
+        panel.Icons.Show(now, calling);
         foreach (var slot in Slots)
             if (slot.Own is StatusView time)
             {
-                if (slot.View == time) slot.Change(() => time.Icons.Show(now));
-                else time.Icons.Show(now);
+                if (slot.View == time) slot.Change(() => time.Icons.Show(now, calling));
+                else time.Icons.Show(now, calling);
             }
     }
 

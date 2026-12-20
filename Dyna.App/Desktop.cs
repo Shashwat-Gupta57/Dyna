@@ -60,6 +60,19 @@ static class Desktop
         SetWindowPos(window, LowestOfSnipper() ?? -1 /* topmost */, x, y, 0, 0, 0x0011 /* keep size, no activate */);
     }
 
+    /// <summary>Windows lets a program do this only in some moments. One that shares its input with the window in front always may.</summary>
+    public static void GiveFocus(nint window)
+    {
+        if (window == 0 || SetForegroundWindow(window) && GetForegroundWindow() == window) return;
+        int here = GetCurrentThreadId(), front = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        if (front == 0 || front == here || !AttachThreadInput(here, front, true)) return;
+        SetForegroundWindow(window);
+        AttachThreadInput(here, front, false);
+    }
+
+    /// <summary>All of this place, above everything.</summary>
+    public static void Cover(nint window, Area place) => SetWindowPos(window, -1 /* topmost */, place.X, place.Y, place.Width, place.Height, 0);
+
     static bool IsTopmost(nint window) => (GetWindowLongW(window, -20) & 0x8) != 0;
 
     /// <summary>A normal window is above it. Windows sometimes lets topmost ones sink, although they keep their mark (seen on 2026-12-20, also with one of the Explorer).</summary>
@@ -354,6 +367,9 @@ static class Desktop
     [DllImport("gdi32")] static extern bool DeleteObject(nint item);
     [DllImport("shell32")] static extern int SHQueryUserNotificationState(out int state);
     [DllImport("user32")] static extern nint GetForegroundWindow();
+    [DllImport("user32")] static extern bool SetForegroundWindow(nint window);
+    [DllImport("user32")] static extern bool AttachThreadInput(int thread, int to, bool attach);
+    [DllImport("kernel32")] static extern int GetCurrentThreadId();
     [DllImport("user32")] static extern bool EnumWindows(WindowProc proc, nint data);
     [DllImport("user32")] static extern bool IsWindowVisible(nint window);
     [DllImport("user32")] static extern nint GetWindow(nint window, int which);

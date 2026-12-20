@@ -29,6 +29,8 @@ public partial class App : Application
     readonly Phone.Sharing sharing = new(Phone.Phones.Known, Phone.Phones.Send);
     readonly CallWindows calls = new();
     Stay? callOpen; // its buttons, while talking
+    bool callOutputs;
+    CallScreen? callScreen; // a video over the whole screen
     readonly SensorWatch sensors = new();
     readonly SensorLog sensorLog = new();
     List<SensorUse> used = []; // what the sensor island says
@@ -348,7 +350,7 @@ public partial class App : Application
             }
         }
         TickSensors(over, now);
-        if (callOpen?.ShouldLeave(over == CallItem.Name, now) == true) callOpen = null;
+        if (callOpen?.ShouldLeave(over == CallItem.Name, now) == true) (callOpen, callOutputs) = (null, false);
         arrivals.RemoveAll(a => a.Stay.ShouldLeave(over == a.Key, now));
         notices.RemoveAll(n => n.Stay.ShouldLeave(over == n.Key, now));
         // Next to the others, as long as there is room.
@@ -380,7 +382,13 @@ public partial class App : Application
         if (island is null && !quiet && (playing.Count > 0 || stay is not null || arrivals.Count > 0 || sensed is not null || sharing.State is not null)) quiet = Desktop.DoNotDisturb;
         List<IslandItem> items = [];
         // Also over games and films: its own window would have come there too.
-        if (CurrentCall is { } call) items.Add(new CallItem(call, callOpen is not null));
+        var call = CurrentCall;
+        if (callScreen is not null)
+        {
+            if (call is { IsVideo: true, IsShown: false, Stage: CallStage.Talking }) callScreen.View.Show(call, callOutputs);
+            else callScreen.Close();
+        }
+        else if (call is { IsShown: false }) items.Add(new CallItem(call, callOpen is not null, callOutputs));
         if (!quiet)
         {
             items.AddRange(playing.Select(m => new AudioItem(m, m.Source == expanded, panel && m.Source == place)));
@@ -407,7 +415,7 @@ public partial class App : Application
         bool opens = island is null;
         island ??= Create(asked || dragged ? monitor : Desktop.MonitorAt((0, 0)), announcing: !asked && !dragged, now);
         island.ControlPanel.HasMusic = audio.Any;
-        island.ShowSensors(InUse);
+        island.ShowUses(InUse, call is { Stage: CallStage.Talking });
         island.Show(items);
         if (opens) island.Show();
         island.ShowPosition();
@@ -416,12 +424,42 @@ public partial class App : Application
 
     IReadOnlyList<SensorUse> InUse => Settings.Current.ShowSensors ? sensors.Current : [];
 
+    void ToggleScreen()
+    {
+        if (callScreen is not null) { callScreen.Close(); return; }
+        callScreen = new(island?.Monitor ?? Desktop.MonitorAt(Desktop.Mouse()));
+        callScreen.View.Asked += Act;
+        callScreen.Closed += (_, _) => callScreen = null;
+        if (CurrentCall is { } call) callScreen.View.Show(call, callOutputs);
+        callScreen.Show();
+        callScreen.Activate();
+    }
+
+    /// <summary>From the status island: WhatsApp's window goes, and the island is back, with its buttons.</summary>
+    void ShowCall()
+    {
+        calls.Do(CallAct.Hide);
+        CloseStatus();
+        (callOpen = new(Environment.TickCount64, announced: false)).Announce(Environment.TickCount64, 6000);
+    }
+
     /// <summary>In a window of WhatsApp, or else in a notification for one, such as of Telegram.</summary>
     Call? CurrentCall => !Settings.Current.Calls ? null : calls.Current ?? (inbox.Ringing is { Notice: var n } ? new(n.App, n.Title, false, CallStage.Ringing, false, null, null, false) { Photo = n.Icon } : null);
 
     void Act(CallAct act)
     {
-        if (calls.Current is not null) calls.Do(act);
+        long now = Environment.TickCount64;
+        if (act == CallAct.Outputs)
+        {
+            callOutputs = !callOutputs;
+            callOpen?.Announce(now, 8000);
+        }
+        else if (act == CallAct.Full) ToggleScreen();
+        else if (calls.Current is not null)
+        {
+            if (act == CallAct.Show) callOpen = null;
+            calls.Do(act);
+        }
         else if (inbox.Ringing is { } ring && act is CallAct.Accept or CallAct.Decline) inbox.Answer(ring, act == CallAct.Accept);
     }
 
@@ -532,6 +570,7 @@ public partial class App : Application
         window.ShareCancelled += sharing.Cancel;
         window.SensorAsked += Act;
         window.CallAsked += Act;
+        window.CallWanted += ShowCall;
         window.SensorsWanted += () =>
         {
             long clicked = Environment.TickCount64;

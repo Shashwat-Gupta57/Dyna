@@ -8,28 +8,41 @@ namespace Dyna.App;
 /// <summary>The call island. While it rings: who it is, red to decline and green to answer. While talking: a slim line, and its buttons when it is clicked.</summary>
 sealed class CallView : Grid, IIslandView
 {
-    const string Microphone = "\uE720", Silent = "\uEC54", ItsWindow = "\uE8A7";
+    const string Microphone = "\uE720", Silent = "\uEC54", ItsWindow = "\uE8A7", Screen = "\uE7F4", Speaker = "\uE767", Whole = "\uE740", Back = "\uE73F";
+    const double Header = 40, Controls = 72; // of WhatsApp's window, above and below the video
     static readonly Brush green = Frozen(0x32, 0xD1, 0x58), red = Frozen(0xFF, 0x3B, 0x30), grey = Frozen(0x2E, 0x2E, 0x31), nobody = Frozen(0x5B, 0x64, 0x72);
     CallItem? item;
     TextBlock? time;
 
     public event Action<CallAct>? Asked;
 
+    /// <summary>Over the whole screen.</summary>
+    public bool IsFull { get; init; }
+
     public CallView() => (Cursor, Background) = (System.Windows.Input.Cursors.Hand, Brushes.Transparent);
 
-    public IEnumerable<FrameworkElement> Parts => Children[0] is Panel row ? row.Children.OfType<FrameworkElement>() : [];
+    public IEnumerable<FrameworkElement> Parts => Children[0] is LivePicture or Grid ? [this] : Children[0] is Panel row ? row.Children.OfType<FrameworkElement>() : [];
 
     /// <summary>Whether only the time goes on.</summary>
     public bool Shows(CallItem next) => item == next;
 
     public bool ShowsApartFromPhoto(CallItem next) => item is not null && item != next && item with { Call = item.Call with { Photo = next.Call.Photo } } == next;
 
+    /// <summary>For the whole screen, as often as one likes.</summary>
+    public void Show(Call call, bool outputs)
+    {
+        var next = new CallItem(call, true, outputs);
+        if (Shows(next)) ShowTime();
+        else Show(next);
+    }
+
     public void Show(CallItem next)
     {
         item = next;
         time = null;
         Children.Clear();
-        Children.Add(next.Call.Stage == CallStage.Ringing ? Ringing(next.Call) : next.Open ? Talking(next.Call) : Line(next.Call));
+        var call = next.Call;
+        Children.Add(call.Stage == CallStage.Ringing ? Ringing(call) : IsFull ? WholeScreen(next) : (call.IsVideo, next.Open) switch { (true, true) => Film(next), (true, false) => SmallFilm(call), (_, true) => Talking(next), _ => Line(call) });
         ShowTime();
     }
 
@@ -44,20 +57,99 @@ sealed class CallView : Grid, IIslandView
     {
         var words = Words(call, $"{call.App} {(call.IsVideo ? "video" : "voice")} call");
         AutomationProperties.SetLiveSetting(words.Children[1], AutomationLiveSetting.Assertive);
-        return Row(Face(call, 52), words, Round(Glyph.HangUp, "Decline", red, CallAct.Decline, 46, new(22, 0, 0, 0)), Round(call.IsVideo ? Glyph.Camera : Glyph.Answer, "Accept", green, CallAct.Accept, 46, new(14, 0, 0, 0)));
+        return Row(Face(call, 38), words, Round(Glyph.HangUp, "Decline", red, CallAct.Decline, 36, new(20, 0, 0, 0)), Round(call.IsVideo ? Glyph.Camera : Glyph.Answer, "Accept", green, CallAct.Accept, 36, new(10, 0, 0, 0)));
     }
 
-    StackPanel Talking(Call call)
+    StackPanel Talking(CallItem now)
+    {
+        var all = new StackPanel { Children = { Row([Face(now.Call, 38), WithTime(now.Call), .. Buttons(now.Call, 32, isLarge: true)]) } };
+        if (now.Outputs) all.Children.Add(Outputs());
+        return all;
+    }
+
+    /// <summary>A little picture on the left, as long as nobody asks for more.</summary>
+    StackPanel SmallFilm(Call call)
+    {
+        var right = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 18, 0), Children = { WithTime(call), new StackPanel { Orientation = Orientation.Horizontal, Margin = new(7, 8, 0, 0) } } };
+        foreach (var button in Buttons(call, 30, isLarge: false)) ((StackPanel)right.Children[1]).Children.Add(button);
+        return new() { Orientation = Orientation.Horizontal, Height = 106, Children = { Picture(call, 150, 84, new(12, 11, 0, 11)), right } };
+    }
+
+    StackPanel Film(CallItem now)
+    {
+        double width = Place.Chosen.IsColumn ? 540 : 660;
+        var below = new DockPanel { Margin = new(8, 0, 14, 0), Height = 54 };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var button in Buttons(now.Call, 34, isLarge: true)) buttons.Children.Add(button);
+        DockPanel.SetDock(buttons, Dock.Right);
+        below.Children.Add(buttons);
+        below.Children.Add(WithTime(now.Call));
+        var all = new StackPanel { Width = width + 24, Children = { Picture(now.Call, width, Math.Round(width * 9 / 16), new(12, 12, 12, 4)), below } };
+        if (now.Outputs) all.Children.Add(Outputs());
+        return all;
+    }
+
+    Grid WholeScreen(CallItem now)
+    {
+        var all = new Grid { RowDefinitions = { new(), new() { Height = GridLength.Auto } }, Background = Brushes.Black };
+        all.Children.Add(Picture(now.Call, double.NaN, double.NaN, default));
+        var below = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
+        below.Children.Add(Row([WithTime(now.Call), .. Buttons(now.Call, 42, isLarge: true)]));
+        ((FrameworkElement)below.Children[0]).Height = 76;
+        if (now.Outputs) below.Children.Add(Outputs());
+        SetRow(below, 1);
+        all.Children.Add(below);
+        return all;
+    }
+
+    LivePicture Picture(Call call, double width, double height, Thickness margin)
+    {
+        // Kept while the buttons around it change, or it would flicker.
+        if (film is null || film.Source != call.Window) film = new() { Source = call.Window, Above = Header, Below = Controls };
+        if (film.Parent is Panel old) old.Children.Remove(film);
+        (film.Width, film.Height, film.Margin) = (width, height, margin);
+        AutomationProperties.SetName(film, $"Video of {NameOf(call)}");
+        return film;
+    }
+    LivePicture? film;
+
+    /// <summary>Those that are needed most, or all.</summary>
+    IEnumerable<Button> Buttons(Call call, double size, bool isLarge)
+    {
+        double between = size / 5;
+        bool silent = call.Muted == true;
+        yield return Round(silent ? Silent : Microphone, silent ? "Unmute" : "Mute", silent ? Brushes.White : grey, CallAct.Mute, size, new(isLarge ? 20 : between, 0, 0, 0));
+        if (call.HasWindow) yield return Round(Glyph.Camera, call.HasCamera ? "Turn off the camera" : "Turn on the camera", call.HasCamera ? Brushes.White : grey, CallAct.Camera, size, new(between, 0, 0, 0));
+        if (isLarge && call.HasWindow) yield return Round(Screen, call.IsSharing ? "Stop sharing the screen" : "Share the screen", call.IsSharing ? Brushes.White : grey, CallAct.Share, size, new(between, 0, 0, 0));
+        if (isLarge) yield return Round(Speaker, "Speakers and headphones", item?.Outputs == true ? Brushes.White : grey, CallAct.Outputs, size, new(between, 0, 0, 0));
+        if (isLarge && call.IsVideo) yield return Round(IsFull ? Back : Whole, IsFull ? "Back to the island" : "Full screen", grey, CallAct.Full, size, new(between, 0, 0, 0));
+        if (isLarge && call.HasWindow) yield return Round(ItsWindow, $"Show the window of {call.App}", grey, CallAct.Show, size, new(between, 0, 0, 0));
+        yield return Round(Glyph.HangUp, "Hang up", red, CallAct.End, size, new(between, 0, 0, 0));
+    }
+
+    /// <summary>The speakers and headphones, with the one that is used.</summary>
+    WrapPanel Outputs()
+    {
+        var all = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new(16, 0, 16, 10), MaxWidth = 560 };
+        foreach (var (id, name, isUsed) in AudioOutputs.All())
+        {
+            var button = new Button { Style = (Style)FindResource("Small"), FontSize = 12, Margin = new(3, 2, 3, 2), Content = new TextBlock { Text = name, MaxWidth = 190, TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = isUsed ? FontWeights.SemiBold : FontWeights.Normal, Foreground = isUsed ? green : (Brush)FindResource("Text") } };
+            AutomationProperties.SetName(button, isUsed ? $"{name}, used now" : $"Use {name}");
+            button.Click += (_, _) => { AudioOutputs.Use(id); Asked?.Invoke(CallAct.Outputs); };
+            all.Children.Add(button);
+        }
+        return all;
+    }
+
+    /// <summary>The time in place of the app.</summary>
+    StackPanel WithTime(Call call)
     {
         var words = Words(call, call.App);
-        if (call.Since is not null) time = (TextBlock)words.Children[0]; // in place of the app
-        var row = Row(Face(call, 52), words);
-        if (call.CanMute) row.Children.Add(Round(call.Muted == true ? Silent : Microphone, call.Muted == true ? "Unmute" : "Mute", call.Muted == true ? Brushes.White : grey, CallAct.Mute, 46, new(22, 0, 0, 0)));
-        if (call.HasWindow) row.Children.Add(Round(ItsWindow, $"Show or hide the window of {call.App}", grey, CallAct.Show, 46, new(10, 0, 0, 0)));
-        row.Children.Add(Round(Glyph.HangUp, "Hang up", red, CallAct.End, 46, new(10, 0, 0, 0)));
-        return row;
+        if (call.Since is not null) time = (TextBlock)words.Children[0];
+        return words;
     }
 
+    /// <summary>The slimmest one.</summary>
     StackPanel Line(Call call)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 34, Margin = new(6, 0, 16, 0), Children = { Face(call, 24), Text(NameOf(call), 13.5, FontWeights.SemiBold, null, new(9, 0, 0, 2)) } };
@@ -76,7 +168,7 @@ sealed class CallView : Grid, IIslandView
 
     static StackPanel Row(params UIElement[] parts)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 70, Margin = new(9, 0, 13, 0) };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 52, Margin = new(7, 0, 9, 0) };
         foreach (var part in parts) row.Children.Add(part);
         return row;
     }
@@ -84,7 +176,7 @@ sealed class CallView : Grid, IIslandView
     /// <summary>The picture of who it is, or a person.</summary>
     static Border Face(Call call, double size)
     {
-        double ring = size > 40 ? 2.5 : 0;
+        double ring = size > 30 ? 1.5 : 0;
         var face = new Border { Width = size, Height = size, CornerRadius = new(size / 2), BorderBrush = Brushes.White, BorderThickness = new(call.Photo is null ? 0 : ring), VerticalAlignment = VerticalAlignment.Center };
         if (call.Photo is { } photo)
         {
@@ -102,9 +194,9 @@ sealed class CallView : Grid, IIslandView
 
     StackPanel Words(Call call, string above)
     {
-        var name = Text(NameOf(call), 16.5, FontWeights.SemiBold, null, default);
+        var name = Text(NameOf(call), 14.5, FontWeights.SemiBold, null, default);
         AutomationProperties.SetName(name, $"{NameOf(call)}, {above}");
-        return new() { VerticalAlignment = VerticalAlignment.Center, Margin = new(15, 0, 0, 2), MinWidth = 130, Children = { Text(above, 12.5, FontWeights.Normal, "Muted", new(0, 0, 0, 1)), name } };
+        return new() { VerticalAlignment = VerticalAlignment.Center, Margin = new(11, 0, 0, 2), MinWidth = 84, Children = { Text(above, 11, FontWeights.Normal, "Muted", default), name } };
     }
 
     /// <summary>Colour and icon say it all. The name is for screen readers.</summary>
@@ -121,7 +213,7 @@ sealed class CallView : Grid, IIslandView
 
     TextBlock Text(string text, double size, FontWeight weight, string? colour, Thickness margin)
     {
-        var block = new TextBlock { Text = text, FontSize = size, FontWeight = weight, Margin = margin, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+        var block = new TextBlock { Text = text, FontSize = size, FontWeight = weight, Margin = margin, MaxWidth = 220, HorizontalAlignment = HorizontalAlignment.Left, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
         if (colour is not null) block.Foreground = (Brush)FindResource(colour);
         return block;
     }

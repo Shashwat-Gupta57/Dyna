@@ -6,7 +6,7 @@
     <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
     <AssemblyName>Dyna</AssemblyName>
     <RootNamespace>Dyna.App</RootNamespace>
-    <Version>3.0.2</Version>
+    <Version>3.1.0</Version>
     <Product>Dyna</Product>
     <AssemblyTitle>Dyna</AssemblyTitle>
     <ImplicitUsings>enable</ImplicitUsings>

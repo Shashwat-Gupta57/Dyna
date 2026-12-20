@@ -101,12 +101,22 @@ static class Controls
 
     public static void Sleep()
     {
-        // Laptops with modern standby may refuse; they sleep when the screen turns off.
-        if (!SetSuspendState(false, false, false)) PostMessageW(0xFFFF /* everyone */, 0x0112 /* WM_SYSCOMMAND */, 0xF170 /* monitor power */, 2 /* off */);
+        // PCs with modern standby have none of the old ways to sleep. Asked for one, Windows hibernates instead (seen on 2026-12-20). They sleep when the screen turns off.
+        if (!HasOldSleep || !SetSuspendState(false, false, false)) PostMessageW(0xFFFF /* everyone */, 0x0112 /* WM_SYSCOMMAND */, 0xF170 /* monitor power */, 2 /* off */);
     }
 
     /// <summary>The PC can do it, and it is switched on in Windows.</summary>
     public static bool CanHibernate { get; } = ReadCanHibernate();
+
+    /// <summary>S1, S2 or S3.</summary>
+    internal static bool HasOldSleep
+    {
+        get
+        {
+            var can = new byte[256];
+            return GetPwrCapabilities(can) != 0 && can[3..6].Any(state => state != 0);
+        }
+    }
 
     static bool ReadCanHibernate()
     {
