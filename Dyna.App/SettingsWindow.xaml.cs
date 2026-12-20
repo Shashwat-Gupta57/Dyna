@@ -114,6 +114,12 @@ public partial class SettingsWindow : CardWindow
         Row("Percentage next to the battery", null, Switch("Percentage next to the battery", s.BatteryPercent, v => s.BatteryPercent = v));
         Row("Lightning while charging", "The battery is green then in any case.", Switch("Lightning while charging", s.ChargingBolt, v => s.ChargingBolt = v));
 
+        Section("Sleep");
+        var preview = new Button { Content = "Preview", Style = (Style)FindResource("Tinted"), Margin = new(0, 0, 12, 0) };
+        AutomationProperties.SetName(preview, "Show the darkness without sleeping");
+        preview.Click += (_, _) => Night.Begin(null);
+        Row("Darkness falls", "Letters of darkness take over the screen before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Darkness falls before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
+
         Section("Status island, expanded");
         Pictures("Design", s.PanelLook, v =>
         {

@@ -209,6 +209,20 @@ static class Desktop
         return inside == 0 ? null : ProgramOf(inside);
     }
 
+    /// <summary>When a key or the mouse was touched, in a time of Windows' own.</summary>
+    public static uint LastInput
+    {
+        get
+        {
+            var last = new LASTINPUT { Size = Marshal.SizeOf<LASTINPUT>() };
+            return GetLastInputInfo(ref last) ? last.Time : 0;
+        }
+    }
+
+    /// <summary>Of the monitor there, 1 for 100%.</summary>
+    public static double ScaleAt(Area screen) =>
+        GetDpiForMonitor(MonitorFromPoint(new() { X = screen.X + screen.Width / 2, Y = screen.Y + screen.Height / 2 }, 2 /* nearest */), 0, out uint dpi, out _) == 0 ? dpi / 96.0 : 1;
+
     /// <summary>In milliseconds, since a key or the mouse was touched.</summary>
     public static uint IdleFor
     {
@@ -326,6 +340,7 @@ static class Desktop
     delegate bool MonitorProc(nint monitor, nint context, ref RECT bounds, nint data);
 
     [DllImport("user32")] static extern bool GetLastInputInfo(ref LASTINPUT last);
+    [DllImport("shcore")] static extern int GetDpiForMonitor(nint monitor, int kind, out uint x, out uint y);
     [DllImport("powrprof")] static extern int CallNtPowerInformation(int what, nint input, int inputSize, out uint value, int size);
     [DllImport("powrprof")] static extern int CallNtPowerInformation(int what, nint input, int inputSize, out BATTERY value, int size);
     [DllImport("user32")] static extern bool GetCursorPos(out POINT p);

@@ -102,6 +102,14 @@ Names, times and places of windows only. No screenshots and no recording of the 
 - `Drain` shares out every loss of the battery among the apps that were in front since the last percent. That is measured, but it includes what apps in the background use. Windows' own numbers for each app are only for administrators.
 - `SystemExecutionState` tells films, where nobody touches anything, from an empty chair.
 
+## Going to sleep
+
+`Night` takes a picture of each monitor, covers it with a window that shows the same, and lets `Nightfall` draw on it. The picture stays in memory.
+
+- `Nightfall.Draw` depends only on the time, so a key or click just lets the time run backwards. Only cells that change are written.
+- The window is cloaked until its first picture is there. Afterwards it closes itself when a key or the mouse is touched, or after 15 seconds, so that nobody is left with a black screen.
+- Black letters can't be seen on a dark screen, so those at the head have a faint light around them where the screen is darker than that.
+
 ## Sending to the phone
 
 - A drag is noticed from outside: while files are dragged, Windows gives the mouse to a hidden window (`CLIPBRDWNDCLASS`) of the program they come from. `DragWatch` looks at every thread of the program in which the button went down, because some drag on another one.
@@ -193,6 +201,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
 | `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
 | `Dyna.App/DeskHistory.cs`, `DeskView.cs`, `LaneView.cs`, `TimeMachineWindow.xaml` | The time machine: the desktop of any moment |
+| `Dyna.App/Night.cs`, `Nightfall.cs` | The darkness before sleep |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 

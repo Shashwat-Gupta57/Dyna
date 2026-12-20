@@ -265,6 +265,21 @@ Check(File.ReadAllLines(dayFile).Count(l => l.Length > 0) == 3 && ScreenTime.Of(
 Directory.Delete(ScreenTime.Folder, true);
 Check(Desktop.Battery() is null or { Percent: >= 0 and <= 100 } && Desktop.IdleFor < 1_000_000_000, "reads the battery and how long nobody was there");
 
+var bright = Enumerable.Repeat(0x00E0E0E0, 400 * 300).ToArray();
+var canvas = (int[])bright.Clone();
+var night = new Nightfall(bright, 400, 300, 1, 5);
+void Paint(double at) { unsafe { fixed (int* to = canvas) night.Draw(at, to, 400); } }
+double Light() => canvas.Average(p => p & 255);
+Paint(0);
+bool untouched = canvas.SequenceEqual(bright);
+var falling = new List<double>();
+for (double at = 0; at <= night.Length; at += 0.1) { Paint(at); falling.Add(Light()); }
+Paint(night.Length);
+Check(untouched && canvas.All(p => p == 0) && falling.Zip(falling.Skip(1)).All(p => p.Second <= p.First + 0.5) && night.Length is > 3.5 and < 5, "darkness falls over the whole picture, and only gets darker");
+for (double at = night.Length; at > 0; at -= 0.16) Paint(at);
+Paint(0);
+Check(canvas.SequenceEqual(bright), "and gives all of it back when it is stopped");
+
 IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new Fake("Windows");
 Check(ExtensionList.Choose([brand, windows], null) == brand && ExtensionList.Choose([brand, other, windows], "Other") == other && ExtensionList.Choose([windows], "Brand") == windows, "modes come from the chosen extension, else the first, else Windows");
 Check(ExtensionList.Ask<string>(() => throw new InvalidOperationException()) is null, "a failing extension is like one without an answer");

@@ -41,6 +41,8 @@ public sealed class Settings
     /// <summary>Of the sleek islands that have no sentences.</summary>
     public System.Windows.Controls.Orientation Orientation { get; set; }
     internal bool Upright => Orientation == System.Windows.Controls.Orientation.Vertical;
+    /// <summary>Darkness falls over the screen before the PC sleeps.</summary>
+    public bool SleepAnimation { get; set; } = true;
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;

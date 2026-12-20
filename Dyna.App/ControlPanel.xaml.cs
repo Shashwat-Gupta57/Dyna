@@ -35,7 +35,7 @@ public partial class ControlPanel : StackPanel, IIslandView
         // It switches the PC off, so it is as far from the others as it gets.
         if (Controls.CanHibernate) Act(Glyph.Snowflake, "Hibernate", () => { Done?.Invoke(); Task.Run(Controls.Hibernate); }).Margin = new(0, 0, 22, 0);
         music = Act("\uE8D6", "Show music", () => MusicWanted?.Invoke());
-        Act("\uE708", "Sleep", () => { Done?.Invoke(); Task.Run(Controls.Sleep); });
+        Act("\uE708", "Sleep", () => { Night.Begin(Controls.Sleep); Done?.Invoke(); });
         Act("\uE713", "Dyna settings", () => { Done?.Invoke(); SettingsWanted?.Invoke(); });
 
         wifi = Key("\uE701", "Wi-Fi", "Sky", on => Change(state with { Wifi = on }, () => Controls.SetRadio(RadioKind.WiFi, on)));
