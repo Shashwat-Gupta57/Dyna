@@ -51,6 +51,8 @@ sealed class Settings
     /// <summary>The screen goes dark in its own way before the PC sleeps.</summary>
     public bool SleepAnimation { get; set; } = true;
     public SleepLook SleepLook { get; set; }
+    /// <summary>Also when Sleep is chosen in the Start menu or in the window of Alt+F4.</summary>
+    public bool SleepEverywhere { get; set; } = true;
     /// <summary>Those that Random never takes.</summary>
     public List<SleepLook> SleepLeftOut { get; set; } = [];
     public bool ChargingBolt { get; set; }

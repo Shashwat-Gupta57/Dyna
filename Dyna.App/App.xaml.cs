@@ -179,6 +179,7 @@ public partial class App : Application
         Status.Watch(Refresh);
         player = new(playing => Dispatcher.BeginInvoke(() => audio.Report(playing)));
         player.Start();
+        new SleepWatch(() => Dispatcher.BeginInvoke(() => Night.Begin(Controls.Sleep)), () => Settings.Current is { SleepAnimation: true, SleepEverywhere: true } && !Motion.Off).Start();
         inbox = new(n => Dispatcher.BeginInvoke(() => waiting.Enqueue(n)));
         inbox.Seen += app => Dispatcher.BeginInvoke(() =>
         {

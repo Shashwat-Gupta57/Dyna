@@ -88,21 +88,20 @@ sealed unsafe class Decaying : IFading
 }
 
 /// <summary>
-/// A mirror ball comes down and turns. Its spots of light wander over the screen as on a wall, and what they touch is gone. When
-/// nothing is left, it is pulled up again.
+/// The room gets darker, a mirror ball comes down and turns. Its small warm spots wander over the screen as over a wall, and where they
+/// have been, it melts away. When nothing is left, the light goes out and the ball is pulled up again.
 /// </summary>
 sealed unsafe class Disco : IFading
 {
-    const float Down = 1.2f, Work = 4.9f, Wait = 0.35f, Up = 0.9f;
-    const float Turn = 0.6f /* radians a second */, Row = 0.14f /* between two rows of mirrors, in radians */, LastOn = 4f /* a mirror starts to shine */;
-    const float Reach = 0.56f /* of a spot, in rows; with more than a half, no gap is left */, Vanish = 0.16f;
-    const int Mirrors = 45 /* in a row; about as far apart as the rows */, RowsAbove = 5, Rows = 18;
+    const float Down = 1.7f, Work = 5.1f, Wait = 0.7f, Up = 1.3f;
+    const float Turn = 0.42f /* radians a second */, Row = 0.085f /* between two rows of mirrors, in radians */, LastOn = 3.9f /* a mirror starts to shine */, Melt = 1.0f;
+    const float Reach = 0.56f /* of what a spot takes, in rows; with more than a half, no gap is left */, Spot = 0.31f /* what is seen of it */, Uneven = 0.17f;
+    const int Mirrors = 74 /* in a row; about as far apart as the rows */, RowsAbove = 8, Rows = 30, Beams = 1024;
     const float Between = MathF.Tau / Mirrors, Radius = 62, Deep = 200;
-    static readonly int[] lights = [0xFF4FA3, 0x4FC3FF, 0xFFD54F, 0x7CFF8A, 0xB78CFF, 0xFFFFFF, 0xFF8A50];
     readonly int width, height, size, columns, rows, seed;
     readonly float scale, radius, deep;
     readonly int[] picture;
-    readonly float[] across, down, gone, starts, shifts;
+    readonly float[] across, down, gone, starts, shifts, beams, towards, haze;
 
     public double Length => Down + Work + Wait + Up;
 
@@ -112,18 +111,27 @@ sealed unsafe class Disco : IFading
         (radius, deep) = (Radius * (float)scale, (float)Math.Min(Deep * scale, height / 3.0));
         size = Math.Max(1, (int)(2 * scale));
         (columns, rows) = ((width + size - 1) / size, (height + size - 1) / size);
-        (across, down, gone) = (new float[columns * rows], new float[columns * rows], new float[columns * rows]);
+        (across, down, gone, towards, haze) = (new float[columns * rows], new float[columns * rows], new float[columns * rows], new float[columns * rows], new float[columns * rows]);
         var random = new Random(seed);
         shifts = [.. Enumerable.Range(0, Rows).Select(_ => random.NextSingle() * Between)];
-        starts = [.. Enumerable.Range(0, Rows * Mirrors).Select(_ => MathF.Pow(random.NextSingle(), 0.4f) * LastOn)];
+        starts = [.. Enumerable.Range(0, Rows * Mirrors).Select(_ => MathF.Pow(random.NextSingle(), 0.45f) * LastOn)];
+        beams = [.. Enumerable.Range(0, Beams).Select(i =>
+        {
+            double angle = i * Math.Tau / Beams;
+            double Around(double turns) => Dust.Noise(80 + turns * Math.Cos(angle), 80 + turns * Math.Sin(angle), seed);
+            return (float)Math.Pow(0.6 * Around(11) + 0.4 * Around(27), 3);
+        })];
         Parallel.For(0, rows, Prepare);
+        // No hard edges: the ends of the traces run into each other.
+        int soft = Math.Max(1, (int)(13 * scale / size));
+        gone = Soften(Soften(gone, columns, rows, soft), rows, columns, soft);
     }
 
     /// <summary>How far it has turned, so long after it began. It gets going slowly.</summary>
-    static float Turned(float since) => since <= 0 ? 0 : Turn * since * since / (since + 0.5f);
+    static float Turned(float since) => since <= 0 ? 0 : Turn * since * since / (since + 0.9f);
 
     /// <summary>The other way round.</summary>
-    static float When(float turned) => (turned + MathF.Sqrt(turned * turned + 2 * Turn * turned)) / (2 * Turn);
+    static float When(float turned) => (turned + MathF.Sqrt(turned * turned + 3.6f * Turn * turned)) / (2 * Turn);
 
     /// <summary>In which direction each place is, seen from the ball, and when the first spot gets there.</summary>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -135,7 +143,10 @@ sealed unsafe class Disco : IFading
             float x = (column + 0.5f) * size - width / 2f, y = (row + 0.5f) * size - deep, angle = MathF.Atan2(x, wall), high = MathF.Atan2(y, MathF.Sqrt(x * x + wall * wall));
             int i = row * columns + column;
             (across[i], down[i]) = (angle, high);
-            float first = Work - Vanish, line = high / Row + RowsAbove;
+            float far = MathF.Sqrt(x * x + y * y);
+            towards[i] = (MathF.Atan2(y, x) / MathF.Tau + 1) * Beams;
+            haze[i] = MathF.Exp(-far / (0.3f * width)) * Math.Clamp(far / (radius * 1.6f) - 0.5f, 0, 1);
+            float first = Work - Melt, line = high / Row + RowsAbove;
             for (int r = (int)MathF.Floor(line); r <= (int)MathF.Floor(line) + 1; r++)
             {
                 float off = (line - r) / Reach;
@@ -143,17 +154,34 @@ sealed unsafe class Disco : IFading
                 float early = Between * Reach * MathF.Sqrt(1 - off * off); // its edge comes before its middle
                 for (int m = 0; m < Mirrors; m++)
                 {
-                    float start = starts[r * Mirrors + m], from = angle - early - shifts[r] - m * Between, already = Turned(start);
-                    from -= MathF.Floor(from / MathF.Tau) * MathF.Tau;
+                    float start = starts[r * Mirrors + m];
+                    if (start >= first) continue;
                     // Under it when it starts to shine, or reached by it later.
-                    float behind = already - from;
+                    float behind = Turned(start) - (angle - early - shifts[r] - m * Between);
                     behind -= MathF.Floor(behind / MathF.Tau) * MathF.Tau;
-                    float hit = behind <= 2 * early ? start : When(already + MathF.Tau - behind);
+                    float hit = behind <= 2 * early ? start : When(Turned(start) + MathF.Tau - behind);
                     if (hit < first) first = hit;
                 }
             }
-            gone[i] = Down + first;
+            gone[i] = first;
         }
+    }
+
+    /// <summary>Along the lines, and gives them back as columns.</summary>
+    static float[] Soften(float[] from, int width, int height, int radius)
+    {
+        var to = new float[from.Length];
+        Parallel.For(0, height, y =>
+        {
+            float sum = 0;
+            for (int i = -radius; i <= radius; i++) sum += from[y * width + Math.Clamp(i, 0, width - 1)];
+            for (int x = 0; x < width; x++)
+            {
+                to[x * height + y] = sum / (2 * radius + 1);
+                sum += from[y * width + Math.Min(width - 1, x + radius + 1)] - from[y * width + Math.Max(0, x - radius)];
+            }
+        });
+        return to;
     }
 
     public void Draw(double time, int* target, int stride)
@@ -162,87 +190,87 @@ sealed unsafe class Disco : IFading
         if (time >= Length) { Moving.Clear(width, height, target, stride); return; }
         nint to = (nint)target;
         Parallel.For(0, rows, row => Wall((float)time, row, (int*)to, stride));
-        float lifted = Fading.Smooth((time - Down - Work - Wait) / Up), settled = 1 - MathF.Pow(1 - (float)Math.Clamp(time / (Down * 0.9), 0, 1), 3);
-        float top = -radius * 1.3f, middle = top + (deep - top) * settled * (1 - lifted);
-        int first = Math.Max(0, (int)(middle - radius) - 1), last = Math.Min(height, (int)(middle + radius) + 2);
-        Parallel.For(0, Math.Max(0, last), y => Ball((float)time, y, middle, (int*)to + y * stride, y >= first));
+        float lifted = Fading.Smooth((time - Down - Work - Wait * 0.6) / Up), settled = Fading.Smooth(Math.Pow(Math.Min(1, time / Down), 0.8));
+        float top = -radius * 1.4f, middle = top + (deep - top) * settled * (1 - lifted);
+        // It swings a little as it comes to rest.
+        float swing = 13 * scale * settled * (1 - lifted) * MathF.Exp(-0.75f * (float)time) * MathF.Sin(2.3f * (float)time);
+        int last = Math.Min(height, (int)(middle + radius) + 2);
+        Parallel.For(0, Math.Max(0, last), y => Ball((float)time, y, middle, swing, (int*)to + y * stride));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     void Wall(float time, int row, int* target, int stride)
     {
-        float since = time - Down, turned = Turned(since), power = Fading.Smooth(since / 0.3) * (1 - Fading.Smooth((since - Work) / Wait));
+        float since = time - Down * 0.85f, turned = Turned(since), power = Fading.Smooth(since / 1.1) * (1 - Fading.Smooth((time - Down - Work) / Wait));
+        float room = 1 - 0.45f * Fading.Smooth((time - 0.25) / 1.7), turnedBeams = turned / MathF.Tau * Beams;
         int y0 = row * size, high = Math.Min(size, height - y0);
         for (int column = 0; column < columns; column++)
         {
             int i = row * columns + column, x0 = column * size, wide = Math.Min(size, width - x0);
-            int left = (int)(256 * (1 - Math.Clamp((time - gone[i]) / Vanish, 0, 1)));
-            float bright = 0;
-            int light = 0;
+            float left = 1 - Fading.Smooth((since - gone[i]) / Melt), spot = 0, warmth = 0.7f;
             if (power > 0)
             {
-                float line = down[i] / Row + RowsAbove;
-                for (int r = (int)MathF.Floor(line); r <= (int)MathF.Floor(line) + 1; r++)
+                float line = down[i] / Row + RowsAbove, place = (across[i] - shifts[Math.Clamp((int)(line + 0.5f), 0, Rows - 1)] - turned) / Between;
+                int r = (int)(line + 0.5f), nearest = (int)MathF.Round(place), mirror = r * Mirrors + (nearest % Mirrors + Mirrors) % Mirrors;
+                if ((uint)r < Rows)
                 {
-                    float off = (line - r) / Reach;
-                    if ((uint)r >= Rows || MathF.Abs(off) >= 1) continue;
-                    float place = (across[i] - shifts[r] - turned) / Between, nearest = MathF.Round(place), beside = (place - nearest) / Reach;
-                    float inside = 1 - off * off - beside * beside;
-                    if (inside <= 0) continue;
-                    int mirror = r * Mirrors + (((int)nearest % Mirrors) + Mirrors) % Mirrors;
-                    float strength = Fading.Smooth(inside * 1.7f) * Math.Clamp((since - starts[mirror]) / 0.15f, 0, 1) * power;
-                    if (strength > bright) (bright, light) = (strength, lights[mirror * 5 % lights.Length]);
+                    uint chance = Dust.Hash(mirror, 3, seed);
+                    float x = place - nearest - ((chance & 255) / 255f - 0.5f) * 2 * Uneven, y = line - r - ((chance >> 8 & 255) / 255f - 0.5f) * 2 * Uneven, inside = 1 - (x * x + y * y) / (Spot * Spot);
+                    if (inside > 0)
+                    {
+                        spot = inside * inside * (3 - 2 * inside) * Fading.Smooth((since - starts[mirror]) / 0.6) * power * (0.45f + 0.55f * (chance >> 16 & 255) / 255f);
+                        warmth = (chance >> 24) / 255f;
+                    }
                 }
             }
-            if (left == 256 && bright == 0)
-            {
-                for (int y = y0; y < y0 + high; y++) picture.AsSpan(y * width + x0, wide).CopyTo(new(target + y * stride + x0, wide));
-                continue;
-            }
-            // On the screen the light is strong. Where nothing is left, there is only a shimmer.
-            int shimmer = Dust.Mix(0, light, (int)(120 * bright)), cover = (int)(220 * MathF.Min(1, bright * 1.6f));
+            // The beams are seen in the air, the spots on what is still there. On nothing, they are only a hint.
+            float beam = power > 0 ? Beam(towards[i] - turnedBeams) * haze[i] * power * 85 : 0, shine = spot * (34 + 92 * left) + beam;
+            float keep = left * room * (1 + 0.9f * spot), red = shine * (0.86f + 0.14f * warmth), green = shine * 0.91f, blue = shine * (1 - 0.24f * warmth);
             for (int y = y0; y < y0 + high; y++)
                 for (int x = x0; x < x0 + wide; x++)
-                    target[y * stride + x] = left == 0 ? shimmer : Dust.Mix(shimmer, bright > 0 ? Dust.Mix(picture[y * width + x], light, cover) : picture[y * width + x], left);
+                {
+                    int pixel = picture[y * width + x];
+                    target[y * stride + x] = Math.Min(255, (int)((pixel >> 16 & 255) * keep + red)) << 16 | Math.Min(255, (int)((pixel >> 8 & 255) * keep + green)) << 8 | Math.Min(255, (int)((pixel & 255) * keep + blue));
+                }
         }
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    void Ball(float time, int y, float middle, int* to, bool isBall)
+    float Beam(float at)
     {
-        int centre = width / 2;
-        float cord = MathF.Max(1, 1.3f * scale);
+        int left = (int)MathF.Floor(at);
+        float part = at - left;
+        return beams[(left % Beams + Beams) % Beams] * (1 - part) + beams[((left + 1) % Beams + Beams) % Beams] * part;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    void Ball(float time, int y, float middle, float swing, int* to)
+    {
+        float centre = width / 2f + swing * Math.Clamp(y / MathF.Max(1, middle), 0, 1), cord = MathF.Max(0.8f, 0.9f * scale); // the cord slants with it
         if (y < middle - radius)
-            for (int x = (int)(centre - cord); x <= centre + cord; x++) to[x] = 0x8A8D96;
-        // What holds it.
-        if (y >= middle - radius - 7 * scale && y < middle - radius + 3 * scale)
-            for (int x = (int)(centre - 9 * scale); x <= centre + 9 * scale; x++) to[x] = 0x5D6068 + 0x010101 * (int)(60 * (1 - MathF.Abs(x - centre) / (9 * scale)));
-        if (!isBall) return;
-        float turned = Turned(time - Down) * 2.2f + time * 0.15f, up = (y + 0.5f - middle) / radius, half = 1 - up * up;
+            for (int x = (int)(centre - cord - 1); x <= centre + cord + 1; x++)
+                to[x] = Dust.Mix(to[x], 0x77797F, (int)(256 * Math.Clamp(cord + 0.5f - MathF.Abs(x - centre), 0, 1)));
+        if (y >= middle - radius - 6 * scale && y < middle - radius + 3 * scale)
+            for (int x = (int)(centre - 8 * scale); x <= centre + 8 * scale; x++) to[x] = 0x3A3B40 + 0x010101 * (int)(90 * MathF.Pow(1 - MathF.Abs(x - centre) / (9 * scale), 2));
+        float turned = Turned(time - Down * 0.85f) + time * 0.12f, up = (y + 0.5f - middle) / radius, half = 1 - up * up;
         if (half <= 0) return;
-        float lat = MathF.Asin(Math.Clamp(up, -1, 1)), tile = 0.19f;
+        float lat = MathF.Asin(Math.Clamp(up, -1, 1)), tile = 0.145f;
         int line = (int)MathF.Floor(lat / tile);
-        float lineCentre = (line + 0.5f) * tile, round = MathF.Max(4, MathF.Round(MathF.Tau * MathF.Cos(lineCentre) / tile)), seamY = MathF.Abs(lat / tile - line - 0.5f);
+        float round = MathF.Max(4, MathF.Round(MathF.Tau * MathF.Cos((line + 0.5f) * tile) / tile)), seamY = MathF.Abs(lat / tile - line - 0.5f);
         int edge = (int)(MathF.Sqrt(half) * radius);
-        for (int x = Math.Max(0, centre - edge); x <= Math.Min(width - 1, centre + edge); x++)
+        for (int x = Math.Max(0, (int)centre - edge); x <= Math.Min(width - 1, (int)centre + edge); x++)
         {
             float side = (x - centre) / radius, front = half - side * side;
             if (front <= 0) continue;
             front = MathF.Sqrt(front);
-            float around = (MathF.Atan2(side, front) - turned) / MathF.Tau * round;
-            float number = MathF.Floor(around), seamX = MathF.Abs(around - number - 0.5f);
+            float around = (MathF.Atan2(side, front) - turned) / MathF.Tau * round, number = MathF.Floor(around), seamX = MathF.Abs(around - number - 0.5f);
             uint chance = Dust.Hash((int)((number % round + round) % round), line + 50, seed);
-            // Each mirror is tilted a little differently, so they flash one after the other.
-            float tiltX = side + ((chance & 255) / 255f - 0.5f) * 0.5f, tiltY = up + ((chance >> 8 & 255) / 255f - 0.5f) * 0.5f;
-            float lit = Math.Clamp(0.28f + 0.5f * (-0.5f * tiltX - 0.65f * tiltY + 0.55f * front), 0.05f, 1), flash = MathF.Max(0, MathF.Sin(tiltX * 9 + tiltY * 7 + (chance >> 16 & 255) / 40f));
-            flash = flash * flash * flash * flash * flash * flash * front;
-            float grey = 235 * lit + 30;
-            int colour = lights[(chance >> 24) % (uint)lights.Length];
-            float red = grey * 0.93f, green = grey * 0.95f, blue = grey;
-            (red, green, blue) = (red + ((colour >> 16 & 255) * 1.15f - red) * flash, green + ((colour >> 8 & 255) * 1.15f - green) * flash, blue + ((colour & 255) * 1.15f - blue) * flash);
-            float shade = (seamX > 0.43f || seamY > 0.43f ? 0.28f : 1) * (0.35f + 0.65f * front);
-            int pixel = Math.Clamp((int)(red * shade), 0, 255) << 16 | Math.Clamp((int)(green * shade), 0, 255) << 8 | Math.Clamp((int)(blue * shade), 0, 255);
-            to[x] = Dust.Mix(to[x], pixel, (int)(256 * Math.Clamp(front * radius * front / 2, 0, 1))); // a smooth edge
+            // Each mirror is tilted a little differently. Most show the dark room, some a lamp, and those flare up as they pass it.
+            float tiltX = side + ((chance & 255) / 255f - 0.5f) * 0.42f, tiltY = up + ((chance >> 8 & 255) / 255f - 0.5f) * 0.42f;
+            float lampX = tiltX + 0.38f, lampY = tiltY + 0.42f, lamp = MathF.Exp(-(lampX * lampX + lampY * lampY) * 9), other = MathF.Exp(-((tiltX - 0.5f) * (tiltX - 0.5f) + (tiltY - 0.15f) * (tiltY - 0.15f)) * 16);
+            float room = 0.16f + 0.2f * front + 0.16f * MathF.Sin(tiltX * 6 + (chance >> 16 & 255) / 50f) * front, light = Math.Clamp(room + 1.15f * lamp + 0.55f * other, 0.03f, 1.3f);
+            float shade = (seamX > 0.45f || seamY > 0.45f ? 0.32f : 1) * (0.45f + 0.55f * front) * 235 * light;
+            int pixel = Math.Min(255, (int)(shade * (0.93f + 0.1f * lamp))) << 16 | Math.Min(255, (int)(shade * 0.95f)) << 8 | Math.Min(255, (int)(shade * (1.02f - 0.16f * lamp)));
+            to[x] = Dust.Mix(to[x], pixel, (int)(256 * Math.Clamp(front * front * radius / 2, 0, 1))); // a smooth edge
         }
     }
 }

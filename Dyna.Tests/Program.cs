@@ -403,12 +403,12 @@ IFading decay = Fading.Make(SleepLook.Decay, bright, 400, 300, 1, 1), disco = Fa
 On(decay, 3);
 var blocks = Enumerable.Range(0, 25 * 18).Select(i => Enumerable.Range(0, 256).Select(p => canvas[(i / 25 * 16 + p / 16) * 400 + i % 25 * 16 + p % 16]).Distinct().Count()).ToList();
 bool sick = blocks.All(b => b == 1) && canvas.Contains(0) && canvas.Contains(bright[0]);
-On(disco, 1.2);
-bool untouchedYet = canvas[299 * 400] == bright[0] && canvas[0] == bright[0];
-On(disco, 3);
-int holes = canvas.Count(p => (p & 255) < 100);
-On(disco, 6.2);
-Check(sick && untouchedYet && holes is > 5_000 and < 110_000 && Patch(0, 200) < 60 && Patch(160, 70) > 25, "it decays in blocks of 16, and the light of the mirror ball takes all of it, while the ball is still there");
+On(disco, 1.5);
+bool untouchedYet = (canvas[299 * 400] & 255) is > 110 and < 0xE0;
+On(disco, 3.8);
+int holes = canvas.Count(p => (p & 255) < 60);
+On(disco, 7.1);
+Check(sick && untouchedYet && holes is > 5_000 and < 110_000 && Patch(0, 200) < 60 && Patch(160, 70) > 25, "it decays in blocks of 16, and the room gets darker and the light of the mirror ball takes all of it, while the ball is still there");
 IFading ripple = Fading.Make(SleepLook.Ripple, bright, 400, 300, 0.5, 1), flash = Fading.Make(SleepLook.Flash, bright, 400, 300, 0.5, 1);
 On(ripple, 1.7);
 Check(Patch(160, 120) == 0 && canvas[0] == bright[0] && canvas[^1] == bright[^1], "the wave wipes from the middle outwards");

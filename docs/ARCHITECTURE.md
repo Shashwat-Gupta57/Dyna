@@ -130,6 +130,7 @@ WhatsApp and Telegram have no interface for calls.
 - `Dust` cuts the picture into grains of two pixels at 100%. When each one leaves, for how long and where to is worked out once; noise makes the edge uneven and lets neighbours fly in streams. Each picture is drawn anew: first what still rests, mixed with a blurred copy just before it dissolves, then the grains in the air.
 - `Blurring` goes through four copies that are blurred more and more, `Ripple` bends the picture around a circle that grows, and `DarkFlash` takes light away around one point, then everywhere, and ends with a faint negative. In `Movings.cs` the picture is a thing that is moved: for each pixel of the screen they work out which one of the picture is there. In `Spreadings.cs` it is worked out once when each place is gone: blocks catch it from their neighbours, or the first spot of the mirror ball gets there. `Fading.Next` picks for Random; the settings keep those that were left out, so new ones take part by themselves. To add a way, implement `IFading`: the time 0 has to give the picture itself, and `Length` black.
 - `FadingPreview` runs the same code in small on a desktop that is made up, only while it is in sight.
+- `SleepWatch` takes over when Sleep is chosen in Windows. A sleep that has begun can't be held up, so the click or key itself is caught, with hooks that exist only while the Start menu or the shutdown window is in front, on a thread of their own. The entry is known by the word Windows uses for it (`shutdownux.dll`, text 3019). Not caught: the lid, the power button, the timer, the lock screen, and touch.
 - The window is cloaked until its first picture is there. Afterwards it closes itself when a key or the mouse is touched, or after 15 seconds, so that nobody is left with a black screen.
 - Black letters can't be seen on a dark screen, so those at the head have a faint light around them where the screen is darker than that.
 
@@ -228,7 +229,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
 | `Dyna.App/DeskHistory.cs`, `DeskView.cs`, `LaneView.cs`, `TimeMachineWindow.xaml` | The time machine: the desktop of any moment |
 | `Dyna.App/Calls.cs`, `CallView.cs`, `CallScreen.cs`, `LivePicture.cs`, `AudioOutputs.cs` | Calls of WhatsApp and others, and their island |
-| `Dyna.App/Night.cs`, `Nightfall.cs`, `Dust.cs`, `Fadings.cs`, `Movings.cs`, `Spreadings.cs` | The darkness before sleep |
+| `Dyna.App/Night.cs`, `Nightfall.cs`, `Dust.cs`, `Fadings.cs`, `Movings.cs`, `Spreadings.cs`, `SleepWatch.cs` | The darkness before sleep |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 
