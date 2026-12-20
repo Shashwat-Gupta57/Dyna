@@ -18,7 +18,7 @@ public partial class IslandWindow : Window
     bool dropped;
 
     /// <summary>With the key of the island.</summary>
-    internal event Action<string>? Clicked, Dismissed;
+    internal event Action<string>? Clicked, Dismissed, Opened;
     internal event Action<string, int>? Pressed;
     /// <summary>With the source of the audio island.</summary>
     internal event Action<string>? HideClicked, StatusWanted;
@@ -218,6 +218,7 @@ public partial class IslandWindow : Window
                 {
                     slot.Own = notice = new NoticeView(n.Notice, LongestNotice);
                     notice.Dismissed += () => Dismissed?.Invoke(slot.Key);
+                    notice.Opened += () => Opened?.Invoke(slot.Key);
                     notice.Pressed += number => Pressed?.Invoke(slot.Key, number);
                     notice.Show(n.Open, n.Buttons);
                     Turn(slot, notice);

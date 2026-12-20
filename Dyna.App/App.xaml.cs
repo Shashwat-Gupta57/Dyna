@@ -487,6 +487,12 @@ public partial class App : Application
             notices.Remove(notice);
             Task.Run(() => Inbox.Dismiss(notice.What));
         };
+        window.Opened += key =>
+        {
+            if (notices.Find(n => n.Key == key) is not { } notice) return;
+            notices.Remove(notice);
+            inbox.Open(notice.What);
+        };
         window.Pressed += (key, number) =>
         {
             if (notices.Find(n => n.Key == key) is not { } notice) return;

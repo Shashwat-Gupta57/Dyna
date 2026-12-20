@@ -13,6 +13,8 @@ sealed record Notice(string App, BitmapSource? Icon, DateTimeOffset At, string T
 {
     /// <summary>Windows' number for it.</summary>
     public uint Id { get; init; }
+    /// <summary>Windows' name for the app.</summary>
+    public string AppId { get; init; } = "";
     public string? Code { get; } = OneTimeCode.In($"{Title}\n{Body}");
     /// <summary>Usually the title is the sender, but some put the message itself there, and Truecaller names the sender after "OTP •".</summary>
     public string Sender => OneTimeCode.SenderIn(Body) is { } named ? named : Title.Length == 0 || OneTimeCode.Mentioned(Title) ? App : Title;
@@ -125,24 +127,59 @@ sealed class Inbox(Action<Notice> arrived)
         var window = box;
         Task.Run(() => Ask<object>(() =>
         {
-            // Windows ignores its buttons while the box is still moving in.
-            if (shownAt.FirstOrDefault(s => s.Key.Contains(notice.Title)) is { Key: not null, Value: var since })
-                Thread.Sleep((int)Math.Clamp(since + 800 - Environment.TickCount64, 0, 800));
+            WaitFor(notice);
             if (InBox(window).FirstOrDefault(b => b.Text.Contains(notice.Title)).Buttons is { } buttons && number < buttons.Count)
                 Invoke(buttons[number]);
             return null;
         }));
     }
 
+    /// <summary>Windows ignores clicks while the box is still moving in.</summary>
+    void WaitFor(Notice notice)
+    {
+        // One that has just come may not have been seen in the box yet.
+        for (int i = 0; i < 30 && DateTimeOffset.Now - notice.At < TimeSpan.FromSeconds(3) && !shownAt.Keys.Any(s => s.Contains(notice.Title)); i++) Thread.Sleep(50);
+        if (shownAt.FirstOrDefault(s => s.Key.Contains(notice.Title)) is { Key: not null, Value: var since })
+            Thread.Sleep((int)Math.Clamp(since + 800 - Environment.TickCount64, 0, 800));
+    }
+
+    /// <summary>The same as a click on Windows' own box: that one is clicked while it is there, and later Windows' list tells what it would have opened.</summary>
+    public void Open(Notice notice)
+    {
+        var window = box;
+        Task.Run(() =>
+        {
+            AllowSetForegroundWindow(-1); // for the app, which Windows opens
+            WaitFor(notice);
+            bool clicked = false;
+            for (int i = 0; i < 3 && !clicked && Find() is { } whole; i++)
+            {
+                Ask<object>(() => { Invoke(whole); return null; });
+                // It goes when Windows has taken the click. While it is still moving, Windows says nothing and does nothing.
+                for (int wait = 0; wait < 20 && !(clicked = Find() is null); wait++) Thread.Sleep(50);
+            }
+            if (!clicked && NoticeOpen.Open(notice.AppId, notice.Id)) Dismiss(notice);
+        });
+
+        AutomationElement? Find() => !Desktop.IsBoxShown(window) ? null : Ask(() =>
+        {
+            var boxes = InBox(window).Where(b => b.Text.Contains(notice.Title)).ToList();
+            // One chat may have sent several.
+            return boxes.FirstOrDefault(b => b.Text.Contains(notice.Body.Split('\n')[0])).Whole ?? boxes.FirstOrDefault().Whole;
+        });
+    }
+
+    [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process);
+
     static void Invoke(AutomationElement button) => ((InvokePattern)button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
 
     /// <summary>What the box shows: all its text, the buttons without those that send a typed text (Windows calls them BuddyButton), and the one that puts it away.</summary>
-    static List<(string Text, List<AutomationElement> Buttons, AutomationElement? Away)> InBox(nint window)
+    static List<(string Text, List<AutomationElement> Buttons, AutomationElement? Away, AutomationElement Whole)> InBox(nint window)
     {
         static PropertyCondition Id(string id) => new(AutomationElement.AutomationIdProperty, id);
-        var found = new List<(string, List<AutomationElement>, AutomationElement?)>();
+        var found = new List<(string, List<AutomationElement>, AutomationElement?, AutomationElement)>();
         foreach (AutomationElement one in AutomationElement.FromHandle(window).FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Window)))
-            found.Add((one.Current.Name, [.. one.FindAll(TreeScope.Descendants, Id("VerbButton")).Cast<AutomationElement>()], one.FindFirst(TreeScope.Descendants, Id("DismissButton"))));
+            found.Add((one.Current.Name, [.. one.FindAll(TreeScope.Descendants, Id("VerbButton")).Cast<AutomationElement>()], one.FindFirst(TreeScope.Descendants, Id("DismissButton")), one));
         return found;
     }
 
@@ -150,7 +187,7 @@ sealed class Inbox(Action<Notice> arrived)
     /// When others wait behind one without buttons, it goes to Windows' notification center at once. Otherwise the next box, and
     /// with it the buttons of the next notification, would come only after about 6 seconds.
     /// </summary>
-    void MakeWay(List<(string Text, List<AutomationElement> Buttons, AutomationElement? Away)> boxes)
+    void MakeWay(List<(string Text, List<AutomationElement> Buttons, AutomationElement? Away, AutomationElement Whole)> boxes)
     {
         foreach (var shown in pending.Keys.Where(p => boxes.Any(b => b.Text.Contains(p)))) pending.TryRemove(shown, out _);
         var bare = boxes is [{ Buttons.Count: 0, Away: not null }] ? boxes[0].Text : null;
@@ -201,11 +238,15 @@ sealed class Inbox(Action<Notice> arrived)
             // Older ones came in silently, so they are not news.
             foreach (var n in all.Where(n => !before.Contains(n.Id) && DateTimeOffset.Now - n.CreationTime < TimeSpan.FromSeconds(10)).OrderBy(n => n.CreationTime))
             {
-                arrivals++;
-                var (id, app, icon) = await ReadApp(n);
-                var texts = n.Notification.Visual?.GetBinding(KnownNotificationBindings.ToastGeneric)?.GetTextElements().Select(t => t.Text.Trim()).Where(t => t.Length > 0).ToList() ?? [];
-                if (id.Contains("WindowsAlarms") || id.Contains("Calling") || OneTimeCode.Call().IsMatch(string.Join("\n", texts))) Reveal(); // ringing can't wait
-                if (!repeats.IsRepeat($"{id}\n{string.Join("\n", texts)}", Environment.TickCount64)) Arrive(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id });
+                try
+                {
+                    arrivals++;
+                    var (id, app, icon) = await ReadApp(n);
+                    var texts = n.Notification.Visual?.GetBinding(KnownNotificationBindings.ToastGeneric)?.GetTextElements().Select(t => t.Text.Trim()).Where(t => t.Length > 0).ToList() ?? [];
+                    if (id.Contains("WindowsAlarms") || id.Contains("Calling") || OneTimeCode.Call().IsMatch(string.Join("\n", texts))) Reveal(); // ringing can't wait
+                    if (!repeats.IsRepeat($"{id}\n{string.Join("\n", texts)}", Environment.TickCount64)) Arrive(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id, AppId = id });
+                }
+                catch (COMException) { known?.Remove(n.Id); } // read again the next time, or it would be lost
             }
             MakeWay(boxes);
 

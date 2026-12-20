@@ -127,6 +127,9 @@ foreach (var (text, code) in new (string, string?)[]
     Check(OneTimeCode.In(text) == code, $"code in \"{text}\": {code ?? "none"}");
 Check(new Notice("Messages", null, start, "VM-HDFCBK", "123456 is your OTP").Sender == "VM-HDFCBK" && new Notice("Google", null, start, "123456 is your verification code", "").Sender == "Google", "the sender is the title, or the app when the title is the message");
 
+Check(NoticeOpen.Read("<toast launch='chat=5&amp;x=1'><visual/></toast>") == ("chat=5&x=1", false) && NoticeOpen.Read("<toast activationType='protocol' launch='ms-settings:display'/>") == ("ms-settings:display", true) && NoticeOpen.Read("<toast/>") == ("", false) && NoticeOpen.Read("nonsense") is null, "reads what a notification opens");
+Check(NoticeOpen.IsAddress("https://example.com/a") && NoticeOpen.IsAddress("ms-settings:display") && !NoticeOpen.IsAddress(@"C:\Windows\System32\calc.exe") && !NoticeOpen.IsAddress("file:///C:/a.exe") && !NoticeOpen.IsAddress(@"\\server\a.exe") && !NoticeOpen.IsAddress("calc"), "opens addresses, but no files");
+Check(!NoticeOpen.Open("", 0) && NoticeOpen.CallbackOf("No.Such.App") is null, "and nothing without an app");
 var truecaller = new Notice("Phone Link", null, start, "Truecaller", "156542\nOTP • Aadhaar");
 Check(truecaller.Code == "156542" && truecaller.Sender == "Aadhaar", "Truecaller names the sender in the text");
 var repeats = new Repeats();

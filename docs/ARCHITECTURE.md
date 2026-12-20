@@ -143,6 +143,7 @@ Names, times and places of windows only. No screenshots and no recording of the 
 - `UserNotificationListener` works without package identity, except for its event, which fails with 0x80070490.
 - So the box is the signal: Windows keeps one window for it and uncloaks it. It is found by its program, ShellExperienceHost, and its width, because its title is translated. Only then is the list read. This also keeps Windows' own rules.
 - Buttons are not told to other apps. They are read from the hidden box with UI Automation (`VerbButton`) and pressed there, so they work only while it is open. `BuddyButton` sends the text of an input field and is left out.
+- The logo does what a click on the box does. While the box is there, the toast itself (`NormalToastView`) is invoked in it. Later, `NoticeOpen` reads its `launch` from Windows' `wpndatabase.db` (the same number as `UserNotification.Id`; not documented) and calls the app's `INotificationActivationCallback`, as Windows does. Its class is in the registry, with the link in the Start menu, or in the package. Apps without one, such as Phone Link, are opened with the same arguments.
 - Windows shows one box after the other, about 6 seconds each, so the buttons of a second notification would come too late. One without buttons is sent to the notification center as soon as another one waits behind it, and an island stays until its own box has come. Buttons are ignored in the first moments of a box, so a press is held back until then.
 - Windows' notification center has the same class, owner and width as the box. It starts at the top of the screen, the box doesn't.
 - The box is hidden by making that window fully transparent, also for the mouse. No setting of Windows is changed.
@@ -191,6 +192,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/PanelEditor.cs` | The control panel in the settings, with parts that can be dragged into another order |
 | `Dyna.App/Segmented.cs`, `Frameless.cs` | From Snipper: a row of choices, and windows without a title bar |
 | `Dyna.App/StatusIcons` | Wi-Fi and battery, used in two sizes |
+| `Dyna.App/NoticeOpen.cs` | What a click on a notification opens |
 | `Dyna.App/Notices.cs` | Reading notifications, finding one-time passwords |
 | `Dyna.App/Phone/` | Sending files to the phone: the ways, the share island, and its card in the setup and the settings |
 | `Dyna.App/MutePause.cs` | The mute button pauses the music |

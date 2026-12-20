@@ -16,6 +16,8 @@ public partial class NoticeView : Grid, IIslandView
 
     internal bool IsOpen { get; private set; }
     internal event Action? Dismissed;
+    /// <summary>Its logo was clicked: as if it had been Windows' notification.</summary>
+    internal event Action? Opened;
     /// <summary>With the number of the button.</summary>
     internal event Action<int>? Pressed;
 
@@ -29,10 +31,12 @@ public partial class NoticeView : Grid, IIslandView
         NoLogo.Visibility = notice.Icon is null ? Visibility.Visible : Visibility.Collapsed;
         Body.Text = notice.Body;
         DismissButton.Click += (_, _) => Dismissed?.Invoke();
+        OpenButton.Click += (_, _) => Opened?.Invoke();
+        AutomationProperties.SetName(OpenButton, $"Open in {notice.App}");
         Show(open: false, []);
     }
 
-    public IEnumerable<FrameworkElement> Parts => [Time, Message, Beside, From];
+    public IEnumerable<FrameworkElement> Parts => [Time, Message, Beside, OpenButton];
 
     internal bool Shows(bool open, IReadOnlyList<string> wanted) => open == IsOpen && wanted.SequenceEqual(buttons);
 
@@ -64,11 +68,11 @@ public partial class NoticeView : Grid, IIslandView
         if (several) (Heading.MaxHeight, Heading.LineHeight, Heading.LineStackingStrategy) = (size.Lines * LineHeight + 1, LineHeight, LineStackingStrategy.BlockLineHeight);
         Heading.TextWrapping = open || several ? TextWrapping.Wrap : TextWrapping.NoWrap;
         if (open) Scroll.ScrollToTop();
-        Time.VerticalAlignment = From.VerticalAlignment = Message.VerticalAlignment = open ? VerticalAlignment.Top : VerticalAlignment.Center;
+        Time.VerticalAlignment = OpenButton.VerticalAlignment = Message.VerticalAlignment = open ? VerticalAlignment.Top : VerticalAlignment.Center;
         Message.Margin = open ? new(0, 14, 0, 18) : several ? new(0, 6, 0, 8) : new(0);
         Time.Margin = new(open ? 20 : 16, open ? 18 : 0, 10, 0);
         From.Width = From.Height = open ? 26 : 20;
-        From.Margin = new(open ? 12 : 10, open ? 12 : 0, open ? 0 : 12, 0);
+        OpenButton.Margin = open ? new(6, 8, -2, 0) : new(3, 0, 5, 0);
         DismissButton.Visibility = If(open);
 
         Beside.Children.Clear();
