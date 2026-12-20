@@ -11,7 +11,7 @@ namespace Dyna.App;
 /// </summary>
 static class Installer
 {
-    public const string AfterArgument = "--after", InstalledArgument = "--installed";
+    public const string AfterArgument = "--after", InstalledArgument = "--installed", FailedArgument = "--update-failed";
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Dyna");
     public static readonly string Exe = Path.Combine(Folder, "Dyna.exe");
     const string Entry = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Dyna";
@@ -26,7 +26,7 @@ static class Installer
 
     public static Version Current { get; } = Three(Assembly.GetExecutingAssembly().GetName().Version!);
 
-    static Version Three(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build));
+    internal static Version Three(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build));
 
     static bool InFolder => string.Equals(Environment.ProcessPath, Exe, StringComparison.OrdinalIgnoreCase);
     public static bool IsInstalledCopy => Enabled && InFolder;

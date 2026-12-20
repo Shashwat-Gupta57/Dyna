@@ -17,6 +17,7 @@ public sealed class Settings
     public static event Action? Changed;
 
     public bool TakeNotifications { get; set; } = true;
+    public bool AutoUpdate { get; set; } = true;
     public bool BatteryPercent { get; set; }
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>

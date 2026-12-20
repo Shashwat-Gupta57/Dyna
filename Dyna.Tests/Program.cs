@@ -92,10 +92,12 @@ var second = new Desktop.Monitor(new() { Left = 1920, Top = 100, Right = 2920, B
 Check(second.IsAtEdge((2220, 100)) && second.IsAtEdge((2620, 100)) && !second.IsAtEdge((2219, 100)) && !second.IsAtEdge((2621, 100)) && !second.IsAtEdge((2420, 101)), "the middle 40% of the top edge opens it, also on a second screen");
 
 string Json(string version, string name, string url, string digest) => $$"""{"tag_name":"{{version}}","assets":[{"name":"LICENSE","browser_download_url":"x","size":1},{"name":"{{name}}","browser_download_url":"{{url}}","digest":"{{digest}}","size":188}]}""";
+Release? Take(string json) => SnipperSetup.Choose(GitHub.Read(json, "Snipper"));
 const string from = "https://github.com/Shashwat-Gupta57/Snipper/releases/download/v2.5.0/Snipper.exe";
-Check(SnipperSetup.Read(Json("v2.5.0", "Snipper.exe", from, "sha256:ab")) is { Sha256: "ab", Size: 188 } && SnipperSetup.Read(Json("v3.0.1", "Snipper.exe", from, "sha256:ab")) is not null, "takes Snipper 2.5.0 and newer");
-Check(SnipperSetup.Read(Json("v2.4.0", "Snipper.exe", from, "sha256:ab")) is null, "not an older one, which would open its windows");
-Check(SnipperSetup.Read(Json("v2.5.0", "Snipper.exe", from, "")) is null && SnipperSetup.Read(Json("v2.5.0", "Snipper.exe", "https://example.com/Snipper.exe", "sha256:ab")) is null && SnipperSetup.Read(Json("v2.5.0", "Other.exe", from, "sha256:ab")) is null, "nor one without a checksum, from elsewhere, or still being built");
+Check(Take(Json("v2.5.0", "Snipper.exe", from, "sha256:ab")) is { Sha256: "ab", Size: 188 } && Take(Json("v3.0.1", "Snipper.exe", from, "sha256:ab")) is not null, "takes Snipper 2.5.0 and newer");
+Check(Take(Json("v2.4.0", "Snipper.exe", from, "sha256:ab")) is null, "not an older one, which would open its windows");
+Check(Take(Json("v2.5.0", "Snipper.exe", from, "")) is null && Take(Json("v2.5.0", "Snipper.exe", "https://example.com/Snipper.exe", "sha256:ab")) is null && Take(Json("v2.5.0", "Other.exe", from, "sha256:ab")) is null, "nor one without a checksum, from elsewhere, or still being built");
+Check(Updater.IsNewer(new(new(0, 10, 0), "", "", 0), new(0, 9, 1)) && !Updater.IsNewer(new(new(0, 9, 1), "", "", 0), new(0, 9, 1)) && !Updater.IsNewer(new(new(0, 9, 0), "", "", 0), new(0, 9, 1)) && !Updater.IsNewer(null, new(0, 9, 1)), "only a newer Dyna is an update");
 var shell = Path.Combine(Environment.SystemDirectory, "cmd.exe");
 Check(SnipperSetup.Explain(await SnipperSetup.Run(shell, ["/c", "exit 0"])) is null, "exit code 0 is success");
 Check(SnipperSetup.Explain(await SnipperSetup.Run(shell, ["/c", "echo The disk is full 1>&2& exit 1"])) == "The disk is full", "exit code 1 gives the reason");

@@ -15,13 +15,14 @@ A dynamic island for Windows 11. It drops from the top centre of the screen and 
 
 Download `Dyna.exe` from the [latest release](https://github.com/Shashwat-Gupta57/Dyna/releases/latest). It is its own setup. It checks what works on your PC, offers the extension for its brand and Snipper, and installs for you only, without administrator rights, to `%LOCALAPPDATA%\Programs\Dyna`. Opening a newer `Dyna.exe` replaces the installed one and keeps the settings. **Run without installing** uses it from where it is.
 
+- **Updates:** an installed Dyna looks for a newer version every hour, downloads it at once, checks it against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app is running. Not on metered connections. **Update automatically** in the settings turns it off; the button above it updates by hand.
 - **Snipper** is downloaded from its GitHub releases and checked against GitHub's checksum before it runs. It needs Snipper 2.5.0 or newer.
 - **Uninstall** in Windows settings, Apps, Installed apps. Your settings are kept in `%APPDATA%\Dyna`.
 - The exe is not signed, so Windows may warn you the first time.
 
 ## Notifications and privacy
 
-Dyna reads notifications only to show them. It stores nothing and sends nothing anywhere. The only time it goes online is to look for and download Snipper, in the setup or when you ask for it in the settings. **Ask the developer** opens a page with your PC's model and what is missing; nothing is sent unless you send it.
+Dyna reads notifications only to show them. It stores nothing and sends nothing anywhere. It goes online only to GitHub: for its own updates, which you can turn off, and for Snipper, in the setup or when you ask for it in the settings. **Ask the developer** opens a page with your PC's model and what is missing; nothing is sent unless you send it.
 
 - Windows' box is made invisible while Dyna runs, and given back when it exits. If Dyna is killed, the box stays invisible until Dyna is started again or you sign out.
 - Alarms and calls keep Windows' box, because their buttons can't be pressed from Dyna. So does any notification that Windows keeps open until it is answered, after 35 seconds.

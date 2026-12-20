@@ -43,11 +43,39 @@ public partial class SettingsWindow : CardWindow
         Row("Start with Windows", null, Switch("Start with Windows", Autostart.Enabled, v => Autostart.Enabled = v));
 
         Section("About");
-        Row("Version", null, new TextBlock { Text = typeof(SettingsWindow).Assembly.GetName().Version!.ToString(3), Foreground = Brush("Muted") });
+        if (Installer.IsInstalledCopy) ShowUpdates();
+        else Row($"Version {Installer.Current}", "Updates need Dyna to be installed: open its file again and choose Install.");
         var quit = new Button { Content = "Quit Dyna", Style = (Style)FindResource("Destructive"), Margin = new(10, 0, 0, 0) };
         AutomationProperties.SetName(quit, "Quit Dyna");
         quit.Click += (_, _) => QuitClicked?.Invoke();
         Row("Dyna runs in the background", null, quit);
+
+        void ShowUpdates()
+        {
+            var status = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 240, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
+            AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+            var button = new Button { Margin = new(10, 0, 0, 0) };
+            button.Click += (_, _) => Updater.Next();
+            Row($"Version {Installer.Current}", null, status, button);
+            Row("Update automatically", "New versions are downloaded at once, and installed when nothing of Dyna is on screen.", Switch("Update automatically", s.AutoUpdate, v =>
+            {
+                s.AutoUpdate = v;
+                if (v) Updater.Look();
+            }));
+            Updater.Changed += Show;
+            Closed += (_, _) => Updater.Changed -= Show;
+            Show();
+
+            void Show()
+            {
+                status.Text = Updater.Status;
+                var text = Updater.IsReady ? "Restart to update" : Updater.Found is { } found ? $"Update to {found.Version}" : "Check for updates";
+                button.Content = text;
+                AutomationProperties.SetName(button, text);
+                button.Style = (Style)FindResource(Updater.Found is null ? "Tinted" : "Filled");
+                button.IsEnabled = !Updater.IsBusy;
+            }
+        }
 
         void ShowExtensions(StackPanel extensions)
         {

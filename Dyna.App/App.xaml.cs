@@ -79,7 +79,7 @@ public partial class App : Application
         ExtensionList.Load();
         if (!install) Begin(e.Args);
         else if (installedVersion is null) OpenSetup(e.Args);
-        else Replace(e.Args);
+        else Replace();
     }
 
     void OpenSetup(string[] arguments)
@@ -101,7 +101,7 @@ public partial class App : Application
     }
 
     /// <summary>This is a newer download. Settings and links stay as they are.</summary>
-    async void Replace(string[] arguments)
+    async void Replace()
     {
         try
         {
@@ -112,8 +112,11 @@ public partial class App : Application
         }
         catch (Exception x) when (x is IOException or UnauthorizedAccessException or COMException or System.ComponentModel.Win32Exception)
         {
-            MessageBox.Show($"Dyna could not be updated: {x.Message}\n\nIt will run from where it is for now.", "Dyna", MessageBoxButton.OK, MessageBoxImage.Error);
-            Begin(arguments);
+            MessageBox.Show($"Dyna could not be updated: {x.Message}\n\nYour current version still works.", "Dyna", MessageBoxButton.OK, MessageBoxImage.Error);
+            // Told not to try again by itself, or it would download and fail forever.
+            try { Installer.StartInstalled(Autostart.Argument, Installer.FailedArgument); }
+            catch (System.ComponentModel.Win32Exception) { } // the message has been shown
+            Shutdown();
         }
     }
 
@@ -174,6 +177,7 @@ public partial class App : Application
             // So that both are right after an update.
             try { Installer.Register(); }
             catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } // tried again at the next start
+            Updater.Start(automatic: !arguments.Contains(Installer.FailedArgument));
         }
         if (arguments.Contains(Installer.InstalledArgument)) hello = true;
         else if (!arguments.Contains(Autostart.Argument)) OpenSettings();
@@ -237,6 +241,8 @@ public partial class App : Application
             if (notices.Count > 0) Open(Desktop.MonitorAt((0, 0)), View.Notice, announcing: true, now);
             else if ((asked || news || music && media is not null) && !Desktop.DoNotDisturb)
                 Open(asked ? monitor : Desktop.MonitorAt((0, 0)), asked || news ? View.Status : View.Media, announcing: !asked, now);
+            // Nothing of Dyna is on screen, and no game or presentation is running.
+            else if (Updater.IsReady && settings is null && !quiet) Updater.Install();
             return;
         }
         if (leaving) return;

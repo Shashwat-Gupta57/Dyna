@@ -53,6 +53,7 @@ static class Program
         }
 
         DeleteFolder(Path.Combine(Local, Name, "setup"));
+        DeleteFolder(Path.Combine(Local, Name, "update"));
         // Libraries .NET unpacked from the exe.
         DeleteFolder(Path.Combine(Path.GetTempPath(), ".net", Name));
         Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Name, throwOnMissingSubKey: false);

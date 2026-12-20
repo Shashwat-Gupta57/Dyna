@@ -72,7 +72,9 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.Asus/AsusExtension.cs` | The modes of Armoury Crate |
 | `Dyna.App/SetupWindow`, `PcCheck.cs` | The setup, and what works on this PC |
 | `Dyna.App/Installer.cs`, `Dyna.Unins/Program.cs` | Installing and uninstalling, the same way as Snipper |
-| `Dyna.App/SnipperSetup.cs` | Downloading, checking and installing Snipper |
+| `Dyna.App/GitHub.cs` | Finding the newest release of Dyna or Snipper, downloading and checking it |
+| `Dyna.App/Updater.cs` | Dyna's own updates: the downloaded exe replaces the installed one through the setup |
+| `Dyna.App/SnipperSetup.cs` | Installing Snipper without its windows |
 | `Dyna.App/CardWindow.cs` | Cards and rows, for the settings and the setup |
 | `Dyna.App/Settings.cs`, `SettingsWindow` | Settings, in `%APPDATA%\Dyna\settings.json` |
 | `Dyna.App/Segmented.cs`, `Frameless.cs` | From Snipper: a row of choices, and windows without a title bar |
