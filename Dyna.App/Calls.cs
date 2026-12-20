@@ -100,6 +100,11 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
         return accept is null || decline is null ? null : new(name, CallStage.Ringing, video, accept, decline, null, null, null);
     }
 
+    /// <summary>The call is over, and WhatsApp still shows with whom it was: no button of a call is left, and where the time was are words.</summary>
+    public static bool IsEnd(IReadOnlyList<CallPart> parts) =>
+        !parts.Any(p => p.Id is "NewEndCallButton" or "NewMicMuteButton" or "MicMuteButton" or "CompactMuteButton")
+        && parts.Any(p => p.Id is "CallStatusText" or "InitialCallState" && p.Text.Length > 0 && !p.Text.Any(char.IsDigit));
+
     /// <summary>Without the marks for the direction of writing, which are not seen.</summary>
     static string Plain(string text) => string.Concat(text.Where(c => char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format)).Trim();
 }
@@ -150,7 +155,7 @@ sealed class CallWindows
         public (int X, int Y)? Place; // where WhatsApp had put it
         public (int Width, int Height) Full; // the size of its large form
         public string? MuteText, CameraText; // while both were still as at the beginning
-        public bool IsVideo, IsOver /* hung up from here */, AsksToShare, WasChoosing, Asked, HasCamera, IsSharing;
+        public bool IsVideo, IsOver /* hung up from here */, HasTalked, IsEnding, AsksToShare, WasChoosing, Asked, HasCamera, IsSharing;
         public bool? Muted;
         public nint Before; // what was in front when it was shown
         public string Notes = "";
@@ -277,7 +282,15 @@ sealed class CallWindows
                 var (parts, elements) = await Task.Run(() => PartsOf(window));
                 if (!windows.ContainsKey(window)) continue; // closed or switched off meanwhile
                 Note(known, parts);
-                var layout = known.IsOver ? null : CallLayout.Read(parts);
+                // It stays as it is until WhatsApp takes it away. If it was a mistake, the next look finds the call again.
+                if (known.HasTalked && CallLayout.IsEnd(parts))
+                {
+                    if (known.IsOver) PostMessageW(window, 0x0010 /* close */, 0, 0);
+                    continue;
+                }
+                var layout = CallLayout.Read(parts);
+                if (known.IsOver && layout is not { Stage: CallStage.Ringing }) continue;
+                known.IsOver = false; // the next call, in the same window
                 long age = Environment.TickCount64 - known.Since;
                 if (layout is { } call)
                 {
@@ -292,6 +305,7 @@ sealed class CallWindows
                     }
                     if (call.Stage == CallStage.Talking)
                     {
+                        known.HasTalked |= call.End is not null;
                         Learn(known, call);
                         call = call with { Muted = known.Muted, IsSharing = known.IsSharing, IsVideo = call.IsVideo || known.IsVideo || known.HasCamera };
                     }
@@ -455,9 +469,10 @@ sealed class CallWindows
                 PutAway(now.Window, known);
                 nextLook = 0;
                 break;
-            case CallAct.Accept or CallAct.Decline:
-                if ((act == CallAct.Accept ? now.Layout.Accept : now.Layout.Decline) is { } answer) _ = Finish(now.Elements[answer], act == CallAct.Decline);
+            case CallAct.Accept:
+                if (now.Layout.Accept is { } answer) _ = Finish(now.Elements[answer]);
                 break;
+            case CallAct.Decline or CallAct.End: End(); break;
             case CallAct.Mute: PressIn("NewMicMuteButton", "MicMuteButton"); break;
             case CallAct.Camera: PressIn("NewVideoMuteButton"); break;
             case CallAct.Share:
@@ -469,7 +484,53 @@ sealed class CallWindows
                 }
                 PressIn("StopSharingButton", "NewScreenShareButton");
                 break;
-            case CallAct.End: PressIn("NewEndCallButton"); break;
+        }
+
+        // WhatsApp takes a press while it is making its window small, and does nothing. So only what is seen afterwards counts.
+        async void End()
+        {
+            if (known.IsEnding) return;
+            known.IsEnding = true;
+            bool over = false;
+            for (int attempt = 0; attempt < 4 && !over; attempt++)
+            {
+                var button = await Find();
+                if (button is null && !(over = await IsOver()))
+                {
+                    if (GetForegroundWindow() is var front && front != now.Window) known.Before = front;
+                    Desktop.GiveFocus(now.Window); // its small form has no such button
+                    for (int i = 0; i < 12 && button is null; i++)
+                    {
+                        await Task.Delay(80);
+                        button = await Find();
+                    }
+                    await Task.Delay(150); // until it has settled
+                }
+                if (button is not null) await Task.Run(() => Press(button));
+                for (int i = 0; i < 12 && !over; i++)
+                {
+                    await Task.Delay(100);
+                    over = await IsOver();
+                }
+            }
+            known.IsEnding = false;
+            if (over) known.IsOver = true;
+            else Failed();
+            if (known.IsHidden && GetForegroundWindow() == now.Window) Desktop.GiveFocus(known.Before);
+            nextLook = 0;
+
+            async Task<AutomationElement?> Find()
+            {
+                var (parts, elements) = await Task.Run(() => PartsOf(now.Window));
+                return CallLayout.Read(parts) is { } call && (call.End ?? call.Decline) is { } index ? elements[index] : null;
+            }
+
+            async Task<bool> IsOver()
+            {
+                if (!IsWindowVisible(now.Window)) return true;
+                var (parts, _) = await Task.Run(() => PartsOf(now.Window));
+                return parts.Count > 0 && (CallLayout.IsEnd(parts) || CallLayout.Read(parts) is null);
+            }
         }
 
         async void PressIn(params string[] ids)
@@ -491,9 +552,9 @@ sealed class CallWindows
                 {
                     var asItWas = CallLayout.Read((await Task.Run(() => PartsOf(now.Window))).Parts);
                     if (asItWas is { } first) Learn(known, first);
-                    await Finish(button, act == CallAct.End);
+                    await Finish(button);
                     // What came of it has to be seen before it is small again.
-                    for (int i = 0; i < 15 && act != CallAct.End; i++)
+                    for (int i = 0; i < 15; i++)
                     {
                         if (CallLayout.Read((await Task.Run(() => PartsOf(now.Window))).Parts) is { End: not null } then && (then.CameraText, then.MuteText, then.IsSharing) != (asItWas?.CameraText, asItWas?.MuteText, asItWas?.IsSharing))
                         {
@@ -505,16 +566,15 @@ sealed class CallWindows
                 }
                 if (known.IsHidden) Desktop.GiveFocus(known.Before); // what is typed must not go to a window nobody sees
             }
-            else await Finish(button, act == CallAct.End);
+            else await Finish(button);
 
             AutomationElement? ButtonIn(List<CallPart> parts, List<AutomationElement> elements) =>
                 parts.FindIndex(p => p.Id == ids[0] && !p.Offscreen) is >= 0 and var seen ? elements[seen] : ids.Length > 1 && parts.FindIndex(p => p.Id == ids[1]) is >= 0 and var other ? elements[other] : null;
         }
 
-        async Task Finish(AutomationElement button, bool ends)
+        async Task Finish(AutomationElement button)
         {
             if (!await Task.Run(() => Press(button))) Failed();
-            else if (ends) known.IsOver = true;
             nextLook = 0;
         }
 
@@ -609,6 +669,7 @@ sealed class CallWindows
     [DllImport("user32")] static extern bool SetForegroundWindow(nint window);
     [DllImport("user32")] static extern nint GetForegroundWindow();
     [DllImport("user32")] static extern bool IsIconic(nint window);
+    [DllImport("user32")] static extern bool PostMessageW(nint window, uint message, nint first, nint second);
     [DllImport("user32")] static extern bool IsWindowVisible(nint window);
     [DllImport("user32")] static extern bool PrintWindow(nint window, nint context, uint flags);
     [DllImport("user32")] static extern int GetWindowLongW(nint window, int index);
