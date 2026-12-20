@@ -151,8 +151,8 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
         }
         if (tabs?.Read() is { } told)
         {
-            // Windows knows one tab at most, which is among these.
-            found.RemoveAll(m => told.Browsers.Any(b => m.Source.StartsWith(b)));
+            // Windows knows one tab of each browser at most, which is among these.
+            found.RemoveAll(m => BrowserTabs.Covers(told, m));
             found.AddRange(told.Playing);
         }
         if (vlc is { } v) found.Add(v.ToMedia());

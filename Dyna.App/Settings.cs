@@ -39,10 +39,12 @@ public sealed class Settings
     public bool SendToPhone { get; set; } = true;
     /// <summary>Devices with the LocalSend app that were chosen.</summary>
     public List<Phone.LocalSendDevice> LocalSend { get; set; } = [];
-    /// <summary>The Chrome extension is wanted, so what it needs is kept up to date.</summary>
+    /// <summary>The extension for browsers is wanted, so what it needs is kept up to date.</summary>
     public bool Browser { get; set; }
-    /// <summary>It has been heard from.</summary>
-    public bool BrowserAdded { get; set; }
+    /// <summary>The programs of the browsers it has been heard from.</summary>
+    public List<string> BrowsersAdded { get; set; } = [];
+    /// <summary>Where files go on a phone of Phone Link, by its folder: the way from there. Without one, its downloads.</summary>
+    public Dictionary<string, string> PhoneFolders { get; set; } = [];
     /// <summary>By name.</summary>
     public List<string> ExtensionsOff { get; set; } = [];
     /// <summary>The name of the extension whose system modes are shown. Null leaves it to Dyna.</summary>
@@ -58,6 +60,8 @@ public sealed class Settings
             s.ExtensionsOff ??= [];
             s.Devices ??= [];
             s.LocalSend ??= [];
+            s.BrowsersAdded ??= [];
+            s.PhoneFolders ??= [];
             return s;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }

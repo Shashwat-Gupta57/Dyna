@@ -31,15 +31,18 @@ The states are called islands: the **status**, **audio** and **notification** is
 - A browser reports only one of its tabs to Windows, so without the extension two tabs of one browser are one audio island.
 - VLC must get its commands sent, not posted: 3.0.24 crashes on a posted `WM_APPCOMMAND`.
 
-### Chrome extension
+### Browser extension
 
-`page.js` (in the page) -> `relay.js` -> `background.js` -> `DynaLink.exe` (started by Chrome, native messaging) -> pipe `Dyna.Media.<session>` -> `BrowserTabs.cs`, and the same way back for the controls.
+`page.js` (in the page) -> `relay.js` -> `background.js` -> `DynaLink.exe` (started by the browser, native messaging) -> pipe `Dyna.Media.<session>` -> `BrowserTabs.cs`, and the same way back for the controls.
 
 - While a browser's extension reports tabs, what Windows says about that browser is dropped. A song that was first heard of through Windows keeps its island (`AudioSources.Report`).
 - `page.js` reports straight from the events of the player. Timers run only once a second in tabs that are not seen.
 - Covers are loaded and drawn anew as small JPEGs by the extension, so no file of a website reaches Dyna.
-- Chrome on Windows accepts extensions from other programs only out of its Web Store, and then still asks. Policies would force one in, but only on managed PCs. So the extension is loaded unpacked from `Programs\Dyna\Browser`, by the user. Its id follows from `key` in `manifest.json`. In the Web Store it gets another id, which then has to be added to `allowed_origins` in `BrowserSetup`.
-- An update of Dyna replaces these files; Chrome takes the new ones at its next start.
+- `Browsers` finds them in Windows' own list (`Clients\StartMenuInternet`), in which every browser enters itself, and tells the family by the files of the engine: `xul.dll` for Firefox, `*_elf.dll` for Chromium. No name is needed, so new ones are found too.
+- Browsers accept extensions from other programs only out of their stores, and then still ask. Policies would force one in, but only on managed PCs. They don't open their extensions page for other programs either. So the extension is loaded unpacked from `Programs\Dyna\Browser`, by the user. Its id follows from `key` in `manifest.json`. In a store it may get another id, which then has to be added to `allowed_origins` in `BrowserSetup`.
+- Firefox and its relatives take only extensions signed by Mozilla. The same files work there, as `dyna@shashwat-gupta57.github.io`, and Dyna already tells them where its program is.
+- `DynaLink` tells which browser started it. That is how the settings know where the extension has been added, and which entry of Windows to drop; where that name isn't known, the entry with the same title is dropped.
+- An update of Dyna replaces these files; browsers take the new ones at their next start.
 
 - Apps report what they play to Windows (`GlobalSystemMediaTransportControlsSessionManager`), and Dyna sends the controls back the same way. For a browser this is the title the page gives, not the tab.
 - Chrome signals a new song up to 20 seconds late, or never (measured 2026-12-20), while Windows already has its name. So the names are also read twice a second, which takes about 1 ms.
@@ -59,7 +62,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 - A drag is noticed from outside: while files are dragged, Windows gives the mouse to a hidden window (`CLIPBRDWNDCLASS`) of the program they come from. `DragWatch` looks at every thread of the program in which the button went down, because some drag on another one.
 - Explorer drags only files. In other programs it may be text or a link, so a nearly see-through window is put under the moving mouse for a moment, and Windows tells it what is dragged. Recorded with File Pilot 0.6.8 (files, known after about 0.1 s) and Chrome (text, ignored). A program that doesn't use Windows' own drag and drop, or runs as administrator, can't be noticed.
 - The phones are found, never assumed: those of Phone Link in Windows' list of synced folders (`SyncRootManager`, names beginning with `CrossDevice`), those of Bluetooth among the paired devices, and those of LocalSend were chosen by the user.
-- **Phone Link** shows the phone as a folder. A copy into its downloads is done at once, but then Windows still has to send it. `System.StorageProviderState` tells: 4 and 10 while it waits, 2 when the phone has it. Measured on one phone: 40 MB in 10 s. There is no progress to read, and Dyna can't delete there.
+- **Phone Link** shows the phone as a folder. A copy into its downloads, or the folder chosen in the settings, is done at once, but then Windows still has to send it. `System.StorageProviderState` tells: 4 and 10 while it waits, 2 when the phone has it. Measured on one phone: 40 MB in 10 s. There is no progress to read, and Dyna can't delete there.
 - **LocalSend** has a public protocol (version 2). A phone is known by the fingerprint of its certificate, not by its address or name. Dyna only calls and never listens, so the firewall has nothing to ask. The network is searched only when the user asks, or when a chosen phone doesn't answer at its last address.
 - **Bluetooth** is OBEX Object Push (`ObexPush`), which phones have had since before apps.
 - Only the Phone Link way has been tried with a real phone so far. The other two are tested against the other side of their protocols in `Dyna.Tests`.
@@ -121,8 +124,8 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.Asus/`, `Dyna.Lenovo/`, `Dyna.Hp/`, `Dyna.Samsung/` | The system modes of the brands, see [EXTENSIONS.md](EXTENSIONS.md) |
 | `Dyna.Power/`, `Dyna.Extensions/PowerHelper.cs`, `Dyna.App/PowerSetup.cs` | The helper service for brands that need an administrator, how it is asked, and how it is installed |
 | `Dyna.App/SetupWindow`, `PcCheck.cs` | The setup, and what works on this PC |
-| `Dyna.App/BrowserTabs.cs`, `BrowserSetup.cs`, `BrowserWindow` | What browser tabs play; putting the extension in place; the guide for adding it |
-| `Dyna.Browser/`, `Dyna.Link/Program.cs` | The Chrome extension, and its connection to Dyna |
+| `Dyna.App/BrowserTabs.cs`, `Browsers.cs`, `BrowserSetup.cs`, `BrowserWindow` | What browser tabs play; putting the extension in place; the guide for adding it |
+| `Dyna.Browser/`, `Dyna.Link/Program.cs` | The browser extension, and its connection to Dyna |
 | `Dyna.App/Installer.cs`, `Dyna.Unins/Program.cs` | Installing and uninstalling, the same way as Snipper |
 | `Dyna.App/GitHub.cs` | Finding the newest release of Dyna or Snipper, downloading and checking it |
 | `Dyna.App/Updater.cs` | Dyna's own updates: the downloaded exe replaces the installed one through the setup |

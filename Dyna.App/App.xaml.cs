@@ -15,7 +15,7 @@ public partial class App : Application
     EventWaitHandle? openSignal, quitSignal;
     SetupWindow? setup;
     SettingsWindow? settings;
-    BrowserWindow? browser;
+    BrowserWindow? guide;
     Forms.NotifyIcon? tray;
     readonly EdgeTrigger edge = new(), hover = new();
     readonly AudioSources audio = new();
@@ -199,13 +199,18 @@ public partial class App : Application
             catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } // tried again at the next start
             Updater.Start(automatic: !arguments.Contains(Installer.FailedArgument));
         }
-        BrowserTabs.Found += () => Dispatcher.BeginInvoke(() =>
+        BrowserTabs.Found += exe => Dispatcher.BeginInvoke(() =>
         {
-            if (Settings.Current.BrowserAdded) return;
-            Settings.Current.BrowserAdded = true;
+            if (Settings.Current.BrowsersAdded.Contains(exe, StringComparer.OrdinalIgnoreCase)) return;
+            Settings.Current.BrowsersAdded.Add(exe);
             Settings.Current.Save();
         });
-        if (arguments.Contains(BrowserSetup.Argument)) OpenBrowserGuide();
+        if (arguments.Contains(BrowserSetup.Argument))
+        {
+            // With one browser straight to it, otherwise to the list of them.
+            if (Browsers.Find().Where(b => b.Family == BrowserFamily.Chromium).ToList() is [var only]) OpenBrowserGuide(only);
+            else OpenSettings("Extensions");
+        }
         if (arguments.Contains(Installer.InstalledArgument)) hello = true;
         else if (!arguments.Contains(Autostart.Argument)) OpenSettings();
 
@@ -215,13 +220,15 @@ public partial class App : Application
         timer.Start();
     }
 
-    void OpenSettings()
+    void OpenSettings() => OpenSettings(null);
+
+    void OpenSettings(string? page)
     {
         if (setup is not null) { setup.Activate(); return; }
         if (tray is null) return; // still being replaced
         if (settings is null)
         {
-            settings = new SettingsWindow();
+            settings = new SettingsWindow(page);
             settings.QuitClicked += Shutdown;
             settings.BrowserClicked += OpenBrowserGuide;
             settings.Closed += (_, _) => settings = null;
@@ -230,7 +237,7 @@ public partial class App : Application
         settings.Activate();
     }
 
-    void OpenBrowserGuide()
+    void OpenBrowserGuide(InstalledBrowser browser)
     {
         Settings.Current.Browser = true;
         Settings.Current.Save();
@@ -240,13 +247,11 @@ public partial class App : Application
             MessageBox.Show($"The extension could not be prepared: {x.Message}", "Dyna", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
-        if (browser is null)
-        {
-            browser = new BrowserWindow();
-            browser.Closed += (_, _) => browser = null;
-        }
-        browser.Show();
-        browser.Activate();
+        guide?.Close(); // for another browser
+        guide = new BrowserWindow(browser);
+        guide.Closed += (sender, _) => { if (guide == sender) guide = null; };
+        guide.Show();
+        guide.Activate();
     }
 
     /// <summary>Reading can take a while, so it happens on another thread.</summary>

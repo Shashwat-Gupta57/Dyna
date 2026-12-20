@@ -90,9 +90,9 @@ audio = new AudioSources();
 audio.Report([new("Song", "", true) { Source = "Chrome 0" }]);
 Shown(null, 0);
 audio.Introduce(700);
-audio.Report([new("Song", "", true) { Source = "Chrome tab 1 5.0" }, new("Other", "", true) { Source = "Chrome tab 1 6.0" }]);
-Check(Shown(null, 800) == "Chrome 0 Chrome tab 1 6.0" && audio.Introduce(800) is null, "a song the extension takes over from Windows keeps its island, and the second tab gets one");
-audio.Report([new("Next", "", true) { Source = "Chrome tab 1 5.0" }]);
+audio.Report([new("Song", "", true) { Source = "tab 1 5.0" }, new("Other", "", true) { Source = "tab 1 6.0" }]);
+Check(Shown(null, 800) == "Chrome 0 tab 1 6.0" && audio.Introduce(800) is null, "a song the extension takes over from Windows keeps its island, and the second tab gets one");
+audio.Report([new("Next", "", true) { Source = "tab 1 5.0" }]);
 Check(audio.Tick(null, 900)[0] is { Title: "Next", Source: "Chrome 0" }, "and goes on in it");
 
 var sent = new List<string>();
@@ -264,6 +264,15 @@ await Phones.Link(linkedPhone, [photo, little], _ => { }, Arrives, default, pati
 Check(Phones.DownloadsIn(linkedPhone) == phone && Same(photo, File.ReadAllBytes(Path.Combine(phone, "photo (1).jpg"))) && File.Exists(Path.Combine(phone, "note.txt")) && asked2.Values.All(n => n == 3), "Phone Link: copies, never over another file, and waits until Windows says that the phone has it");
 Check((await Fails(Phones.Link(linkedPhone, [little], _ => { }, _ => Task.FromResult<int?>(4), default, patience: 1))).Contains("isn't sending") && (await Fails(Phones.Link(linkedPhone, [little], _ => { }, _ => Task.FromResult<int?>(7), default, patience: 1))).Contains("could not") && Phones.DownloadsIn(folder) is null, "and doesn't claim that it was sent when it wasn't");
 
+string photos = Directory.CreateDirectory(Path.Combine(linkedPhone, "storage", "Pictures", "From PC")).FullName;
+bool onIt = Phones.Choose(linkedPhone, photos), elsewhere = Phones.Choose(linkedPhone, folder);
+string? chosenFolder = Phones.FolderOn(linkedPhone);
+await Phones.Link(linkedPhone, [photo], _ => { }, Arrives, default, patience: 1);
+bool inChosen = File.Exists(Path.Combine(photos, "photo.jpg"));
+Directory.Delete(photos, true);
+Check(onIt && !elsewhere && chosenFolder == photos && inChosen && Phones.FolderOn(linkedPhone) == phone, "files go to the folder that was chosen on the phone, and to its downloads when that is gone");
+Settings.Current.PhoneFolders.Clear();
+
 // Bluetooth: the other side of OBEX
 async Task<(List<(string Name, int Length, byte[] Body)> Got, string Problem)> Push(int longest, byte answerToFirst, params string[] paths)
 {
@@ -417,6 +426,21 @@ nobody.Tick(true, false, 0);
 nobody.Tick(true, false, 5000);
 Check(nobody.State is null, "without a phone nothing comes");
 Directory.Delete(folder, recursive: true);
+
+// ---- Browsers
+
+var browserFolder = Directory.CreateTempSubdirectory("dyna-browsers").FullName;
+string Browser(string name, params string[] files)
+{
+    foreach (var f in files) { var path = Path.Combine(browserFolder, name, f); Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.WriteAllText(path, ""); }
+    return Path.Combine(browserFolder, name, "browser.exe");
+}
+Check(Browsers.FamilyOf(Browser("new", "browser.exe", @"200.1\brandnew_elf.dll")) == BrowserFamily.Chromium && Browsers.FamilyOf(Browser("zen", "xul.dll")) == BrowserFamily.Firefox && Browsers.FamilyOf(Browser("old", "iexplore.dll")) == BrowserFamily.Unknown && Browsers.FamilyOf(@"C:\nowhere\x.exe") == BrowserFamily.Unknown, "tells the family of a browser by its engine, whatever its name is");
+Check(Browsers.ProgramIn("\"C:\\a b\\x.exe\" -url") == "C:\\a b\\x.exe" && Browsers.ProgramIn(@"C:\a b\x.exe --single") == @"C:\a b\x.exe" && Browsers.ProgramIn(null) is null && Browsers.ProgramIn("\"") is null, "reads the program out of a command");
+Directory.Delete(browserFolder, true);
+Media Tab(string title, string source) => new(title, "", true) { Source = source };
+(HashSet<string>, List<Media>) told2 = (["MSEdge"], [Tab("Song", "tab 1 1.0")]);
+Check(BrowserTabs.Covers(told2, Tab("Anything", "MSEdge 0")) && BrowserTabs.Covers(told2, Tab("Song", "Zen.1234 0")) && !BrowserTabs.Covers(told2, Tab("Other", "Chrome 0")) && !BrowserTabs.Covers(told2, Tab("Other", "Spotify.exe 0")), "what Windows tells of a browser is dropped only for that browser, or for the same song");
 
 // ---- The mute button
 

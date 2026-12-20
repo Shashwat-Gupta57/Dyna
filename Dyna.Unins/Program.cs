@@ -46,7 +46,7 @@ static class Program
             RemoveLink(Environment.SpecialFolder.Programs);
             RemoveLink(Environment.SpecialFolder.DesktopDirectory);
             RemoveAutostart();
-            RemoveFromChrome();
+            RemoveFromBrowsers();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException)
         {
@@ -104,13 +104,14 @@ static class Program
     }
 
     /// <summary>The extension itself stays in the browser's list until the user removes it there. Without its folder it does nothing.</summary>
-    static void RemoveFromChrome()
+    static void RemoveFromBrowsers()
     {
-        const string hosts = @"Software\Google\Chrome\NativeMessagingHosts", host = "com.dyna.media";
-        using (var key = Registry.CurrentUser.OpenSubKey(hosts, writable: true))
-            key?.DeleteSubKeyTree(host, throwOnMissingSubKey: false);
+        const string host = "com.dyna.media";
+        foreach (var browser in new[] { @"Google\Chrome", "Chromium", @"Microsoft\Edge", @"BraveSoftware\Brave-Browser", "Vivaldi", @"Opera Software\Opera Stable", "Mozilla" })
+            using (var key = Registry.CurrentUser.OpenSubKey($@"Software\{browser}\NativeMessagingHosts", writable: true))
+                key?.DeleteSubKeyTree(host, throwOnMissingSubKey: false);
         var link = Path.Combine(Dir, "DynaLink.exe");
-        // Chrome runs it while something plays. It only passes messages on, so nothing is lost.
+        // A browser runs it while something plays. It only passes messages on, so nothing is lost.
         foreach (var p in Process.GetProcessesByName("DynaLink"))
             using (p)
                 try { if (p.MainModule!.FileName.StartsWith(Dir, StringComparison.OrdinalIgnoreCase)) p.Kill(); }
@@ -118,6 +119,7 @@ static class Program
         Retry(() => File.Delete(link));
         Retry(() => File.Delete(link + ".old"));
         Retry(() => File.Delete(Path.Combine(Dir, host + ".json")));
+        Retry(() => File.Delete(Path.Combine(Dir, host + ".firefox.json")));
         DeleteFolder(Path.Combine(Dir, "Browser"));
     }
 

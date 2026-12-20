@@ -37,7 +37,25 @@ public abstract partial class CardWindow
             var known = Phones.Known();
 
             var linked = known.Where(t => t.Way == PhoneWay.PhoneLink).ToList();
-            if (linked.Count > 0) Row("Phone Link", $"{Names(linked)}. Files go to the phone's downloads, over Wi-Fi.", Ready());
+            if (linked.Count > 0) 
+            {
+                Row("Phone Link", $"{Names(linked)}. Over Wi-Fi.", Ready());
+                foreach (var phone in linked)
+                {
+                    var folder = Phones.FolderOn(phone.Id)!;
+                    var controls = new List<FrameworkElement> { Do("Choose", $"Choose the folder on {phone.Name}", () => ChooseFolder(phone)) };
+                    if (Settings.Current.PhoneFolders.ContainsKey(phone.Id))
+                    {
+                        var back = Do("Downloads", $"Use the downloads of {phone.Name} again", () => { Settings.Current.PhoneFolders.Remove(phone.Id); Changed(); Show(); });
+                        (back.Style, back.Margin) = ((Style)FindResource("Plain"), new(0, 0, 4, 0));
+                        controls.Insert(0, back);
+                    }
+                    // The way on the phone, without the folder that holds its storage.
+                    var way = System.IO.Path.GetRelativePath(phone.Id, folder).Split('\\').SkipWhile(f => f == "storage");
+                    Row(linked.Count > 1 ? $"Folder on {phone.Name}" : "Folder on the phone", $"{string.Join(" › ", way)}. With LocalSend and Bluetooth, the phone decides.", [.. controls]);
+                }
+            }
+
             else Row("Phone Link", "The easiest way. In Windows' settings, add your phone under Mobile devices, and switch on Show mobile device in File Explorer. The phone needs Microsoft's Link to Windows.", Do("Set up", "Set up Phone Link", () => Open("ms-settings:mobile-devices")));
 
             var search = Do(searching ? "Looking…" : "Find", "Find LocalSend devices", Search);
@@ -69,6 +87,19 @@ public abstract partial class CardWindow
         void Change(List<LocalSendDevice> devices)
         {
             Settings.Current.LocalSend = devices;
+            Changed();
+            Show();
+        }
+
+        void ChooseFolder(PhoneTarget phone)
+        {
+            var picker = new Microsoft.Win32.OpenFolderDialog { Title = $"Where files go on {phone.Name}", InitialDirectory = Phones.FolderOn(phone.Id) ?? phone.Id };
+            if (picker.ShowDialog(this) != true) return;
+            if (!Phones.Choose(phone.Id, picker.FolderName))
+            {
+                MessageBox.Show(this, $"This folder isn't on {phone.Name}.", "Dyna", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
             Changed();
             Show();
         }

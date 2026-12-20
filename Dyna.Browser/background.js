@@ -3,10 +3,6 @@
 const pages = new Map(); // id -> { port, state, tab, frame, art: the cover Dyna has }
 let dyna = null, waiting = null;
 
-const brands = navigator.userAgentData?.brands.map(b => b.brand) ?? [];
-// The names these browsers have in Windows' media controls.
-const browser = brands.includes('Microsoft Edge') ? 'MSEdge' : brands.includes('Brave') ? 'Brave' : 'Chrome';
-
 function connect() {
   clearTimeout(waiting);
   waiting = null;
@@ -15,7 +11,7 @@ function connect() {
   dyna.onMessage.addListener(m => {
     if (m.type === 'hello') {
       // Dyna has just started, or this has.
-      dyna.postMessage({ type: 'browser', name: browser });
+      dyna.postMessage({ type: 'browser' }); // it is here
       for (const [id, page] of pages) {
         page.art = undefined;
         tell(id);

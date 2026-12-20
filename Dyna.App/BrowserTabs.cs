@@ -19,7 +19,8 @@ sealed class BrowserTabs(Action changed)
     sealed class Link(Stream pipe)
     {
         readonly SemaphoreSlim writing = new(1);
-        public string Browser = "Chrome";
+        /// <summary>The program of the browser, told by DynaLink.</summary>
+        public string? Program;
         public readonly ConcurrentDictionary<string, Media> Tabs = new();
 
         public async void Send(object message)
@@ -35,8 +36,8 @@ sealed class BrowserTabs(Action changed)
     static int links; // a number for each, so that tabs of two browsers are never mixed up
     readonly ConcurrentDictionary<int, Link> connected = new();
 
-    /// <summary>The extension is in a browser of this PC. Raised on any thread.</summary>
-    public static event Action? Found;
+    /// <summary>The extension is in this browser, given by its program. Raised on any thread.</summary>
+    public static event Action<string>? Found;
 
     public static string PipeName { get; } = $"Dyna.Media.{System.Diagnostics.Process.GetCurrentProcess().SessionId}";
 
@@ -59,8 +60,12 @@ sealed class BrowserTabs(Action changed)
     public (HashSet<string> Browsers, List<Media> Playing) Read()
     {
         var links = connected.OrderBy(l => l.Key).Select(l => l.Value).Where(l => !l.Tabs.IsEmpty).ToList();
-        return ([.. links.Select(l => l.Browser)], [.. links.SelectMany(l => l.Tabs.OrderBy(t => t.Key).Select(t => t.Value))]);
+        return ([.. links.Select(l => InstalledBrowser.WindowsName(l.Program)).OfType<string>()], [.. links.SelectMany(l => l.Tabs.OrderBy(t => t.Key).Select(t => t.Value))]);
     }
+
+    /// <summary>Whether what Windows tells of is among the tabs: it is of such a browser, or, where its name isn't known, the same song.</summary>
+    internal static bool Covers((HashSet<string> Browsers, List<Media> Playing) told, Media fromWindows) =>
+        told.Browsers.Any(b => fromWindows.Source.StartsWith(b)) || told.Playing.Any(t => t.Title == fromWindows.Title);
 
     async Task Serve(Stream pipe)
     {
@@ -97,10 +102,14 @@ sealed class BrowserTabs(Action changed)
         using var json = JsonDocument.Parse(message);
         var m = json.RootElement;
         var type = m.GetProperty("type").GetString();
+        if (type == "from")
+        {
+            link.Program = m.GetProperty("exe").GetString();
+            return false;
+        }
         if (type == "browser")
         {
-            link.Browser = m.GetProperty("name").GetString() is "MSEdge" ? "MSEdge" : m.GetProperty("name").GetString() is "Brave" ? "Brave" : "Chrome";
-            Found?.Invoke();
+            if (link.Program is { } exe) Found?.Invoke(exe);
             return false;
         }
         var id = m.GetProperty("id").GetString()!;
@@ -114,7 +123,7 @@ sealed class BrowserTabs(Action changed)
                 return true;
             case "tab":
                 var now = Describe(m, what => link.Send(new { type = "do", id, what }), to => link.Send(new { type = "do", id, what = "seek", to = to.TotalSeconds }));
-                link.Tabs[id] = now with { Source = $"{link.Browser} tab {number} {id}", Cover = before?.Cover, Tint = before?.Tint ?? Brushes.White };
+                link.Tabs[id] = now with { Source = $"tab {number} {id}", Cover = before?.Cover, Tint = before?.Tint ?? Brushes.White };
                 return true;
             default: return false;
         }

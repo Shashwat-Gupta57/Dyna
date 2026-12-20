@@ -6,31 +6,19 @@ using Microsoft.Win32;
 namespace Dyna.App;
 
 /// <summary>
-/// Puts the Chrome extension next to Dyna and tells Chrome which program it may talk to. Adding it to Chrome is left to the user:
-/// Chrome lets no setup do that, except from its Web Store, and even then it asks.
+/// Puts the extension next to Dyna and tells the browsers which program it may talk to. Adding it is left to the user:
+/// browsers let no setup do that, except from their stores, and even then they ask.
 /// </summary>
 static class BrowserSetup
 {
-    public const string Argument = "--browser", ExtensionId = "enhedofpfgicgpecppondfmadckipfep"; // follows from the key in manifest.json
-    const string Host = "com.dyna.media", HostKey = @"Software\Google\Chrome\NativeMessagingHosts\" + Host; // Edge and Brave look there too
-    static readonly string Link = Path.Combine(Installer.Folder, "DynaLink.exe"), Manifest = Path.Combine(Installer.Folder, Host + ".json");
+    public const string Argument = "--browser", ExtensionId = "enhedofpfgicgpecppondfmadckipfep", FirefoxId = "dyna@shashwat-gupta57.github.io"; // the first follows from the key in manifest.json
+    const string Host = "com.dyna.media";
+    /// <summary>Where they look for such programs. Others of the Chromium family look at Chrome's or Chromium's place as well.</summary>
+    static readonly string[] Chromium = [@"Google\Chrome", "Chromium", @"Microsoft\Edge", @"BraveSoftware\Brave-Browser", "Vivaldi", @"Opera Software\Opera Stable"];
+    static readonly string Link = Path.Combine(Installer.Folder, "DynaLink.exe");
 
-    /// <summary>What is dragged into Chrome. Chrome keeps using it from here.</summary>
+    /// <summary>What is dragged into the browser, which keeps using it from here.</summary>
     public static readonly string Folder = Path.Combine(Installer.Folder, "Browser");
-
-    public static string? Chrome
-    {
-        get
-        {
-            const string key = @"Software\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe";
-            foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
-            {
-                using var path = root.OpenSubKey(key);
-                if (path?.GetValue(null) is string exe && File.Exists(exe)) return exe;
-            }
-            return null;
-        }
-    }
 
     /// <summary>Done again at every start, so that everything is right after an update.</summary>
     public static void Register()
@@ -40,12 +28,20 @@ static class BrowserSetup
         foreach (var name in here.GetManifestResourceNames().Where(n => n.StartsWith("Browser/")))
             Write(here, name, Path.Combine(Folder, name["Browser/".Length..]));
         Write(here, "DynaLink.exe", Link);
-        File.WriteAllText(Manifest, JsonSerializer.Serialize(new
+        // The two families let the extension in by different names.
+        Tell(Host + ".json", Chromium, new { name = Host, description = "Dyna", path = Link, type = "stdio", allowed_origins = new[] { $"chrome-extension://{ExtensionId}/" } });
+        Tell(Host + ".firefox.json", ["Mozilla"], new { name = Host, description = "Dyna", path = Link, type = "stdio", allowed_extensions = new[] { FirefoxId } });
+    }
+
+    static void Tell(string file, string[] browsers, object manifest)
+    {
+        var path = Path.Combine(Installer.Folder, file);
+        File.WriteAllText(path, JsonSerializer.Serialize(manifest));
+        foreach (var browser in browsers)
         {
-            name = Host, description = "Dyna", path = Link, type = "stdio", allowed_origins = new[] { $"chrome-extension://{ExtensionId}/" },
-        }));
-        using var key = Registry.CurrentUser.CreateSubKey(HostKey);
-        key.SetValue(null, Manifest);
+            using var key = Registry.CurrentUser.CreateSubKey($@"Software\{browser}\NativeMessagingHosts\{Host}");
+            key.SetValue(null, path);
+        }
     }
 
     static void Write(Assembly from, string resource, string path)
@@ -56,7 +52,7 @@ static class BrowserSetup
         if (File.Exists(path))
         {
             if (File.ReadAllBytes(path).AsSpan().SequenceEqual(wanted)) return;
-            // Chrome may be running it. A running exe can't be overwritten, but it can be moved.
+            // A browser may be running it. A running exe can't be overwritten, but it can be moved.
             if (path == Link) File.Move(path, path + ".old", overwrite: true);
         }
         File.WriteAllBytes(path, wanted);

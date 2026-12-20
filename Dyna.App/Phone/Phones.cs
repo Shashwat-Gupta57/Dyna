@@ -74,6 +74,19 @@ static class Phones
     internal static string? DownloadsIn(string phone) =>
         new[] { @"storage\Download", @"storage\Downloads", "Download", "Downloads" }.Select(d => Path.Combine(phone, d)).FirstOrDefault(Directory.Exists);
 
+    /// <summary>The chosen one, as long as it is there, or else the downloads.</summary>
+    internal static string? FolderOn(string phone) =>
+        Settings.Current.PhoneFolders.TryGetValue(phone, out var chosen) && Path.Combine(phone, chosen) is var folder && Directory.Exists(folder) ? folder : DownloadsIn(phone);
+
+    /// <summary>Remembers where files go on that phone. False when the folder isn't on it.</summary>
+    internal static bool Choose(string phone, string folder)
+    {
+        var way = Path.GetRelativePath(phone, folder);
+        if (way.StartsWith("..") || Path.IsPathRooted(way)) return false;
+        Settings.Current.PhoneFolders[phone] = way;
+        return true;
+    }
+
     /// <summary>System.StorageProviderState of a file.</summary>
     const int InSync = 2, Error = 7;
 
@@ -91,7 +104,7 @@ static class Phones
     /// <summary>Copying is done in a moment. Then Windows sends it, and only its state tells when the phone has it.</summary>
     internal static async Task Link(string phone, IReadOnlyList<string> files, Action<double?> progress, Func<string, Task<int?>> stateOf, CancellationToken stop, int patience = 30)
     {
-        var folder = DownloadsIn(phone) ?? throw new IOException("The phone's folder isn't there.");
+        var folder = FolderOn(phone) ?? throw new IOException("The phone's folder isn't there.");
         progress(null);
         var copies = new List<(string Path, long Length)>();
         foreach (var file in files)

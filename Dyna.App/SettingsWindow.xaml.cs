@@ -6,78 +6,141 @@ using System.Windows.Media;
 
 namespace Dyna.App;
 
-/// <summary>Every change is saved and applied as it is made. Closes when another app is clicked.</summary>
+/// <summary>
+/// The settings, in pages like those of a phone. Every change is saved and applied as it is made. Closes when another app is clicked.
+/// </summary>
 public partial class SettingsWindow : CardWindow
 {
-    protected override StackPanel Cards => Sections;
+    static string lastPage = "General"; // opened again where it was left
+
+    readonly Dictionary<string, StackPanel> pages = [];
+    StackPanel page = null!;
+    Settings s = Settings.Current;
+    Action? order; // draws the parts of the status island anew
+
+    protected override StackPanel Cards => page;
     protected override void Changed() => Settings.Current.Save();
 
-    public event Action? QuitClicked, BrowserClicked;
+    internal event Action? QuitClicked;
+    internal event Action<InstalledBrowser>? BrowserClicked;
 
-    public SettingsWindow()
+    /// <param name="open">The name of a page, or null for the last one.</param>
+    public SettingsWindow(string? open = null)
     {
         InitializeComponent();
         Frameless.Apply(this, BackButton);
         Motion.Appear(this);
         SmoothScroll.Apply(Page);
         ClickedAway.Watch(this, Close);
-        MaxHeight = SystemParameters.WorkArea.Height;
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
-        var s = Settings.Current;
 
-        Section("Island");
-        Pictures("Battery", s.BatteryLook, v => s.BatteryLook = v, look =>
+        foreach (var (name, icon, colour, build) in new (string, string, string, Action)[]
+        {
+            ("General", "\uE713", "#FF8E8E93", General),
+            ("Customisation", "\uE790", "#FFBF5AF2", Customisation),
+            ("Audio", "\uE8D6", "#FFFF375F", AudioPage),
+            ("Notifications", "\uEA8F", "#FFFF453A", Notifications),
+            ("Phone", "\uE8EA", "#FF30D158", PhoneCard),
+            ("Bluetooth", "\uE702", "#FF0A84FF", Bluetooth),
+            ("Extensions", "\uEA86", "#FF5E5CE6", Extensions),
+            ("Updates", "\uE777", "#FFFF9F0A", Updates),
+        })
+        {
+            var tile = new Border { Width = 24, Height = 24, CornerRadius = new(7), Background = (Brush)new BrushConverter().ConvertFrom(colour)!, Child = new TextBlock { Style = (Style)FindResource("Icon"), FontSize = 13, Text = icon, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+            var tab = new RadioButton { Style = (Style)FindResource("Tab"), GroupName = "Pages", Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { tile, new TextBlock { Text = name, FontSize = 13.5, Margin = new(11, 0, 0, 1), VerticalAlignment = VerticalAlignment.Center } } } };
+            AutomationProperties.SetName(tab, name);
+            tab.Checked += (_, _) => Open(name, build);
+            Tabs.Children.Add(tab);
+            if (name == (open ?? lastPage)) tab.IsChecked = true;
+        }
+    }
+
+    void Open(string name, Action build)
+    {
+        lastPage = PageTitle.Text = name;
+        if (!pages.TryGetValue(name, out var known))
+        {
+            pages[name] = page = known = new StackPanel { Margin = new(20, 0, 20, 20) };
+            build();
+        }
+        Page.Content = page = known;
+        Page.ScrollToTop();
+        Motion.FadeIn(known);
+    }
+
+    // ---- Pages
+
+    void General()
+    {
+        Section("Dyna");
+        Row("Start with Windows", null, Switch("Start with Windows", Autostart.Enabled, v => Autostart.Enabled = v));
+        var quit = new Button { Content = "Quit Dyna", Style = (Style)FindResource("Destructive") };
+        AutomationProperties.SetName(quit, "Quit Dyna");
+        quit.Click += (_, _) => QuitClicked?.Invoke();
+        Row("Dyna runs in the background", "Open it again from the Start menu.", quit);
+        Section("This PC");
+        Row(PcCheck.Model, $"Dyna {Installer.Current}");
+    }
+
+    void Customisation()
+    {
+        var status = Status.Read(); // once for all pictures
+        Section("Battery");
+        Pictures("Looks", s.BatteryLook, v => s.BatteryLook = v, look =>
         {
             var battery = new StatusIcons { BatteryOnly = true, Look = look, LayoutTransform = new ScaleTransform(1.35, 1.35) };
-            battery.Update(new(Status.Read().Battery ?? 70, false, null));
+            battery.Update(new(status.Battery ?? 70, false, null));
             return battery;
         }, 34);
         Row("Percentage next to the battery", null, Switch("Percentage next to the battery", s.BatteryPercent, v => s.BatteryPercent = v));
         Row("Lightning while charging", "The battery is green then in any case.", Switch("Lightning while charging", s.ChargingBolt, v => s.ChargingBolt = v));
+
+        Section("Status island, expanded");
+        Pictures("Design", s.PanelLook, v =>
+        {
+            s.PanelLook = v;
+            Dispatcher.BeginInvoke(() => order?.Invoke());
+        }, look =>
+        {
+            var panel = new ControlPanel(look);
+            panel.Refresh(status);
+            return new Border { Background = Brushes.Black, CornerRadius = new(30), Child = panel, LayoutTransform = new ScaleTransform(0.42, 0.42) };
+        }, 134);
+        var parts = new StackPanel();
+        card.Children.Add(parts);
+        order = () =>
+        {
+            parts.Children.Clear();
+            parts.Children.Add(new TextBlock { Text = "Drag the parts into the order you like. What is switched off isn't shown in the panel.", FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(14, 9, 14, 0) });
+            parts.Children.Add(new PanelEditor(Switch) { Margin = new(0, 10, 0, 14) });
+        };
+        order();
+    }
+
+    void AudioPage()
+    {
+        Section("Audio island");
         Row("Song name in the sleek audio island", "Without it, the island is half as long.", Switch("Song name in the sleek audio island", s.SongName, v => s.SongName = v));
-
         Row("Mute button pauses the music", "What was playing goes on when you press it again, but not when you turn the volume up.", Switch("Mute button pauses the music", s.MutePauses, v => s.MutePauses = v));
+        Section("Browsers");
+        Row("An island for every tab", "With the extension for your browser, on the page Extensions. Without it, Windows tells of only one tab.");
+    }
 
+    void Notifications()
+    {
         Section("Notifications");
         Row("Show notifications in Dyna", "When off, Windows shows its own boxes again.", Switch("Show notifications in Dyna", s.TakeNotifications, v => s.TakeNotifications = v));
+    }
 
-        PhoneCard();
-
-        Section("Bluetooth devices");
+    void Bluetooth()
+    {
+        Section("Devices");
         var devices = card;
         string? choosing = null; // the device whose choices are open
         ShowDevices();
         Devices.Changed += ShowDevices;
         Closed += (_, _) => Devices.Changed -= ShowDevices;
-
-        Section("Status island, expanded");
-        var order = new StackPanel();
-        Pictures("Design", s.PanelLook, v =>
-        {
-            s.PanelLook = v;
-            Dispatcher.BeginInvoke(() => ShowOrder());
-        }, look =>
-        {
-            var panel = new ControlPanel(look);
-            panel.Refresh(Status.Read());
-            return new Border { Background = Brushes.Black, CornerRadius = new(30), Child = panel, LayoutTransform = new ScaleTransform(0.42, 0.42) };
-        }, 134);
-        card.Children.Add(order);
-        ShowOrder();
-
-        Section("Extensions");
-        ShowExtensions(card);
-
-        Section("General");
-        Row("Start with Windows", null, Switch("Start with Windows", Autostart.Enabled, v => Autostart.Enabled = v));
-
-        Section("About");
-        if (Installer.IsInstalledCopy) ShowUpdates();
-        else Row($"Version {Installer.Current}", "Updates need Dyna to be installed: open its file again and choose Install.");
-        var quit = new Button { Content = "Quit Dyna", Style = (Style)FindResource("Destructive"), Margin = new(10, 0, 0, 0) };
-        AutomationProperties.SetName(quit, "Quit Dyna");
-        quit.Click += (_, _) => QuitClicked?.Invoke();
-        Row("Dyna runs in the background", null, quit);
 
         void ShowDevices()
         {
@@ -128,6 +191,112 @@ public partial class SettingsWindow : CardWindow
         FrameworkElement Glyph(string glyph) => Dyna.App.Glyph.Make(glyph, 15);
 
         StackPanel Label(string glyph, string text) => new() { Orientation = Orientation.Horizontal, Children = { Glyph(glyph), new TextBlock { Text = text, Margin = new(7, 0, 0, 1), VerticalAlignment = VerticalAlignment.Center } } };
+    }
+
+    void Extensions()
+    {
+        Section("System modes of this laptop");
+        var modes = card;
+        ShowModes(modes);
+        Section("Browsers");
+        ShowBrowsers(card);
+        Section("Snipper");
+        var snipper = card;
+        ShowSnipper(snipper);
+
+        void ShowModes(StackPanel modes)
+        {
+            card = modes;
+            card.Children.Clear();
+            foreach (var e in ExtensionList.All.Where(e => e.WhyNot != Dyna.Extensions.Reason.OtherBrand))
+            {
+                if (PowerSetup.IsWanted(e))
+                {
+                    var answer = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 220, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
+                    AutomationProperties.SetLiveSetting(answer, AutomationLiveSetting.Polite);
+                    var allow = new Button { Content = "Allow", Style = (Style)FindResource("Tinted"), Margin = new(10, 0, 0, 0) };
+                    AutomationProperties.SetName(allow, $"Allow the system modes of {e.Name}");
+                    allow.Click += async (_, _) =>
+                    {
+                        allow.IsEnabled = false;
+                        var problem = await PowerSetup.Install();
+                        if (problem is not null) (answer.Text, allow.IsEnabled) = (problem, true);
+                        else
+                        {
+                            s.Save(); // the status island takes the new modes
+                            ShowModes(modes);
+                            order?.Invoke();
+                        }
+                    };
+                    Row(e.Name, "Its system modes need your permission once, for a small helper.", answer, allow);
+                    continue;
+                }
+                var on = Switch(e.Name, e.IsOn, v =>
+                {
+                    if (v) s.ExtensionsOff.Remove(e.Name); else s.ExtensionsOff.Add(e.Name);
+                    Dispatcher.BeginInvoke(() => { ShowModes(modes); order?.Invoke(); }); // after it has been saved
+                });
+                on.IsEnabled = e.WhyNot is null;
+                Row(e.Version is null ? e.Name : $"{e.Name} {e.Version}", e.WhyNot is null ? "Works on this PC." : $"Not for this PC: {e.WhyNot}.", on);
+            }
+            if (card.Children.Count == 0) Row("Windows power modes", "There is no extension for this brand yet, so you get the modes of Windows.");
+            // Only a question when there is more than one answer.
+            var sources = ExtensionList.ModeSources.ToList();
+            if (sources.Count > 1)
+                Choice("System modes from", [.. sources.Select(m => (m.Name, m.Name))], ExtensionList.ModeSource.Name, v => { s.ModesFrom = v; Dispatcher.BeginInvoke(() => order?.Invoke()); });
+        }
+
+        void ShowBrowsers(StackPanel browsers)
+        {
+            card = browsers;
+            if (!Installer.IsInstalledCopy)
+            {
+                Row("An audio island for every tab", "The extension for browsers needs Dyna to be installed: open its file again and choose Install.");
+                return;
+            }
+            foreach (var browser in Browsers.Find())
+            {
+                if (browser.Family == BrowserFamily.Firefox)
+                {
+                    Row(browser.Name, "Takes only extensions that Mozilla has signed. Dyna's is ready for it, but not signed yet.", new TextBlock { Text = "Not yet", Foreground = Brush("Muted") });
+                    continue;
+                }
+                var add = new Button { Content = browser.IsAdded ? "Added" : "Add", Style = (Style)FindResource(browser.IsAdded ? "Plain" : "Tinted") };
+                AutomationProperties.SetName(add, browser.IsAdded ? $"{browser.Name}, added. Show how again" : $"Add to {browser.Name}");
+                add.Click += (_, _) => { BrowserClicked?.Invoke(browser); Close(); };
+                Row(browser.Name, "An audio island for every tab that plays something.", add);
+            }
+            if (card.Children.Count == 0) Row("No browser was found", null);
+        }
+
+        void ShowSnipper(StackPanel snipper)
+        {
+            card = snipper;
+            card.Children.Clear();
+            if (SnipperSetup.IsInstalled) Row("Snipper", "Screenshots and screen recording.", new TextBlock { Text = "Installed", Foreground = Brush("Muted") });
+            else
+            {
+                var status = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 240, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
+                AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+                var get = new Button { Content = "Install", Style = (Style)FindResource("Tinted"), Margin = new(10, 0, 0, 0) };
+                AutomationProperties.SetName(get, "Install Snipper");
+                get.Click += async (_, _) =>
+                {
+                    get.IsEnabled = false;
+                    var problem = await SnipperSetup.Install(new Progress<string>(p => status.Text = p), desktop: false, autostart: Autostart.Enabled, CancellationToken.None);
+                    if (problem is null) ShowSnipper(snipper);
+                    else (status.Text, get.IsEnabled) = (problem, true);
+                };
+                Row("Snipper", "Screenshots and screen recording.", status, get);
+            }
+        }
+    }
+
+    void Updates()
+    {
+        Section("Version");
+        if (Installer.IsInstalledCopy) ShowUpdates();
+        else Row($"Version {Installer.Current}", "Updates need Dyna to be installed: open its file again and choose Install.");
 
         void ShowUpdates()
         {
@@ -154,78 +323,6 @@ public partial class SettingsWindow : CardWindow
                 button.Style = (Style)FindResource(Updater.Found is null ? "Tinted" : "Filled");
                 button.IsEnabled = !Updater.IsBusy;
             }
-        }
-
-        void ShowExtensions(StackPanel extensions)
-        {
-            card = extensions;
-            card.Children.Clear();
-            foreach (var e in ExtensionList.All.Where(e => e.WhyNot != Dyna.Extensions.Reason.OtherBrand))
-            {
-                if (PowerSetup.IsWanted(e))
-                {
-                    var answer = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 220, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
-                    AutomationProperties.SetLiveSetting(answer, AutomationLiveSetting.Polite);
-                    var allow = new Button { Content = "Allow", Style = (Style)FindResource("Tinted"), Margin = new(10, 0, 0, 0) };
-                    AutomationProperties.SetName(allow, $"Allow the system modes of {e.Name}");
-                    allow.Click += async (_, _) =>
-                    {
-                        allow.IsEnabled = false;
-                        var problem = await PowerSetup.Install();
-                        if (problem is not null) (answer.Text, allow.IsEnabled) = (problem, true);
-                        else
-                        {
-                            s.Save(); // the status island takes the new modes
-                            ShowExtensions(extensions);
-                            ShowOrder();
-                        }
-                    };
-                    Row(e.Name, "Its system modes need your permission once, for a small helper.", answer, allow);
-                    continue;
-                }
-                var on = Switch(e.Name, e.IsOn, v =>
-                {
-                    if (v) s.ExtensionsOff.Remove(e.Name); else s.ExtensionsOff.Add(e.Name);
-                    Dispatcher.BeginInvoke(() => { ShowExtensions(extensions); ShowOrder(); }); // after it has been saved
-                });
-                on.IsEnabled = e.WhyNot is null;
-                Row(e.Version is null ? e.Name : $"{e.Name} {e.Version}", e.WhyNot is null ? "Works on this PC." : $"Not for this PC: {e.WhyNot}.", on);
-            }
-            if (BrowserSetup.Chrome is not null && Installer.IsInstalledCopy)
-            {
-                var add = new Button { Content = s.BrowserAdded ? "Added" : "Add to Chrome", Style = (Style)FindResource(s.BrowserAdded ? "Plain" : "Tinted") };
-                AutomationProperties.SetName(add, s.BrowserAdded ? "Chrome, added. Show how again" : "Add to Chrome");
-                add.Click += (_, _) => { BrowserClicked?.Invoke(); Close(); };
-                Row("Chrome", "An audio island for every tab that plays something.", add);
-            }
-            if (SnipperSetup.IsInstalled) Row("Snipper", "Screenshots and screen recording.", new TextBlock { Text = "Installed", Foreground = Brush("Muted") });
-            else
-            {
-                var status = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 240, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
-                AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
-                var get = new Button { Content = "Install", Style = (Style)FindResource("Tinted"), Margin = new(10, 0, 0, 0) };
-                AutomationProperties.SetName(get, "Install Snipper");
-                get.Click += async (_, _) =>
-                {
-                    get.IsEnabled = false;
-                    var problem = await SnipperSetup.Install(new Progress<string>(p => status.Text = p), desktop: false, autostart: Autostart.Enabled, CancellationToken.None);
-                    if (problem is null) ShowExtensions(extensions);
-                    else (status.Text, get.IsEnabled) = (problem, true);
-                };
-                Row("Snipper", "Screenshots and screen recording.", status, get);
-            }
-            // Only a question when there is more than one answer.
-            var sources = ExtensionList.ModeSources.ToList();
-            if (sources.Count > 1)
-                Choice("System modes from", [.. sources.Select(m => (m.Name, m.Name))], ExtensionList.ModeSource.Name, v => { s.ModesFrom = v; Dispatcher.BeginInvoke(ShowOrder); });
-        }
-
-        // Anew when the system modes come from elsewhere.
-        void ShowOrder()
-        {
-            order.Children.Clear();
-            order.Children.Add(new TextBlock { Text = "Drag the parts into the order you like. What is switched off isn't shown in the panel.", FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(14, 9, 14, 0) });
-            order.Children.Add(new PanelEditor(Switch) { Margin = new(0, 10, 0, 14) });
         }
     }
 
