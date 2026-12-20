@@ -18,6 +18,20 @@ sealed record PhoneTarget(PhoneWay Way, string Id, string Name)
     public string WayName => Way == PhoneWay.PhoneLink ? "Phone Link" : Way.ToString();
 }
 
+/// <summary>A folder on a phone of Phone Link for one type of files.</summary>
+/// <param name="What">Pictures, videos, or the endings of files: ".pdf .docx".</param>
+/// <param name="Folder">The way from the phone's own folder.</param>
+public sealed record PhoneRule(string Phone, string What, string Folder)
+{
+    public const string Images = "images", Videos = "videos", Others = "";
+
+    internal string[] Endings => What.StartsWith('.') ? What.Split(' ') : [];
+
+    /// <summary>However somebody writes them: "pdf, .DOCX; *.zip". Empty when there is none.</summary>
+    internal static string Read(string text) =>
+        string.Join(' ', text.ToLowerInvariant().Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries).Select(e => e.TrimStart('*', '.')).Where(e => e.Length > 0 && e.All(char.IsLetterOrDigit)).Select(e => "." + e).Distinct());
+}
+
 /// <summary>The phones files can be sent to, and the sending. Nothing of Dyna has to be on the phone.</summary>
 static class Phones
 {
@@ -74,17 +88,55 @@ static class Phones
     internal static string? DownloadsIn(string phone) =>
         new[] { @"storage\Download", @"storage\Downloads", "Download", "Downloads" }.Select(d => Path.Combine(phone, d)).FirstOrDefault(Directory.Exists);
 
-    /// <summary>The chosen one, as long as it is there, or else the downloads.</summary>
-    internal static string? FolderOn(string phone) =>
-        Settings.Current.PhoneFolders.TryGetValue(phone, out var chosen) && Path.Combine(phone, chosen) is var folder && Directory.Exists(folder) ? folder : DownloadsIn(phone);
+    // ---- Where a file goes on it
 
-    /// <summary>Remembers where files go on that phone. False when the folder isn't on it.</summary>
-    internal static bool Choose(string phone, string folder)
+    static readonly HashSet<string> pictures = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".heic", ".heif", ".avif", ".tif", ".tiff", ".svg", ".dng", ".jfif"],
+        films = [".mp4", ".mkv", ".mov", ".avi", ".webm", ".m4v", ".wmv", ".3gp", ".flv", ".mpg", ".mpeg", ".mts", ".m2ts"];
+
+    static string EndingOf(string file) => Path.GetExtension(file).ToLowerInvariant();
+
+    static string KindOf(string file) => pictures.Contains(EndingOf(file)) ? PhoneRule.Images : films.Contains(EndingOf(file)) ? PhoneRule.Videos : PhoneRule.Others;
+
+    /// <summary>The chosen folder for this type, as long as it is there. Otherwise Dyna in the downloads, with pictures and videos in their own inside. It may still have to be made.</summary>
+    internal static string? FolderFor(string phone, string what) =>
+        Chosen(phone, what) is { } way && Path.Combine(phone, way) is var folder && Directory.Exists(folder) ? folder
+        : what == PhoneRule.Others ? DownloadsIn(phone) is { } downloads ? Path.Combine(downloads, "Dyna") : null
+        : FolderFor(phone, PhoneRule.Others) is { } others ? Path.Combine(others, what == PhoneRule.Images ? "Images" : "Videos") : null;
+
+    internal static string? Chosen(string phone, string what) =>
+        what == PhoneRule.Others ? Settings.Current.PhoneFolders.GetValueOrDefault(phone) : Settings.Current.PhoneRules.Find(r => r.Phone == phone && r.What == what)?.Folder;
+
+    /// <summary>Where this file goes, made if it isn't there yet. Endings that were given a folder come before pictures and videos.</summary>
+    internal static string? FolderOn(string phone, string file)
+    {
+        var own = Settings.Current.PhoneRules.Find(r => r.Phone == phone && r.Endings.Contains(EndingOf(file)) && Directory.Exists(Path.Combine(phone, r.Folder)));
+        if (own is not null) return Path.Combine(phone, own.Folder);
+        var folder = FolderFor(phone, KindOf(file));
+        try { return folder is null ? null : Directory.CreateDirectory(folder).FullName; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return DownloadsIn(phone); } // the phone doesn't let it
+    }
+
+    /// <summary>Remembers where files of this type go on that phone. False when the folder isn't on it.</summary>
+    internal static bool Choose(string phone, string what, string folder)
     {
         var way = Path.GetRelativePath(phone, folder);
         if (way.StartsWith("..") || Path.IsPathRooted(way)) return false;
-        Settings.Current.PhoneFolders[phone] = way;
+        Forget(phone, what);
+        var settings = Settings.Current;
+        if (what == PhoneRule.Others) settings.PhoneFolders[phone] = way;
+        else
+        {
+            // An ending has one folder, the one that was given last.
+            var rule = new PhoneRule(phone, what, way);
+            settings.PhoneRules = [.. settings.PhoneRules.Select(r => r.Phone == phone && r.Endings.Length > 0 ? r with { What = string.Join(' ', r.Endings.Except(rule.Endings)) } : r).Where(r => r.What.Length > 0), rule];
+        }
         return true;
+    }
+
+    internal static void Forget(string phone, string what)
+    {
+        if (what == PhoneRule.Others) Settings.Current.PhoneFolders.Remove(phone);
+        else Settings.Current.PhoneRules = [.. Settings.Current.PhoneRules.Where(r => r.Phone != phone || r.What != what)];
     }
 
     /// <summary>System.StorageProviderState of a file.</summary>
@@ -104,13 +156,16 @@ static class Phones
     /// <summary>Copying is done in a moment. Then Windows sends it, and only its state tells when the phone has it.</summary>
     internal static async Task Link(string phone, IReadOnlyList<string> files, Action<double?> progress, Func<string, Task<int?>> stateOf, CancellationToken stop, int patience = 30)
     {
-        var folder = FolderOn(phone) ?? throw new IOException("The phone's folder isn't there.");
         progress(null);
         var copies = new List<(string Path, long Length)>();
         foreach (var file in files)
         {
-            var copy = Free(folder, Path.GetFileName(file));
-            await Task.Run(() => File.Copy(file, copy), stop);
+            var copy = await Task.Run(() =>
+            {
+                var free = Free(FolderOn(phone, file) ?? throw new IOException("The phone's folder isn't there."), Path.GetFileName(file));
+                File.Copy(file, free);
+                return free;
+            }, stop);
             copies.Add((copy, new FileInfo(file).Length));
         }
         // Measured: about 4 MB a second. Waits as long as it would take at a tenth of that, and a while longer.

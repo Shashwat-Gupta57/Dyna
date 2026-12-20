@@ -56,8 +56,10 @@ public sealed class Settings
     public bool BrowserAdded { get; set; }
     /// <summary>The programs of the browsers it has been heard from.</summary>
     public List<string> BrowsersAdded { get; set; } = [];
-    /// <summary>Where files go on a phone of Phone Link, by its folder: the way from there. Without one, its downloads.</summary>
+    /// <summary>Where files go on a phone of Phone Link, by its folder: the way from there. Without one, Dyna in its downloads.</summary>
     public Dictionary<string, string> PhoneFolders { get; set; } = [];
+    /// <summary>Other folders for some types of files.</summary>
+    public List<Phone.PhoneRule> PhoneRules { get; set; } = [];
     /// <summary>By name.</summary>
     public List<string> ExtensionsOff { get; set; } = [];
     /// <summary>The name of the extension whose system modes are shown. Null leaves it to Dyna.</summary>
@@ -76,6 +78,7 @@ public sealed class Settings
             s.Microphones ??= [];
             s.BrowsersAdded ??= [];
             s.PhoneFolders ??= [];
+            s.PhoneRules ??= [];
             return s;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }

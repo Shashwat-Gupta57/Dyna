@@ -347,17 +347,30 @@ var asked2 = new Dictionary<string, int>();
 Task<int?> Arrives(string path) => Task.FromResult<int?>((asked2[path] = asked2.GetValueOrDefault(path) + 1) < 3 ? 4 : 2);
 await Phones.Link(linkedPhone, [photo], _ => { }, Arrives, default, patience: 1);
 await Phones.Link(linkedPhone, [photo, little], _ => { }, Arrives, default, patience: 1);
-Check(Phones.DownloadsIn(linkedPhone) == phone && Same(photo, File.ReadAllBytes(Path.Combine(phone, "photo (1).jpg"))) && File.Exists(Path.Combine(phone, "note.txt")) && asked2.Values.All(n => n == 3), "Phone Link: copies, never over another file, and waits until Windows says that the phone has it");
+Check(Phones.DownloadsIn(linkedPhone) == phone && Same(photo, File.ReadAllBytes(Path.Combine(phone, "Dyna", "Images", "photo (1).jpg"))) && File.Exists(Path.Combine(phone, "Dyna", "note.txt")) && asked2.Values.All(n => n == 3), "Phone Link: copies, never over another file, and waits until Windows says that the phone has it");
 Check((await Fails(Phones.Link(linkedPhone, [little], _ => { }, _ => Task.FromResult<int?>(4), default, patience: 1))).Contains("isn't sending") && (await Fails(Phones.Link(linkedPhone, [little], _ => { }, _ => Task.FromResult<int?>(7), default, patience: 1))).Contains("could not") && Phones.DownloadsIn(folder) is null, "and doesn't claim that it was sent when it wasn't");
 
 string photos = Directory.CreateDirectory(Path.Combine(linkedPhone, "storage", "Pictures", "From PC")).FullName;
-bool onIt = Phones.Choose(linkedPhone, photos), elsewhere = Phones.Choose(linkedPhone, folder);
-string? chosenFolder = Phones.FolderOn(linkedPhone);
-await Phones.Link(linkedPhone, [photo], _ => { }, Arrives, default, patience: 1);
-bool inChosen = File.Exists(Path.Combine(photos, "photo.jpg"));
+string film = FileOf("film.MP4", 10), paper = FileOf("paper.PDF", 10);
+string Goes(string file) => Path.GetRelativePath(linkedPhone, Phones.FolderOn(linkedPhone, file)!);
+Check(Goes(photo) == @"storage\Download\Dyna\Images" && Goes(film) == @"storage\Download\Dyna\Videos" && Goes(little) == @"storage\Download\Dyna", "pictures, videos and other files each have a folder on the phone");
+bool onIt = Phones.Choose(linkedPhone, PhoneRule.Images, photos), elsewhere = Phones.Choose(linkedPhone, PhoneRule.Images, folder);
+await Phones.Link(linkedPhone, [photo, film], _ => { }, Arrives, default, patience: 1);
+Check(onIt && !elsewhere && File.Exists(Path.Combine(photos, "photo.jpg")) && File.Exists(Path.Combine(phone, "Dyna", "Videos", "film.MP4")), "and each can be another one, but only on the phone");
+string papers = Directory.CreateDirectory(Path.Combine(linkedPhone, "storage", "Papers")).FullName;
+Phones.Choose(linkedPhone, PhoneRule.Read("pdf, .JPG; *.docx ?"), papers);
+Check(PhoneRule.Read("pdf, .JPG; *.docx ?") == ".pdf .jpg .docx" && PhoneRule.Read(" , ") == "" && Goes(paper) == @"storage\Papers" && Goes(photo) == @"storage\Papers", "own endings come first, however they are written");
+Phones.Choose(linkedPhone, ".jpg", photos);
+Check(Goes(photo) == @"storage\Pictures\From PC" && Goes(paper) == @"storage\Papers" && Phones.Chosen(linkedPhone, ".pdf .docx") is not null, "an ending has only the folder it was given last");
 Directory.Delete(photos, true);
-Check(onIt && !elsewhere && chosenFolder == photos && inChosen && Phones.FolderOn(linkedPhone) == phone, "files go to the folder that was chosen on the phone, and to its downloads when that is gone");
+Directory.Delete(papers, true);
+Check(Goes(photo) == @"storage\Download\Dyna\Images" && Goes(paper) == @"storage\Download\Dyna", "without a folder that is gone, they go where the others go");
+string mixed = Directory.CreateDirectory(Path.Combine(linkedPhone, "storage", "From PC")).FullName;
+Phones.Choose(linkedPhone, PhoneRule.Others, mixed);
+Phones.Forget(linkedPhone, PhoneRule.Images);
+Check(Goes(little) == @"storage\From PC" && Goes(photo) == @"storage\From PC\Images", "a folder that was chosen for everything before keeps it, with pictures in their own inside");
 Settings.Current.PhoneFolders.Clear();
+Settings.Current.PhoneRules.Clear();
 
 // Bluetooth: the other side of OBEX
 async Task<(List<(string Name, int Length, byte[] Body)> Got, string Problem)> Push(int longest, byte answerToFirst, params string[] paths)
