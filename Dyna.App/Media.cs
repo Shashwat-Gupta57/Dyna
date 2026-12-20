@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NAudio.CoreAudioApi;
 using NAudio.CoreAudioApi.Interfaces;
+using Windows.Media;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
 using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
@@ -27,6 +28,9 @@ sealed record Media(string Title, string Artist, bool Playing)
     public Action? Toggle { get; init; }
     public Action? Next { get; init; }
     public Action<TimeSpan>? Seek { get; init; }
+    /// <summary>Plays the same one again and again, or no longer. Null if the app can't: see <see cref="AudioSources.Loop"/>.</summary>
+    public Action<bool>? Loop { get; init; }
+    public bool Looping { get; init; }
 
     /// <summary>Apps report their position only now and then; in between it is counted on.</summary>
     public TimeSpan PositionNow(DateTimeOffset now)
@@ -198,6 +202,8 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
             Toggle = can.IsPlayPauseToggleEnabled || can.IsPauseEnabled || can.IsPlayEnabled ? Do(() => session.TryTogglePlayPauseAsync()) : null,
             Next = can.IsNextEnabled ? Do(() => session.TrySkipNextAsync()) : null,
             Seek = can.IsPlaybackPositionEnabled ? to => Do(() => session.TryChangePlaybackPositionAsync((to + timeline.StartTime).Ticks))() : null,
+            Loop = can.IsRepeatEnabled ? on => Do(() => session.TryChangeAutoRepeatModeAsync(on ? MediaPlaybackAutoRepeatMode.Track : MediaPlaybackAutoRepeatMode.None))() : null,
+            Looping = playback.AutoRepeatMode == MediaPlaybackAutoRepeatMode.Track,
         };
     }
 

@@ -333,6 +333,7 @@ public partial class App : Application
         }
         ScreenTime.Tick(now);
         calls.Tick(now, Settings.Current.Calls);
+        audio.Rewind(DateTimeOffset.Now);
         var playing = audio.Tick(over, now);
         inbox.Tick(now);
         bool dragged = Settings.Current.SendToPhone && !quiet && Phone.Phones.AnyKnown && drag.Tick(now);

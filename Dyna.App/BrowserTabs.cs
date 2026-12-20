@@ -115,7 +115,7 @@ sealed class BrowserTabs(Action changed)
                 link.Tabs[id] = before with { Cover = cover, Tint = cover is null ? Brushes.White : Player.TintOf(cover) };
                 return true;
             case "tab":
-                var now = Describe(m, what => link.Send(new { type = "do", id, what }), to => link.Send(new { type = "do", id, what = "seek", to = to.TotalSeconds }));
+                var now = Describe(m, what => link.Send(new { type = "do", id, what }), to => link.Send(new { type = "do", id, what = "seek", to = to.TotalSeconds }), on => link.Send(new { type = "do", id, what = "loop", to = on }));
                 link.Tabs[id] = now with { Source = $"tab {number} {id}", Cover = before?.Cover, Tint = before?.Tint ?? Brushes.White };
                 return true;
             default: return false;
@@ -123,7 +123,7 @@ sealed class BrowserTabs(Action changed)
     }
 
     /// <summary>What comes from a page may be anything.</summary>
-    internal static Media Describe(JsonElement m, Action<string> send, Action<TimeSpan> seek)
+    internal static Media Describe(JsonElement m, Action<string> send, Action<TimeSpan> seek, Action<bool> loop)
     {
         string Text(string name) => m.GetProperty(name).GetString() is { } text ? (text.Length > 300 ? text[..300] : text).ReplaceLineEndings(" ").Trim() : "";
         TimeSpan Seconds(string name) => TimeSpan.FromSeconds(Math.Clamp(m.GetProperty(name).GetDouble(), 0, 1_000_000));
@@ -139,6 +139,9 @@ sealed class BrowserTabs(Action changed)
             Toggle = () => send("toggle"),
             Next = m.GetProperty("next").GetBoolean() ? () => send("next") : null,
             Seek = length > TimeSpan.Zero ? seek : null,
+            // A browser keeps the extension of an older Dyna until its next start, and that can't loop.
+            Loop = m.TryGetProperty("loop", out var looping) ? loop : null,
+            Looping = looping.ValueKind == JsonValueKind.True,
         };
     }
 }

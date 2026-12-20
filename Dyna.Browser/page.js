@@ -68,6 +68,7 @@
       rate: media.playbackRate,
       previous: handlers.has('previoustrack'),
       next: handlers.has('nexttrack'),
+      loop: media.loop,
       position: media.currentTime,
     };
   }
@@ -97,6 +98,10 @@
     else if (what === 'previous') ask('previoustrack');
     else if (what === 'next') ask('nexttrack');
     else if (what === 'seek' && Number.isFinite(to)) ask('seekto', () => { media.currentTime = to; }, { seekTime: to });
+    else if (what === 'loop') {
+      media.loop = to === true;
+      look();
+    }
   });
 
   look(); // it may have been playing before the extension came

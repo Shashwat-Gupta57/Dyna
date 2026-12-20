@@ -48,6 +48,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 - Apps report what they play to Windows (`GlobalSystemMediaTransportControlsSessionManager`), and Dyna sends the controls back the same way. For a browser this is the title the page gives, not the tab.
 - Chrome signals a new song up to 20 seconds late, or never (measured 2026-12-20), while Windows already has its name. So the names are also read twice a second, which takes about 1 ms.
 - VLC 3 reports nothing. Its window title, its sound session and the media keys are used instead, so there is no position.
+- Looping: the extension sets `loop` of the player in the page, and apps that offer repeating to Windows are asked for it. For all others that can jump to a position, Dyna jumps to the start up to 0.6 s before the end (`AudioSources.Rewind`), because at the end most of them already go on to the next one. VLC tells neither its position nor whether it repeats, so it has no loop button.
 - Other apps that only make sound are not shown.
 - The bars follow the loudness of everything the PC plays, each in its own random way, also with several audio islands. They are not a spectrum.
 - One spring (`Openness` in `AudioView`) moves the size, the cover and the bars together.

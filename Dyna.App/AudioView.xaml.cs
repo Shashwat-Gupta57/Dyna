@@ -45,6 +45,10 @@ public partial class AudioView : Grid, IIslandView
         ToggleGlyph.Data = Geometry.Parse(m.Playing ? "M 0,0 H 5 V 22 H 0 Z M 12,0 H 17 V 22 H 12 Z" : "M 0,0 L 19,11 L 0,22 Z");
         AutomationProperties.SetName(ToggleButton, m.Playing ? "Pause" : "Play");
         (PreviousButton.IsEnabled, ToggleButton.IsEnabled, NextButton.IsEnabled) = (m.Previous is not null, m.Toggle is not null, m.Next is not null);
+        LoopButton.Visibility = m.Loop is null ? Visibility.Collapsed : Visibility.Visible;
+        LoopButton.Background = m.Looping ? (Brush)FindResource("Card") : Brushes.Transparent;
+        LoopGlyph.Foreground = m.Looping ? m.Tint : (Brush)FindResource("Muted");
+        AutomationProperties.SetName(LoopButton, m.Looping ? "Stop looping" : "Loop");
         Timeline.Visibility = m.Length > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
         Refit(); // it is lower without a timeline
         ShowPosition();
@@ -120,6 +124,7 @@ public partial class AudioView : Grid, IIslandView
     void OnPrevious(object sender, RoutedEventArgs e) => media?.Previous?.Invoke();
     void OnToggle(object sender, RoutedEventArgs e) => media?.Toggle?.Invoke();
     void OnNext(object sender, RoutedEventArgs e) => media?.Next?.Invoke();
+    void OnLoop(object sender, RoutedEventArgs e) => media?.Loop?.Invoke(!media.Looping);
 
     void OnSeek(object sender, MouseButtonEventArgs e) =>
         media?.Seek?.Invoke(media.Length * Math.Clamp(e.GetPosition(Track).X / Track.ActualWidth, 0, 1));

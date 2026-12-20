@@ -29,6 +29,9 @@
         <Button x:Name="HideButton" Style="{StaticResource Control}" Margin="0,0,14,9" HorizontalAlignment="Right" VerticalAlignment="Bottom" AutomationProperties.Name="Hide music">
             <TextBlock x:Name="HideGlyph" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Muted}" />
         </Button>
+        <Button x:Name="LoopButton" Style="{StaticResource Control}" Width="34" Height="34" Margin="19,0,0,14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Click="OnLoop">
+            <TextBlock x:Name="LoopGlyph" Style="{StaticResource Icon}" FontSize="16" Text="&#xE8ED;" />
+        </Button>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,9">
             <Button x:Name="PreviousButton" Style="{StaticResource Control}" Click="OnPrevious" AutomationProperties.Name="Previous">
                 <Path Style="{StaticResource Glyph}" Data="M 12,0 L 0,7.5 L 12,15 Z M 25,0 L 13,7.5 L 25,15 Z" />

@@ -95,12 +95,37 @@ Check(Shown(null, 800) == "Chrome 0 tab 1 6.0" && audio.Introduce(800) is null, 
 audio.Report([new("Next", "", true) { Source = "tab 1 5.0" }]);
 Check(audio.Tick(null, 900)[0] is { Title: "Next", Source: "Chrome 0" }, "and goes on in it");
 
+audio = new AudioSources();
+int jumps = 0;
+var began = DateTimeOffset.Now;
+Media Long(string title, double at, double from) => new(title, "", true) { Source = "Chrome", Length = TimeSpan.FromSeconds(60), Position = TimeSpan.FromSeconds(at), PositionAt = began.AddSeconds(from), Seek = _ => jumps++ };
+void Until(double second) => audio.Rewind(began.AddSeconds(second));
+audio.Report([Long("Song", 0, 0)]);
+Until(10); Until(59.7);
+Check(jumps == 0 && audio.All[0] is { Looping: false, Loop: not null }, "nothing loops by itself");
+audio.All[0].Loop!(true);
+Until(50); Until(59.2);
+Check(jumps == 0 && audio.All[0].Looping, "an app that can't loop is left alone until the end");
+Until(59.5); Until(59.6); Until(70);
+Check(jumps == 1, "then Dyna jumps back, once");
+audio.Report([Long("Song", 0, 60)]);
+Until(61); Until(119.5);
+Check(jumps == 2 && audio.All[0].Looping, "and again the next time");
+audio.Report([Long("Song", 0, 120)]);
+Until(121); audio.All[0].Loop!(false); Until(179.5);
+Check(jumps == 2 && !audio.All[0].Looping, "until it is switched off");
+audio.Report([Plays("VLC")]);
+Check(audio.All[0].Loop is null, "no loop where no position can be set");
+
 var sent = new List<string>();
-Media FromTab(string json) { using var page = System.Text.Json.JsonDocument.Parse(json); return BrowserTabs.Describe(page.RootElement, sent.Add, to => sent.Add($"seek {to.TotalSeconds}")); }
+Media FromTab(string json) { using var page = System.Text.Json.JsonDocument.Parse(json); return BrowserTabs.Describe(page.RootElement, sent.Add, to => sent.Add($"seek {to.TotalSeconds}"), on => sent.Add($"loop {on}")); }
 var tab = FromTab("""{"title":"A\nB","artist":"C","playing":true,"length":100,"rate":1,"previous":false,"next":true,"position":10}""");
 tab.Next!(); tab.Seek!(TimeSpan.FromSeconds(50));
 Check(tab is { Title: "A B", Artist: "C", Playing: true, Previous: null, Length.TotalSeconds: 100 } && sent.SequenceEqual(["next", "seek 50"]), "reads what a tab plays, and controls it");
 Check(FromTab($$"""{"title":"{{new string('x', 5000)}}","artist":null,"playing":false,"length":1e300,"rate":-5,"previous":false,"next":false,"position":-3}""") is { Title.Length: 300, Rate: 0, Position.Ticks: 0 } && FromTab("""{"title":"","artist":"site.com","playing":true,"length":0,"rate":1,"previous":false,"next":false,"position":5}""") is { Title: "site.com", Seek: null }, "nonsense from a page does no harm");
+var looped = FromTab("""{"title":"A","artist":"C","playing":true,"length":100,"rate":1,"previous":false,"next":true,"position":10,"loop":true}""");
+looped.Loop!(false);
+Check(looped.Looping && sent[^1] == "loop False" && tab is { Loop: null, Looping: false }, "a tab loops by itself, unless its extension is an older one");
 string manifest = new StreamReader(typeof(BrowserSetup).Assembly.GetManifestResourceStream("Browser/manifest.json")!).ReadToEnd();
 var keyHash = System.Security.Cryptography.SHA256.HashData(Convert.FromBase64String(System.Text.Json.JsonDocument.Parse(manifest).RootElement.GetProperty("key").GetString()!));
 Check(string.Concat(Convert.ToHexString(keyHash)[..32].Select(c => (char)('a' + Convert.ToInt32(c.ToString(), 16)))) == BrowserSetup.ExtensionId, "Chrome's number for the extension is the one Dyna lets in");

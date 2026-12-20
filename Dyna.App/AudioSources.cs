@@ -10,6 +10,8 @@ sealed class AudioSources
         public string Reported = media.Source;
         public readonly Presence Presence = new();
         public bool Exists = true, Here, Hidden, Introduced;
+        /// <summary>Dyna itself plays it again, and the end it is waiting for is the next one.</summary>
+        public bool Loops, Waiting;
         public long Came;
     }
 
@@ -40,6 +42,38 @@ sealed class AudioSources
                 ?? items.Find(i => !i.Exists && i.Media.Title == media.Title);
             if (known is null) items.Add(new(media));
             else (known.Media, known.Reported, known.Exists) = (media with { Source = known.Media.Source }, media.Source, true);
+        }
+        foreach (var item in items.Where(i => i.Exists)) Loop(item);
+    }
+
+    /// <summary>Most apps can't loop, but jump to a position. For those, Dyna jumps back to the start just before the end.</summary>
+    static void Loop(Item item)
+    {
+        if (item.Media is not { Loop: null, Seek: not null, Length.TotalSeconds: > 5 }) return;
+        item.Media = item.Media with
+        {
+            Looping = item.Loops,
+            Loop = on =>
+            {
+                item.Loops = on;
+                item.Media = item.Media with { Looping = on };
+            },
+        };
+    }
+
+    /// <summary>Jumps back where something that Dyna loops is about to end.</summary>
+    public void Rewind(DateTimeOffset now)
+    {
+        foreach (var item in items.Where(i => i.Loops && i.Exists && i.Media is { Playing: true, Seek: not null }))
+        {
+            var left = item.Media.Length - item.Media.PositionNow(now);
+            if (left.TotalSeconds > 3) item.Waiting = true;
+            // Once only, or an app that tells a wrong position would never get on.
+            else if (item.Waiting && left.TotalSeconds < 0.6)
+            {
+                item.Waiting = false;
+                item.Media.Seek!(TimeSpan.Zero);
+            }
         }
     }
 
