@@ -136,7 +136,7 @@ sealed unsafe class Dust : IFading
         return to;
     }
 
-    static uint Hash(int x, int y, int seed)
+    internal static uint Hash(int x, int y, int seed)
     {
         uint h = (uint)x * 374761393 + (uint)y * 668265263 + (uint)seed * 2246822519;
         h = (h ^ h >> 13) * 1274126177;

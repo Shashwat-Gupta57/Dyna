@@ -37,6 +37,8 @@ static class Fading
         SleepLook.Zip => new Zipping(picture, width, height, scale),
         SleepLook.Fall => new Falling(picture, width, height, scale),
         SleepLook.Close => new Closing(picture, width, height, scale),
+        SleepLook.Decay => new Decaying(picture, width, height, scale, seed),
+        SleepLook.Disco => new Disco(picture, width, height, scale, seed),
         _ => new Nightfall(picture, width, height, scale, seed),
     };
 

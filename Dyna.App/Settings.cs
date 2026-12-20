@@ -18,7 +18,7 @@ public enum PanelLook { Lines, Dials, Slim }
 public sealed record NoticeSize(int Length, int Lines);
 
 public /// <summary>How the screen goes dark: see <see cref="Fading"/>.</summary>
-enum SleepLook { Letters, Dust, Blur, Ripple, Flash, Shred, Zip, Fall, Close, Random }
+enum SleepLook { Letters, Dust, Blur, Ripple, Flash, Shred, Zip, Fall, Close, Decay, Disco, Random }
 
 sealed class Settings
 {
