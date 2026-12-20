@@ -21,10 +21,28 @@ sealed class LivePicture : FrameworkElement
     /// <summary>And at its bottom.</summary>
     public double Below { get; init; }
 
+    /// <summary>Given a place in the window that is shown: whether something can be pressed there, and presses it if the second is true.</summary>
+    public Func<Point, bool, bool>? Press { get; set; }
+
     public LivePicture()
     {
+        MouseMove += (_, e) => Cursor = Press?.Invoke(InSource(e.GetPosition(this)), false) == true ? System.Windows.Input.Cursors.Hand : null;
+        MouseLeftButtonUp += (_, e) => e.Handled = Press?.Invoke(InSource(e.GetPosition(this)), true) == true;
         Loaded += (_, _) => { CompositionTarget.Rendering -= Follow; CompositionTarget.Rendering += Follow; };
         Unloaded += (_, _) => { CompositionTarget.Rendering -= Follow; Release(); };
+    }
+
+    /// <summary>Nothing is seen of it, but the mouse finds it.</summary>
+    protected override void OnRender(DrawingContext to) => to.DrawRectangle(Brushes.Transparent, null, new(RenderSize));
+
+    internal Point InSource(Point here)
+    {
+        if (last.From.Right <= last.From.Left || ActualWidth < 2 || ActualHeight < 2) return new(-1, -1);
+        GetWindowRect(Source, out var window);
+        // The picture is only of what is inside the frame.
+        var inside = new Size2();
+        ClientToScreen(Source, ref inside);
+        return new(inside.X - window.Left + last.From.Left + here.X / ActualWidth * (last.From.Right - last.From.Left), inside.Y - window.Top + last.From.Top + here.Y / ActualHeight * (last.From.Bottom - last.From.Top));
     }
 
     void Release()
@@ -73,6 +91,8 @@ sealed class LivePicture : FrameworkElement
     [StructLayout(LayoutKind.Sequential)] struct Size2 { public int X, Y; }
     [StructLayout(LayoutKind.Sequential, Pack = 1)] struct Properties { public int Flags; public Desktop.RECT To, From; public byte Opacity; public int Visible, ClientOnly; }
 
+    [DllImport("user32")] static extern bool ClientToScreen(nint window, ref Size2 point);
+    [DllImport("user32")] static extern bool GetWindowRect(nint window, out Desktop.RECT at);
     [DllImport("dwmapi")] static extern int DwmRegisterThumbnail(nint to, nint from, out nint picture);
     [DllImport("dwmapi")] static extern int DwmUnregisterThumbnail(nint picture);
     [DllImport("dwmapi")] static extern int DwmUpdateThumbnailProperties(nint picture, ref Properties properties);

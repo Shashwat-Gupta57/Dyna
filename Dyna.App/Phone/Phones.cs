@@ -10,7 +10,7 @@ using Windows.Storage;
 namespace Dyna.App.Phone;
 
 /// <summary>In the order they are offered: the first that is there is the one Dyna suggests.</summary>
-enum PhoneWay { PhoneLink, LocalSend, Bluetooth }
+enum PhoneWay { PhoneLink, LocalSend, Bluetooth, Clipboard /* only for text */ }
 
 /// <param name="Id">The folder for Phone Link, the fingerprint for LocalSend, the device's name for Bluetooth.</param>
 sealed record PhoneTarget(PhoneWay Way, string Id, string Name)
@@ -43,6 +43,39 @@ static class Phones
         .. Devices.All.Where(d => d.Kind == DeviceKind.Phone).Select(d => new PhoneTarget(PhoneWay.Bluetooth, d.Name, d.Name)),
     ];
 
+    /// <summary>Those for text. The clipboard is first, unless it isn't set up and LocalSend could do it.</summary>
+    public static List<PhoneTarget> Known(bool text)
+    {
+        var all = Known();
+        if (!text) return all;
+        var clipboard = new PhoneTarget(PhoneWay.Clipboard, "", all.FirstOrDefault()?.Name ?? "Your phone");
+        return [.. all.Prepend(clipboard).OrderBy(t => t.Way switch { PhoneWay.Clipboard => PassesClipboard ? 0 : 2, PhoneWay.LocalSend => 1, _ => 3 })];
+    }
+
+    /// <summary>Windows hands its clipboard on: over the Microsoft account, which SwiftKey on a phone gets, or with Phone Link, which can do it with some phones.</summary>
+    public static bool PassesClipboard
+    {
+        get
+        {
+            try { if (Windows.ApplicationModel.DataTransfer.Clipboard.IsRoamingEnabled()) return true; }
+            catch (COMException) { }
+            using var linked = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Mobility");
+            return linked?.GetValueNames().Any(n => n.StartsWith("ClipboardEnabledDevices") && linked.GetValue(n) is string { Length: > 0 }) == true;
+        }
+    }
+
+    /// <summary>Into the clipboard of this PC, from where Windows sends it on. Whether it has arrived can't be told.</summary>
+    static void Copy(string text)
+    {
+        if (!PassesClipboard) throw new IOException("Windows doesn't hand its clipboard to the phone yet. Dyna's settings, under Phone, show how.");
+        var data = new System.Windows.DataObject();
+        data.SetData(System.Windows.DataFormats.UnicodeText, text);
+        // Asks Windows to send this one, also when it doesn't send everything that is copied.
+        data.SetData("CanUploadToCloudClipboard", new MemoryStream(BitConverter.GetBytes(1)));
+        try { System.Windows.Clipboard.SetDataObject(data, true); }
+        catch (ExternalException) { throw new IOException("Another program is using the clipboard. Try again."); }
+    }
+
     static (long At, bool Any) looked = (long.MinValue / 2, false);
 
     /// <summary>For asking often: looks only every few seconds.</summary>
@@ -51,7 +84,7 @@ static class Phones
         get
         {
             long now = Environment.TickCount64;
-            if (now - looked.At > 5000) looked = (now, Known().Count > 0);
+            if (now - looked.At > 5000) looked = (now, Known().Count > 0 || PassesClipboard);
             return looked.Any;
         }
     }
@@ -60,6 +93,12 @@ static class Phones
     public static Task Send(PhoneTarget to, IReadOnlyList<string> files, Action<double?> progress, CancellationToken stop)
     {
         long all = Math.Max(1, files.Sum(f => new FileInfo(f).Length));
+        if (to.Way == PhoneWay.Clipboard)
+        {
+            try { Copy(Dragged.TextIn(files) ?? throw new IOException("Only text can go to the clipboard.")); }
+            catch (IOException e) { return Task.FromException(e); }
+            return Task.CompletedTask;
+        }
         return to.Way switch
         {
             PhoneWay.PhoneLink => Link(to.Id, files, progress, StateOf, stop),
@@ -204,7 +243,7 @@ static class Phones
             Settings.Current.LocalSend = [.. Settings.Current.LocalSend.Select(d => d.Fingerprint == there.Fingerprint ? there : d)];
             Settings.Current.Save();
         }
-        await LocalSend.Send(there, files, sent, stop);
+        await LocalSend.Send(there, files, sent, stop, Dragged.TextIn(files));
     }
 
     // ---- Bluetooth

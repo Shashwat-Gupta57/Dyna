@@ -60,7 +60,10 @@ static class LocalSend
         return null;
     }
 
-    public static async Task Send(LocalSendDevice to, IReadOnlyList<string> files, Action<long> sent, CancellationToken stop)
+    const int LongestMessage = 16 * 1024; // longer ones the app takes as a file
+
+    /// <param name="message">What is in the only file, when it is a text: the phone shows it, with a button to copy it.</param>
+    public static async Task Send(LocalSendDevice to, IReadOnlyList<string> files, Action<long> sent, CancellationToken stop, string? message = null)
     {
         // The same device as when it was chosen, not just somebody at the same address.
         using var http = Client(to.Secure ? c => c == to.Fingerprint : null, Timeout.InfiniteTimeSpan);
@@ -69,7 +72,7 @@ static class LocalSend
         using var answer = await http.PostAsJsonAsync($"{root}/prepare-upload", new
         {
             info = new { alias = Environment.MachineName, version = "2.1", deviceModel = "Windows", deviceType = "desktop", fingerprint = Me, port = Port, protocol = "https", download = false },
-            files = described.ToDictionary(f => f.Id, f => new { id = f.Id, fileName = f.Info.Name, size = f.Info.Length, fileType = "application/octet-stream" }),
+            files = described.ToDictionary(f => f.Id, f => new { id = f.Id, fileName = f.Info.Name, size = f.Info.Length, fileType = message is null ? "application/octet-stream" : "text/plain", preview = message is not null && f.Info.Length <= LongestMessage ? message : null }),
         }, stop);
         switch (answer.StatusCode)
         {

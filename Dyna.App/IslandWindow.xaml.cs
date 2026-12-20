@@ -29,6 +29,7 @@ public partial class IslandWindow : Window
     internal event Action? ShareCancelled;
     internal event Action<SensorUse, SensorAct>? SensorAsked;
     internal event Action<CallAct>? CallAsked;
+    internal Func<Point, bool, bool>? FilmPressed { get; set; }
     /// <summary>Their icon in the status island was clicked.</summary>
     internal event Action? SensorsWanted, CallWanted;
     bool calling;
@@ -216,7 +217,7 @@ public partial class IslandWindow : Window
             case CallItem c:
                 if (slot.Own is not CallView call)
                 {
-                    slot.Own = call = new CallView();
+                    slot.Own = call = new CallView { FilmPressed = FilmPressed };
                     call.Asked += act => CallAsked?.Invoke(act);
                     call.Show(c);
                     Turn(slot, call);

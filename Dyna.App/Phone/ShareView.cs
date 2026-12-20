@@ -71,8 +71,9 @@ sealed class ShareView : Grid, IIslandView
         {
             var target = state.Targets[i];
             bool first = i == 0;
-            var title = Text(first ? "Drop to send" : target.WayName, first ? 14 : 12, FontWeights.SemiBold);
-            var note = Text(first ? $"{target.Name}, {target.WayName}" : target.Name, 11, FontWeights.Normal, "Muted");
+            bool clipboard = target.Way == PhoneWay.Clipboard, asFile = state.IsText && target.Way is PhoneWay.PhoneLink or PhoneWay.Bluetooth;
+            var title = Text(clipboard && first ? "Copy to phone" : first ? "Drop to send" : target.WayName, first ? 14 : 12, FontWeights.SemiBold);
+            var note = Text(clipboard ? Phones.PassesClipboard ? "To its clipboard" : "Not set up yet" : asFile ? "As a text file" : first ? $"{target.Name}, {target.WayName}" : target.Name, 11, FontWeights.Normal, "Muted");
             title.MaxWidth = note.MaxWidth = first ? 220 : 96;
             var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(first ? 12 : 0, 0, 0, 0), Children = { title, note } };
             var inside = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
@@ -86,9 +87,9 @@ sealed class ShareView : Grid, IIslandView
             AutomationProperties.SetName(place, $"Drop to send to {target.Name} by {target.WayName}");
             void Over(object sender, DragEventArgs e)
             {
-                bool files = Dragged.HasFiles(e.Data);
-                e.Effects = files ? DragDropEffects.Copy & e.AllowedEffects : DragDropEffects.None;
-                if (files) place.BorderBrush = (Brush)FindResource("Accent");
+                bool takes = Dragged.HasFiles(e.Data) || Dragged.TextOf(e.Data) is not null;
+                e.Effects = takes ? DragDropEffects.Copy & e.AllowedEffects : DragDropEffects.None;
+                if (takes) place.BorderBrush = (Brush)FindResource("Accent");
                 e.Handled = true;
             }
             place.DragEnter += Over;
@@ -117,7 +118,7 @@ sealed class ShareView : Grid, IIslandView
         row.Children.Add(name);
         if (!sending)
         {
-            var sent = Text("Sent", 12, FontWeights.Normal, "Muted");
+            var sent = Text(state.Done, 12, FontWeights.Normal, "Muted");
             sent.Margin = new(10, 0, 0, 1);
             row.Children.Add(sent);
             return row;

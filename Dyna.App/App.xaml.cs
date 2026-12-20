@@ -30,6 +30,7 @@ public partial class App : Application
     readonly CallWindows calls = new();
     Stay? callOpen; // its buttons, while talking
     bool callOutputs;
+    bool callAsks;
     CallScreen? callScreen; // a video over the whole screen
     readonly SensorWatch sensors = new();
     readonly SensorLog sensorLog = new();
@@ -336,9 +337,10 @@ public partial class App : Application
         audio.Rewind(DateTimeOffset.Now);
         var playing = audio.Tick(over, now);
         inbox.Tick(now);
-        bool dragged = Settings.Current.SendToPhone && !quiet && Phone.Phones.AnyKnown && drag.Tick(now);
+        var what = Settings.Current.SendToPhone && !quiet && Phone.Phones.AnyKnown ? drag.Tick(now) : Phone.Drag.Nothing;
+        bool dragged = what != Phone.Drag.Nothing;
         if (leaving) return;
-        sharing.Tick(dragged, over == ShareItem.Name, now);
+        sharing.Tick(dragged, over == ShareItem.Name, now, what == Phone.Drag.Text);
 
         foreach (var n in notices)
         {
@@ -384,6 +386,10 @@ public partial class App : Application
         List<IslandItem> items = [];
         // Also over games and films: its own window would have come there too.
         var call = CurrentCall;
+        // A question can only be read when the picture is large.
+        bool asks = call is { IsVideo: true, Asks: true };
+        if (asks && !callAsks) (callOpen ??= new(now, announced: false)).Announce(now, 20_000);
+        callAsks = asks;
         if (callScreen is not null)
         {
             if (call is { IsVideo: true, IsShown: false, Stage: CallStage.Talking }) callScreen.View.Show(call, callOutputs);
@@ -430,6 +436,7 @@ public partial class App : Application
         if (callScreen is not null) { callScreen.Close(); return; }
         callScreen = new(island?.Monitor ?? Desktop.MonitorAt(Desktop.Mouse()));
         callScreen.View.Asked += Act;
+        callScreen.View.FilmPressed = calls.PressAt;
         callScreen.Closed += (_, _) => callScreen = null;
         if (CurrentCall is { } call) callScreen.View.Show(call, callOutputs);
         callScreen.Show();
@@ -571,6 +578,7 @@ public partial class App : Application
         window.ShareCancelled += sharing.Cancel;
         window.SensorAsked += Act;
         window.CallAsked += Act;
+        window.FilmPressed = calls.PressAt;
         window.CallWanted += ShowCall;
         window.SensorsWanted += () =>
         {

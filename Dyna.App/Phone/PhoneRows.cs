@@ -15,7 +15,7 @@ public abstract partial class CardWindow
     {
         Section("Your phone");
         var rows = new StackPanel();
-        Row("Send files by dragging", "Drag files in Explorer or any other file manager, or a picture in a browser, and an island comes to drop them on. No app of Dyna is needed on the phone. With more than one way, the others help out when one doesn't work.",
+        Row("Send files by dragging", "Drag files in Explorer or any other file manager, a picture in a browser, or selected text, and an island comes to drop them on. No app of Dyna is needed on the phone. With more than one way, the others help out when one doesn't work.",
             Switch("Send files by dragging", Settings.Current.SendToPhone, on => Settings.Current.SendToPhone = on));
         card.Children.Add(rows);
 
@@ -54,6 +54,10 @@ public abstract partial class CardWindow
                 Row(device.Name, "Added. It has to be open on the phone.", Do("Remove", $"Remove {device.Name}", () => Change([.. Settings.Current.LocalSend.Where(d => d != device)])));
             foreach (var device in found.Where(f => !Settings.Current.LocalSend.Any(d => d.Fingerprint == f.Fingerprint)))
                 Row(device.Name, "Found in your network.", Do("Use", $"Use {device.Name}", () => Change([.. Settings.Current.LocalSend, device])));
+
+            Row("Clipboard", Phones.PassesClipboard ? "For text: what you drop on Copy to phone goes to the phone's clipboard. Windows sends it on."
+                : "For text. In Windows' settings, switch on Sync across your devices; with Manually sync, only what you drop goes out. On the phone, use the Microsoft SwiftKey keyboard with clipboard sync and the same Microsoft account. It goes through Microsoft's servers.",
+                Phones.PassesClipboard ? Ready() : Do("Set up", "Set up the clipboard", () => Open("ms-settings:clipboard")));
 
             var paired = known.Where(t => t.Way == PhoneWay.Bluetooth).ToList();
             Row("Bluetooth", paired.Count > 0 ? $"{Names(paired)}. Slow, for small files. Its Bluetooth has to be on." : "Slow, for small files, but works without Wi-Fi. The phone has to be paired with this PC.",

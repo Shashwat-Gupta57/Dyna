@@ -8,8 +8,11 @@ using System.Windows.Media;
 
 namespace Dyna.App.Phone;
 
+/// <summary>What is dragged, as far as it can be sent.</summary>
+enum Drag { Nothing, Files, Text }
+
 /// <summary>
-/// Notices that files are being dragged, in whatever file manager, or a picture in a browser. While anything is dragged, Windows gives the mouse to a hidden
+/// Notices that files are being dragged, in whatever file manager, or a picture in a browser, or text. While anything is dragged, Windows gives the mouse to a hidden
 /// window of the program it comes from, whose class is always the same. Explorer drags only files. In other programs it may be
 /// text or a link, so there a small invisible window is put under the mouse for a moment: Windows tells it what is being dragged.
 /// Has to be asked regularly, on the window thread. Times are in milliseconds.
@@ -23,42 +26,42 @@ sealed class DragWatch
     int program;
     int[] threads = [];
     long threadsRead;
-    bool? files; // null until it is known
+    Drag? what; // null until it is known
     int asked;
     POINT mouse;
     readonly Lazy<Probe> probe;
 
-    public DragWatch() => probe = new(() => new(found => files = found));
+    public DragWatch() => probe = new(() => new(found => what = found));
 
     /// <summary>Making the window takes a moment, which the first drag should not have to wait for.</summary>
     public void Prepare() => new WindowInteropHelper(probe.Value).EnsureHandle();
 
-    public bool Tick(long now)
+    public Drag Tick(long now)
     {
         bool down = GetAsyncKeyState(1) < 0;
         if (down && !wasDown) Begin();
         wasDown = down;
         if (!down || program == 0 || !IsDragging(now))
         {
-            (files, asked) = (null, 0);
+            (what, asked) = (null, 0);
             HideProbe();
-            return false;
+            return Drag.Nothing;
         }
-        if (files is null)
+        if (what is null)
         {
-            if (isExplorer) files = true;
+            if (isExplorer) what = Drag.Files;
             else
             {
                 // Windows tells it only when the mouse moves. While it rests, nothing must be in the way: it may be about to drop.
                 var before = mouse;
                 GetCursorPos(out mouse);
                 if (mouse.X == before.X && mouse.Y == before.Y) HideProbe();
-                else if (++asked > MostAsked) files = false; // it doesn't say, so it is left alone
+                else if (++asked > MostAsked) what = Drag.Nothing; // it doesn't say, so it is left alone
                 else probe.Value.ShowAtMouse();
             }
         }
-        if (files is not null) HideProbe();
-        return files == true;
+        if (what is not null) HideProbe();
+        return what ?? Drag.Nothing;
     }
 
     void HideProbe()
@@ -74,7 +77,7 @@ sealed class DragWatch
         isExplorer = ClassOf(window) is "CabinetWClass" or "Progman" or "WorkerW";
         int thread = GetWindowThreadProcessId(window, out program);
         if (program == Environment.ProcessId) program = 0;
-        (threads, threadsRead, files, asked, mouse) = ([thread], 0, null, 0, at);
+        (threads, threadsRead, what, asked, mouse) = ([thread], 0, null, 0, at);
     }
 
     bool IsDragging(long now)
@@ -112,7 +115,7 @@ sealed class DragWatch
     {
         const int Side = 90; // pixels; the mouse moves on while it comes
 
-        public Probe(Action<bool> found)
+        public Probe(Action<Drag> found)
         {
             (WindowStyle, ResizeMode, AllowsTransparency, ShowInTaskbar, ShowActivated, Topmost, AllowDrop) = (WindowStyle.None, ResizeMode.NoResize, true, false, false, true, true);
             (Title, Background, Focusable) = ("Dyna", new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)), false);
@@ -121,7 +124,7 @@ sealed class DragWatch
             {
                 e.Effects = DragDropEffects.None;
                 e.Handled = true;
-                found(Dragged.HasFiles(e.Data));
+                found(Dragged.HasFiles(e.Data) ? Drag.Files : Dragged.TextOf(e.Data) is not null ? Drag.Text : Drag.Nothing);
                 Hide(); // at once, so that nobody can drop on it
             }
             PreviewDragEnter += Look;

@@ -15,6 +15,8 @@ sealed class CallView : Grid, IIslandView
     TextBlock? time;
 
     public event Action<CallAct>? Asked;
+    /// <summary>A large picture was clicked, or the mouse is on it: see <see cref="LivePicture.Press"/>.</summary>
+    public Func<Point, bool, bool>? FilmPressed { get; set; }
 
     /// <summary>Over the whole screen.</summary>
     public bool IsFull { get; init; }
@@ -108,6 +110,7 @@ sealed class CallView : Grid, IIslandView
         if (film is null || film.Source != call.Window) film = new() { Source = call.Window, Above = Header, Below = Controls };
         if (film.Parent is Panel old) old.Children.Remove(film);
         (film.Width, film.Height, film.Margin) = (width, height, margin);
+        (film.Press, film.Cursor) = (width < 200 ? null : FilmPressed, null); // the small one only opens the large one
         AutomationProperties.SetName(film, $"Video of {NameOf(call)}");
         return film;
     }

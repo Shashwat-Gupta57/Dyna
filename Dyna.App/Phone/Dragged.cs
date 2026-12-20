@@ -9,13 +9,14 @@ namespace Dyna.App.Phone;
 
 /// <summary>
 /// The files in something that is dragged: those on the disk, or those that only exist in another program, such as a picture in
-/// a browser or the attachment of a mail. Programs hand over the latter themselves, so nothing is downloaded.
+/// a browser or the attachment of a mail. Text becomes a file too, so that every way can take it. Programs hand over the latter themselves, so nothing is downloaded.
 /// </summary>
 static class Dragged
 {
     const string Descriptions = "FileGroupDescriptorW", Contents = "FileContents";
     const int DescriptionLength = 592, NameAt = 72, NameLength = 520; // FILEDESCRIPTORW
     const int LongestName = 120;
+    const string TextMark = "-text"; // at the end of the folder of a dragged text
 
     static string Folder { get; } = Path.Combine(Path.GetTempPath(), "Dyna", "shared");
 
@@ -24,6 +25,25 @@ static class Dragged
 
     public static bool HasFiles(IDataObject data) => data.GetDataPresent(DataFormats.FileDrop) || Read(data).Count > 0;
 
+    /// <summary>The text, or null when there is none.</summary>
+    public static string? TextOf(IDataObject data)
+    {
+        try { return data.GetDataPresent(DataFormats.UnicodeText, true) && data.GetData(DataFormats.UnicodeText, true) is string text && !string.IsNullOrWhiteSpace(text) ? text.Trim('\0') : null; }
+        catch (Exception e) when (e is COMException or NotSupportedException or OutOfMemoryException) { return null; }
+    }
+
+    /// <summary>The text these files were made of, or null when they are ordinary ones.</summary>
+    public static string? TextIn(IReadOnlyList<string> files) =>
+        files.Count == 1 && Path.GetDirectoryName(files[0]) is { } folder && folder.EndsWith(TextMark) && Path.GetDirectoryName(folder) == Folder && File.Exists(files[0]) ? File.ReadAllText(files[0]) : null;
+
+    /// <summary>Text may be something private, so it isn't left behind.</summary>
+    public static void Forget(IReadOnlyList<string> files)
+    {
+        if (TextIn(files) is null) return;
+        try { Directory.Delete(Path.GetDirectoryName(files[0])!, recursive: true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // Clean will
+    }
+
     /// <summary>Their paths. Those of another program are saved first, which only works while they are being dropped. Empty when there are none, or it didn't work.</summary>
     public static string[] Take(IDataObject data)
     {
@@ -31,9 +51,16 @@ static class Dragged
         try
         {
             Clean();
-            var folder = Directory.CreateDirectory(Path.Combine(Folder, Guid.NewGuid().ToString("N"))).FullName;
+            var promised = Read(data);
+            var text = promised.Count == 0 ? TextOf(data) : null;
+            var folder = Directory.CreateDirectory(Path.Combine(Folder, Guid.NewGuid().ToString("N") + (text is null ? "" : TextMark))).FullName;
             var saved = new List<string>();
-            foreach (var file in Read(data))
+            if (text is not null)
+            {
+                saved.Add(Path.Combine(folder, "Text.txt"));
+                File.WriteAllText(saved[0], text);
+            }
+            foreach (var file in promised)
             {
                 var path = Phones.Free(folder, file.Name);
                 if (!Save(data, file, path)) return [];

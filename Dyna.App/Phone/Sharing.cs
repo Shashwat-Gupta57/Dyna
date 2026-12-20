@@ -8,13 +8,19 @@ enum ShareStage { Offer, Sending, Sent, Failed }
 /// <param name="Title">The phone, the file, or what went wrong.</param>
 /// <param name="Progress">From 0 to 1, or null when it can't be told.</param>
 /// <param name="Targets">To drop on while something is dragged, or to try instead after a failure.</param>
-sealed record ShareState(ShareStage Stage, string Title, double? Progress, IReadOnlyList<PhoneTarget> Targets);
+sealed record ShareState(ShareStage Stage, string Title, double? Progress, IReadOnlyList<PhoneTarget> Targets)
+{
+    /// <summary>Text is dragged, not files.</summary>
+    public bool IsText { get; init; }
+    /// <summary>What to say when it is done.</summary>
+    public string Done { get; init; } = "Sent";
+}
 
 /// <summary>
-/// The share island: it comes while files are dragged, sends what is dropped on it, and offers the other ways when one fails.
+/// The share island: it comes while files or text are dragged, sends what is dropped on it, and offers the other ways when one fails.
 /// Everything here runs on the window thread. Times are in milliseconds.
 /// </summary>
-sealed class Sharing(Func<IReadOnlyList<PhoneTarget>> known, Func<PhoneTarget, IReadOnlyList<string>, Action<double?>, CancellationToken, Task> send)
+sealed class Sharing(Func<bool, IReadOnlyList<PhoneTarget>> known, Func<PhoneTarget, IReadOnlyList<string>, Action<double?>, CancellationToken, Task> send)
 {
     const int BeforeOffer = 200, AfterDrag = 500 /* the drop is told a moment after the button is up */, Done = 4000, Problem = 20_000;
 
@@ -25,8 +31,8 @@ sealed class Sharing(Func<IReadOnlyList<PhoneTarget>> known, Func<PhoneTarget, I
 
     public ShareState? State { get; private set; }
 
-    /// <param name="dragging">Files are being dragged.</param>
-    public void Tick(bool dragging, bool mouseOn, long now)
+    /// <param name="dragging">Files or text are being dragged.</param>
+    public void Tick(bool dragging, bool mouseOn, long now, bool isText = false)
     {
         dragged = dragging ? dragged ?? now : null;
         if (dragging) over = null;
@@ -42,7 +48,7 @@ sealed class Sharing(Func<IReadOnlyList<PhoneTarget>> known, Func<PhoneTarget, I
                 break;
         }
         // Something new comes before the end of the last one.
-        if (now - dragged >= BeforeOffer && known() is { Count: > 0 } targets) State = new(ShareStage.Offer, targets[0].Name, null, targets);
+        if (now - dragged >= BeforeOffer && known(isText) is { Count: > 0 } targets) State = new(ShareStage.Offer, targets[0].Name, null, targets) { IsText = isText };
     }
 
     public async void Send(IReadOnlyList<string> dropped, PhoneTarget to)
@@ -59,19 +65,21 @@ sealed class Sharing(Func<IReadOnlyList<PhoneTarget>> known, Func<PhoneTarget, I
             End(ShareStage.Failed, "Only files can be sent, not folders.", []);
             return;
         }
-        var what = files.Count == 1 ? Path.GetFileName(files[0]) : $"{files.Count} files";
+        var text = Dragged.TextIn(files);
+        var what = text is not null ? Start(text) : files.Count == 1 ? Path.GetFileName(files[0]) : $"{files.Count} files";
         State = new(ShareStage.Sending, what, null, []);
         using var stop = sending = new();
         var window = SynchronizationContext.Current ?? new();
         try
         {
             await send(to, files, p => window.Post(_ => { if (sending == stop && State?.Stage == ShareStage.Sending) State = State with { Progress = p }; }, null), stop.Token);
-            End(ShareStage.Sent, what, []);
+            End(ShareStage.Sent, what, [], to.Way == PhoneWay.Clipboard ? "Copied" : "Sent");
+            Dragged.Forget(files);
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested) { State = null; }
         catch (Exception e) when (e is IOException or HttpRequestException or OperationCanceledException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException or KeyNotFoundException)
         {
-            End(ShareStage.Failed, e is IOException ? e.Message : $"{to.WayName} didn't work.", [.. known().Where(t => t != to)]);
+            End(ShareStage.Failed, e is IOException ? e.Message : $"{to.WayName} didn't work.", [.. known(text is not null).Where(t => t != to)]);
         }
         finally { sending = null; }
     }
@@ -86,9 +94,16 @@ sealed class Sharing(Func<IReadOnlyList<PhoneTarget>> known, Func<PhoneTarget, I
         else sending.Cancel();
     }
 
-    void End(ShareStage stage, string title, IReadOnlyList<PhoneTarget> others)
+    /// <summary>The first words.</summary>
+    internal static string Start(string text)
     {
-        State = new(stage, title, null, others);
+        var words = string.Join(' ', text[..Math.Min(text.Length, 200)].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return words.Length > 60 ? words[..60] : words;
+    }
+
+    void End(ShareStage stage, string title, IReadOnlyList<PhoneTarget> others, string done = "Sent")
+    {
+        State = new(stage, title, null, others) { Done = done };
         stay = new(Environment.TickCount64, announced: false);
         stay.Announce(Environment.TickCount64, stage == ShareStage.Sent ? Done : Problem);
     }

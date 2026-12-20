@@ -164,10 +164,14 @@ Check(CallLayout.Read([.. frame, Part("", "Button", "??"), Part("", "Button", "?
 CallPart[] Real(string device, string accept, string decline, string mute = "VoiceOnlyMicMuteBUtton") => [Part("", "Pane"), Part("Minimize", "Button", "Minimize"), Part("Maximize", "Button", "Maximize"), Part("Close", "Button", "Close"), Part("WhatsAppLabel", text: "WhatsApp"), Part("ConvoName", text: "Ann"), Part("CallType", text: "Voice call"),
     Part(mute, "Button", "Mute microphone"), Part("", "Button", device), Part("", "Button", accept, inside: ["AcceptCallButtonText"]), Part("AcceptCallButtonText", text: "Accept"), Part("", "Button", decline), Part("Close", "Button", "Close", unseen: true)];
 Check(CallLayout.Read(Real("Device settings", "Accept call", "Decline call")) is { Stage: CallStage.Ringing, Name: "Ann", Accept: 9, Decline: 11, IsVideo: false } && CallLayout.Read(Real("?", "??", "???", "MicMuteBUtton")) is { Accept: 9, Decline: 11, IsVideo: true }, "understands a real call of WhatsApp, in any language");
-CallPart[] talk = [Part("Close", "Button", "Close"), Part("", text: "End-to-end encrypted"), Part("CallerTextBlock", text: "Ann"), Part("CallStatusText", text: "0:05"), Part("NewVideoMuteButton", "Button", "Turn on camera"), Part("NewMicMuteButton", "Button", "Mute microphone"), Part("NewScreenShareButton", "CheckBox", "Share", on: true), Part("NewEndCallButton", "Button", "End call")];
-Check(CallLayout.Read(talk) is { Stage: CallStage.Talking, Name: "Ann", End: 7, Mute: 5, Muted: null, MuteText: "Mute microphone", CameraText: "Turn on camera", IsSharing: true, IsVideo: false }, "reads a real call that goes on, with its name");
+CallPart[] talk = [Part("Close", "Button", "Close"), Part("", text: "End-to-end encrypted"), Part("CallerTextBlock", text: "Ann"), Part("CallStatusText", text: "0:05"), Part("NewVideoMuteButton", "Button", "Turn on camera"), Part("NewMicMuteButton", "Button", "Mute microphone"), Part("NewScreenShareButton", "CheckBox", "Start screen sharing", on: true), Part("NewEndCallButton", "Button", "End call")];
+Check(CallLayout.Read(talk) is { Stage: CallStage.Talking, Name: "Ann", End: 7, Mute: 5, Muted: null, MuteText: "Mute microphone", CameraText: "Turn on camera", IsSharing: false, IsChoosing: true, IsVideo: false }, "reads a real call that goes on, with its name");
 Check(CallLayout.Read([Part("Close", "Button", "Close"), Part("ParticipantList", "List"), Part("CallerTextBlock", text: "Ann"), Part("MicMuteButton", "CheckBox", "Mute microphone", unseen: true, on: false)]) is { Stage: CallStage.Talking, Name: "Ann", End: null, Mute: 3, Muted: false }, "also in the small window, which has no button to hang up");
 Check(CallLayout.Read([.. talk, Part("MainStreamContainer")]) is { IsVideo: true } && CallLayout.Read([.. talk, Part("RequestText")]) is { Asks: true }, "knows a video, and when it asks something");
+Check(CallLayout.Read([.. talk, Part("StopSharingButton", "Button", "Stop")]) is { IsSharing: true, IsChoosing: false } && CallLayout.Read([.. talk, Part("ReconnectingIconVideoTextBlock", unseen: true), Part("", "Window", "Popup")]) is { IsVideo: true, Asks: true } && CallLayout.Read([.. talk, Part("", "Window", "Popup", unseen: true)]) is { Asks: false }, "tells sharing from choosing what to share, and a question from a tooltip");
+Check(CallLayout.Read([Part("CallerTextBlock", text: "\u200eAnn\u200f "), Part("NewEndCallButton", "Button", "End")]) is { Name: "Ann" }, "a name is without unseen marks");
+CallPart[] placed = [Part("Below", "Button") with { At = new(0, 0, 400, 300) }, Part("", "Window") with { At = new(50, 50, 300, 200) }, Part("Share", "Button") with { At = new(100, 100, 80, 30) }, Part("Gone", "Button", unseen: true) with { At = new(110, 105, 5, 5) }];
+Check(CallPart.Under(placed, new(112, 107)) == 2 && CallPart.Under(placed, new(10, 10)) == 0 && CallPart.Under(placed, new(500, 10)) is null, "a click on the video finds the button under it");
 Check(LivePicture.Cut(1280, 840, 40, 0, 1.6) is { Left: 0, Top: 40, Right: 1280, Bottom: 840 } && LivePicture.Cut(1000, 600, 40, 60, 1) is { Left: 250, Top: 40, Right: 750, Bottom: 540 } && LivePicture.Cut(400, 1040, 40, 0, 2) is { Left: 0, Top: 440, Right: 400, Bottom: 640 }, "cuts the middle out of a video");
 Check(AudioOutputs.All().Count(o => o.IsUsed) <= 1, "knows which speaker is used");
 Check(CallLayout.Read([.. frame, Part("NewMicMuteButton", "CheckBox", "Mute", on: true), Part("NewEndCallButton", "Button", "End")]) is { Stage: CallStage.Talking, End: 5, Mute: 4, Muted: true, IsVideo: false } && CallLayout.Read([.. frame, Part("VideoGrid"), Part("NewEndCallButton", "Button", "End")]) is { IsVideo: true, Mute: null }, "knows a call that goes on, and whether it is muted");
@@ -587,6 +591,10 @@ Check(device is { Name: "Nice Phone", Secure: true } && device.Fingerprint == Co
 long done2 = 0;
 await LocalSend.Send(device!, [photo, little], n => done2 = n, default);
 Check(Same(photo, uploaded["sessionId=s%201&fileId=f0&token=t0"]) && Same(little, uploaded["sessionId=s%201&fileId=f1&token=t1"]) && done2 == 200_010 && prepared.Contains("\"fileName\":\"photo.jpg\"") && !prepared.Contains(Environment.UserName + "\\"), "sends the files, and only their names, not where they are");
+prepare = "204 No Content";
+await LocalSend.Send(device!, [little], _ => { }, default, "Hi \"you\"");
+using (var written = System.Text.Json.JsonDocument.Parse(prepared))
+    Check(written.RootElement.GetProperty("files").GetProperty("f0") is var message && message.GetProperty("preview").GetString() == "Hi \"you\"" && message.GetProperty("fileType").GetString() == "text/plain", "text goes to LocalSend as a message, which needs no file");
 prepare = "403 Forbidden";
 Check((await Fails(LocalSend.Send(device!, [little], _ => { }, default))).Contains("declined"), "is told when it is declined");
 bool stranger = false;
@@ -599,7 +607,8 @@ PhoneTarget one = new(PhoneWay.PhoneLink, "a", "A"), two = new(PhoneWay.Bluetoot
 IReadOnlyList<PhoneTarget> ways = [one, two];
 var work = new TaskCompletionSource();
 PhoneTarget? usedWay = null;
-var sharing = new Sharing(() => ways, (to, _, progress, stop) => { usedWay = to; progress(0.5); stop.Register(() => work.TrySetCanceled(stop)); return work.Task; });
+bool askedForText = false;
+var sharing = new Sharing(text => { askedForText = text; return ways; }, (to, _, progress, stop) => { usedWay = to; progress(0.5); stop.Register(() => work.TrySetCanceled(stop)); return work.Task; });
 sharing.Tick(true, false, 0);
 bool early = sharing.State is null;
 sharing.Tick(true, false, 250);
@@ -626,6 +635,22 @@ await Task.Delay(50);
 Check(sharing.State is null, "sending can be stopped");
 sharing.Send([folder], one);
 Check(sharing.State is { Stage: ShareStage.Failed, Targets: [] }, "a folder is refused");
+var words = Dragged.Take(new System.Windows.DataObject(System.Windows.DataFormats.UnicodeText, "Grüße,\r\n  from here"));
+Check(Dragged.TextIn(words) == "Grüße,\r\n  from here" && Dragged.TextIn([photo]) is null && Dragged.TextOf(new System.Windows.DataObject(System.Windows.DataFormats.UnicodeText, "  ")) is null, "dragged text can be sent like a file, and is told from one");
+work = new();
+sharing.Cancel();
+sharing.Tick(true, false, 0, isText: true);
+sharing.Tick(true, false, 250, isText: true);
+Check(askedForText && sharing.State is { Stage: ShareStage.Offer, IsText: true }, "for text, other places are offered");
+var toClipboard = new PhoneTarget(PhoneWay.Clipboard, "", "A");
+sharing.Send(words, toClipboard);
+bool named = sharing.State is { Stage: ShareStage.Sending, Title: "Grüße, from here" };
+work.SetResult();
+await Task.Delay(50);
+Check(named && sharing.State is { Stage: ShareStage.Sent, Done: "Copied" } && !File.Exists(words[0]), "it says what was copied, and leaves nothing behind");
+sharing.Cancel();
+var textWays = Phones.Known(true);
+Check(textWays.Count(t => t.Way == PhoneWay.Clipboard) == 1 && Phones.Known().All(t => t.Way != PhoneWay.Clipboard), "the clipboard is only for text");
 ways = [];
 var picture = Enumerable.Range(0, 70_001).Select(i => (byte)(i * 31)).ToArray();
 System.Windows.DataObject From(params Promise[] promised) => new(new Browser(promised));
@@ -636,7 +661,7 @@ Check(Dragged.HasFiles(new System.Windows.DataObject(System.Windows.DataFormats.
 Check(Dragged.Take(From(new Promise("gone.png", null, false))).Length == 0 && Dragged.NameOf("") == "Picture" && Dragged.NameOf(new string('x', 300) + ".jpeg") is { Length: 120 } longName && longName.EndsWith(".jpeg"), "nothing comes of a picture that isn't handed over");
 Directory.Delete(Path.GetDirectoryName(taken[0])!, true);
 
-var nobody = new Sharing(() => ways, (_, _, _, _) => Task.CompletedTask);
+var nobody = new Sharing(_ => ways, (_, _, _, _) => Task.CompletedTask);
 nobody.Tick(true, false, 0);
 nobody.Tick(true, false, 5000);
 Check(nobody.State is null, "without a phone nothing comes");

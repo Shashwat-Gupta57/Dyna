@@ -25,12 +25,23 @@ sealed record Call(string App, string Name, bool IsVideo, CallStage Stage, bool 
     public nint Window { get; init; }
     /// <summary>WhatsApp's own window is there at the moment, so the island isn't.</summary>
     public bool IsShown { get; init; }
+    /// <summary>There is a question in its window.</summary>
+    public bool Asks { get; init; }
 }
 
 /// <summary>What the parts of a call window are. They are told by their names in the program, which are the same in every language.</summary>
 /// <param name="Offscreen">There, but not seen at the moment.</param>
 /// <param name="Inside">The names of the parts inside, for a button.</param>
-readonly record struct CallPart(string Id, string Type, string Text, bool Offscreen, bool? Checked, string[] Inside);
+readonly record struct CallPart(string Id, string Type, string Text, bool Offscreen, bool? Checked, string[] Inside)
+{
+    /// <summary>In pixels, from the corner of the window.</summary>
+    public System.Windows.Rect At { get; init; }
+    public bool CanPress => !Offscreen && Type is "Button" or "CheckBox" or "RadioButton" or "SplitButton" or "ComboBox" or "Hyperlink" or "MenuItem";
+
+    /// <summary>What is pressed by a click there. A question lies over the rest, and the small ones are in front.</summary>
+    public static int? Under(IReadOnlyList<CallPart> parts, System.Windows.Point at) =>
+        parts.Index().Where(p => p.Item.CanPress && p.Item.At.Contains(at)).OrderBy(p => p.Item.At.Width * p.Item.At.Height).Select(p => (int?)p.Index).FirstOrDefault();
+}
 
 /// <summary>How to read the call window of WhatsApp. The numbers are those of the parts.</summary>
 readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, int? Accept, int? Decline, int? End, int? Mute, bool? Muted)
@@ -39,14 +50,16 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
     public string MuteText { get; init; } = "";
     public string CameraText { get; init; } = "";
     public bool IsSharing { get; init; }
-    /// <summary>It asks something that only its own window can show, such as whether to start a video.</summary>
+    /// <summary>What to share is being chosen.</summary>
+    public bool IsChoosing { get; init; }
+    /// <summary>It asks something, such as whether to start a video, or to share the sound too.</summary>
     public bool Asks { get; init; }
 
     static readonly string[] signs = ["ConvoName", "CallType", "CallerTextBlock", "NewEndCallButton", "IncomingCallText", "PeerName", "CalleeName", "ParticipantNameLabel", "CompactMuteButton"];
     public static IReadOnlyList<string> Signs => signs;
     static readonly string[] names = ["ConvoName", "CallerTextBlock", "PeerName", "CalleeName", "ParticipantNameLabel", "ParticipantNameLabelFadeOut"];
     /// <summary>Parts that only a video has.</summary>
-    static readonly Regex films = new("^(VideoGrid|MainStream|PipStream|PipVideo|DominantSpeaker|ScreenShareReceiver|ScreenShareMain|GroupVideo|GroupParticipantVideo)");
+    static readonly Regex films = new("^(VideoGrid|MainStream|PipStream|PipVideo|DominantSpeaker|ScreenShareReceiver|ScreenShareMain|GroupVideo|GroupParticipantVideo|ReconnectingIconVideo)");
     /// <summary>Buttons in the window that have nothing to do with answering.</summary>
     static readonly Regex others = new("^(New|Mic|Video|Voice|Compact|Warning|Bug|Coex|Screen|Close|Minimize|Maximize|Restore|Lobby|Settings|Stop|Cancel|Chevron)", RegexOptions.IgnoreCase);
 
@@ -55,7 +68,7 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
     {
         if (!parts.Any(p => signs.Contains(p.Id))) return null;
         int? Find(params string[] ids) => parts.Index().Where(p => ids.Contains(p.Item.Id) && !p.Item.Offscreen).Select(p => (int?)p.Index).FirstOrDefault();
-        var name = names.SelectMany(n => parts.Where(p => p.Id == n && p.Text.Length > 0)).Select(p => p.Text).FirstOrDefault() ?? "";
+        var name = names.SelectMany(n => parts.Where(p => p.Id == n)).Select(p => Plain(p.Text)).FirstOrDefault(t => t.Length > 0) ?? "";
         // While it rings, a voice call has a button that only those have.
         bool video = parts.Any(p => p.Id == "CallType") ? !parts.Any(p => p.Id == "VoiceOnlyMicMuteBUtton" && !p.Offscreen) : parts.Any(p => p.Id is "VideoGrid" or "MainStreamView" or "CalleeName" or "PipStreamView" && !p.Offscreen);
         // Its small window, which it has when another one was clicked, has no button to hang up, and shows the one to mute only under the mouse.
@@ -63,10 +76,12 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
         if (end is not null || parts.Any(p => p.Id == "CallerTextBlock"))
         {
             int? mute = Find("NewMicMuteButton") ?? parts.Index().Where(p => p.Item.Id is "MicMuteButton" or "CompactMuteButton").Select(p => (int?)p.Index).FirstOrDefault();
-            return new(name, CallStage.Talking, video || parts.Any(p => films.IsMatch(p.Id) && !p.Offscreen), null, null, end, mute, mute is { } m ? parts[m].Checked : null)
+            return new(name, CallStage.Talking, video || parts.Any(p => films.IsMatch(p.Id) && (!p.Offscreen || p.Id.StartsWith("Reconnecting"))), null, null, end, mute, mute is { } m ? parts[m].Checked : null)
             {
                 MuteText = mute is { } t ? parts[t].Text : "", CameraText = parts.FirstOrDefault(p => p.Id == "NewVideoMuteButton").Text ?? "",
-                IsSharing = parts.Any(p => p.Id == "NewScreenShareButton" && p.Checked == true), Asks = parts.Any(p => p.Id == "RequestText" && !p.Offscreen),
+                // Its button is switched on as soon as one is asked what to share. Only then is there another one to stop.
+                IsSharing = parts.Any(p => p.Id == "StopSharingButton"), IsChoosing = parts.Any(p => p.Id == "NewScreenShareButton" && p.Checked == true) && !parts.Any(p => p.Id == "StopSharingButton"),
+                Asks = parts.Any(p => !p.Offscreen && (p.Id == "RequestText" || p.Type == "Window")),
             };
         }
         var buttons = parts.Index().Where(p => p.Item is { Type: "Button", Offscreen: false } && !others.IsMatch(p.Item.Id)).ToList();
@@ -84,6 +99,9 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
         }
         return accept is null || decline is null ? null : new(name, CallStage.Ringing, video, accept, decline, null, null, null);
     }
+
+    /// <summary>Without the marks for the direction of writing, which are not seen.</summary>
+    static string Plain(string text) => string.Concat(text.Where(c => char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format)).Trim();
 }
 
 static class CallWords
@@ -132,8 +150,9 @@ sealed class CallWindows
         public (int X, int Y)? Place; // where WhatsApp had put it
         public (int Width, int Height) Full; // the size of its large form
         public string? MuteText, CameraText; // while both were still as at the beginning
-        public bool IsVideo, IsOver /* hung up from here */, AsksToShare, HasCamera, IsSharing;
+        public bool IsVideo, IsOver /* hung up from here */, AsksToShare, WasChoosing, Asked, HasCamera, IsSharing;
         public bool? Muted;
+        public nint Before; // what was in front when it was shown
         public string Notes = "";
     }
 
@@ -160,7 +179,7 @@ sealed class CallWindows
 
     public Call? Current => state is not { } s ? null
         : new(App, s.Layout.Name, s.Layout.IsVideo, s.Layout.Stage, s.Layout.Mute is not null, s.Layout.Muted, s.Layout.Stage == CallStage.Talking && answered > 0 ? answered : null, true)
-        { Photo = photo.Name == s.Layout.Name ? photo.Picture : null, HasCamera = s.HasCamera, IsSharing = s.Layout.IsSharing, Window = s.Window, IsShown = windows.TryGetValue(s.Window, out var known) && known.IsWanted };
+        { Photo = photo.Name == s.Layout.Name ? photo.Picture : null, HasCamera = s.HasCamera, IsSharing = s.Layout.IsSharing, Asks = s.Layout.Asks, Window = s.Window, IsShown = windows.TryGetValue(s.Window, out var known) && known.IsWanted };
 
     /// <summary>Only for the window thread.</summary>
     public void Tick(long now, bool isOn)
@@ -264,15 +283,25 @@ sealed class CallWindows
                 {
                     known.CallAt = Environment.TickCount64;
                     if (call.Stage == CallStage.Ringing) (caller, known.IsVideo) = (call.Name, call.IsVideo);
-                    else if (caller.Length > 0) call = call with { Name = caller };
+                    else
+                    {
+                        // While it rings, WhatsApp may say "Unknown number", and only later who it is.
+                        if (call.Name.Length == 0) call = call with { Name = caller };
+                        if (photo.Name == caller) photo.Name = call.Name;
+                        caller = call.Name;
+                    }
                     if (call.Stage == CallStage.Talking)
                     {
                         Learn(known, call);
                         call = call with { Muted = known.Muted, IsSharing = known.IsSharing, IsVideo = call.IsVideo || known.IsVideo || known.HasCamera };
                     }
                     Grow(window, known, call);
-                    if (known.AsksToShare && call.IsSharing) (known.AsksToShare, known.IsWanted) = (false, false);
-                    if (call.Asks) known.IsWanted = true;
+                    // Decided, one way or the other.
+                    if (known.AsksToShare && (call.IsSharing || known.WasChoosing && !call.IsChoosing)) PutAway(window, known);
+                    known.WasChoosing = call.IsChoosing;
+                    // A question can be answered in the island where its window is seen there, or else in its own window.
+                    if (call.Asks && !known.Asked && !call.IsVideo) ShowIt(window, known);
+                    known.Asked = call.Asks;
                     // It may load a moment after the window has come.
                     if (call.Stage == CallStage.Ringing && age < PhotoTime || photo.Name != call.Name)
                     {
@@ -319,16 +348,19 @@ sealed class CallWindows
         try
         {
             var request = new CacheRequest { TreeScope = TreeScope.Element, AutomationElementMode = AutomationElementMode.Full };
-            foreach (var property in new[] { AutomationElement.AutomationIdProperty, AutomationElement.NameProperty, AutomationElement.ControlTypeProperty, AutomationElement.IsOffscreenProperty, TogglePattern.ToggleStateProperty }) request.Add(property);
+            foreach (var property in new[] { AutomationElement.AutomationIdProperty, AutomationElement.NameProperty, AutomationElement.ControlTypeProperty, AutomationElement.IsOffscreenProperty, TogglePattern.ToggleStateProperty, AutomationElement.BoundingRectangleProperty }) request.Add(property);
+            GetWindowRect(window, out var place);
             using (request.Activate())
                 foreach (AutomationElement one in AutomationElement.FromHandle(window).FindAll(TreeScope.Descendants, Condition.TrueCondition))
                 {
                     var type = one.Cached.ControlType.ProgrammaticName["ControlType.".Length..];
                     string[] inside = type == "Button" ? [.. one.FindAll(TreeScope.Descendants, Condition.TrueCondition).Cast<AutomationElement>().Select(i => i.Cached.AutomationId).Where(i => i.Length > 0)] : [];
-                    parts.Add(new(one.Cached.AutomationId, type, one.Cached.Name, one.Cached.IsOffscreen, one.GetCachedPropertyValue(TogglePattern.ToggleStateProperty, true) is ToggleState s ? s == ToggleState.On : null, inside));
+                    parts.Add(new(one.Cached.AutomationId, type, one.Cached.Name, one.Cached.IsOffscreen, one.GetCachedPropertyValue(TogglePattern.ToggleStateProperty, true) is ToggleState s ? s == ToggleState.On : null, inside) { At = one.Cached.BoundingRectangle is { IsEmpty: false } at ? new(at.X - place.Left, at.Y - place.Top, at.Width, at.Height) : default });
                     elements.Add(one);
                     if (parts.Count > 400) break; // no call window is that large
                 }
+            GetWindowRect(window, out var then);
+            if ((place.Left, place.Top) != (then.Left, then.Top)) parts = [.. parts.Select(p => p with { At = default })]; // it has been moved meanwhile
         }
         catch (Exception e) when (e is ElementNotAvailableException or COMException or InvalidOperationException or ArgumentException) { } // it is just opening or closing
         return (parts, elements);
@@ -417,13 +449,10 @@ sealed class CallWindows
         switch (act)
         {
             case CallAct.Show:
-                known.IsWanted = true;
-                Hide(now.Window, known, false);
-                SetForegroundWindow(now.Window);
+                ShowIt(now.Window, known);
                 break;
             case CallAct.Hide:
-                (known.IsWanted, known.AsksToShare) = (false, false);
-                Hide(now.Window, known, true);
+                PutAway(now.Window, known);
                 nextLook = 0;
                 break;
             case CallAct.Accept or CallAct.Decline:
@@ -438,7 +467,7 @@ sealed class CallWindows
                     known.AsksToShare = true;
                     Do(CallAct.Show);
                 }
-                PressIn("NewScreenShareButton");
+                PressIn("StopSharingButton", "NewScreenShareButton");
                 break;
             case CallAct.End: PressIn("NewEndCallButton"); break;
         }
@@ -449,7 +478,7 @@ sealed class CallWindows
             if (button is null)
             {
                 // Its small form has few of them. It becomes large when it is the one that is used.
-                nint before = GetForegroundWindow();
+                if (GetForegroundWindow() is var front && front != now.Window) known.Before = front;
                 SetForegroundWindow(now.Window);
                 for (int i = 0; i < 25 && button is null; i++)
                 {
@@ -474,7 +503,7 @@ sealed class CallWindows
                         await Task.Delay(60);
                     }
                 }
-                if (known.IsHidden) Desktop.GiveFocus(before); // what is typed must not go to a window nobody sees
+                if (known.IsHidden) Desktop.GiveFocus(known.Before); // what is typed must not go to a window nobody sees
             }
             else await Finish(button, act == CallAct.End);
 
@@ -490,11 +519,37 @@ sealed class CallWindows
         }
 
         // Then it has to be done by hand.
-        void Failed()
+        void Failed() => ShowIt(now.Window, known);
+    }
+
+    void ShowIt(nint window, Window known)
+    {
+        if (GetForegroundWindow() is var front && front != window) known.Before = front;
+        known.IsWanted = true;
+        Hide(window, known, false);
+        SetForegroundWindow(window);
+    }
+
+    void PutAway(nint window, Window known)
+    {
+        (known.IsWanted, known.AsksToShare) = (false, false);
+        Hide(window, known, true);
+        // What is typed must not go to a window nobody sees. If it was in front from the beginning, the next one behind it gets the focus.
+        if (GetForegroundWindow() == window) Desktop.GiveFocus(known.Before != 0 ? known.Before : Desktop.Windows(_ => false).Find(w => w != window && !IsIconic(w)));
+    }
+
+    /// <summary>Presses what is at this place of the window, whose live picture was clicked. False when there is nothing to press.</summary>
+    /// <param name="really">Or else only asks.</param>
+    public bool PressAt(System.Windows.Point at, bool really)
+    {
+        if (state is not { } now || CallPart.Under(now.Parts, at) is not { } index) return false;
+        if (really) Now();
+        return true;
+
+        async void Now()
         {
-            known.IsWanted = true;
-            Hide(now.Window, known, false);
-            SetForegroundWindow(now.Window);
+            await Task.Run(() => Press(now.Elements[index])); // what comes of it is seen in the picture
+            nextLook = 0;
         }
     }
 
@@ -504,6 +559,8 @@ sealed class CallWindows
         {
             if (button.TryGetCurrentPattern(InvokePattern.Pattern, out var invoke)) ((InvokePattern)invoke).Invoke();
             else if (button.TryGetCurrentPattern(TogglePattern.Pattern, out var toggle)) ((TogglePattern)toggle).Toggle();
+            else if (button.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var select)) ((SelectionItemPattern)select).Select();
+            else if (button.TryGetCurrentPattern(ExpandCollapsePattern.Pattern, out var open)) ((ExpandCollapsePattern)open).Expand();
             else return false;
             return true;
         }
@@ -551,6 +608,7 @@ sealed class CallWindows
     [DllImport("user32")] static extern bool UnhookWinEvent(nint hook);
     [DllImport("user32")] static extern bool SetForegroundWindow(nint window);
     [DllImport("user32")] static extern nint GetForegroundWindow();
+    [DllImport("user32")] static extern bool IsIconic(nint window);
     [DllImport("user32")] static extern bool IsWindowVisible(nint window);
     [DllImport("user32")] static extern bool PrintWindow(nint window, nint context, uint flags);
     [DllImport("user32")] static extern int GetWindowLongW(nint window, int index);
