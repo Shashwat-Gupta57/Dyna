@@ -9,7 +9,7 @@ using System.Windows.Media;
 namespace Dyna.App.Phone;
 
 /// <summary>
-/// Notices that files are being dragged, in whatever file manager. While anything is dragged, Windows gives the mouse to a hidden
+/// Notices that files are being dragged, in whatever file manager, or a picture in a browser. While anything is dragged, Windows gives the mouse to a hidden
 /// window of the program it comes from, whose class is always the same. Explorer drags only files. In other programs it may be
 /// text or a link, so there a small invisible window is put under the mouse for a moment: Windows tells it what is being dragged.
 /// Has to be asked regularly, on the window thread. Times are in milliseconds.
@@ -121,7 +121,7 @@ sealed class DragWatch
             {
                 e.Effects = DragDropEffects.None;
                 e.Handled = true;
-                found(e.Data.GetDataPresent(DataFormats.FileDrop));
+                found(Dragged.HasFiles(e.Data));
                 Hide(); // at once, so that nobody can drop on it
             }
             PreviewDragEnter += Look;

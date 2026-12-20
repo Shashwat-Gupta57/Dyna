@@ -191,6 +191,7 @@ public partial class App : Application
             first.ControlPanel.Refresh(status);
             first.Close();
             drag.Prepare();
+            Phone.Dragged.Clean();
         }, DispatcherPriority.ApplicationIdle);
         Devices.Changed += () => { if (!leaving) island?.Rearrange(status); };
         Devices.Start();

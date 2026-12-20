@@ -551,6 +551,15 @@ Check(sharing.State is null, "sending can be stopped");
 sharing.Send([folder], one);
 Check(sharing.State is { Stage: ShareStage.Failed, Targets: [] }, "a folder is refused");
 ways = [];
+var picture = Enumerable.Range(0, 70_001).Select(i => (byte)(i * 31)).ToArray();
+System.Windows.DataObject From(params Promise[] promised) => new(new Browser(promised));
+var taken = Dragged.Take(From(new("a photo.webp", picture, false), new(@"..\..\evil?.png", picture, true)));
+Check(taken.Length == 2 && Path.GetFileName(taken[0]) == "a photo.webp" && Path.GetFileName(taken[1]) == "evil_.png" && Path.GetDirectoryName(taken[0]) == Path.GetDirectoryName(taken[1]) && taken.All(t => Same(t, picture)), "takes pictures from a browser, as memory or as a stream, under a harmless name");
+Check(Dragged.HasFiles(From(new Promise("cat.jpg", picture, false))) && !Dragged.HasFiles(From(new Promise("A page.url", picture, false))) && !Dragged.HasFiles(From()) && !Dragged.HasFiles(new System.Windows.DataObject(System.Windows.DataFormats.UnicodeText, "text")), "a picture is something to send, a link or text isn't");
+Check(Dragged.HasFiles(new System.Windows.DataObject(System.Windows.DataFormats.FileDrop, new[] { photo })) && Dragged.Take(new System.Windows.DataObject(System.Windows.DataFormats.FileDrop, new[] { photo })).SequenceEqual([photo]), "files on the disk are sent from where they are");
+Check(Dragged.Take(From(new Promise("gone.png", null, false))).Length == 0 && Dragged.NameOf("") == "Picture" && Dragged.NameOf(new string('x', 300) + ".jpeg") is { Length: 120 } longName && longName.EndsWith(".jpeg"), "nothing comes of a picture that isn't handed over");
+Directory.Delete(Path.GetDirectoryName(taken[0])!, true);
+
 var nobody = new Sharing(() => ways, (_, _, _, _) => Task.CompletedTask);
 nobody.Tick(true, false, 0);
 nobody.Tick(true, false, 5000);
@@ -611,4 +620,53 @@ sealed class Fake(string name) : IExtension
     public string Name => name;
     public string? WhyNot() => null;
     public ISystemModes Modes => throw new NotSupportedException();
+}
+
+record Promise(string Name, byte[]? Content, bool AsStream);
+
+/// <summary>Hands over pictures the way Chromium does: described all at once, and each given only under its own number.</summary>
+sealed class Browser(Promise[] promised) : System.Runtime.InteropServices.ComTypes.IDataObject
+{
+    static readonly short descriptions = (short)System.Windows.DataFormats.GetDataFormat("FileGroupDescriptorW").Id, contents = (short)System.Windows.DataFormats.GetDataFormat("FileContents").Id;
+
+    public int QueryGetData(ref System.Runtime.InteropServices.ComTypes.FORMATETC format) => promised.Length > 0 && (format.cfFormat == descriptions || format.cfFormat == contents && format.lindex >= 0 && format.lindex < promised.Length) ? 0 : unchecked((int)0x80040064);
+
+    public void GetData(ref System.Runtime.InteropServices.ComTypes.FORMATETC format, out System.Runtime.InteropServices.ComTypes.STGMEDIUM medium)
+    {
+        System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(QueryGetData(ref format));
+        medium = new() { tymed = System.Runtime.InteropServices.ComTypes.TYMED.TYMED_HGLOBAL };
+        if (format.cfFormat == descriptions)
+        {
+            var all = new byte[4 + 592 * promised.Length];
+            BitConverter.GetBytes(promised.Length).CopyTo(all, 0);
+            for (int i = 0; i < promised.Length; i++)
+            {
+                BitConverter.GetBytes(0x40).CopyTo(all, 4 + i * 592);
+                BitConverter.GetBytes(promised[i].Content?.Length ?? 0).CopyTo(all, 4 + i * 592 + 68);
+                System.Text.Encoding.Unicode.GetBytes(promised[i].Name).CopyTo(all, 4 + i * 592 + 72);
+            }
+            medium.unionmember = Memory(all, 0);
+            return;
+        }
+        var content = promised[format.lindex].Content ?? throw new System.Runtime.InteropServices.COMException("", unchecked((int)0x80040064));
+        if (!promised[format.lindex].AsStream) medium.unionmember = Memory(content, 100); // larger than the file
+        else (medium.tymed, medium.unionmember) = (System.Runtime.InteropServices.ComTypes.TYMED.TYMED_ISTREAM, SHCreateMemStream(content, content.Length));
+    }
+
+    static nint Memory(byte[] bytes, int more)
+    {
+        nint memory = System.Runtime.InteropServices.Marshal.AllocHGlobal(bytes.Length + more);
+        System.Runtime.InteropServices.Marshal.Copy(bytes, 0, memory, bytes.Length);
+        return memory;
+    }
+
+    public System.Runtime.InteropServices.ComTypes.IEnumFORMATETC EnumFormatEtc(System.Runtime.InteropServices.ComTypes.DATADIR direction) => throw new NotImplementedException();
+    public void GetDataHere(ref System.Runtime.InteropServices.ComTypes.FORMATETC format, ref System.Runtime.InteropServices.ComTypes.STGMEDIUM medium) => throw new NotImplementedException();
+    public int GetCanonicalFormatEtc(ref System.Runtime.InteropServices.ComTypes.FORMATETC wanted, out System.Runtime.InteropServices.ComTypes.FORMATETC same) => throw new NotImplementedException();
+    public void SetData(ref System.Runtime.InteropServices.ComTypes.FORMATETC format, ref System.Runtime.InteropServices.ComTypes.STGMEDIUM medium, bool release) => throw new NotImplementedException();
+    public int DAdvise(ref System.Runtime.InteropServices.ComTypes.FORMATETC format, System.Runtime.InteropServices.ComTypes.ADVF how, System.Runtime.InteropServices.ComTypes.IAdviseSink sink, out int connection) => throw new NotImplementedException();
+    public void DUnadvise(int connection) => throw new NotImplementedException();
+    public int EnumDAdvise(out System.Runtime.InteropServices.ComTypes.IEnumSTATDATA? all) => throw new NotImplementedException();
+
+    [System.Runtime.InteropServices.DllImport("shlwapi")] static extern nint SHCreateMemStream(byte[] content, int length);
 }

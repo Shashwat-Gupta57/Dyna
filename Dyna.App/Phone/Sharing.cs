@@ -48,8 +48,13 @@ sealed class Sharing(Func<IReadOnlyList<PhoneTarget>> known, Func<PhoneTarget, I
     public async void Send(IReadOnlyList<string> dropped, PhoneTarget to)
     {
         if (State?.Stage == ShareStage.Sending) return;
+        if (dropped.Count == 0)
+        {
+            End(ShareStage.Failed, "The other program didn't hand it over. Save it first, then drag the file.", []);
+            return;
+        }
         files = [.. dropped.Where(File.Exists)];
-        if (files.Count < dropped.Count || files.Count == 0)
+        if (files.Count < dropped.Count)
         {
             End(ShareStage.Failed, "Only files can be sent, not folders.", []);
             return;

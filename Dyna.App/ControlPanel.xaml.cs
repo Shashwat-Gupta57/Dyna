@@ -32,9 +32,10 @@ public partial class ControlPanel : StackPanel, IIslandView
     {
         this.look = look;
         InitializeComponent();
+        // It switches the PC off, so it is as far from the others as it gets.
+        if (Controls.CanHibernate) Act(Glyph.Snowflake, "Hibernate", () => { Done?.Invoke(); Task.Run(Controls.Hibernate); }).Margin = new(0, 0, 22, 0);
         music = Act("\uE8D6", "Show music", () => MusicWanted?.Invoke());
         Act("\uE708", "Sleep", () => { Done?.Invoke(); Task.Run(Controls.Sleep); });
-        if (Controls.CanHibernate) Act(Glyph.Snowflake, "Hibernate", () => { Done?.Invoke(); Task.Run(Controls.Hibernate); });
         Act("\uE713", "Dyna settings", () => { Done?.Invoke(); SettingsWanted?.Invoke(); });
 
         wifi = Key("\uE701", "Wi-Fi", "Sky", on => Change(state with { Wifi = on }, () => Controls.SetRadio(RadioKind.WiFi, on)));
@@ -155,7 +156,7 @@ public partial class ControlPanel : StackPanel, IIslandView
 
     void ShowCaption() => Caption.Text = described.FirstOrDefault(b => b.IsMouseOver) switch
     {
-        null => DateTime.Now.ToString("dddd, d MMMM"),
+        null => DateTime.Now.ToString(Width < 350 ? "ddd, d MMMM" : "dddd, d MMMM"),
         ToggleButton { IsChecked: var on } b and not RadioButton => $"{AutomationProperties.GetName(b)} is {(on == true ? "on" : "off")}",
         var b => AutomationProperties.GetName(b),
     };

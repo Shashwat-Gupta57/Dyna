@@ -86,7 +86,7 @@ sealed class ShareView : Grid, IIslandView
             AutomationProperties.SetName(place, $"Drop to send to {target.Name} by {target.WayName}");
             void Over(object sender, DragEventArgs e)
             {
-                bool files = e.Data.GetDataPresent(DataFormats.FileDrop);
+                bool files = Dragged.HasFiles(e.Data);
                 e.Effects = files ? DragDropEffects.Copy & e.AllowedEffects : DragDropEffects.None;
                 if (files) place.BorderBrush = (Brush)FindResource("Accent");
                 e.Handled = true;
@@ -98,7 +98,7 @@ sealed class ShareView : Grid, IIslandView
             {
                 e.Handled = true;
                 e.Effects = DragDropEffects.Copy & e.AllowedEffects; // never moved: the file stays where it is
-                if (e.Data.GetData(DataFormats.FileDrop) is string[] files) Dropped?.Invoke(files, target);
+                Dropped?.Invoke(Dragged.Take(e.Data), target);
             };
             row.Children.Add(place);
         }
