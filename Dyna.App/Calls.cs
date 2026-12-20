@@ -15,7 +15,10 @@ enum CallAct { Accept, Decline, Mute, Show, End }
 /// <param name="Muted">Null when the app doesn't say.</param>
 /// <param name="Since">When it was answered, in the time of <see cref="Environment.TickCount64"/>. Null when that isn't known, such as for a call made from here.</param>
 /// <param name="HasWindow">There is a window that can be shown.</param>
-sealed record Call(string App, string Name, bool IsVideo, CallStage Stage, bool CanMute, bool? Muted, long? Since, bool HasWindow);
+sealed record Call(string App, string Name, bool IsVideo, CallStage Stage, bool CanMute, bool? Muted, long? Since, bool HasWindow)
+{
+    public System.Windows.Media.Imaging.BitmapSource? Photo { get; init; }
+}
 
 /// <summary>What the parts of a call window are. They are told by their names in the program, which are the same in every language.</summary>
 /// <param name="Offscreen">There, but not seen at the moment.</param>
@@ -94,7 +97,7 @@ static class CallWords
 sealed class CallWindows
 {
     const string WindowClass = "WinUIDesktopWin32WindowClass", App = "WhatsApp";
-    const int Away = -20_000, Look = 250, Undecided = 1500, Settled = 500, Between = 1500, Connecting = 4000 /* there are no buttons for a moment after answering */;
+    const int Away = -20_000, Look = 250, PhotoTime = 4000, Undecided = 1500, Settled = 500, Between = 1500, Connecting = 4000 /* there are no buttons for a moment after answering */;
 
     sealed class Window(nint window, long since)
     {
@@ -114,6 +117,8 @@ sealed class CallWindows
     long nextProcess, nextLook, answered;
     volatile bool looking;
     volatile State? state;
+    (string Name, System.Windows.Media.Imaging.BitmapSource? Picture, int Sum) photo; // kept when another window comes for the same call
+    readonly ITaskbarList? taskbar = Taskbar();
 
     sealed record State(nint Window, CallLayout Layout, List<AutomationElement> Elements);
 
@@ -125,7 +130,7 @@ sealed class CallWindows
     }
 
     public Call? Current => state is not { } s ? null
-        : new(App, s.Layout.Name, s.Layout.IsVideo, s.Layout.Stage, s.Layout.Mute is not null, s.Layout.Muted, s.Layout.Stage == CallStage.Talking && answered > 0 ? answered : null, true);
+        : new(App, s.Layout.Name, s.Layout.IsVideo, s.Layout.Stage, s.Layout.Mute is not null, s.Layout.Muted, s.Layout.Stage == CallStage.Talking && answered > 0 ? answered : null, true) { Photo = photo.Name == s.Layout.Name ? photo.Picture : null };
 
     /// <summary>Only for the window thread.</summary>
     public void Tick(long now, bool isOn)
@@ -183,6 +188,7 @@ sealed class CallWindows
         if (hide)
         {
             Desktop.HideBox(window, true);
+            Unlist(true);
             if (isAway) return;
             known.Place = (now.Left, now.Top); // it may have been put somewhere else since
             Move(Away, now.Top);
@@ -191,6 +197,17 @@ sealed class CallWindows
         {
             if (isAway) Move(known.Place?.X ?? 100, known.Place?.Y ?? 100);
             Desktop.HideBox(window, false);
+            Unlist(false);
+        }
+
+        // Neither in the taskbar nor in Alt+Tab, where Windows would still show a picture of it.
+        void Unlist(bool away)
+        {
+            const int Tool = 0x80, App = 0x40000;
+            int style = GetWindowLongW(window, -20);
+            SetWindowLongW(window, -20, away ? (style | Tool) & ~App : style & ~Tool);
+            try { if (away) taskbar?.DeleteTab(window); else taskbar?.AddTab(window); }
+            catch (COMException) { } // the taskbar is restarting
         }
 
         void Move(int x, int y) => SetWindowPos(window, 0, x, y, 0, 0, 0x4000 /* doesn't wait for WhatsApp */ | 0x0015 /* keep size and order, no activate */);
@@ -216,6 +233,13 @@ sealed class CallWindows
                 if (layout is { } call)
                 {
                     known.CallAt = Environment.TickCount64;
+                    // It may load a moment after the window has come.
+                    if (call.Stage == CallStage.Ringing && age < PhotoTime || photo.Name != call.Name)
+                    {
+                        int picture = parts.FindIndex(p => p.Id == "AvatarPicture");
+                        var (seen, sum) = picture < 0 ? default : await Task.Run(() => PhotoIn(window, elements[picture]));
+                        if (photo.Name != call.Name || seen is not null && sum != photo.Sum) photo = (call.Name, seen, sum);
+                    }
                     found ??= new(window, call, elements);
                     // A film has to be seen, so the window comes when a video call has been answered.
                     Hide(window, known, !known.IsWanted && !(call.IsVideo && call.Stage == CallStage.Talking));
@@ -270,6 +294,57 @@ sealed class CallWindows
         catch (Exception e) when (e is ElementNotAvailableException or COMException or InvalidOperationException or ArgumentException) { } // it is just opening or closing
         return (parts, elements);
     }
+
+    /// <summary>WhatsApp doesn't hand it over, so Windows draws the hidden window in memory, and only the picture is cut out. It isn't saved.</summary>
+    static (System.Windows.Media.Imaging.BitmapSource?, int) PhotoIn(nint window, AutomationElement picture)
+    {
+        try
+        {
+            GetWindowRect(window, out var before);
+            var at = picture.Current.BoundingRectangle;
+            GetWindowRect(window, out var place);
+            if (at.IsEmpty || at.Width < 20 || at.Height < 20 || (before.Left, before.Top) != (place.Left, place.Top)) return default; // it is just being moved
+            using var all = new System.Drawing.Bitmap(place.Right - place.Left, place.Bottom - place.Top, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+            using (var to = System.Drawing.Graphics.FromImage(all))
+            {
+                nint context = to.GetHdc();
+                bool drawn = PrintWindow(window, context, 2 /* also what the graphics card has drawn */);
+                to.ReleaseHdc(context);
+                if (!drawn) return default;
+            }
+            var part = System.Drawing.Rectangle.Intersect(new((int)at.X - place.Left, (int)at.Y - place.Top, (int)at.Width, (int)at.Height), new(0, 0, all.Width, all.Height));
+            if (part.Width < 20 || part.Height < 20) return default;
+            var bits = all.LockBits(part, System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+            try
+            {
+                var pixels = new int[part.Width * part.Height];
+                for (int y = 0; y < part.Height; y++) Marshal.Copy(bits.Scan0 + y * bits.Stride, pixels, y * part.Width, part.Width);
+                // All in one colour: nothing has been drawn there yet.
+                if (pixels.AsSpan().IndexOfAnyExcept(pixels[pixels.Length / 2]) < 0 || pixels.Distinct().Count() < 12) return default;
+                var sum = new HashCode();
+                foreach (int pixel in pixels) sum.Add(pixel);
+                var image = System.Windows.Media.Imaging.BitmapSource.Create(part.Width, part.Height, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null, pixels, part.Width * 4);
+                image.Freeze();
+                return (image, sum.ToHashCode());
+            }
+            finally { all.UnlockBits(bits); }
+        }
+        catch (Exception e) when (e is ElementNotAvailableException or COMException or InvalidOperationException or ArgumentException or ExternalException) { return default; }
+    }
+
+    static ITaskbarList? Taskbar()
+    {
+        try
+        {
+            var list = (ITaskbarList)Activator.CreateInstance(Type.GetTypeFromCLSID(new("56FDF344-FD6D-11D0-958A-006097C9A090"))!)!;
+            list.HrInit();
+            return list;
+        }
+        catch (Exception e) when (e is COMException or InvalidCastException) { return null; }
+    }
+
+    [ComImport, Guid("56FDF342-FD6D-11D0-958A-006097C9A090"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ITaskbarList { void HrInit(); void AddTab(nint window); void DeleteTab(nint window); }
 
     public void Do(CallAct act)
     {
@@ -348,6 +423,9 @@ sealed class CallWindows
     [DllImport("user32")] static extern bool UnhookWinEvent(nint hook);
     [DllImport("user32")] static extern bool SetForegroundWindow(nint window);
     [DllImport("user32")] static extern bool IsWindowVisible(nint window);
+    [DllImport("user32")] static extern bool PrintWindow(nint window, nint context, uint flags);
+    [DllImport("user32")] static extern int GetWindowLongW(nint window, int index);
+    [DllImport("user32")] static extern int SetWindowLongW(nint window, int index, int value);
     [DllImport("user32")] static extern bool GetWindowRect(nint window, out Desktop.RECT at);
     [DllImport("user32")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
     [DllImport("user32")] static extern int GetWindowThreadProcessId(nint window, out int process);

@@ -417,7 +417,7 @@ public partial class App : Application
     IReadOnlyList<SensorUse> InUse => Settings.Current.ShowSensors ? sensors.Current : [];
 
     /// <summary>In a window of WhatsApp, or else in a notification for one, such as of Telegram.</summary>
-    Call? CurrentCall => !Settings.Current.Calls ? null : calls.Current ?? (inbox.Ringing is { Notice: var n } ? new(n.App, n.Title, false, CallStage.Ringing, false, null, null, false) : null);
+    Call? CurrentCall => !Settings.Current.Calls ? null : calls.Current ?? (inbox.Ringing is { Notice: var n } ? new(n.App, n.Title, false, CallStage.Ringing, false, null, null, false) { Photo = n.Icon } : null);
 
     void Act(CallAct act)
     {

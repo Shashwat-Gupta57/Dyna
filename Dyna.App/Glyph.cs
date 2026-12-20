@@ -11,6 +11,23 @@ namespace Dyna.App;
 static class Glyph
 {
     public const string Earbuds = "earbuds", Pin = "pin", Snowflake = "snowflake";
+    /// <summary>Solid ones for calls, in a field of 24.</summary>
+    public const string Answer = "answer", HangUp = "hang up", Camera = "camera", Person = "person";
+    static readonly Dictionary<string, Geometry> solid = Solid();
+
+    static Dictionary<string, Geometry> Solid()
+    {
+        const string receiver = "M 12,8.2 C 7.2,8.2 3.4,9.9 1.6,12.4 C 1.1,13.1 1.2,13.9 1.7,14.5 L 3.6,16.5 C 4.1,17 4.8,17.1 5.4,16.7 L 8,15 C 8.5,14.7 8.8,14.2 8.8,13.6 L 8.8,11.9 C 10.8,11.4 13.2,11.4 15.2,11.9 L 15.2,13.6 C 15.2,14.2 15.5,14.7 16,15 L 18.6,16.7 C 19.2,17.1 19.9,17 20.4,16.5 L 22.3,14.5 C 22.8,13.9 22.9,13.1 22.4,12.4 C 20.6,9.9 16.8,8.2 12,8.2 Z";
+        var all = new Dictionary<string, Geometry>
+        {
+            [HangUp] = Geometry.Parse(receiver).Clone(),
+            [Answer] = Geometry.Parse(receiver).Clone(),
+            [Camera] = Geometry.Parse("M 4,6.5 H 13 A 2.2,2.2 0 0 1 15.2,8.7 V 15.3 A 2.2,2.2 0 0 1 13,17.5 H 4 A 2.2,2.2 0 0 1 1.8,15.3 V 8.7 A 2.2,2.2 0 0 1 4,6.5 Z M 16.6,10.6 L 21,7.6 C 21.6,7.2 22.2,7.5 22.2,8.2 V 15.8 C 22.2,16.5 21.6,16.8 21,16.4 L 16.6,13.4 Z"),
+            [Person] = Geometry.Parse("M 7.6,8 A 4.4,4.4 0 1 1 16.4,8 A 4.4,4.4 0 1 1 7.6,8 Z M 3.4,21 C 3.4,16.6 7,14.2 12,14.2 C 17,14.2 20.6,16.6 20.6,21 Z"),
+        };
+        all[Answer].Transform = new RotateTransform(225, 12, 12); // the same one, picked up
+        return all;
+    }
     static readonly Dictionary<string, Geometry> drawn = new()
     {
         [Snowflake] = Geometry.Parse(string.Join(' ', Enumerable.Range(0, 6).Select(i =>
@@ -25,6 +42,12 @@ static class Glyph
 
     public static FrameworkElement Make(string glyph, double size)
     {
+        if (solid.TryGetValue(glyph, out var filled))
+        {
+            var area = new Path { Data = filled };
+            area.SetBinding(Shape.FillProperty, new Binding { Path = new(TextElement.ForegroundProperty), RelativeSource = RelativeSource.Self });
+            return new Viewbox { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center, Child = new Canvas { Width = 24, Height = 24, Children = { area } } };
+        }
         if (!drawn.TryGetValue(glyph, out var shape)) return new TextBlock { Style = (Style)Application.Current.FindResource("Icon"), FontSize = size, Text = glyph, VerticalAlignment = VerticalAlignment.Center };
         var lines = new Path { Data = shape, StrokeThickness = 1.35, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round };
         lines.SetBinding(Shape.StrokeProperty, new Binding { Path = new(TextElement.ForegroundProperty), RelativeSource = RelativeSource.Self });

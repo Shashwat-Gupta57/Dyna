@@ -212,6 +212,7 @@ public partial class IslandWindow : Window
                     call.Show(c);
                     Turn(slot, call);
                 }
+                else if (call.ShowsApartFromPhoto(c)) call.Show(c); // which comes a moment later
                 else if (!call.Shows(c)) slot.Change(() => call.Show(c));
                 else call.ShowTime();
                 break;
