@@ -116,9 +116,10 @@ public partial class SettingsWindow : CardWindow
 
         Section("Sleep");
         var preview = new Button { Content = "Preview", Style = (Style)FindResource("Tinted"), Margin = new(0, 0, 12, 0) };
-        AutomationProperties.SetName(preview, "Show the darkness without sleeping");
+        AutomationProperties.SetName(preview, "Show the animation without sleeping");
         preview.Click += (_, _) => Night.Begin(null);
-        Row("Darkness falls", "Letters of darkness take over the screen before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Darkness falls before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
+        Row("Animation", "Before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Animation before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
+        Choice("Style", [("Letters", SleepLook.Letters), ("Dust", SleepLook.Dust)], s.SleepLook, v => s.SleepLook = v, "Letters of darkness fall over the screen, or it blurs and turns to dust from the top left corner on.");
 
         Section("Status island, expanded");
         Pictures("Design", s.PanelLook, v =>

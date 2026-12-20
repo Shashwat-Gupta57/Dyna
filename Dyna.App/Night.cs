@@ -12,7 +12,7 @@ using System.Windows.Media.Imaging;
 namespace Dyna.App;
 
 /// <summary>
-/// The way into sleep: the screen as it just was, and darkness falling over it. A key or click sends the darkness back, and the PC stays awake.
+/// The way into sleep: the screen as it just was, and how it goes dark. A key or click brings it back, and the PC stays awake.
 /// Whatever goes wrong, the screen is given back and the PC still goes to sleep.
 /// </summary>
 sealed class Night
@@ -24,7 +24,7 @@ sealed class Night
     /// <summary>A window over one monitor.</summary>
     sealed class Cover : Window
     {
-        readonly Nightfall fall;
+        readonly IFading fall;
         readonly WriteableBitmap image;
         readonly Area place;
 
@@ -35,7 +35,8 @@ sealed class Night
             this.place = place;
             (WindowStyle, ResizeMode, ShowInTaskbar, Topmost, WindowStartupLocation, Title) = (WindowStyle.None, ResizeMode.NoResize, false, true, WindowStartupLocation.Manual, "Dyna");
             (Background, Cursor) = (Brushes.Black, Cursors.None);
-            fall = new(picture, place.Width, place.Height, scale, Random.Shared.Next());
+            int seed = Random.Shared.Next(1 << 20);
+            fall = Settings.Current.SleepLook == SleepLook.Dust ? new Dust(picture, place.Width, place.Height, scale, seed) : new Nightfall(picture, place.Width, place.Height, scale, seed);
             image = new(place.Width, place.Height, 96, 96, PixelFormats.Bgr32, null);
             image.WritePixels(new(0, 0, place.Width, place.Height), picture, place.Width * 4, 0);
             var shown = new Image { Source = image, Stretch = Stretch.Fill };

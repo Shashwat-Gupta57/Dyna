@@ -119,10 +119,11 @@ WhatsApp and Telegram have no interface for calls.
 
 ## Going to sleep
 
-`Night` takes a picture of each monitor, covers it with a window that shows the same, and lets `Nightfall` draw on it. The picture stays in memory.
+`Night` takes a picture of each monitor, covers it with a window that shows the same, and lets `Nightfall` or `Dust` draw on it (`IFading`). The picture stays in memory.
 
 - `Nightfall` has seven series of letters, half a second apart. A letter takes only its own shape out of the picture. Each series is shifted and a little bolder, and the letters of the last one grow until they touch, or gaps would stay.
 - `Nightfall.Draw` depends only on the time, so a key or click just lets the time run backwards. Only parts that change are written.
+- `Dust` cuts the picture into grains of two pixels at 100%. When each one leaves, for how long and where to is worked out once; noise makes the edge uneven and lets neighbours fly in streams. Each picture is drawn anew: first what still rests, mixed with a blurred copy just before it dissolves, then the grains in the air.
 - The window is cloaked until its first picture is there. Afterwards it closes itself when a key or the mouse is touched, or after 15 seconds, so that nobody is left with a black screen.
 - Black letters can't be seen on a dark screen, so those at the head have a faint light around them where the screen is darker than that.
 
@@ -220,7 +221,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
 | `Dyna.App/DeskHistory.cs`, `DeskView.cs`, `LaneView.cs`, `TimeMachineWindow.xaml` | The time machine: the desktop of any moment |
 | `Dyna.App/Calls.cs`, `CallView.cs`, `CallScreen.cs`, `LivePicture.cs`, `AudioOutputs.cs` | Calls of WhatsApp and others, and their island |
-| `Dyna.App/Night.cs`, `Nightfall.cs` | The darkness before sleep |
+| `Dyna.App/Night.cs`, `Nightfall.cs`, `Dust.cs` | The darkness before sleep |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 

@@ -17,7 +17,10 @@ public enum PanelLook { Lines, Dials, Slim }
 /// <param name="Length">At most, in percent of the usual one.</param>
 public sealed record NoticeSize(int Length, int Lines);
 
-public sealed class Settings
+public /// <summary>How the screen goes dark: under falling letters, or turning to dust.</summary>
+enum SleepLook { Letters, Dust }
+
+sealed class Settings
 {
     static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dyna", "settings.json");
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter(allowIntegerValues: false) } };
@@ -45,8 +48,9 @@ public sealed class Settings
     public bool Calls { get; set; } = true;
     /// <summary>Notes how a call window is built, to find out why one isn't understood.</summary>
     public bool CallNotes { get; set; }
-    /// <summary>Darkness falls over the screen before the PC sleeps.</summary>
+    /// <summary>The screen goes dark in its own way before the PC sleeps.</summary>
     public bool SleepAnimation { get; set; } = true;
+    public SleepLook SleepLook { get; set; }
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;

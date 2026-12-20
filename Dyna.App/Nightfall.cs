@@ -11,7 +11,7 @@ namespace Dyna.App;
 /// else, so what is left gets less with every series, until the last one closes the gaps. What it looks like depends only on the time,
 /// so it can run backwards just as well. The picture is only in memory.
 /// </summary>
-sealed unsafe class Nightfall
+sealed unsafe class Nightfall : IFading
 {
     const string Letters = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ACDEFHKLMNRTXYZ";
     const int Series = 7;

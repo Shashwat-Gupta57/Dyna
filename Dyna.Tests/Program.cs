@@ -329,6 +329,18 @@ for (double at = night.Length; at > 0; at -= 0.16) Paint(at);
 Paint(0);
 Check(canvas.SequenceEqual(bright), "and gives all of it back when it is stopped");
 
+var dust = new Dust(bright, 400, 300, 1, 5);
+void Blow(double at) { unsafe { fixed (int* to = canvas) dust.Draw(at, to, 400); } }
+double Patch(int x, int y) { double sum = 0; for (int i = 0; i < 80 * 60; i++) sum += canvas[(y + i / 80) * 400 + x + i % 80] & 255; return sum / 4800; }
+Blow(0);
+bool whole = canvas.SequenceEqual(bright);
+Blow(2.6);
+Check(whole && Patch(0, 0) < 60 && Patch(320, 240) == 0xE0 && Light() is > 60 and < 200, "the screen turns to dust from the top left corner on");
+Blow(dust.Length);
+bool nothing = canvas.All(p => p == 0);
+Blow(0);
+Check(nothing && canvas.SequenceEqual(bright), "until nothing is left, and all of it comes back when it is stopped");
+
 IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new Fake("Windows");
 Check(ExtensionList.Choose([brand, windows], null) == brand && ExtensionList.Choose([brand, other, windows], "Other") == other && ExtensionList.Choose([windows], "Brand") == windows, "modes come from the chosen extension, else the first, else Windows");
 Check(ExtensionList.Ask<string>(() => throw new InvalidOperationException()) is null, "a failing extension is like one without an answer");
