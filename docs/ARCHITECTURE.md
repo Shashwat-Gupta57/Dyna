@@ -106,7 +106,7 @@ Names, times and places of windows only. No screenshots and no recording of the 
 
 WhatsApp and Telegram have no interface for calls.
 
-- `CallWindows` is told by Windows (`SetWinEventHook`, only for WhatsApp's process) when WhatsApp shows a window, hides it at once, and looks at its parts with UI Automation. WhatsApp 2.26 is a WinUI 3 app, where the names of parts in the program are their automation ids: `PeerName`, `NewEndCallButton`, `NewMicMuteButton` and so on. The buttons to answer have no name of their own, so they are told by `AcceptCallButtonText` inside, or by their words (`CallLayout.Read`).
+- `CallWindows` is told by Windows (`SetWinEventHook`, only for WhatsApp's process) when WhatsApp shows a window, hides it at once, and looks at its parts with UI Automation. WhatsApp 2.26 is a WinUI 3 app, where the names of parts in the program are their automation ids: `ConvoName`, `CallType`, `NewEndCallButton`, `NewMicMuteButton` and so on. The buttons to answer have no name of their own, so they are told by `AcceptCallButtonText` inside, or by their words (`CallLayout.Read`); the one to decline comes right after the one to answer.
 - A window stays hidden only while the buttons that are needed are known. Otherwise it comes back, after at most 1.5 seconds, and also when a press fails or Dyna ends. Hidden means see-through and off the screen, because UI Automation must still work. See-through alone let Windows' opening animation show it for about 150 ms.
 - Apps can tell Windows about a call with a notification of the scenario `incomingCall`. Its buttons are pressed in Windows' hidden box (`Inbox.Answer`).
 - `CallNotes` in the settings writes how call windows are built to `%LOCALAPPDATA%\Dyna\calls.txt`, without who is calling.

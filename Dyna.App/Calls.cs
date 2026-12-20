@@ -25,8 +25,9 @@ readonly record struct CallPart(string Id, string Type, string Text, bool Offscr
 /// <summary>How to read the call window of WhatsApp. The numbers are those of the parts.</summary>
 readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, int? Accept, int? Decline, int? End, int? Mute, bool? Muted)
 {
-    static readonly string[] names = ["PeerName", "CalleeName", "ParticipantNameLabel", "ParticipantNameLabelFadeOut"],
-        signs = ["NewEndCallButton", "IncomingCallText", "PeerName", "CalleeName", "ParticipantNameLabel", "CompactMuteButton"];
+    static readonly string[] signs = ["ConvoName", "CallType", "NewEndCallButton", "IncomingCallText", "PeerName", "CalleeName", "ParticipantNameLabel", "CompactMuteButton"];
+    public static IReadOnlyList<string> Signs => signs;
+    static readonly string[] names = ["ConvoName", "PeerName", "CalleeName", "ParticipantNameLabel", "ParticipantNameLabelFadeOut"];
     /// <summary>Buttons in the window that have nothing to do with answering.</summary>
     static readonly Regex others = new("^(New|Mic|Video|Voice|Compact|Warning|Bug|Coex|Screen|Close|Minimize|Maximize|Restore|Lobby|Settings|Stop|Cancel|Chevron)", RegexOptions.IgnoreCase);
 
@@ -36,7 +37,8 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
         if (!parts.Any(p => signs.Contains(p.Id))) return null;
         int? Find(params string[] ids) => parts.Index().Where(p => ids.Contains(p.Item.Id) && !p.Item.Offscreen).Select(p => (int?)p.Index).FirstOrDefault();
         var name = names.SelectMany(n => parts.Where(p => p.Id == n && p.Text.Length > 0)).Select(p => p.Text).FirstOrDefault() ?? "";
-        bool video = parts.Any(p => p.Id is "VideoGrid" or "MainStreamView" or "CalleeName" or "PipStreamView" && !p.Offscreen);
+        // While it rings, a voice call has a button that only those have.
+        bool video = parts.Any(p => p.Id == "CallType") ? !parts.Any(p => p.Id == "VoiceOnlyMicMuteBUtton" && !p.Offscreen) : parts.Any(p => p.Id is "VideoGrid" or "MainStreamView" or "CalleeName" or "PipStreamView" && !p.Offscreen);
         if (Find("NewEndCallButton") is { } end)
         {
             var mute = Find("NewMicMuteButton", "MicMuteButton", "CompactMuteButton");
@@ -47,6 +49,8 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
         foreach (var (index, button) in buttons)
             if (button.Id.StartsWith("Accept") || button.Id.StartsWith("Join") || button.Inside.Any(i => i.StartsWith("AcceptCall")) || CallWords.Accept.IsMatch(button.Text)) accept ??= index;
             else if (button.Id.StartsWith("Reject") || button.Id.StartsWith("Decline") || button.Id.StartsWith("Ignore") || CallWords.Decline.IsMatch(button.Text)) decline ??= index;
+        // WhatsApp has the one to decline right after the one to accept (seen in 2.2649).
+        if (decline is null && accept is { } first && buttons.Any(b => b.Index == first && b.Item.Inside.Any(i => i.StartsWith("AcceptCall")))) decline = buttons.Where(b => b.Index > first).Select(b => (int?)b.Index).FirstOrDefault();
         // With two of them, one tells the other.
         if (buttons.Count == 2)
         {
@@ -90,12 +94,13 @@ static class CallWords
 sealed class CallWindows
 {
     const string WindowClass = "WinUIDesktopWin32WindowClass", App = "WhatsApp";
-    const int Away = -20_000, Look = 250, Undecided = 1500, Settled = 500;
+    const int Away = -20_000, Look = 250, Undecided = 1500, Settled = 500, Between = 1500, Connecting = 4000 /* there are no buttons for a moment after answering */;
 
     sealed class Window(nint window, long since)
     {
         public readonly long Since = since;
         public bool IsHidden = Desktop.IsBoxHidden(window); // left so by a Dyna that was killed
+        public long? CallAt; // when it was last understood as a call
         public bool IsOther, IsWanted /* shown by the user */;
         public (int X, int Y)? Place; // where WhatsApp had put it
         public string Notes = "";
@@ -210,11 +215,16 @@ sealed class CallWindows
                 long age = Environment.TickCount64 - known.Since;
                 if (layout is { } call)
                 {
+                    known.CallAt = Environment.TickCount64;
                     found ??= new(window, call, elements);
                     // A film has to be seen, so the window comes when a video call has been answered.
                     Hide(window, known, !known.IsWanted && !(call.IsVideo && call.Stage == CallStage.Talking));
                 }
-                else if (parts.Count > 3 && age > Settled && !parts.Any(p => p.Id is "IncomingCallText" or "PeerName" or "CalleeName" or "ParticipantNameLabel"))
+                else if (known.CallAt is { } before && Environment.TickCount64 - before < Connecting)
+                {
+                    if (Environment.TickCount64 - before < Between && state?.Window == window) found ??= state;
+                }
+                else if (known.CallAt is null && parts.Count > 3 && age > Settled && !parts.Any(p => CallLayout.Signs.Contains(p.Id)))
                 {
                     known.IsOther = true;
                     Hide(window, known, false);
