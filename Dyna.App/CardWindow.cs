@@ -1,0 +1,66 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace Dyna.App;
+
+/// <summary>A window of titled cards with rows, as in Snipper's settings.</summary>
+public abstract class CardWindow : Window
+{
+    /// <summary>The one rows are being added to.</summary>
+    protected StackPanel card = null!;
+
+    protected abstract StackPanel Cards { get; }
+
+    /// <summary>After a switch or choice was changed.</summary>
+    protected virtual void Changed() { }
+
+    protected void Section(string title)
+    {
+        Cards.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, Foreground = Brush("Muted"), Margin = new(14, 12, 0, 5) });
+        card = new StackPanel();
+        Cards.Children.Add(new Border { Background = Brush("Card"), CornerRadius = new(12), Child = card });
+    }
+
+    protected void Choice<T>(string label, (string Text, T Value)[] options, T current, Action<T> set)
+    {
+        var panel = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var (text, value) in options)
+        {
+            var button = new RadioButton { Content = text, GroupName = label, IsChecked = Equals(value, current), Style = (Style)FindResource("Segment") };
+            AutomationProperties.SetName(button, $"{label}: {text}");
+            button.Checked += (_, _) => { set(value); Changed(); };
+            panel.Children.Add(button);
+        }
+        Row(label, null, new Segmented { Child = panel });
+    }
+
+    protected CheckBox Switch(string label, bool current, Action<bool> set)
+    {
+        var box = new CheckBox { IsChecked = current, Style = (Style)FindResource("Switch") };
+        AutomationProperties.SetName(box, label);
+        // Not Click: screen readers switch it without clicking.
+        void Set(object sender, RoutedEventArgs e) { set(box.IsChecked == true); Changed(); }
+        box.Checked += Set;
+        box.Unchecked += Set;
+        return box;
+    }
+
+    protected Brush Brush(string key) => (Brush)FindResource(key);
+
+    protected void Row(string label, string? note, params FrameworkElement[] controls)
+    {
+        if (card.Children.Count > 0) card.Children.Add(new Border { Height = 1, Background = Brush("Separator"), Margin = new(14, 0, 0, 0) });
+        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        foreach (var c in controls)
+        {
+            c.VerticalAlignment = VerticalAlignment.Center;
+            right.Children.Add(c);
+        }
+        DockPanel.SetDock(right, Dock.Right);
+        var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 6, 16, 6), Children = { new TextBlock { Text = label } } };
+        if (note is not null) left.Children.Add(new TextBlock { Text = note, FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(0, 2, 0, 0) });
+        card.Children.Add(new DockPanel { MinHeight = 42, Margin = new(14, 0, 12, 0), Children = { right, left } });
+    }
+}

@@ -1,0 +1,82 @@
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Win32;
+
+namespace Dyna.App;
+
+/// <summary>The parts of the control panel. Their order is the one they start with.</summary>
+public enum Section { Clock, Levels, Modes, Switches }
+
+public sealed class Settings
+{
+    static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dyna", "settings.json");
+    static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter(allowIntegerValues: false) } };
+
+    public static Settings Current { get; } = Load();
+    public static event Action? Changed;
+
+    public bool TakeNotifications { get; set; } = true;
+    public bool BatteryPercent { get; set; }
+    public bool ChargingBolt { get; set; }
+    /// <summary>In the small island. The open one always has it.</summary>
+    public bool SongName { get; set; } = true;
+    public List<Section> Order { get; set; } = [.. Enum.GetValues<Section>()];
+    public List<Section> Hidden { get; set; } = [];
+    /// <summary>By name.</summary>
+    public List<string> ExtensionsOff { get; set; } = [];
+    /// <summary>The name of the extension whose system modes are shown. Null leaves it to Dyna.</summary>
+    public string? ModesFrom { get; set; }
+
+    static Settings Load()
+    {
+        try
+        {
+            var s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), Json) ?? new();
+            s.Order = Complete(s.Order);
+            s.Hidden ??= [];
+            s.ExtensionsOff ??= [];
+            return s;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }
+    }
+
+    /// <summary>The file may come from another version, or have been edited.</summary>
+    internal static List<Section> Complete(List<Section>? order) => [.. (order ?? []).Concat(Enum.GetValues<Section>()).Distinct()];
+
+    public void Save()
+    {
+        Changed?.Invoke();
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Json));
+    }
+}
+
+static class Autostart
+{
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "Dyna";
+    public const string Argument = "--background";
+
+    public static bool Enabled
+    {
+        get
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
+            return key?.GetValue(Name) is not null;
+        }
+        set => Set(value, Environment.ProcessPath!);
+    }
+
+    public static void Set(bool enabled, string exe)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(RunKey);
+        if (enabled) key.SetValue(Name, $"\"{exe}\" {Argument}");
+        else key.DeleteValue(Name, throwOnMissingValue: false);
+    }
+
+    /// <summary>Follows the exe when it has been moved.</summary>
+    public static void Refresh()
+    {
+        if (Enabled) Enabled = true;
+    }
+}

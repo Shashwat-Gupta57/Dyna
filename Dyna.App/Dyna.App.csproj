@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
+    <AssemblyName>Dyna</AssemblyName>
+    <RootNamespace>Dyna.App</RootNamespace>
+    <Version>0.8.0</Version>
+    <Product>Dyna</Product>
+    <AssemblyTitle>Dyna</AssemblyTitle>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms> <!-- the tray icon -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Dyna.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <!-- dotnet publish Dyna.App -o dist  gives one Dyna.exe that needs no .NET installed -->
+  <PropertyGroup>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSelfContained>true</PublishSelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Not compressed: a compressed exe is unpacked into memory. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishReadyToRunComposite>false</PublishReadyToRunComposite>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
+    <ProjectReference Include="..\Dyna.Extensions\Dyna.Extensions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Carried inside Dyna.exe: the uninstaller, and the extensions for brands. -->
+    <ProjectReference Include="..\Dyna.Unins\Dyna.Unins.csproj;..\Dyna.Asus\Dyna.Asus.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="RuntimeIdentifier;SelfContained;TargetFramework" />
+    <EmbeddedResource Include="..\Dyna.Unins\bin\$(Configuration)\net48\unins.exe" LogicalName="unins.exe" />
+    <EmbeddedResource Include="..\Dyna.Asus\bin\$(Configuration)\net10.0-windows\Dyna.Asus.dll" LogicalName="Extensions/Dyna.Asus.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dyna.Tests" />
+    <!-- Large, and little of it is used. -->
+    <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>

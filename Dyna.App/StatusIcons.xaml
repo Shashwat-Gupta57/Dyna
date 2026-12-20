@@ -1,0 +1,19 @@
+<StackPanel x:Class="Dyna.App.StatusIcons"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Orientation="Horizontal" Opacity="0.9">
+    <Grid x:Name="Wifi" VerticalAlignment="Center">
+        <TextBlock Style="{StaticResource Icon}" FontSize="14" Text="&#xE701;" Opacity="0.3" />
+        <TextBlock x:Name="WifiBars" Style="{StaticResource Icon}" FontSize="14" />
+        <Line x:Name="WifiOff" X1="2" Y1="2" X2="12" Y2="12" Stroke="{StaticResource Danger}" StrokeThickness="1.5"
+              StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+    </Grid>
+    <StackPanel x:Name="Battery" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock x:Name="Bolt" Style="{StaticResource Icon}" FontSize="10" Text="&#xE945;" Foreground="{StaticResource Good}" VerticalAlignment="Center" Margin="0,0,3,0" />
+        <TextBlock x:Name="Percent" FontSize="12" VerticalAlignment="Center" Margin="0,0,5,3.6" />
+        <Border Width="20" Height="9.6" CornerRadius="3.1" BorderThickness="1" BorderBrush="#4DFFFFFF" Padding="1" VerticalAlignment="Center">
+            <Border x:Name="Charge" CornerRadius="1.6" Opacity="0.85" HorizontalAlignment="Left" />
+        </Border>
+        <Border Width="1.5" Height="3.5" CornerRadius="0,1,1,0" Background="#4DFFFFFF" Margin="1,0,0,0" VerticalAlignment="Center" />
+    </StackPanel>
+</StackPanel>

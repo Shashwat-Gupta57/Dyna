@@ -1,0 +1,135 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+namespace Dyna.Unins;
+
+/// <summary>
+/// Removes the program and keeps everything that belongs to the user: the settings.
+/// Deletes only files it knows by name. /quiet asks nothing.
+/// </summary>
+static class Program
+{
+    const string Name = "Dyna";
+    static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    static readonly string Dir = Path.Combine(Local, "Programs", Name);
+    static readonly string Exe = Path.Combine(Dir, Name + ".exe");
+
+    [STAThread]
+    static int Main(string[] args)
+    {
+        bool quiet = args.Any(a => a.Equals("/quiet", StringComparison.OrdinalIgnoreCase));
+        Application.EnableVisualStyles();
+
+        // Only ever from the folder Dyna installs to, so a copy started elsewhere can't delete anything.
+        if (!Same(Path.GetDirectoryName(Application.ExecutablePath)!, Dir))
+            return Fail(quiet, "Dyna is not installed here. Uninstall it from Windows Settings, Apps, Installed apps.");
+
+        if (!quiet && MessageBox.Show(
+            "Remove Dyna from this computer?\n\nYour settings will be kept, and Windows shows its own notifications again.",
+            "Uninstall Dyna", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            return 1;
+
+        if (!CloseDyna())
+            return Fail(quiet, "Dyna is still running. Close it, then try again. Nothing was removed.");
+
+        try
+        {
+            // The program first: if it can't be deleted, everything else stays and this can be run again.
+            Retry(() => File.Delete(Exe));
+            Retry(() => File.Delete(Exe + ".old"));
+            RemoveLink(Environment.SpecialFolder.Programs);
+            RemoveLink(Environment.SpecialFolder.DesktopDirectory);
+            RemoveAutostart();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException)
+        {
+            return Fail(quiet, "Dyna could not be removed completely: " + e.Message + "\n\nTry again after restarting Windows.");
+        }
+
+        DeleteFolder(Path.Combine(Local, Name, "setup"));
+        // Libraries .NET unpacked from the exe.
+        DeleteFolder(Path.Combine(Path.GetTempPath(), ".net", Name));
+        Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Name, throwOnMissingSubKey: false);
+
+        if (!quiet)
+            MessageBox.Show("Dyna was removed. Your settings were kept.", "Uninstall Dyna",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        DeleteSelf();
+        return 0;
+    }
+
+    /// <summary>Asks, never kills: Dyna gives Windows its notifications back when it ends.</summary>
+    static bool CloseDyna()
+    {
+        for (int i = 0; i < 120; i++)
+        {
+            if (!Running()) return true;
+            // Signalled again each time: Dyna may still have been starting.
+            if (EventWaitHandle.TryOpenExisting(@"Local\" + Name + ".Quit", out var quit))
+                using (quit) quit.Set();
+            Thread.Sleep(500);
+        }
+        return !Running();
+    }
+
+    static bool Running() => Process.GetProcessesByName(Name).Any(p =>
+    {
+        using (p)
+        {
+            try { return Same(p.MainModule!.FileName, Exe); }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return false; } // not ours, or just ended
+        }
+    });
+
+    /// <summary>A link of the same name that opens something else is left alone.</summary>
+    static void RemoveLink(Environment.SpecialFolder folder)
+    {
+        var path = Path.Combine(Environment.GetFolderPath(folder), Name + ".lnk");
+        if (!File.Exists(path)) return;
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        if (Same((string)shell.CreateShortcut(path).TargetPath, Exe)) File.Delete(path);
+    }
+
+    static void RemoveAutostart()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
+        if (key?.GetValue(Name) is string command && command.IndexOf(Exe, StringComparison.OrdinalIgnoreCase) >= 0) key.DeleteValue(Name);
+    }
+
+    static void DeleteFolder(string path)
+    {
+        try { if (Directory.Exists(path)) Directory.Delete(path, recursive: true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // leftovers in temporary folders do no harm
+    }
+
+    static void Retry(Action action)
+    {
+        for (int i = 0; ; i++)
+        {
+            try { action(); return; }
+            catch (Exception e) when (i < 20 && e is (IOException or UnauthorizedAccessException)) { Thread.Sleep(250); }
+        }
+    }
+
+    /// <summary>A running exe can't delete itself, so the command prompt does it a moment later. The folder goes only if empty.</summary>
+    static void DeleteSelf() => Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+        // Relative names, so no unusual character in the user's folder can end up in the command.
+        $"/c ping -n 3 127.0.0.1 >nul & del /f /q {Name}\\unins.exe & rd {Name}")
+    {
+        WorkingDirectory = Path.GetDirectoryName(Dir)!, CreateNoWindow = true, UseShellExecute = false,
+    });
+
+    static bool Same(string a, string b) => string.Equals(a.TrimEnd('\\'), b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+
+    static int Fail(bool quiet, string message)
+    {
+        if (!quiet) MessageBox.Show(message, "Uninstall Dyna", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        return 2;
+    }
+}

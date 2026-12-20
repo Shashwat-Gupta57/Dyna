@@ -1,0 +1,43 @@
+# Dyna
+
+A dynamic island for Windows 11. It drops from the top centre of the screen and shows what is playing, notifications, and the time, Wi-Fi and battery.
+
+- **Open it:** push the mouse against the top edge, anywhere but the outer 30% on either side. It leaves when the mouse does. The battery is green while charging, orange with energy saver on, and red at 20% or less.
+- **Control panel:** click the island then. It has brightness, volume, the system modes (on ASUS laptops those of Armoury Crate, elsewhere Windows' own), Wi-Fi, Bluetooth, airplane mode, sleep and settings.
+- **Settings:** start Dyna again, click its tray icon, or use the gear in the control panel. `--background` starts it without them.
+- **By itself:** for 4 seconds when the charger is connected or disconnected, the battery falls to 20% or 10%, or Wi-Fi is lost or back.
+- **Music:** a small island with the cover, the title and moving bars stays while something plays. Rest the mouse on it for the position and controls, with Wi-Fi and battery in the corner; click the position to jump. It leaves 8 seconds after pausing. The small arrow hides it until the music stops; **Music** in the control panel brings it back.
+- **Notifications** appear in the island instead of Windows' box. Click one to read all of it, click again to put it away, or the ✕ to remove it from Windows' list too. One-time passwords are shown as "OTP is: 123456 from SENDER". The others stay in Windows' notification list.
+- **Not** over full-screen apps, games or presentations.
+- **Quit:** right-click its icon in the notification area, then Exit.
+
+## Install
+
+Download `Dyna.exe` from the [latest release](https://github.com/Shashwat-Gupta57/Dyna/releases/latest). It is its own setup. It checks what works on your PC, offers the extension for its brand and Snipper, and installs for you only, without administrator rights, to `%LOCALAPPDATA%\Programs\Dyna`. Opening a newer `Dyna.exe` replaces the installed one and keeps the settings. **Run without installing** uses it from where it is.
+
+- **Snipper** is downloaded from its GitHub releases and checked against GitHub's checksum before it runs. It needs Snipper 2.5.0 or newer.
+- **Uninstall** in Windows settings, Apps, Installed apps. Your settings are kept in `%APPDATA%\Dyna`.
+- The exe is not signed, so Windows may warn you the first time.
+
+## Notifications and privacy
+
+Dyna reads notifications only to show them. It stores nothing and sends nothing anywhere. The only time it goes online is to look for and download Snipper, in the setup or when you ask for it in the settings. **Ask the developer** opens a page with your PC's model and what is missing; nothing is sent unless you send it.
+
+- Windows' box is made invisible while Dyna runs, and given back when it exits. If Dyna is killed, the box stays invisible until Dyna is started again or you sign out.
+- Alarms and calls keep Windows' box, because their buttons can't be pressed from Dyna. So does any notification that Windows keeps open until it is answered, after 35 seconds.
+- Windows' do not disturb, and apps turned off in its settings, work as before.
+
+## Build
+
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```
+dotnet publish Dyna.App -c Release -o dist
+dotnet run --project Dyna.Tests
+```
+
+How it works and what is planned: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Support for other brands: [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
+
+## Licence
+
+[GPL-3.0](LICENSE). You may use, study, share and change Dyna; if you share a changed version, it must stay under the same licence. It comes without any warranty. Components by others are listed in [third-party notices](THIRD-PARTY-NOTICES.md).

@@ -1,0 +1,26 @@
+<StackPanel x:Class="Dyna.App.ControlPanel"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="clr-namespace:Dyna.App"
+            Width="350">
+    <!-- The four parts are put in the order of the settings: see Arrange. -->
+    <Grid x:Name="Top" Margin="28,10,24,4">
+        <StackPanel HorizontalAlignment="Left">
+            <TextBlock x:Name="Clock" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Light" FontSize="32" LineHeight="38" LineStackingStrategy="BlockLineHeight" />
+            <!-- The date, or what is under the mouse. -->
+            <TextBlock x:Name="Caption" FontSize="12" Foreground="{StaticResource Muted}" Margin="1,0,0,0" />
+        </StackPanel>
+        <StackPanel HorizontalAlignment="Right">
+            <local:StatusIcons x:Name="Icons" Gap="12" HorizontalAlignment="Right" Margin="0,9,4,3" />
+            <StackPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,-6,0" />
+        </StackPanel>
+    </Grid>
+    <StackPanel x:Name="Levels" Margin="28,4,28,2">
+        <local:Level x:Name="Brightness" Icon="&#xE706;" AutomationProperties.Name="Brightness" />
+        <local:Level x:Name="Volume" Icon="&#xE767;" AutomationProperties.Name="Volume" />
+    </StackPanel>
+    <Border x:Name="Modes" Background="#FF1A1A1C" CornerRadius="26" Margin="10,6,10,0" Padding="4">
+        <StackPanel x:Name="ModeButtons" Orientation="Horizontal" />
+    </Border>
+    <UniformGrid x:Name="Switches" Rows="1" Margin="7,6,7,0" />
+</StackPanel>

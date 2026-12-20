@@ -1,0 +1,29 @@
+# Push a tag such as v0.8.0 to build Dyna.exe and publish it. Dyna has no updater yet: people open the newer exe.
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build one exe
+        shell: pwsh
+        run: dotnet publish Dyna.App -c Release -p:DebugType=none -p:Version=$($env:GITHUB_REF_NAME.TrimStart('v')) -o dist
+      # A draft until the exe is attached, so there is never a release without one.
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME dist/Dyna.exe LICENSE THIRD-PARTY-NOTICES.md --draft --title "Dyna $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes
+          if ($LASTEXITCODE) { exit 1 }
+          gh release edit $env:GITHUB_REF_NAME --draft=false --latest

@@ -1,0 +1,188 @@
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media.Imaging;
+
+namespace Dyna.App;
+
+/// <summary>Monitors, the mouse and window order. Everything is in physical pixels.</summary>
+static class Desktop
+{
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT { public int Left, Top, Right, Bottom; }
+
+    public readonly record struct Monitor(RECT Bounds, RECT Work)
+    {
+        public int CentreX => (Bounds.Left + Bounds.Right) / 2;
+
+        /// <summary>The top row of pixels, without 30% on either side.</summary>
+        public bool IsAtEdge((int X, int Y) mouse) => mouse.Y == Bounds.Top && Math.Abs(mouse.X - CentreX) <= 0.2 * (Bounds.Right - Bounds.Left);
+    }
+
+    public static (int X, int Y) Mouse()
+    {
+        GetCursorPos(out var p); // fails on the lock screen, which leaves 0, 0
+        return (p.X, p.Y);
+    }
+
+    public static bool MouseButtonDown => GetAsyncKeyState(1) < 0 || GetAsyncKeyState(2) < 0;
+
+    public static Monitor MonitorAt((int X, int Y) point)
+    {
+        nint handle = MonitorFromPoint(new() { X = point.X, Y = point.Y }, 2 /* nearest */);
+        var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
+        GetMonitorInfoW(handle, ref info);
+        return new(info.Bounds, info.Work);
+    }
+
+    /// <summary>
+    /// A full-screen app, game or presentation is in front, or the screen is locked.
+    /// Not Snipper's capture screen: Dyna stays where it is, to be captured.
+    /// </summary>
+    public static bool DoNotDisturb => SHQueryUserNotificationState(out int state) == 0 && state is >= 1 and <= 4 && !IsSnipper(GetForegroundWindow());
+
+    static bool IsSnipper(nint window)
+    {
+        var title = new StringBuilder(16);
+        GetWindowTextW(window, title, title.Capacity);
+        return title.ToString().StartsWith("Snipper");
+    }
+
+    /// <summary>Clicking the island leaves the keyboard where it is. It isn't listed in Alt+Tab either.</summary>
+    public static void NeverActivate(nint window) =>
+        SetWindowLongW(window, -20 /* extended style */, GetWindowLongW(window, -20) | 0x08000000 /* no activate */ | 0x80 /* tool window */);
+
+    public static void PlaceAtTop(nint window, Monitor monitor)
+    {
+        GetWindowRect(window, out var r);
+        SetWindowPos(window, LowestOfSnipper() ?? -1 /* topmost */, monitor.CentreX - (r.Right - r.Left) / 2, monitor.Work.Top, 0, 0, 0x0011 /* keep size, no activate */);
+    }
+
+    /// <summary>Snipper stays above Dyna, so that it can capture it.</summary>
+    static nint? LowestOfSnipper()
+    {
+        nint? lowest = null;
+        EnumWindows((window, _) => // from the top down
+        {
+            if (IsWindowVisible(window) && (GetWindowLongW(window, -20) & 0x8 /* topmost */) != 0 && IsSnipper(window)) lowest = window;
+            return true;
+        }, 0);
+        return lowest;
+    }
+
+    /// <summary>By its owner and shape, because its title is translated. It is always as wide as a notification, also when it is closed.</summary>
+    public static nint FindNotificationBox()
+    {
+        for (nint window = 0; (window = FindWindowExW(0, window, "Windows.UI.Core.CoreWindow", null)) != 0;)
+        {
+            GetWindowRect(window, out var r);
+            if (r.Right - r.Left is > 250 and < 1600 && Path.GetFileName(ProgramOf(window)) == "ShellExperienceHost.exe") return window;
+        }
+        return 0;
+    }
+
+    /// <summary>Windows keeps the box around and only cloaks it.</summary>
+    public static bool IsBoxShown(nint box) => DwmGetWindowAttribute(box, 14 /* cloaked */, out int cloaked, sizeof(int)) == 0 && cloaked == 0;
+
+    /// <summary>See-through and letting clicks through. The notifications themselves are not affected.</summary>
+    public static void HideBox(nint box, bool hide)
+    {
+        const int Hidden = 0x80000 /* layered */ | 0x20 /* transparent to the mouse */;
+        int style = GetWindowLongW(box, -20);
+        if (box == 0 || (style & Hidden) == Hidden == hide) return;
+        if (!hide) SetLayeredWindowAttributes(box, 0, 255, 2 /* alpha */);
+        SetWindowLongW(box, -20, hide ? style | Hidden : style & ~Hidden);
+        if (hide) SetLayeredWindowAttributes(box, 0, 0, 2);
+    }
+
+    /// <summary>Also when it is hidden in the notification area.</summary>
+    public static (nint Window, string Title, int Process)? FindVlc()
+    {
+        (nint, string, int)? found = null;
+        var text = new StringBuilder(512);
+        EnumWindows((window, _) =>
+        {
+            GetClassNameW(window, text, text.Capacity);
+            if (!text.ToString().StartsWith("Qt")) return true;
+            GetWindowTextW(window, text, text.Capacity);
+            var title = text.ToString();
+            if (!title.Contains("VLC") || Path.GetFileName(ProgramOf(window))?.Equals("vlc.exe", StringComparison.OrdinalIgnoreCase) != true) return true;
+            GetWindowThreadProcessId(window, out int process);
+            found = (window, title, process);
+            return false;
+        }, 0);
+        return found;
+    }
+
+    public static string? ProgramOf(nint window)
+    {
+        GetWindowThreadProcessId(window, out int id);
+        nint process = OpenProcess(0x1000 /* limited information */, false, id);
+        if (process == 0) return null;
+        var path = new StringBuilder(1024);
+        int length = path.Capacity;
+        bool read = QueryFullProcessImageNameW(process, 0, path, ref length);
+        CloseHandle(process);
+        return read ? path.ToString() : null;
+    }
+
+    /// <summary>As in the Start menu.</summary>
+    /// <param name="app">Its application user model ID.</param>
+    public static BitmapSource? IconOf(string app)
+    {
+        var kind = typeof(IShellItemImageFactory).GUID;
+        if (SHCreateItemFromParsingName(@"shell:AppsFolder\" + app, 0, ref kind, out var item) != 0) return null;
+        if (((IShellItemImageFactory)item).GetImage(new() { X = 32, Y = 32 }, 4 /* icon only */, out nint bitmap) != 0) return null;
+        try
+        {
+            var image = Imaging.CreateBitmapSourceFromHBitmap(bitmap, 0, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            image.Freeze();
+            return image;
+        }
+        finally { DeleteObject(bitmap); }
+    }
+
+    [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellItemImageFactory
+    {
+        [PreserveSig] int GetImage(POINT size, int flags, out nint bitmap);
+    }
+
+    /// <param name="key">11 next, 12 previous, 14 play or pause.</param>
+    public static void SendMediaKey(nint window, int key) => PostMessageW(window, 0x0319 /* WM_APPCOMMAND */, window, key << 16);
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct POINT { public int X, Y; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct MONITORINFO { public int Size; public RECT Bounds, Work; public int Flags; }
+
+    delegate bool WindowProc(nint window, nint data);
+
+    [DllImport("user32")] static extern bool GetCursorPos(out POINT p);
+    [DllImport("user32")] static extern short GetAsyncKeyState(int key);
+    [DllImport("user32")] static extern nint MonitorFromPoint(POINT p, int otherwise);
+    [DllImport("user32")] static extern bool GetMonitorInfoW(nint monitor, ref MONITORINFO info);
+    [DllImport("shell32", CharSet = CharSet.Unicode)] static extern int SHCreateItemFromParsingName(string name, nint context, ref Guid kind, [MarshalAs(UnmanagedType.IUnknown)] out object item);
+    [DllImport("gdi32")] static extern bool DeleteObject(nint item);
+    [DllImport("shell32")] static extern int SHQueryUserNotificationState(out int state);
+    [DllImport("user32")] static extern nint GetForegroundWindow();
+    [DllImport("user32")] static extern bool EnumWindows(WindowProc proc, nint data);
+    [DllImport("user32")] static extern bool IsWindowVisible(nint window);
+    [DllImport("user32")] static extern int GetWindowLongW(nint window, int index);
+    [DllImport("user32")] static extern int SetWindowLongW(nint window, int index, int value);
+    [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(nint window, StringBuilder s, int max);
+    [DllImport("user32", CharSet = CharSet.Unicode)] static extern nint FindWindowExW(nint parent, nint after, string type, string? title);
+    [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(nint window, int attribute, out int value, int size);
+    [DllImport("user32")] static extern bool SetLayeredWindowAttributes(nint window, uint key, byte alpha, uint flags);
+    [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetClassNameW(nint window, StringBuilder s, int max);
+    [DllImport("user32")] static extern int GetWindowThreadProcessId(nint window, out int process);
+    [DllImport("user32")] static extern bool PostMessageW(nint window, int message, nint w, nint l);
+    [DllImport("kernel32")] static extern nint OpenProcess(int access, bool inherit, int process);
+    [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageNameW(nint process, int flags, StringBuilder path, ref int length);
+    [DllImport("kernel32")] static extern bool CloseHandle(nint handle);
+    [DllImport("user32")] static extern bool GetWindowRect(nint window, out RECT r);
+    [DllImport("user32")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int w, int h, uint flags);
+}

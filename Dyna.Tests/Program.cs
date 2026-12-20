@@ -1,0 +1,115 @@
+using System.IO;
+using Dyna.App;
+using Dyna.Extensions;
+
+int failures = 0;
+void Check(bool ok, string what)
+{
+    if (!ok) failures++;
+    Console.WriteLine($"{(ok ? "ok  " : "FAIL")}  {what}");
+}
+
+foreach (var (seconds, bounce) in new[] { (0.42, 0.28), (0.26, 0.0), (0.72, 0.2) })
+{
+    var e = new SpringEase(seconds, bounce);
+    double peak = Enumerable.Range(0, 1001).Max(i => e.Ease(i / 1000.0));
+    Check(Math.Abs(e.Ease(0)) < 1e-6 && Math.Abs(e.Ease(1) - 1) < 0.005 && (bounce == 0 ? peak <= 1 : peak is > 1 and < 1.15), $"spring with bounce {bounce} starts at 0, settles at 1");
+}
+
+var edge = new EdgeTrigger();
+Check(!edge.ShouldOpen(true, 0) && !edge.ShouldOpen(true, 60) && edge.ShouldOpen(true, 120), "opens after resting at the edge");
+Check(!edge.ShouldOpen(false, 180) && !edge.ShouldOpen(true, 240), "passing the edge starts over");
+
+var stay = new Stay(0, announced: false);
+Check(!stay.ShouldLeave(true, 1000) && !stay.ShouldLeave(false, 1399) && stay.ShouldLeave(false, 1400), "leaves 400 ms after the mouse");
+stay = new Stay(0, announced: true);
+Check(!stay.ShouldLeave(true, 100) && !stay.ShouldLeave(false, 3999) && stay.ShouldLeave(false, 4000), "an announcement stays 4 s, also when the mouse brushes it");
+
+var normal = new Status(50, false, 4);
+var a = new Announcer(normal);
+Check(!a.IsNews(normal, 0), "nothing changed");
+Check(a.IsNews(normal with { PluggedIn = true }, 1) && !a.IsNews(normal with { PluggedIn = true }, 2), "charger connected, once");
+Check(a.IsNews(normal, 3), "charger disconnected");
+Check(!a.IsNews(normal with { Battery = 21 }, 4) && a.IsNews(normal with { Battery = 20 }, 5), "battery reaches 20%");
+Check(!a.IsNews(normal with { Battery = 21 }, 6) && !a.IsNews(normal with { Battery = 20 }, 7), "wavering around 20% is announced once");
+Check(a.IsNews(normal with { Battery = 9 }, 8) && !a.IsNews(normal with { Battery = 8 }, 9), "battery falls past 10%");
+a.IsNews(normal with { PluggedIn = true }, 10);
+a.IsNews(normal, 11);
+Check(a.IsNews(normal with { Battery = 20 }, 12), "announced again after charging");
+Check(!new Announcer(normal with { Battery = 15 }).IsNews(normal with { Battery = 15 }, 0), "starting with a low battery is not news");
+
+a = new Announcer(normal);
+var offline = normal with { Wifi = null };
+Check(!a.IsNews(offline, 0) && !a.IsNews(offline, 2000) && !a.IsNews(normal, 2500) && !a.IsNews(offline, 3500), "a short Wi-Fi drop stays quiet");
+Check(a.IsNews(offline, 6500) && !a.IsNews(offline, 9600), "lost Wi-Fi is announced once");
+Check(!a.IsNews(normal, 10000) && a.IsNews(normal, 13000), "Wi-Fi is back");
+Check(!a.IsNews(normal with { Wifi = 1 }, 20000), "a weaker signal is not news");
+Check(!new Announcer(new(null, true, 4)).IsNews(new(null, false, 4), 0), "no charger news without a battery");
+
+var here = new Presence();
+Check(!here.IsHere(true, false, true, 0), "a paused player is not shown by itself");
+Check(here.IsHere(true, true, false, 100) && here.IsHere(true, false, false, 8099) && !here.IsHere(true, false, false, 8100), "music stays 8 s after pausing");
+here.IsHere(true, true, false, 10000);
+Check(here.IsHere(true, false, true, 17000) && here.IsHere(true, false, false, 24999) && !here.IsHere(true, false, false, 25000), "and as long as the mouse is on it");
+here.IsHere(true, true, false, 40000);
+Check(here.IsHere(false, false, false, 41000) && here.IsHere(true, true, false, 41400) && here.IsHere(false, false, true, 42000) && !here.IsHere(false, false, true, 43000), "bridges the gap between songs, then leaves when the player is gone");
+
+var start = DateTimeOffset.Now;
+var song = new Media("a", "b", true) { Position = TimeSpan.FromSeconds(10), Length = TimeSpan.FromSeconds(60), PositionAt = start };
+Check(song.PositionNow(start.AddSeconds(5)) == TimeSpan.FromSeconds(15) && song.PositionNow(start.AddSeconds(99)) == song.Length, "position counts on, up to the end");
+Check((song with { Playing = false }).PositionNow(start.AddSeconds(5)).TotalSeconds == 10 && (song with { PositionAt = default }).PositionNow(start).TotalSeconds == 10, "but not when paused, or when the app gave no time");
+
+foreach (var (text, code) in new (string, string?)[]
+{
+    ("482913 is your OTP for login. Do not share it.", "482913"),
+    ("Your OTP for txn of Rs 5000 on card ending 9876 is 739201. Valid for 10 min.", "739201"),
+    ("Dear customer, OTP is 4821 for a/c XX3456. Call 1800-123-4567 for help.", "4821"),
+    ("G-284511 is your Google verification code.", "284511"),
+    ("Your WhatsApp code: 123-456", "123456"),
+    ("Use verification code 0042 before 20-12-2026 10:30", "0042"),
+    ("INR 2500 was debited from a/c 1234 on 20-12-2026", null),
+    ("Meeting at 1400 in room 2045", null),
+    ("Never share your OTP with anyone.", null),
+    ("Your promo code is 2026, 50% off", null),
+    ("OTP: call +919876543210", null),
+})
+    Check(OneTimeCode.In(text) == code, $"code in \"{text}\": {code ?? "none"}");
+Check(new Notice("Messages", null, start, "VM-HDFCBK", "123456 is your OTP").Sender == "VM-HDFCBK" && new Notice("Google", null, start, "123456 is your verification code", "").Sender == "Google", "the sender is the title, or the app when the title is the message");
+
+var truecaller = new Notice("Phone Link", null, start, "Truecaller", "156542\nOTP • Aadhaar");
+Check(truecaller.Code == "156542" && truecaller.Sender == "Aadhaar", "Truecaller names the sender in the text");
+var repeats = new Repeats();
+Check(!repeats.IsRepeat("a", 0) && repeats.IsRepeat("a", 1000) && repeats.IsRepeat("a", 2000) && !repeats.IsRepeat("b", 2000) && !repeats.IsRepeat("a", 10000), "the same notification within 10 s is shown once");
+Check(OneTimeCode.Call().IsMatch("Mum\nIncoming video call") && !OneTimeCode.Call().IsMatch("Call me when the incoming goods are here"), "recognises a ringing call");
+
+Check(Settings.Complete([Section.Modes, Section.Modes, Section.Clock]).SequenceEqual([Section.Modes, Section.Clock, Section.Levels, Section.Switches]) && Settings.Complete(null).Count == 4, "an incomplete order of the control panel is completed");
+
+IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new Fake("Windows");
+Check(ExtensionList.Choose([brand, windows], null) == brand && ExtensionList.Choose([brand, other, windows], "Other") == other && ExtensionList.Choose([windows], "Brand") == windows, "modes come from the chosen extension, else the first, else Windows");
+Check(ExtensionList.Ask<string>(() => throw new InvalidOperationException()) is null, "a failing extension is like one without an answer");
+
+var second = new Desktop.Monitor(new() { Left = 1920, Top = 100, Right = 2920, Bottom = 800 }, default);
+Check(second.IsAtEdge((2220, 100)) && second.IsAtEdge((2620, 100)) && !second.IsAtEdge((2219, 100)) && !second.IsAtEdge((2621, 100)) && !second.IsAtEdge((2420, 101)), "the middle 40% of the top edge opens it, also on a second screen");
+
+string Json(string version, string name, string url, string digest) => $$"""{"tag_name":"{{version}}","assets":[{"name":"LICENSE","browser_download_url":"x","size":1},{"name":"{{name}}","browser_download_url":"{{url}}","digest":"{{digest}}","size":188}]}""";
+const string from = "https://github.com/Shashwat-Gupta57/Snipper/releases/download/v2.5.0/Snipper.exe";
+Check(SnipperSetup.Read(Json("v2.5.0", "Snipper.exe", from, "sha256:ab")) is { Sha256: "ab", Size: 188 } && SnipperSetup.Read(Json("v3.0.1", "Snipper.exe", from, "sha256:ab")) is not null, "takes Snipper 2.5.0 and newer");
+Check(SnipperSetup.Read(Json("v2.4.0", "Snipper.exe", from, "sha256:ab")) is null, "not an older one, which would open its windows");
+Check(SnipperSetup.Read(Json("v2.5.0", "Snipper.exe", from, "")) is null && SnipperSetup.Read(Json("v2.5.0", "Snipper.exe", "https://example.com/Snipper.exe", "sha256:ab")) is null && SnipperSetup.Read(Json("v2.5.0", "Other.exe", from, "sha256:ab")) is null, "nor one without a checksum, from elsewhere, or still being built");
+var shell = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+Check(SnipperSetup.Explain(await SnipperSetup.Run(shell, ["/c", "exit 0"])) is null, "exit code 0 is success");
+Check(SnipperSetup.Explain(await SnipperSetup.Run(shell, ["/c", "echo The disk is full 1>&2& exit 1"])) == "The disk is full", "exit code 1 gives the reason");
+Check(SnipperSetup.Explain(await SnipperSetup.Run(shell, ["/c", "exit 2"]))!.StartsWith("The running Snipper"), "exit code 2 says that it was running");
+Check(PcCheck.Describe("ASUSTeK COMPUTER INC.", "ASUS TUF Gaming F16 FX608JMR_FX608JMR") == "ASUS TUF Gaming F16 FX608JMR" && PcCheck.Describe("LENOVO", "82JQ") == "LENOVO 82JQ" && PcCheck.Describe("HP", "HP OMEN 16") == "HP OMEN 16" && PcCheck.Describe(null, null) == "This PC", "names the PC");
+ExtensionList.Load();
+Check(ExtensionList.All.Any(e => e.Name == "ASUS Armoury Crate" && e.Version is not null), "carries the extension for ASUS");
+
+Console.WriteLine(failures == 0 ? "All passed" : $"{failures} failed");
+return failures == 0 ? 0 : 1;
+
+sealed class Fake(string name) : IExtension
+{
+    public string Name => name;
+    public string? WhyNot() => null;
+    public ISystemModes Modes => throw new NotSupportedException();
+}
