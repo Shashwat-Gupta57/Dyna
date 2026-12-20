@@ -157,7 +157,11 @@ sealed class SensorWatch
         if (app.Length == 0) return "An app";
         try
         {
-            if (!app.Contains('\\')) return new Windows.Management.Deployment.PackageManager().FindPackagesForUser("", app).FirstOrDefault()?.DisplayName is { Length: > 0 } name ? name : app.Split('_')[0];
+            // Programs of packages often have names nobody knows. Their folder is called Name_Version_Processor_Resource_Publisher.
+            var folder = app.Split('\\').SkipWhile(f => !f.Equals("WindowsApps", StringComparison.OrdinalIgnoreCase)).Skip(1).FirstOrDefault()?.Split('_');
+            var family = !app.Contains('\\') ? app : folder?.Length == 5 ? $"{folder[0]}_{folder[4]}" : null;
+            if (family is not null && new Windows.Management.Deployment.PackageManager().FindPackagesForUser("", family).FirstOrDefault()?.DisplayName is { Length: > 0 } name) return name;
+            if (!app.Contains('\\')) return app.Split('_')[0];
             return FileVersionInfo.GetVersionInfo(app).FileDescription?.Trim() is { Length: > 0 and < 60 } description ? description : Path.GetFileNameWithoutExtension(app);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or COMException) { return Path.GetFileNameWithoutExtension(app); }

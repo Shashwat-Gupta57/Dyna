@@ -25,10 +25,9 @@ public partial class SettingsWindow
         here.Children.Add(report);
 
         Section("What is counted");
-        Row("Count screen time", "Only the name of the app in front, and for how long. Never screenshots or what is on the screen. It stays on this PC, for 30 days.", Switch("Count screen time", s.ScreenTime, v =>
+        Row("Count screen time", "Only names and times: which apps are open, and which one is in front. Never screenshots or what is on the screen. It stays on this PC, for 30 days.", Switch("Count screen time", s.ScreenTime, v =>
         {
             s.ScreenTime = v;
-            if (!v) ScreenTime.Save();
             Dispatcher.BeginInvoke(Show);
         }));
         Row("Names of windows and tabs", "The title Windows shows for the window, such as the name of the tab. Private browser windows are never named.", Switch("Names of windows and tabs", s.WindowNames, v => s.WindowNames = v));

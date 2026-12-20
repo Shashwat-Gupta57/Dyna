@@ -72,11 +72,25 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 Names and times only. No screenshots and no recording of the screen, ever.
 
-`ScreenTime` looks once a second at the window in front, on the interface thread, and writes one JSON file per day each minute.
+`ScreenTime` looks once a second, and `Journal` writes a line only when something has changed, into one text file per day. `DayUse.Add` reads it and adds it up. So what was open and in front at any moment can be told later too.
 
-- Steps of more than 10 seconds are sleep and count for nothing.
+```
+01:03:12	open	Google Chrome	C:\…\chrome.exe
+01:03:12	front	Google Chrome	YouTube
+02:11:00	battery	64
+02:14:30	away
+02:20:11	======shutdown======
+```
+
+- Every line goes on until the next one. After a line with `======` all apps count as closed; what is open is written again after the start.
+- Marks that begin: `startup`, `Dyna started`, `awake`, `new day`. All others end: `shutdown`, `signed out`, `sleep`, `midnight`, `Dyna closed` and so on.
+- Once a minute only the time of the file is changed. If the power fails, the next start adds the missing end at that time.
+- A new title of the same window counts when it has stood for 3 seconds, or titles with a clock would fill the file.
+- Only the tab in front is known, not those behind it.
+
+- Steps of more than 10 seconds are sleep.
 - A title names the tab. Private windows of browsers are told by what follows the name of the browser, because the word itself is translated; anything unusual there counts as private.
-- `Drain` shares out every loss of the battery among the apps that were in front since the last level. That is measured, but it includes what apps in the background use. Windows' own numbers for each app are only for administrators.
+- `Drain` shares out every loss of the battery among the apps that were in front since the last percent. That is measured, but it includes what apps in the background use. Windows' own numbers for each app are only for administrators.
 - `SystemExecutionState` tells films, where nobody touches anything, from an empty chair.
 
 ## Sending to the phone

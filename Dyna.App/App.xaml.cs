@@ -187,6 +187,7 @@ public partial class App : Application
         }, DispatcherPriority.ApplicationIdle);
         Devices.Changed += () => { if (!leaving) island?.Rearrange(status); };
         Devices.Start();
+        SessionEnding += (_, e) => ScreenTime.Stop(e.ReasonSessionEnding == ReasonSessionEnding.Shutdown ? "shutdown" : "signed out");
         Autostart.Refresh();
         Settings.Changed += () =>
         {
@@ -513,7 +514,8 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         inbox?.Stop();
-        if (inbox is not null) ScreenTime.Save(); // not the copy that only opens the running one
+        ScreenTime.Stop("Dyna closed");
+        ScreenTime.Finish();
         tray?.Dispose(); // otherwise the icon lingers until hovered
         base.OnExit(e);
     }

@@ -19,37 +19,144 @@ public sealed class AppUse
 }
 
 /// <param name="Minute">Of the day.</param>
-public sealed record BatteryPoint(int Minute, int Percent, bool PluggedIn);
+/// <param name="Last">The PC went off or to sleep then.</param>
+public sealed record BatteryPoint(int Minute, int Percent, bool PluggedIn, bool Last = false);
 
-/// <summary>What is known of one day.</summary>
+/// <summary>One day, added up.</summary>
 public sealed class DayUse
 {
-    const int MostWindows = 60, Apart = 10;
-
     /// <summary>By name, because the folder of some apps changes with each update.</summary>
     public Dictionary<string, AppUse> Apps { get; set; } = [];
     public List<BatteryPoint> Battery { get; set; } = [];
 
     internal double Total => Apps.Values.Sum(a => a.Seconds);
 
-    internal void Add(string name, string program, string? window, double seconds)
+    AppUse App(string name)
     {
         if (!Apps.TryGetValue(name, out var app)) Apps[name] = app = new();
-        app.Program = program;
-        app.Seconds += seconds;
-        if (window is not null) app.Windows[window] = app.Windows.GetValueOrDefault(window) + seconds;
+        return app;
     }
 
-    /// <summary>Only when something has changed, and now and then, so that a time without points means that the PC was off.</summary>
-    internal void Look(int minute, int percent, bool pluggedIn)
+    /// <summary>Adds what a journal tells. Every line goes on until the next one.</summary>
+    /// <param name="until">Seconds of the day, for a day that isn't over.</param>
+    internal DayUse Add(IEnumerable<string> journal, int? until = null)
     {
-        if (Battery.Count == 0 || Battery[^1] is var last && (last.Percent != percent || last.PluggedIn != pluggedIn || minute - last.Minute >= Apart)) Battery.Add(new(minute, percent, pluggedIn));
+        var drain = new Drain();
+        (string App, string Title)? front = null;
+        (int Percent, bool PluggedIn)? battery = null;
+        bool on = false;
+        int last = 0;
+        foreach (var line in journal)
+        {
+            var parts = line.Split('\t');
+            if (parts.Length < 2 || Journal.SecondOf(parts[0]) is not { } at) continue; // cut off when the power went
+            Advance(at);
+            switch (parts[1])
+            {
+                case "open" when parts.Length > 3: App(parts[2]).Program = parts[3]; break;
+                case "front" when parts.Length > 3: front = (parts[2], parts[3]); break;
+                case "away": front = null; break;
+                case "battery" when parts.Length > 2 && int.TryParse(parts[2], out int percent):
+                    battery = (percent, parts.Length > 3);
+                    Battery.Add(new(at / 60, percent, parts.Length > 3));
+                    foreach (var (app, lost) in drain.Look(percent, parts.Length > 3)) App(app).Battery += lost;
+                    break;
+                case var mark when Journal.IsMark(mark):
+                    if (on) Off(at);
+                    on = Journal.IsBegin(mark);
+                    break;
+            }
+        }
+        if (until is { } now && on)
+        {
+            Advance(now);
+            Off(now);
+        }
+        foreach (var unused in Apps.Where(a => a.Value.Seconds == 0).ToList()) Apps.Remove(unused.Key); // only open
+        return this;
+
+        void Advance(int at)
+        {
+            int seconds = Math.Max(0, at - last); // less when the clock was set back
+            last = at;
+            if (!on || seconds == 0) return;
+            drain.Use(front?.App, seconds);
+            if (front is not { } use) return;
+            var app = App(use.App);
+            app.Seconds += seconds;
+            if (use.Title.Length > 0) app.Windows[use.Title] = app.Windows.GetValueOrDefault(use.Title) + seconds;
+        }
+
+        void Off(int at)
+        {
+            if (battery is { } b) Battery.Add(new(at / 60, b.Percent, b.PluggedIn, Last: true));
+            drain.Forget();
+            (front, battery) = (null, null);
+        }
+    }
+}
+
+/// <summary>
+/// Turns what is seen every second into lines, one for each change: an app opened or closed, another window or tab in front, the battery.
+/// Together they tell what was open and in front at any moment. Each line is the time, what happened, and to what, with tabs between.
+/// </summary>
+/// <param name="write">The second of the day, and the rest of the line.</param>
+sealed class Journal(Action<int, string> write)
+{
+    public const string Started = "Dyna started", Startup = "startup", Awake = "awake", NewDay = "new day";
+    const int Settled = 3; // titles that keep changing, such as a progress or a clock, would fill the file
+    readonly HashSet<string> open = [];
+    (string App, string Title)? front;
+    (string Title, int Since)? next;
+    (int Percent, bool PluggedIn)? battery;
+    bool away;
+
+    static string Mark(string what) => $"======{what}======";
+    internal static bool IsMark(string kind) => kind.StartsWith("======");
+    internal static bool IsBegin(string mark) => mark.Trim('=') is Started or Startup or Awake or NewDay;
+    internal static string TimeOf(int second) => $"{second / 3600:00}:{second / 60 % 60:00}:{second % 60:00}"; // up to 24:00:00
+    internal static int? SecondOf(string time) =>
+        time.Split(':') is [var h, var m, var s] && int.TryParse(h, out int hour) && int.TryParse(m, out int minute) && int.TryParse(s, out int second) ? hour * 3600 + minute * 60 + second : null;
+
+    /// <summary>The PC or Dyna starts or stops, with it everything begins anew: all apps count as closed.</summary>
+    public void Break(int at, string what)
+    {
+        write(at, Mark(what));
+        open.Clear();
+        (front, next, battery, away) = (null, null, null, false);
     }
 
-    /// <summary>Some apps change the name of their window all the time. The shortest are dropped; their time still counts for the app.</summary>
-    internal void Trim()
+    /// <param name="app">In front, or null while nobody is there.</param>
+    /// <param name="apps">All that have a window, with their programs.</param>
+    public void Look(int at, string? app, string title, IReadOnlyDictionary<string, string> apps, (int Percent, bool PluggedIn)? power)
     {
-        foreach (var app in Apps.Values.Where(a => a.Windows.Count > MostWindows)) app.Windows = app.Windows.OrderByDescending(w => w.Value).Take(MostWindows / 2).ToDictionary();
+        foreach (var gone in open.Where(o => !apps.ContainsKey(o)).ToList())
+        {
+            open.Remove(gone);
+            write(at, $"close\t{gone}");
+        }
+        foreach (var (name, program) in apps)
+            if (open.Add(name)) write(at, $"open\t{name}\t{program}");
+        if (power is { } p && power != battery)
+        {
+            battery = power;
+            write(at, $"battery\t{p.Percent}{(p.PluggedIn ? "\tplugged in" : "")}");
+        }
+
+        if (app is null)
+        {
+            if (!away) write(at, "away");
+            (away, front, next) = (true, null, null);
+            return;
+        }
+        if (front?.App == app)
+        {
+            if (front?.Title == title) { next = null; return; }
+            if (next?.Title != title) next = (title, at);
+            if (at - next!.Value.Since < Settled) return;
+        }
+        (away, front, next) = (false, (app, title), null);
+        write(at, $"front\t{app}\t{title}");
     }
 }
 
@@ -82,53 +189,118 @@ sealed class Drain
     }
 }
 
-/// <summary>Which app, window and tab is in front, and for how long: names and times that Windows tells, never pictures of the screen. It stays on this PC, in one file for each day. Only for the interface thread.</summary>
+/// <summary>
+/// Which app, window and tab is in front, and which are open: names and times that Windows tells, never pictures of the screen.
+/// It stays on this PC, in one file for each day. Only for the interface thread.
+/// </summary>
 static partial class ScreenTime
 {
     public const string PrivateWindow = "Private window";
+    const string Desk = "Desktop";
     const int Away = 180_000, KeptDays = 30;
-    static readonly Drain drain = new();
-    static DayUse today = new();
+    static readonly Journal journal = new((at, what) => Write(date, $"{Journal.TimeOf(at)}\t{what}\r\n"));
+    static readonly Dictionary<nint, (string? Program, string Name)> windows = [];
     static DateOnly date;
-    static long last, nextSave, nextBattery;
+    static bool counting;
+    static long last, nextBeat;
+    static int lastSecond;
     static (nint Window, string? Program, string Name) front;
     static HashSet<string>? browsers;
 
     /// <summary>The uninstaller knows this folder too.</summary>
     internal static string Folder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Dyna", "screentime");
 
+    static int Second => (int)DateTime.Now.TimeOfDay.TotalSeconds;
+
     public static void Tick(long now)
     {
         if (now - last < 1000) return;
-        double seconds = (now - last) / 1000.0;
-        bool slept = seconds > 10; // or Dyna has just started
+        bool slept = counting && now - last > 10_000;
         last = now;
-        if (!Settings.Current.ScreenTime) return;
-        if (DateOnly.FromDateTime(DateTime.Now) != date) Begin();
-        if (slept)
+        if (!Settings.Current.ScreenTime)
         {
-            drain.Forget();
-            seconds = 0;
+            Stop("counting switched off");
+            return;
         }
+        var day = DateOnly.FromDateTime(DateTime.Now);
+        if (slept) journal.Break(lastSecond, "sleep"); // in the file of the day it began
+        if (!counting) Begin(day, now < 300_000 ? Journal.Startup : Journal.Started); // since the PC was started
+        else if (day != date)
+        {
+            if (!slept) journal.Break(86400, "midnight");
+            Begin(day, slept ? Journal.Awake : Journal.NewDay);
+        }
+        else if (slept) journal.Break(Second, Journal.Awake);
+        lastSecond = Second;
 
-        // With a film, nobody touches anything. Players ask Windows to keep the screen on then, music doesn't.
-        bool here = Desktop.IdleFor < Away || Desktop.IsScreenKeptOn;
         var (window, title) = Desktop.Front();
-        if (window != front.Window) front = Desktop.ProgramInFront(window) is { } program ? (window, program, SensorWatch.NameOf(program)) : (window, null, "");
-        bool counts = here && front.Program is { } p && !IsLocked(p);
-        if (counts && seconds > 0) today.Add(front.Name, front.Program!, Settings.Current.WindowNames ? NameOf(title, front.Name, IsBrowser(front.Program!)) : null, seconds);
-        drain.Use(counts ? front.Name : null, seconds);
+        if (window != front.Window) front = Known(window);
+        // With a film, nobody touches anything. Players ask Windows to keep the screen on then, music doesn't.
+        bool here = front.Program is { } p && !IsLocked(p) && (Desktop.IdleFor < Away || Desktop.IsScreenKeptOn);
+        var apps = Open();
+        if (here && front.Name != Desk) apps[front.Name] = front.Program!;
+        title = front.Name == Desk ? "" : !Settings.Current.WindowNames ? "" : NameOf(title, front.Name, here && IsBrowser(front.Program!)) ?? "";
+        journal.Look(lastSecond, here ? front.Name : null, title, apps, Desktop.Battery() is { } b ? ((int)Math.Round(b.Percent), b.PluggedIn) : null);
 
-        if (now >= nextBattery && Desktop.Battery() is { } battery)
+        if (now < nextBeat) return;
+        // Nothing is written, only the time of the file: if the power fails, this is when it was.
+        nextBeat = now + 60_000;
+        Write(date, "");
+    }
+
+    /// <summary>All apps count as closed from here on.</summary>
+    public static void Stop(string why)
+    {
+        if (!counting) return;
+        counting = false;
+        journal.Break(Second, why);
+    }
+
+    /// <summary>Waits until everything is in the file.</summary>
+    public static void Finish() => writing.Wait(3000);
+
+    static void Begin(DateOnly day, string how)
+    {
+        if (!counting)
         {
-            nextBattery = now + 5000;
-            today.Look((int)DateTime.Now.TimeOfDay.TotalMinutes, (int)Math.Round(battery.Percent), battery.PluggedIn);
-            foreach (var (app, percent) in drain.Look(battery.Percent, battery.PluggedIn))
-                if (today.Apps.TryGetValue(app, out var use)) use.Battery += percent;
+            Finish(); // an end that was just written must be there
+            Repair();
         }
-        if (now < nextSave) return;
-        nextSave = now + 60_000;
-        Save();
+        (date, counting) = (day, true);
+        journal.Break(Second, how);
+        try
+        {
+            if (!Directory.Exists(Folder)) return;
+            foreach (var file in Directory.GetFiles(Folder))
+                if (DayOf(file) is { } old && old < date.AddDays(-KeptDays)) File.Delete(file);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // tried again tomorrow
+    }
+
+    /// <summary>The apps with a window. One that was seen stays, also on another virtual desktop, until it is closed.</summary>
+    static Dictionary<string, string> Open()
+    {
+        var all = Desktop.Windows(windows.ContainsKey);
+        foreach (var closed in windows.Keys.Except(all).ToList()) windows.Remove(closed);
+        var apps = new Dictionary<string, string>();
+        foreach (var window in all)
+        {
+            if (!windows.TryGetValue(window, out var app))
+            {
+                var (_, program, name) = Known(window);
+                windows[window] = app = (program, name);
+            }
+            if (app.Program is not null && app.Name != Desk && !IsLocked(app.Program)) apps[app.Name] = app.Program;
+        }
+        return apps;
+    }
+
+    static (nint, string?, string) Known(nint window)
+    {
+        if (Desktop.ProgramInFront(window) is not { } program) return (window, null, "");
+        // The desktop, the taskbar, the Start menu and the like. Folders are windows of their own.
+        bool shell = !IsLocked(program) && (program.Contains(@"\SystemApps\", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(program).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) && !Desktop.IsFolder(window));
+        return (window, program, shell ? Desk : SensorWatch.NameOf(program).ReplaceLineEndings(" ").Replace('\t', ' '));
     }
 
     static bool IsLocked(string program) => Path.GetFileName(program).ToLowerInvariant() is "lockapp.exe" or "logonui.exe" || program.EndsWith(".scr", StringComparison.OrdinalIgnoreCase);
@@ -138,7 +310,7 @@ static partial class ScreenTime
     /// <summary>The title without the name of the app, and without counters and signs that change all the time.</summary>
     internal static string? NameOf(string title, string app, bool isBrowser)
     {
-        title = Signs().Replace(title.Replace("\u200B", ""), "").Trim();
+        title = Signs().Replace(title.Replace("\u200B", "").ReplaceLineEndings(" ").Replace('\t', ' '), "").Trim();
         if (title.Length == 0 || title == app) return null;
         int cut = new[] { " - ", " – ", " — " }.Max(s => title.LastIndexOf(s, StringComparison.Ordinal));
         var end = cut < 0 ? title : title[(cut + 3)..].Trim();
@@ -170,55 +342,74 @@ static partial class ScreenTime
 
     // ---- The files
 
-    static string FileOf(DateOnly day) => Path.Combine(Folder, day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".json");
+    static readonly Queue<(DateOnly Day, string Text)> unwritten = [];
+    static Task writing = Task.CompletedTask;
 
-    static void Begin()
+    static string FileOf(DateOnly day, string type = ".txt") => Path.Combine(Folder, day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + type);
+    static DateOnly? DayOf(string file) => DateOnly.TryParseExact(Path.GetFileNameWithoutExtension(file), "yyyy-MM-dd", out var day) ? day : null;
+
+    /// <summary>On another thread, because a disk may have to wake up. What can't be written now is kept for the next time.</summary>
+    static void Write(DateOnly day, string text)
     {
-        if (date != default) Save();
-        date = DateOnly.FromDateTime(DateTime.Now);
-        today = Read(date) ?? new();
+        lock (unwritten) unwritten.Enqueue((day, text));
+        writing = writing.ContinueWith(_ =>
+        {
+            for (; ; )
+            {
+                (DateOnly Day, string Text) line;
+                lock (unwritten) if (!unwritten.TryPeek(out line)) return;
+                try
+                {
+                    Directory.CreateDirectory(Folder);
+                    if (line.Text.Length > 0) File.AppendAllText(FileOf(line.Day), line.Text);
+                    else if (File.Exists(FileOf(line.Day))) File.SetLastWriteTime(FileOf(line.Day), DateTime.Now);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
+                lock (unwritten) unwritten.Dequeue();
+            }
+        }, TaskScheduler.Default);
+    }
+
+    /// <summary>Without an end, the power failed or Dyna was killed. It is added, at the last time it was known to run.</summary>
+    internal static void Repair()
+    {
         try
         {
-            if (!Directory.Exists(Folder)) return;
-            foreach (var file in Directory.GetFiles(Folder, "*.json"))
-                if (DateOnly.TryParseExact(Path.GetFileNameWithoutExtension(file), "yyyy-MM-dd", out var day) && day < date.AddDays(-KeptDays)) File.Delete(file);
+            if (!Directory.Exists(Folder) || Directory.GetFiles(Folder, "*.txt").Where(f => DayOf(f) is not null).Max() is not { } file) return;
+            var end = File.ReadAllLines(file).LastOrDefault(l => l.Length > 0)?.Split('\t');
+            if (end is [_, var kind, ..] && Journal.IsMark(kind) && !Journal.IsBegin(kind)) return;
+            var at = File.GetLastWriteTime(file);
+            int second = DateOnly.FromDateTime(at) == DayOf(file) ? (int)at.TimeOfDay.TotalSeconds : 86400;
+            File.AppendAllText(file, $"\r\n{Journal.TimeOf(second)}\t======stopped without an end======\r\n"); // the last line may be cut off
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // tried again tomorrow
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // that day then ends with its last line
     }
 
     /// <summary>Null when nothing was counted.</summary>
-    public static DayUse? Of(DateOnly day) => day == date ? today : Read(day);
+    public static DayUse? Of(DateOnly day)
+    {
+        if (day == date) Finish();
+        var before = ReadOld(day);
+        try { return (before ?? new()).Add(File.ReadLines(FileOf(day)), day == date && counting ? Second : null); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return before; }
+    }
 
-    static DayUse? Read(DateOnly day)
+    /// <summary>Dyna 2.3.0 kept only sums. Can go when those days are over, at the end of January 2027.</summary>
+    static DayUse? ReadOld(DateOnly day)
     {
         try
         {
-            var use = JsonSerializer.Deserialize<DayUse>(File.ReadAllText(FileOf(day)));
-            if (use is null || use.Apps is null || use.Battery is null || use.Apps.Values.Any(a => a?.Windows is null)) return null;
-            return use;
+            var use = JsonSerializer.Deserialize<DayUse>(File.ReadAllText(FileOf(day, ".json")));
+            return use is null || use.Apps is null || use.Battery is null || use.Apps.Values.Any(a => a?.Windows is null) ? null : use;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }
     }
 
-    /// <summary>First beside the old file, so that a PC that goes off meanwhile doesn't lose the day.</summary>
-    public static void Save()
-    {
-        if (date == default) return;
-        today.Trim();
-        try
-        {
-            Directory.CreateDirectory(Folder);
-            var file = FileOf(date);
-            File.WriteAllText(file + ".new", JsonSerializer.Serialize(today));
-            File.Move(file + ".new", file, overwrite: true);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // tried again in a minute
-    }
-
+    /// <summary>Counting begins anew with the next look.</summary>
     public static void Delete()
     {
-        today = new();
-        drain.Forget();
+        Stop("deleted");
+        Finish();
         if (Directory.Exists(Folder)) Directory.Delete(Folder, recursive: true);
     }
 }

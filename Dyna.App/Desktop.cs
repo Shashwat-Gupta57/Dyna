@@ -141,6 +141,27 @@ static class Desktop
         return (window, title.ToString());
     }
 
+    /// <summary>Those people know as open windows.</summary>
+    /// <param name="isKnown">Was one before. It still is when it is only on another virtual desktop.</param>
+    public static List<nint> Windows(Func<nint, bool> isKnown)
+    {
+        var found = new List<nint>();
+        EnumWindows((window, _) =>
+        {
+            if (IsWindowVisible(window) && GetWindow(window, 4 /* owner */) == 0 && (GetWindowLongW(window, -20) & 0x80 /* tool window */) == 0 && GetWindowTextLengthW(window) > 0 && (isKnown(window) || IsBoxShown(window))) found.Add(window);
+            return true;
+        }, 0);
+        return found;
+    }
+
+    /// <summary>Of the Explorer, and not its desktop or taskbar.</summary>
+    public static bool IsFolder(nint window)
+    {
+        var type = new StringBuilder(32);
+        GetClassNameW(window, type, type.Capacity);
+        return type.ToString() == "CabinetWClass";
+    }
+
     /// <summary>Apps from the Store are shown in a window of Windows, with their own inside.</summary>
     public static string? ProgramInFront(nint window)
     {
@@ -279,6 +300,8 @@ static class Desktop
     [DllImport("user32")] static extern nint GetForegroundWindow();
     [DllImport("user32")] static extern bool EnumWindows(WindowProc proc, nint data);
     [DllImport("user32")] static extern bool IsWindowVisible(nint window);
+    [DllImport("user32")] static extern nint GetWindow(nint window, int which);
+    [DllImport("user32")] static extern int GetWindowTextLengthW(nint window);
     [DllImport("user32")] static extern int GetWindowLongW(nint window, int index);
     [DllImport("user32")] static extern int SetWindowLongW(nint window, int index, int value);
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(nint window, StringBuilder s, int max);

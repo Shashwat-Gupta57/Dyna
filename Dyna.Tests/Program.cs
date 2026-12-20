@@ -197,13 +197,36 @@ drain.Use("Game", 10);
 Check(drain.Look(74, true).Count == 0 && drain.Look(90, true).Count == 0 && drain.Look(90, false).Count == 0, "nothing while plugged in");
 drain.Use("Game", 10); drain.Forget();
 Check(drain.Look(40, false).Count == 0, "nor what was lost asleep");
-var use = new DayUse();
-use.Add("Chat", "a", "One", 60); use.Add("Chat", "b", null, 30); use.Add("Game", "c", null, 10);
-use.Look(5, 80, false); use.Look(6, 80, false); use.Look(7, 79, false); use.Look(17, 79, false); use.Look(60, 70, true);
-Check(use.Total == 100 && use.Apps["Chat"] is { Seconds: 90, Program: "b" } chat && chat.Windows["One"] == 60 && use.Battery.Count == 4 && BatteryChart.Stretches(use.Battery).Select(s => s.Count).SequenceEqual([3, 1]), "adds up a day, and knows when the PC was off");
-for (int i = 0; i < 100; i++) use.Add("Chat", "a", $"Window {i}", i);
-use.Trim();
-Check(use.Apps["Chat"].Windows.Count == 30 && use.Apps["Chat"].Windows.ContainsKey("Window 99") && use.Apps["Chat"].Seconds == 90 + 4950, "keeps the longest windows and all the time");
+var lines = new List<string>();
+var journal = new Journal((at, what) => lines.Add($"{Journal.TimeOf(at)}\t{what}"));
+Dictionary<string, string> Apps(params string[] names) => names.ToDictionary(n => n, n => n + ".exe");
+void Watch(int from, int to, string? app, string title, int percent, params string[] apps) { for (int at = from; at < to; at++) journal.Look(at, app, title, Apps(apps), (percent, false)); }
+journal.Break(3600, Journal.Startup);
+Watch(3600, 4200, "Chrome", "YouTube", 80, "Chrome");
+Watch(4200, 4800, "Chrome", "Mail", 78, "Chrome", "Code");
+Watch(4800, 5400, "Code", "a.cs", 78, "Chrome", "Code");
+Watch(5400, 5700, null, "", 78, "Chrome", "Code");
+for (int at = 5700; at < 6000; at++) journal.Look(at, "Code", $"{at} of 9000", Apps("Code"), (77, false)); // a title that never rests
+journal.Break(6000, "shutdown");
+Check(lines.SequenceEqual([
+    "01:00:00\t======startup======", "01:00:00\topen\tChrome\tChrome.exe", "01:00:00\tbattery\t80", "01:00:00\tfront\tChrome\tYouTube",
+    "01:10:00\topen\tCode\tCode.exe", "01:10:00\tbattery\t78", "01:10:03\tfront\tChrome\tMail", "01:20:00\tfront\tCode\ta.cs", "01:30:00\taway",
+    "01:35:00\tclose\tChrome", "01:35:00\tbattery\t77", "01:35:00\tfront\tCode\t5700 of 9000", "01:40:00\t======shutdown======"]), "2400 looks become 13 lines, one for each change");
+var use = new DayUse().Add(lines);
+Check(use.Total == 2100 && use.Apps["Chrome"] is { Seconds: 1200, Program: "Chrome.exe" } chrome && chrome.Windows["YouTube"] == 603 && chrome.Windows["Mail"] == 597 && use.Apps["Code"].Seconds == 900, "and the day is added up from them");
+Check(Math.Abs(use.Apps["Chrome"].Battery - 2 - 600 / 1500.0) < 1e-9 && Math.Abs(use.Apps["Code"].Battery - 600 / 1500.0) < 1e-9 && use.Battery[^1] is { Minute: 100, Percent: 77, Last: true }, "with the battery");
+lines.AddRange(["02:00:00\t======awake======", "02:00:00\tbattery\t70", "02:00:00\tfront\tChrome\tMail", "02:0"]);
+use = new DayUse().Add(lines, until: 7260);
+Check(use.Apps["Chrome"].Seconds == 1260 && use.Total == 2160 && BatteryChart.Stretches(use.Battery).Count == 2, "a shutdown closes everything, and a cut off line does no harm");
+ScreenTime.Folder = Path.Combine(Path.GetTempPath(), "dyna-test-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(ScreenTime.Folder);
+var dayFile = Path.Combine(ScreenTime.Folder, "2026-01-05.txt");
+File.WriteAllLines(dayFile, ["10:00:00\t======startup======", "10:00:00\tfront\tChat\t"]);
+File.SetLastWriteTime(dayFile, new DateTime(2026, 1, 5, 10, 5, 0));
+ScreenTime.Repair();
+ScreenTime.Repair();
+Check(File.ReadAllLines(dayFile).Count(l => l.Length > 0) == 3 && ScreenTime.Of(new(2026, 1, 5)) is { Total: 300 }, "after a power failure, the day ends when the PC was last known to run");
+Directory.Delete(ScreenTime.Folder, true);
 Check(Desktop.Battery() is null or { Percent: >= 0 and <= 100 } && Desktop.IdleFor < 1_000_000_000, "reads the battery and how long nobody was there");
 
 IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new Fake("Windows");

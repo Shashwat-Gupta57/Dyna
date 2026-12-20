@@ -9,7 +9,7 @@ namespace Dyna.App;
 /// <summary>The battery over one day. The mouse reads off a moment.</summary>
 sealed class BatteryChart : FrameworkElement
 {
-    const double Left = 40, Right = 14, Top = 26, Below = 34, Gap = 15 /* minutes without a point: the PC was off */, Day = 24 * 60;
+    const double Left = 40, Right = 14, Top = 26, Below = 34, Day = 24 * 60;
     readonly List<BatteryPoint> points;
     readonly Brush line = (Brush)Application.Current.FindResource("Accent"), words = (Brush)Application.Current.FindResource("Muted"), bright = (Brush)Application.Current.FindResource("Text"), grid = (Brush)Application.Current.FindResource("Separator");
     BatteryPoint? read;
@@ -43,7 +43,7 @@ sealed class BatteryChart : FrameworkElement
     {
         var all = new List<List<BatteryPoint>>();
         foreach (var point in points)
-            if (all.Count > 0 && point.Minute - all[^1][^1].Minute <= Gap) all[^1].Add(point);
+            if (all.Count > 0 && !all[^1][^1].Last) all[^1].Add(point);
             else all.Add([point]);
         return all;
     }
