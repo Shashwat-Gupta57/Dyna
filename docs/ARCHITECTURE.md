@@ -106,7 +106,8 @@ Names, times and places of windows only. No screenshots and no recording of the 
 
 `Night` takes a picture of each monitor, covers it with a window that shows the same, and lets `Nightfall` draw on it. The picture stays in memory.
 
-- `Nightfall.Draw` depends only on the time, so a key or click just lets the time run backwards. Only cells that change are written.
+- `Nightfall` has seven series of letters, half a second apart. A letter takes only its own shape out of the picture. Each series is shifted and a little bolder, and the letters of the last one grow until they touch, or gaps would stay.
+- `Nightfall.Draw` depends only on the time, so a key or click just lets the time run backwards. Only parts that change are written.
 - The window is cloaked until its first picture is there. Afterwards it closes itself when a key or the mouse is touched, or after 15 seconds, so that nobody is left with a black screen.
 - Black letters can't be seen on a dark screen, so those at the head have a faint light around them where the screen is darker than that.
 

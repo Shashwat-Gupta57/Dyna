@@ -278,7 +278,9 @@ bool untouched = canvas.SequenceEqual(bright);
 var falling = new List<double>();
 for (double at = 0; at <= night.Length; at += 0.1) { Paint(at); falling.Add(Light()); }
 Paint(night.Length);
-Check(untouched && canvas.All(p => p == 0) && falling.Zip(falling.Skip(1)).All(p => p.Second <= p.First + 0.5) && night.Length is > 3.5 and < 5, "darkness falls over the whole picture, and only gets darker");
+Check(untouched && canvas.All(p => p == 0) && falling.Zip(falling.Skip(1)).All(p => p.Second <= p.First + 1) && night.Length is > 4.5 and < 6, "darkness falls over the whole picture, and only gets darker");
+Paint(0); Paint(1.4);
+Check(canvas.Count(p => (p & 255) > 215) > canvas.Length / 4 && canvas.Count(p => p == 0) > canvas.Length / 20, "a letter burns only its own shape, and between them the picture stays as it was");
 for (double at = night.Length; at > 0; at -= 0.16) Paint(at);
 Paint(0);
 Check(canvas.SequenceEqual(bright), "and gives all of it back when it is stopped");
