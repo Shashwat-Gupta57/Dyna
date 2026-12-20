@@ -20,6 +20,7 @@ public partial class SettingsWindow
         var day = DateOnly.FromDateTime(DateTime.Now);
         int week = 0; // 1 is the seven days before
         bool all = false;
+        int? hour = null; // of the timeline, when looking closer
         var open = new HashSet<string>();
         var report = new StackPanel();
         here.Children.Add(report);
@@ -64,6 +65,11 @@ public partial class SettingsWindow
                 Section("Screen time");
                 Week(days);
                 var use = days.Find(d => d.Day == day).Use;
+                if (use is { Front.Count: > 0 })
+                {
+                    Section("Timeline");
+                    Timeline(use);
+                }
                 if (use is { Battery.Count: > 1 })
                 {
                     Section("Battery");
@@ -83,9 +89,9 @@ public partial class SettingsWindow
         {
             double total = days.Find(d => d.Day == day).Use?.Total ?? 0, most = Math.Max(3600, days.Max(d => d.Use?.Total ?? 0));
             var head = new DockPanel { Margin = new(14, 10, 8, 0) };
-            var later = Arrow("\uE76C", "Later week", week > 0, -1);
+            var later = Arrow("\uE76C", "Later week", week > 0, () => Turn(-1));
             DockPanel.SetDock(later, Dock.Right);
-            var earlier = Arrow("\uE76B", "Earlier week", week < 4, 1);
+            var earlier = Arrow("\uE76B", "Earlier week", week < 4, () => Turn(1));
             DockPanel.SetDock(earlier, Dock.Right);
             head.Children.Add(later);
             head.Children.Add(earlier);
@@ -103,18 +109,77 @@ public partial class SettingsWindow
                 var above = new TextBlock { Text = time >= 60 ? $"{(int)time / 3600}:{(int)time / 60 % 60:00}" : "", FontSize = 11, Foreground = Brush("Muted"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 0, 0, 3) };
                 var column = new Button { Style = (Style)FindResource("Clickable"), Content = new StackPanel { Children = { new Grid { Height = 102, Children = { new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Children = { above, bar } } } }, label } }, IsEnabled = date <= DateOnly.FromDateTime(DateTime.Now) };
                 AutomationProperties.SetName(column, $"{date.ToString("dddd, d MMMM", CultureInfo.CurrentCulture)}: {(time > 0 ? ScreenTime.Text(time) : "nothing counted")}{(chosen ? ", shown" : "")}");
-                column.Click += (_, _) => { (day, all) = (date, false); open.Clear(); Show(); };
+                column.Click += (_, _) => { (day, all, hour) = (date, false, null); open.Clear(); Show(); };
                 bars.Children.Add(column);
             }
             card.Children.Add(bars);
         }
 
-        Button Arrow(string glyph, string name, bool enabled, int step)
+        void Turn(int step)
+        {
+            (week, day, hour) = (week + step, day.AddDays(-7 * step), null);
+            open.Clear();
+        }
+
+        Button Arrow(string glyph, string name, bool enabled, Action step)
         {
             var button = new Button { Style = (Style)FindResource("Tool"), Width = 34, Height = 34, VerticalAlignment = VerticalAlignment.Top, IsEnabled = enabled, Content = Glyph.Make(glyph, 12) };
             AutomationProperties.SetName(button, name);
-            button.Click += (_, _) => { week += step; day = day.AddDays(-7 * step); open.Clear(); Show(); };
+            button.Click += (_, _) => { step(); Show(); };
             return button;
+        }
+
+        // The whole day, or one hour of it with a list.
+        void Timeline(DayUse use)
+        {
+            int first = use.Front[0].From / 3600, last = (use.Front[^1].To - 1) / 3600;
+            var (from, to) = hour is { } h ? (h * 3600, (h + 1) * 3600) : (Math.Min(first, 21) * 3600, Math.Max(last + 1, Math.Min(first, 21) + 3) * 3600);
+            var head = new DockPanel { Margin = new(14, 8, 8, 0), Height = 34 };
+            if (hour is { } shown)
+            {
+                var later = Arrow("\uE76C", "Next hour", shown < last, () => hour = shown + 1);
+                var earlier = Arrow("\uE76B", "Hour before", shown > first, () => hour = shown - 1);
+                var whole = new Button { Content = "Whole day", Style = (Style)FindResource("Plain"), VerticalAlignment = VerticalAlignment.Center };
+                AutomationProperties.SetName(whole, "Whole day");
+                whole.Click += (_, _) => { hour = null; Show(); };
+                foreach (var button in new[] { later, earlier, whole })
+                {
+                    DockPanel.SetDock(button, Dock.Right);
+                    head.Children.Add(button);
+                }
+                head.Children.Add(new TextBlock { Text = $"{BatteryChart.Time(shown * 60)} – {BatteryChart.Time(shown * 60 + 60)}", FontSize = 15, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            }
+            else
+            {
+                var closer = new Button { Content = "Last hour", Style = (Style)FindResource("Plain"), VerticalAlignment = VerticalAlignment.Center };
+                AutomationProperties.SetName(closer, "Look closer at the last hour");
+                closer.Click += (_, _) => { hour = last; Show(); };
+                DockPanel.SetDock(closer, Dock.Right);
+                head.Children.Add(closer);
+                head.Children.Add(new TextBlock { Text = "Click a time to look closer.", Foreground = Brush("Muted"), VerticalAlignment = VerticalAlignment.Center });
+            }
+            card.Children.Add(head);
+            var chart = new TimelineChart(use, from, to, IconOf) { Margin = new(8, 4, 2, 6) };
+            if (hour is null)
+            {
+                chart.Cursor = System.Windows.Input.Cursors.Hand;
+                chart.Clicked += second => { hour = Math.Clamp(second / 3600, first, last); Show(); };
+            }
+            card.Children.Add(chart);
+            if (hour is null) return;
+
+            var sessions = Sessions.Of(use.Front, from, to);
+            foreach (var session in sessions)
+            {
+                var time = new TextBlock { Text = $"{BatteryChart.Time(session.From / 60)} – {BatteryChart.Time(session.To / 60)}", Foreground = Brush("Muted"), Width = 140, VerticalAlignment = VerticalAlignment.Center };
+                var length = new TextBlock { Text = ScreenTime.Text(session.To - session.From), Margin = new(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+                DockPanel.SetDock(length, Dock.Right);
+                var what = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { new TextBlock { Text = session.App, TextTrimming = TextTrimming.CharacterEllipsis } } };
+                if (session.Title.Length > 0) what.Children.Add(new TextBlock { Text = session.Title, ToolTip = session.Title, FontSize = 11.5, Foreground = Brush("Muted"), TextTrimming = TextTrimming.CharacterEllipsis });
+                card.Children.Add(new Border { Height = 1, Background = Brush("Separator"), Margin = new(14, 0, 0, 0) });
+                card.Children.Add(new DockPanel { Margin = new(14, 7, 14, 7), Children = { length, time, what } });
+            }
+            card.Children.Add(new TextBlock { Text = sessions.Count > 0 ? "Less than a minute in an app is left out here." : "Nothing here was in front for a minute.", FontSize = 11.5, Foreground = Brush("Muted"), Margin = new(14, 6, 14, 10) });
         }
 
         void Apps(DayUse use)

@@ -180,7 +180,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Triggers.cs` | When to open, leave and announce; no Windows calls, so it can be tested |
 | `Dyna.App/Place.cs` | The 12 places at the edges of the screen |
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
-| `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs` | Counting, page and chart of the screen time |
+| `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 

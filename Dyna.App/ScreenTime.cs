@@ -22,12 +22,19 @@ public sealed class AppUse
 /// <param name="Last">The PC went off or to sleep then.</param>
 public sealed record BatteryPoint(int Minute, int Percent, bool PluggedIn, bool Last = false);
 
+/// <summary>An app was open, or in front with this window, from one second of the day to another.</summary>
+public sealed record Span(string App, string Title, int From, int To);
+
 /// <summary>One day, added up.</summary>
 public sealed class DayUse
 {
     /// <summary>By name, because the folder of some apps changes with each update.</summary>
     public Dictionary<string, AppUse> Apps { get; set; } = [];
     public List<BatteryPoint> Battery { get; set; } = [];
+
+    /// <summary>In the order they came. Days of 2.3.0 have none.</summary>
+    internal List<Span> Front { get; } = [];
+    internal List<Span> Open { get; } = [];
 
     internal double Total => Apps.Values.Sum(a => a.Seconds);
 
@@ -44,6 +51,7 @@ public sealed class DayUse
         var drain = new Drain();
         (string App, string Title)? front = null;
         (int Percent, bool PluggedIn)? battery = null;
+        var since = new Dictionary<string, int>(); // the apps that are open
         bool on = false;
         int last = 0;
         foreach (var line in journal)
@@ -53,7 +61,11 @@ public sealed class DayUse
             Advance(at);
             switch (parts[1])
             {
-                case "open" when parts.Length > 3: App(parts[2]).Program = parts[3]; break;
+                case "open" when parts.Length > 3:
+                    App(parts[2]).Program = parts[3];
+                    since.TryAdd(parts[2], at);
+                    break;
+                case "close" when parts.Length > 2: Close(parts[2], at); break;
                 case "front" when parts.Length > 3: front = (parts[2], parts[3]); break;
                 case "away": front = null; break;
                 case "battery" when parts.Length > 2 && int.TryParse(parts[2], out int percent):
@@ -82,17 +94,49 @@ public sealed class DayUse
             if (!on || seconds == 0) return;
             drain.Use(front?.App, seconds);
             if (front is not { } use) return;
+            if (Front.Count > 0 && Front[^1] is var before && before.To == at - seconds && (before.App, before.Title) == use) Front[^1] = before with { To = at };
+            else Front.Add(new(use.App, use.Title, at - seconds, at));
             var app = App(use.App);
             app.Seconds += seconds;
             if (use.Title.Length > 0) app.Windows[use.Title] = app.Windows.GetValueOrDefault(use.Title) + seconds;
         }
 
+        void Close(string app, int at)
+        {
+            if (since.Remove(app, out int from) && at > from) Open.Add(new(app, "", from, at));
+        }
+
         void Off(int at)
         {
+            foreach (var app in since.Keys.ToList()) Close(app, at);
             if (battery is { } b) Battery.Add(new(at / 60, b.Percent, b.PluggedIn, Last: true));
             drain.Forget();
             (front, battery) = (null, null);
         }
+    }
+}
+
+/// <summary>From when to when an app was used, as a person would tell it: a quick look at something else in between doesn't count.</summary>
+static class Sessions
+{
+    const int Short = 60;
+
+    /// <summary>With the title that was there the longest.</summary>
+    public static List<Span> Of(IEnumerable<Span> front, int from, int to)
+    {
+        var parts = front.Where(s => s.To > from && s.From < to).Select(s => s with { From = Math.Max(s.From, from), To = Math.Min(s.To, to) }).ToList();
+        var runs = Join(parts.Select(p => new List<Span> { p }), gap: 0).Where(r => r[^1].To - r[0].From >= Short);
+        return [.. Join(runs, gap: Short).Select(r => new Span(r[0].App, r.GroupBy(s => s.Title).MaxBy(g => g.Sum(s => s.To - s.From))!.Key, r[0].From, r[^1].To))];
+    }
+
+    /// <summary>Those of the same app that follow each other.</summary>
+    static List<List<Span>> Join(IEnumerable<List<Span>> runs, int gap)
+    {
+        var joined = new List<List<Span>>();
+        foreach (var run in runs)
+            if (joined.Count > 0 && joined[^1][^1] is var last && last.App == run[0].App && run[0].From - last.To <= gap) joined[^1].AddRange(run);
+            else joined.Add([.. run]);
+        return joined;
     }
 }
 

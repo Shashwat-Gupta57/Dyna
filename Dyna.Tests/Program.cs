@@ -215,6 +215,11 @@ Check(lines.SequenceEqual([
 var use = new DayUse().Add(lines);
 Check(use.Total == 2100 && use.Apps["Chrome"] is { Seconds: 1200, Program: "Chrome.exe" } chrome && chrome.Windows["YouTube"] == 603 && chrome.Windows["Mail"] == 597 && use.Apps["Code"].Seconds == 900, "and the day is added up from them");
 Check(Math.Abs(use.Apps["Chrome"].Battery - 2 - 600 / 1500.0) < 1e-9 && Math.Abs(use.Apps["Code"].Battery - 600 / 1500.0) < 1e-9 && use.Battery[^1] is { Minute: 100, Percent: 77, Last: true }, "with the battery");
+Check(use.Front.Select(s => (s.App, s.Title, s.From, s.To)).SequenceEqual([("Chrome", "YouTube", 3600, 4203), ("Chrome", "Mail", 4203, 4800), ("Code", "a.cs", 4800, 5400), ("Code", "5700 of 9000", 5700, 6000)])
+    && use.Open.Select(s => (s.App, s.From, s.To)).SequenceEqual([("Chrome", 3600, 5700), ("Code", 4200, 6000)]), "tells from when to when each app was open, and in front");
+Check(TimelineChart.Lanes(use, 0, 86400).SequenceEqual(["Chrome", "Code"]) && TimelineChart.Lanes(use, 4700, 5400).SequenceEqual(["Code", "Chrome"]) && TimelineChart.Lanes(use, 7200, 10800).Count == 0, "the apps that were in front the longest come first");
+Span F(string app, string title, int from, int to) => new(app, title, from, to);
+Check(Sessions.Of([F("A", "x", 0, 300), F("A", "y", 300, 900), F("B", "", 900, 930), F("A", "x", 930, 1200), F("B", "", 1200, 1500), F("A", "x", 4000, 4200)], 100, 4100).SequenceEqual([F("A", "y", 100, 1200), F("B", "", 1200, 1500), F("A", "x", 4000, 4100)]), "a quick look at another app doesn't split a session");
 lines.AddRange(["02:00:00\t======awake======", "02:00:00\tbattery\t70", "02:00:00\tfront\tChrome\tMail", "02:0"]);
 use = new DayUse().Add(lines, until: 7260);
 Check(use.Apps["Chrome"].Seconds == 1260 && use.Total == 2160 && BatteryChart.Stretches(use.Battery).Count == 2, "a shutdown closes everything, and a cut off line does no harm");

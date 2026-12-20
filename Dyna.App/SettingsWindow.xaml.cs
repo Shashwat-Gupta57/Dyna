@@ -166,6 +166,7 @@ public partial class SettingsWindow : CardWindow
     {
         Section("Audio island");
         Row("Song name in the sleek audio island", "Without it, the island is half as long.", Switch("Song name in the sleek audio island", s.SongName, v => s.SongName = v));
+        Row("Status island next to it", "When off, the edge of the screen doesn't open it while something plays. Rest the mouse on the audio island and click the icons at its top right instead.", Switch("Status island next to the audio island", s.StatusWithAudio, v => s.StatusWithAudio = v));
         Row("Mute button pauses the music", "What was playing goes on when you press it again, but not when you turn the volume up.", Switch("Mute button pauses the music", s.MutePauses, v => s.MutePauses = v));
         Section("Browsers");
         Row("An island for every tab", "With the extension for your browser, on the page Extensions. Without it, Windows tells of only one tab.");

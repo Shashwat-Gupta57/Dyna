@@ -31,6 +31,8 @@ public sealed class Settings
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;
+    /// <summary>The edge opens the status island also while there are audio islands. They have a way to it themselves.</summary>
+    public bool StatusWithAudio { get; set; }
     public bool ShowDevices { get; set; } = true;
     /// <summary>By the name of the Bluetooth device.</summary>
     public Dictionary<string, DeviceChoice> Devices { get; set; } = [];

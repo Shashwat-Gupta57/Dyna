@@ -20,7 +20,7 @@ sealed class BatteryChart : FrameworkElement
         AutomationProperties.SetName(this, $"Battery: {points[0].Percent}% at {Time(points[0].Minute)}, {points[^1].Percent}% at {Time(points[^1].Minute)}, lowest {points.Min(p => p.Percent)}%");
     }
 
-    static string Time(int minute) => DateTime.Today.AddMinutes(minute).ToString("t", CultureInfo.CurrentCulture);
+    internal static string Time(int minute) => DateTime.Today.AddMinutes(minute).ToString("t", CultureInfo.CurrentCulture);
 
     double X(double minute) => Left + (ActualWidth - Left - Right) * minute / Day;
     double Y(double percent) => Top + (ActualHeight - Top - Below) * (1 - percent / 100);

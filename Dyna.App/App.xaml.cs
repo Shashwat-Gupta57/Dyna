@@ -340,7 +340,8 @@ public partial class App : Application
             notices.Add(new(NoticeItem.KeyOf(notice), notice, read));
         }
 
-        if (news || asked)
+        // What is told by itself, such as a low battery, comes in any case.
+        if (news || asked && (Settings.Current.StatusWithAudio || playing.Count == 0))
         {
             stay ??= new(now, announced: news);
             place ??= StatusItem.Name;
