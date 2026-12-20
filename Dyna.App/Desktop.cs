@@ -32,42 +32,6 @@ static class Desktop
 
     public static bool VolumeUpPressed => (GetAsyncKeyState(0xAF) & 0x8001) != 0; // now, or since it was last asked
 
-    static int dragSource; // the thread of the Explorer window in which the button went down
-    static bool wasDown;
-
-    /// <summary>
-    /// Whether files are being dragged out of Explorer or the desktop. While that happens, Windows gives the mouse to a hidden
-    /// window of the program they come from, whose class is always this. Has to be asked regularly, to see where it began.
-    /// </summary>
-    public static bool AreFilesDragged()
-    {
-        bool down = GetAsyncKeyState(1) < 0;
-        if (down && !wasDown)
-        {
-            GetCursorPos(out var at);
-            var window = GetAncestor(WindowFromPoint(at), 2 /* root */);
-            dragSource = ClassOf(window) is "CabinetWClass" or "Progman" or "WorkerW" ? GetWindowThreadProcessId(window, out _) : 0;
-        }
-        wasDown = down;
-        if (!down || dragSource == 0) return false;
-        var info = new GUITHREADINFO { Size = Marshal.SizeOf<GUITHREADINFO>() };
-        return GetGUIThreadInfo(dragSource, ref info) && info.Capture != 0 && ClassOf(info.Capture) == "CLIPBRDWNDCLASS";
-    }
-
-    static string ClassOf(nint window)
-    {
-        var name = new StringBuilder(64);
-        GetClassNameW(window, name, name.Capacity);
-        return name.ToString();
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct GUITHREADINFO { public int Size, Flags; public nint Active, Focus, Capture, Menu, Move, Caret; public RECT At; }
-
-    [DllImport("user32")] static extern bool GetGUIThreadInfo(int thread, ref GUITHREADINFO info);
-    [DllImport("user32")] static extern nint WindowFromPoint(POINT at);
-    [DllImport("user32")] static extern nint GetAncestor(nint window, int which);
-
     public static Monitor MonitorAt((int X, int Y) point)
     {
         nint handle = MonitorFromPoint(new() { X = point.X, Y = point.Y }, 2 /* nearest */);

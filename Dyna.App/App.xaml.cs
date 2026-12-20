@@ -24,6 +24,7 @@ public partial class App : Application
     string? lastOver; // the key of the island the mouse was on
     string? place; // where the status is: its own island, or the audio island it was opened from
     readonly MutePause mute = new();
+    readonly Phone.DragWatch drag = new();
     readonly Phone.Sharing sharing = new(Phone.Phones.Known, Phone.Phones.Send);
     readonly List<Live<Notice>> notices = [];
     readonly List<Live<Arrival>> arrivals = [];
@@ -177,6 +178,7 @@ public partial class App : Application
             first.Show([new StatusItem(false), new AudioItem(new("", "", false), false, false), new ArrivalItem(Arrival.Power), new NoticeItem(new("", null, default, "", ""), false, [])]);
             first.ControlPanel.Refresh(status);
             first.Close();
+            drag.Prepare();
         }, DispatcherPriority.ApplicationIdle);
         Devices.Changed += () => { if (!leaving) island?.Rearrange(status); };
         Devices.Start();
@@ -298,9 +300,9 @@ public partial class App : Application
         }
         var playing = audio.Tick(over, now);
         inbox.Tick(now);
-        bool dragged = Desktop.AreFilesDragged();
+        bool dragged = Settings.Current.SendToPhone && !quiet && Phone.Phones.AnyKnown && drag.Tick(now);
         if (leaving) return;
-        sharing.Tick(dragged && Settings.Current.SendToPhone && !quiet, over == ShareItem.Name, now);
+        sharing.Tick(dragged, over == ShareItem.Name, now);
 
         foreach (var n in notices)
         {

@@ -11,7 +11,7 @@ enum ShareStage { Offer, Sending, Sent, Failed }
 sealed record ShareState(ShareStage Stage, string Title, double? Progress, IReadOnlyList<PhoneTarget> Targets);
 
 /// <summary>
-/// The share island: it comes while files are dragged in Explorer, sends what is dropped on it, and offers the other ways when one fails.
+/// The share island: it comes while files are dragged, sends what is dropped on it, and offers the other ways when one fails.
 /// Everything here runs on the window thread. Times are in milliseconds.
 /// </summary>
 sealed class Sharing(Func<IReadOnlyList<PhoneTarget>> known, Func<PhoneTarget, IReadOnlyList<string>, Action<double?>, CancellationToken, Task> send)
@@ -25,7 +25,7 @@ sealed class Sharing(Func<IReadOnlyList<PhoneTarget>> known, Func<PhoneTarget, I
 
     public ShareState? State { get; private set; }
 
-    /// <param name="dragging">Files are being dragged in Explorer.</param>
+    /// <param name="dragging">Files are being dragged.</param>
     public void Tick(bool dragging, bool mouseOn, long now)
     {
         dragged = dragging ? dragged ?? now : null;

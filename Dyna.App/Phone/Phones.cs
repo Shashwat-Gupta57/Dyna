@@ -29,6 +29,19 @@ static class Phones
         .. Devices.All.Where(d => d.Kind == DeviceKind.Phone).Select(d => new PhoneTarget(PhoneWay.Bluetooth, d.Name, d.Name)),
     ];
 
+    static (long At, bool Any) looked = (long.MinValue / 2, false);
+
+    /// <summary>For asking often: looks only every few seconds.</summary>
+    public static bool AnyKnown
+    {
+        get
+        {
+            long now = Environment.TickCount64;
+            if (now - looked.At > 5000) looked = (now, Known().Count > 0);
+            return looked.Any;
+        }
+    }
+
     /// <param name="progress">From 0 to 1, or null while it can't be told.</param>
     public static Task Send(PhoneTarget to, IReadOnlyList<string> files, Action<double?> progress, CancellationToken stop)
     {
