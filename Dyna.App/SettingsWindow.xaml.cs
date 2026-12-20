@@ -94,6 +94,37 @@ public partial class SettingsWindow : CardWindow
         Row(PcCheck.Model, $"Dyna {Installer.Current}");
     }
 
+    /// <summary>The power button: the question for permission, and after that a switch.</summary>
+    void ShowButton(StackPanel place)
+    {
+        var outer = card;
+        card = place;
+        card.Children.Clear();
+        card.Children.Add(new Border { Height = 1, Background = Brush("Separator"), Margin = new(14, 0, 0, 0) });
+        const string name = "Also for the power and sleep buttons";
+        if (PowerButton.IsInstalled) Row(name, "Windows has them back whenever Dyna isn't running, and on the lock screen.", Switch("Animation also for the power and sleep buttons", s.SleepByButton, v => s.SleepByButton = v));
+        else
+        {
+            var answer = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 160, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
+            AutomationProperties.SetLiveSetting(answer, AutomationLiveSetting.Polite);
+            var allow = new Button { Content = "Allow", Style = (Style)FindResource("Tinted"), Margin = new(10, 0, 0, 0) };
+            AutomationProperties.SetName(allow, "Allow the animation for the power and sleep buttons");
+            allow.Click += async (_, _) =>
+            {
+                allow.IsEnabled = false;
+                if (await PowerSetup.InstallButton() is { } problem) (answer.Text, allow.IsEnabled) = (problem, true);
+                else
+                {
+                    s.SleepByButton = true;
+                    Changed();
+                    ShowButton(place);
+                }
+            };
+            Row(name, "Needs your permission once, for a small helper. Windows has them back whenever Dyna isn't running, and on the lock screen.", answer, allow);
+        }
+        card = outer;
+    }
+
     /// <summary>Which animations Random chooses from.</summary>
     StackPanel RandomMix()
     {
@@ -148,7 +179,10 @@ public partial class SettingsWindow : CardWindow
         AutomationProperties.SetName(preview, "Show the animation without sleeping");
         preview.Click += (_, _) => Night.Begin(null);
         Row("Animation", "Before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Animation before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
-        Row("Also for Windows' own Sleep", "When you choose Sleep in the Start menu, or in the window that Alt+F4 opens on the desktop. Closing the lid and the power button go straight to sleep.", Switch("Animation also for Windows' own Sleep", s.SleepEverywhere, v => s.SleepEverywhere = v));
+        Row("Also for Windows' own Sleep", "When you choose Sleep in the Start menu, or in the window that Alt+F4 opens on the desktop. Closing the lid goes straight to sleep.", Switch("Animation also for Windows' own Sleep", s.SleepEverywhere, v => s.SleepEverywhere = v));
+        var button = new StackPanel();
+        card.Children.Add(button);
+        ShowButton(button);
         var mix = RandomMix();
         Pictures("Style", s.SleepLook, v =>
         {

@@ -124,13 +124,16 @@ static class Program
         DeleteFolder(Path.Combine(Dir, "Browser"));
     }
 
-    /// <summary>The service for system modes, where there is one. Windows asks for permission, as it did when it was installed.</summary>
+    /// <summary>The services for system modes and the power button, where there are any. Windows asks for permission, as it did when it was installed.</summary>
     static void RemoveHelper()
     {
-        var helper = Path.Combine(Environment.GetEnvironmentVariable("ProgramW6432") ?? "", "Dyna", "DynaPower.exe");
-        if (!File.Exists(helper)) return;
-        try { Process.Start(new ProcessStartInfo(helper, "/uninstall") { UseShellExecute = true, Verb = "runas" })?.WaitForExit(); }
-        catch (System.ComponentModel.Win32Exception) { } // not allowed: it stays, and does nothing unless it is asked
+        foreach (var (name, how) in new[] { ("DynaPower.exe", "/uninstall"), ("DynaButton.exe", "/uninstall-button") })
+        {
+            var helper = Path.Combine(Environment.GetEnvironmentVariable("ProgramW6432") ?? "", "Dyna", name);
+            if (!File.Exists(helper)) continue;
+            try { Process.Start(new ProcessStartInfo(helper, how) { UseShellExecute = true, Verb = "runas" })?.WaitForExit(); }
+            catch (System.ComponentModel.Win32Exception) { } // not allowed: it stays, and does nothing unless it is asked
+        }
     }
 
     static void RemoveAutostart()

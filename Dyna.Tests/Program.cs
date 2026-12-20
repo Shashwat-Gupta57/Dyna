@@ -447,6 +447,42 @@ Check(new[] { "ASUS Armoury Crate", "Lenovo", "HP", "Samsung" }.All(n => Extensi
 
 int legion = 1;
 var told = new List<string>();
+// The power button
+var plans = new FakeButtons();
+string? ledger = null;
+var hands = new Dyna.Power.ButtonActions(plans, () => ledger, w => ledger = w);
+(Guid balanced, Guid quieter) = (plans.Active, Guid.NewGuid());
+plans.Set(balanced, 1, 1, 1, 3);
+plans.Set(quieter, 1, 2, 1, 1);
+hands.Take();
+Check(plans.Of(balanced) == "0 0 0 3" && ledger is not null && hands.IsOurs(1) && hands.IsOurs(2) && plans.Applied == 1, "the buttons are taken where they mean sleep, and other choices are left");
+plans.PluggedIn = false;
+Check(hands.IsOurs(1) && !hands.IsOurs(2) && !hands.IsOurs(4), "a press that Windows still answers itself is not for Dyna, nor the lid");
+plans.Active = quieter;
+hands.Check();
+Check(plans.Of(balanced) == "1 1 1 3" && plans.Of(quieter) == "0 2 0 0" && !hands.IsOurs(1), "another power plan gives back the first one");
+var after = new Dyna.Power.ButtonActions(plans, () => ledger, w => ledger = w); // as after a power failure
+after.GiveBack();
+Check(plans.Of(quieter) == "1 2 1 1" && ledger is null && !after.IsOurs(2), "what was left taken is given back at the next start");
+after.Take();
+plans.Set(quieter, 3, 2, 0, 0);
+after.GiveBack();
+Check(plans.Of(quieter) == "3 2 1 1", "but not over something that was chosen meanwhile");
+nint Record(Guid provider, short number, byte[] data)
+{
+    nint record = System.Runtime.InteropServices.Marshal.AllocHGlobal(112), at = System.Runtime.InteropServices.Marshal.AllocHGlobal(Math.Max(1, data.Length));
+    System.Runtime.InteropServices.Marshal.Copy(new byte[112], 0, record, 112);
+    System.Runtime.InteropServices.Marshal.Copy(data, 0, at, data.Length);
+    System.Runtime.InteropServices.Marshal.StructureToPtr(provider, record + 24, false);
+    System.Runtime.InteropServices.Marshal.WriteInt16(record, 40, number);
+    System.Runtime.InteropServices.Marshal.WriteInt16(record, 86, (short)data.Length);
+    System.Runtime.InteropServices.Marshal.WriteIntPtr(record, 96, at);
+    return record;
+}
+Guid acpi = new("c514638f-7723-485b-bcfc-96565d735d4a");
+byte[] press = [10, 0, .. System.Text.Encoding.Unicode.GetBytes(@"\_SB.PWRB"), 1, 0, 0, 0x80, 1, 0, 0, 0]; // as noted on 2026-12-21
+Check(Dyna.Power.ButtonLog.ButtonsIn(Record(acpi, 24, press)) == 1 && Dyna.Power.ButtonLog.ButtonsIn(Record(acpi, 25, press)) is null && Dyna.Power.ButtonLog.ButtonsIn(Record(Guid.NewGuid(), 24, press)) is null && Dyna.Power.ButtonLog.ButtonsIn(Record(acpi, 24, [1])) is null, "reads a press of the power button from Windows' log, and nothing else");
+
 var lenovo = new Dyna.Power.LenovoGaming((method, data) =>
 {
     if (method == "SetSmartFanMode") { told.Add($"{data}"); legion = data!.Value; return null; }
@@ -842,4 +878,19 @@ sealed class Browser(Promise[] promised) : System.Runtime.InteropServices.ComTyp
     public int EnumDAdvise(out System.Runtime.InteropServices.ComTypes.IEnumSTATDATA? all) => throw new NotImplementedException();
 
     [System.Runtime.InteropServices.DllImport("shlwapi")] static extern nint SHCreateMemStream(byte[] content, int length);
+}
+
+/// <summary>Power plans with the actions of the buttons: power plugged in, power on battery, sleep plugged in, sleep on battery.</summary>
+sealed class FakeButtons : Dyna.Power.IButtonPlan
+{
+    readonly Dictionary<Guid, uint[]> all = [];
+    public Guid Active { get; set; } = Guid.NewGuid();
+    public bool PluggedIn { get; set; } = true;
+    public int Applied;
+    public void Set(Guid plan, params uint[] actions) => all[plan] = actions;
+    public string Of(Guid plan) => string.Join(" ", all[plan]);
+    static int At(bool sleepButton, bool pluggedIn) => (sleepButton ? 2 : 0) + (pluggedIn ? 0 : 1);
+    public uint? Read(Guid plan, bool sleepButton, bool pluggedIn) => all.TryGetValue(plan, out var actions) ? actions[At(sleepButton, pluggedIn)] : null;
+    public void Write(Guid plan, bool sleepButton, bool pluggedIn, uint action) => all[plan][At(sleepButton, pluggedIn)] = action;
+    public void Apply() => Applied++;
 }

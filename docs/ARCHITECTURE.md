@@ -130,7 +130,11 @@ WhatsApp and Telegram have no interface for calls.
 - `Dust` cuts the picture into grains of two pixels at 100%. When each one leaves, for how long and where to is worked out once; noise makes the edge uneven and lets neighbours fly in streams. Each picture is drawn anew: first what still rests, mixed with a blurred copy just before it dissolves, then the grains in the air.
 - `Blurring` goes through four copies that are blurred more and more, `Ripple` bends the picture around a circle that grows, and `DarkFlash` takes light away around one point, then everywhere, and ends with a faint negative. In `Movings.cs` the picture is a thing that is moved: for each pixel of the screen they work out which one of the picture is there. In `Spreadings.cs` it is worked out once when each place is gone: blocks catch it from their neighbours, or the first spot of the mirror ball gets there. `Fading.Next` picks for Random; the settings keep those that were left out, so new ones take part by themselves. To add a way, implement `IFading`: the time 0 has to give the picture itself, and `Length` black.
 - `FadingPreview` runs the same code in small on a desktop that is made up, only while it is in sight.
-- `SleepWatch` takes over when Sleep is chosen in Windows. A sleep that has begun can't be held up, so the click or key itself is caught, with hooks that exist only while the Start menu or the shutdown window is in front, on a thread of their own. The entry is known by the word Windows uses for it (`shutdownux.dll`, text 3019). Not caught: the lid, the power button, the timer, the lock screen, and touch.
+- `SleepWatch` takes over when Sleep is chosen in Windows. A sleep that has begun can't be held up, so the click or key itself is caught, with hooks that exist only while the Start menu or the shutdown window is in front, on a thread of their own. The entry is known by the word Windows uses for it (`shutdownux.dll`, text 3019). Not caught: the lid, the timer, the lock screen, and touch.
+- The power button: Windows tells no program of a press. But its ACPI driver notes every one for diagnosis (`Microsoft-Windows-Kernel-Acpi`, event 24; found on 2026-12-21), also when the action of the button is "do nothing". Only administrators may read that, so there is a service, `DynaButton` (`ButtonService`, in the same exe as `DynaPower`). `PowerButton` connects to it. While it is connected, the service sets the actions that mean sleep to "do nothing" (`ButtonActions`) and tells of presses (`ButtonLog`).
+- A sleep button is told the same way, or comes as a key (`VK_SLEEP`), which Dyna takes as a hot key while it is connected.
+- `AutomationElement.FromPoint` looks through the Start menu and names the window behind it, so `SleepWatch` asks the window under the mouse (`WindowFromPoint`) for its entries.
+- The button must never stop working. The service gives it back when the pipe closes, when Dyna doesn't answer a press within 2 seconds, when the service ends and when Windows shuts down. What it took is in `HKLM\SOFTWARE\Dyna\Button`, and the service starts with Windows for a moment to give back what a power failure left. Dyna lets go on the lock screen and while the screen is off, so that the button wakes the PC.
 - The window is cloaked until its first picture is there. Afterwards it closes itself when a key or the mouse is touched, or after 15 seconds, so that nobody is left with a black screen.
 - Black letters can't be seen on a dark screen, so those at the head have a faint light around them where the screen is darker than that.
 
@@ -203,7 +207,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Extensions.cs` | Finding, loading and choosing extensions |
 | `Dyna.Extensions/IExtension.cs` | What an extension has to provide |
 | `Dyna.Asus/`, `Dyna.Lenovo/`, `Dyna.Hp/`, `Dyna.Samsung/` | The system modes of the brands, see [EXTENSIONS.md](EXTENSIONS.md) |
-| `Dyna.Power/`, `Dyna.Extensions/PowerHelper.cs`, `Dyna.App/PowerSetup.cs` | The helper service for brands that need an administrator, how it is asked, and how it is installed |
+| `Dyna.Power/`, `Dyna.Extensions/PowerHelper.cs`, `Dyna.App/PowerSetup.cs` | The helper services, for brands that need an administrator and for the power button, how they are asked, and how they are installed |
 | `Dyna.App/SetupWindow`, `PcCheck.cs` | The setup, and what works on this PC |
 | `Dyna.App/BrowserTabs.cs`, `Browsers.cs`, `BrowserSetup.cs`, `BrowserWindow` | What browser tabs play; putting the extension in place; the guide for adding it |
 | `Dyna.Browser/`, `Dyna.Link/Program.cs` | The browser extension, and its connection to Dyna |
@@ -229,7 +233,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
 | `Dyna.App/DeskHistory.cs`, `DeskView.cs`, `LaneView.cs`, `TimeMachineWindow.xaml` | The time machine: the desktop of any moment |
 | `Dyna.App/Calls.cs`, `CallView.cs`, `CallScreen.cs`, `LivePicture.cs`, `AudioOutputs.cs` | Calls of WhatsApp and others, and their island |
-| `Dyna.App/Night.cs`, `Nightfall.cs`, `Dust.cs`, `Fadings.cs`, `Movings.cs`, `Spreadings.cs`, `SleepWatch.cs` | The darkness before sleep |
+| `Dyna.App/Night.cs`, `Nightfall.cs`, `Dust.cs`, `Fadings.cs`, `Movings.cs`, `Spreadings.cs`, `SleepWatch.cs`, `PowerButton.cs` | The darkness before sleep |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 

@@ -53,6 +53,8 @@ sealed class Settings
     public SleepLook SleepLook { get; set; }
     /// <summary>Also when Sleep is chosen in the Start menu or in the window of Alt+F4.</summary>
     public bool SleepEverywhere { get; set; } = true;
+    /// <summary>Also when the power button is pressed. Needs Dyna's service for it.</summary>
+    public bool SleepByButton { get; set; }
     /// <summary>Those that Random never takes.</summary>
     public List<SleepLook> SleepLeftOut { get; set; } = [];
     public bool ChargingBolt { get; set; }

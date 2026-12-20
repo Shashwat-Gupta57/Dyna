@@ -15,6 +15,7 @@
     <ProjectReference Include="..\Dyna.Lenovo\Dyna.Lenovo.csproj;..\Dyna.Samsung\Dyna.Samsung.csproj" />
     <!-- The helper runs on .NET Framework, so its logic is compiled in here. -->
     <Compile Include="..\Dyna.Power\Firmware.cs" />
+    <Compile Include="..\Dyna.Power\Buttons.cs" />
   </ItemGroup>
 
 </Project>

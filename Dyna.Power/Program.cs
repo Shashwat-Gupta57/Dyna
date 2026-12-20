@@ -17,12 +17,12 @@ namespace Dyna.Power;
 /// <summary>
 /// Switches the system mode on laptops that let only administrators do that. Installed once, with Windows' question.
 /// Programs of the user who is at the PC may ask for the current mode and for one of the known modes, and for nothing else.
+/// The same program is also the service for the power button: see <see cref="ButtonService"/>.
 /// </summary>
 sealed class Program : ServiceBase
 {
     const string Name = "DynaPower", Pipe = "Dyna.Power", Key = @"SOFTWARE\Dyna\Power";
     static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Dyna");
-    static readonly string Exe = Path.Combine(Folder, Name + ".exe");
     static readonly TimeSpan Idle = TimeSpan.FromMinutes(2);
 
     /// <summary>Exit codes of /install: 0 done, 3 another brand, 4 this firmware offers no modes, 1 anything else.</summary>
@@ -33,7 +33,14 @@ sealed class Program : ServiceBase
             switch (args.FirstOrDefault())
             {
                 case "/install": return Install();
-                case "/uninstall": return Uninstall();
+                case "/uninstall": return Uninstall(Name, Key);
+                case "/install-button": return Register(ButtonService.Name, " button", "auto", "Dyna power button", "Lets Dyna show its animation when the power button is pressed. Windows has the button whenever Dyna isn't running.") ? 0 : 1;
+                case "/uninstall-button":
+                    ButtonService.Actions.GiveBack();
+                    return Uninstall(ButtonService.Name, ButtonService.Key);
+                case "button":
+                    Run(new ButtonService());
+                    return 0;
                 default:
                     Run(new Program { ServiceName = Name });
                     return 0;
@@ -49,16 +56,11 @@ sealed class Program : ServiceBase
     void Serve()
     {
         var firmware = Find();
-        // Whoever is at the PC, but nobody over the network, and nobody may put up a pipe of the same name next to it.
-        var rights = new PipeSecurity();
-        rights.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny));
-        rights.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.InteractiveSid, null), PipeAccessRights.ReadWrite, AccessControlType.Allow));
-        rights.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), PipeAccessRights.FullControl, AccessControlType.Allow));
         try
         {
             while (true)
             {
-                using var pipe = new NamedPipeServerStream(Pipe, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 256, 256, rights);
+                using var pipe = Open(Pipe);
                 var waiting = pipe.BeginWaitForConnection(null, null);
                 if (!waiting.AsyncWaitHandle.WaitOne(Idle)) break;
                 try
@@ -70,6 +72,16 @@ sealed class Program : ServiceBase
             }
         }
         finally { Stop(); } // Windows starts it again when it is asked
+    }
+
+    /// <summary>For whoever is at the PC, but nobody over the network, and nobody may put up a pipe of the same name next to it.</summary>
+    internal static NamedPipeServerStream Open(string name)
+    {
+        var rights = new PipeSecurity();
+        rights.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny));
+        rights.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.InteractiveSid, null), PipeAccessRights.ReadWrite, AccessControlType.Allow));
+        rights.AddAccessRule(new(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), PipeAccessRights.FullControl, AccessControlType.Allow));
+        return new(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 256, 256, rights);
     }
 
     static void Answer(NamedPipeServerStream pipe, Firmware? firmware)
@@ -170,35 +182,41 @@ sealed class Program : ServiceBase
         var firmware = Find();
         if (firmware is null) return 3;
         if (firmware.Modes.Count == 0) return 4;
-        if (Sc($"query {Name}") == 0) Remove();
-
-        // Only administrators can write there, so nobody else can put another program in its place.
-        Directory.CreateDirectory(Folder);
-        File.Copy(Process.GetCurrentProcess().MainModule!.FileName, Exe, overwrite: true);
-        if (Sc($"create {Name} binPath= \"\\\"{Exe}\\\"\" start= demand DisplayName= \"Dyna system modes\"") != 0) return 1;
-        Sc($"description {Name} \"Switches the system mode for Dyna. Runs only while it is needed.\"");
-        // As Windows sets it, except that the user at the PC may also start it (RP).
-        if (Sc($"sdset {Name} D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPLOCRRC;;;IU)") != 0) return 1;
+        if (!Register(Name, "", "demand", "Dyna system modes", "Switches the system mode for Dyna. Runs only while it is needed.")) return 1;
         using var key = Registry.LocalMachine.CreateSubKey(Key);
         key.SetValue("Modes", string.Join(",", firmware.Modes.Select(m => m.Name)));
         return 0;
     }
 
-    static void Remove()
+    static bool Register(string name, string arguments, string start, string shown, string about)
     {
-        Sc($"stop {Name}");
-        using (var service = new ServiceController(Name))
-            try { service.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(15)); }
-            catch (System.ServiceProcess.TimeoutException) { }
-        Sc($"delete {Name}");
+        if (Sc($"query {name}") == 0) Remove(name);
+
+        // Only administrators can write there, so nobody else can put another program in its place.
+        Directory.CreateDirectory(Folder);
+        var exe = Path.Combine(Folder, name + ".exe");
+        File.Copy(Process.GetCurrentProcess().MainModule!.FileName, exe, overwrite: true);
+        if (Sc($"create {name} binPath= \"\\\"{exe}\\\"{arguments}\" start= {start} DisplayName= \"{shown}\"") != 0) return false;
+        Sc($"description {name} \"{about}\"");
+        // As Windows sets it, except that the user at the PC may also start it (RP).
+        return Sc($"sdset {name} D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPLOCRRC;;;IU)") == 0;
     }
 
-    static int Uninstall()
+    static void Remove(string name)
     {
-        if (Sc($"query {Name}") == 0) Remove();
-        Registry.LocalMachine.DeleteSubKeyTree(@"SOFTWARE\Dyna", throwOnMissingSubKey: false);
+        Sc($"stop {name}");
+        using (var service = new ServiceController(name))
+            try { service.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(15)); }
+            catch (System.ServiceProcess.TimeoutException) { }
+        Sc($"delete {name}");
+    }
+
+    static int Uninstall(string name, string key)
+    {
+        if (Sc($"query {name}") == 0) Remove(name);
+        Registry.LocalMachine.DeleteSubKeyTree(key, throwOnMissingSubKey: false);
         // It can't delete itself while it runs. Relative names, so nothing in the path can end up in the command.
-        Process.Start(new ProcessStartInfo(InSystem("cmd.exe"), $"/c ping -n 3 127.0.0.1 >nul & del /f /q Dyna\\{Name}.exe & rd Dyna")
+        Process.Start(new ProcessStartInfo(InSystem("cmd.exe"), $"/c ping -n 3 127.0.0.1 >nul & del /f /q Dyna\\{name}.exe & rd Dyna") // only if nothing else is in it
         {
             WorkingDirectory = Path.GetDirectoryName(Folder)!, CreateNoWindow = true, UseShellExecute = false,
         })?.Dispose();

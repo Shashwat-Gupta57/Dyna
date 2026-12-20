@@ -41,15 +41,16 @@ public static class PowerHelper
             }
             catch (Exception e) when (e is TimeoutException or IOException or UnauthorizedAccessException)
             {
-                if (attempt > 0 || !Start()) return null;
+                if (attempt > 0 || !Start(Service)) return null;
             }
         }
     }
 
-    static bool Start()
+    /// <summary>Starts one of Dyna's services, which everyone may. False when it isn't installed.</summary>
+    public static bool Start(string name)
     {
         nint manager = OpenSCManagerW(null, null, 1 /* connect */);
-        nint service = OpenServiceW(manager, Service, 0x10 /* start */);
+        nint service = OpenServiceW(manager, name, 0x10 /* start */);
         bool started = service != 0 && (StartServiceW(service, 0, 0) || Marshal.GetLastPInvokeError() == 1056 /* runs already */);
         CloseServiceHandle(service);
         CloseServiceHandle(manager);

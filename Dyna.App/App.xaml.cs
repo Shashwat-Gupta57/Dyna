@@ -20,6 +20,7 @@ public partial class App : Application
     Forms.NotifyIcon? tray;
     readonly EdgeTrigger edge = new(), hover = new();
     readonly AudioSources audio = new();
+    PowerButton powerButton = null!;
     Player player = null!;
     string? expanded; // the source of the expanded audio island
     string? lastOver; // the key of the island the mouse was on
@@ -180,6 +181,7 @@ public partial class App : Application
         player = new(playing => Dispatcher.BeginInvoke(() => audio.Report(playing)));
         player.Start();
         new SleepWatch(() => Dispatcher.BeginInvoke(() => Night.Begin(Controls.Sleep)), () => Settings.Current is { SleepAnimation: true, SleepEverywhere: true } && !Motion.Off).Start();
+        powerButton = new(() => Dispatcher.Invoke(() => Night.Begin(Controls.Sleep)));
         inbox = new(n => Dispatcher.BeginInvoke(() => waiting.Enqueue(n)));
         inbox.Seen += app => Dispatcher.BeginInvoke(() =>
         {
@@ -335,6 +337,7 @@ public partial class App : Application
             media.Toggle!();
         }
         ScreenTime.Tick(now);
+        powerButton.Tick(now, Settings.Current is { SleepAnimation: true, SleepByButton: true } && !Motion.Off && !Night.IsDark);
         calls.Tick(now, Settings.Current.Calls);
         audio.Rewind(DateTimeOffset.Now);
         var playing = audio.Tick(over, now);

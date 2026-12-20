@@ -21,6 +21,9 @@ sealed class Night
     const int ToSleep = 15_000 /* at most, then something has kept it awake */, Settled = 2500 /* the hand may still be on the mouse */, FirstPicture = 2000;
     static Night? current;
 
+    /// <summary>The PC is about to sleep, or has just slept.</summary>
+    public static bool IsDark => current?.dark == true;
+
     /// <summary>A window over one monitor.</summary>
     sealed class Cover : Window
     {

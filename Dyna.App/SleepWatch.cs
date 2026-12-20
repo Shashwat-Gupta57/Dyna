@@ -57,6 +57,7 @@ sealed class SleepWatch
     void Look(nint front)
     {
         (window, place) = (front, isOn() ? PlaceOf(front) : Place.None);
+        if (place == Place.Menu) Task.Run(() => Ask(() => AutomationElement.FocusedElement)); // the first question takes too long for a click
         if (place == Place.None == (mouse == 0)) return;
         if (place == Place.None)
         {
@@ -119,9 +120,20 @@ sealed class SleepWatch
     internal bool IsSleepAt(POINT at) => place switch
     {
         Place.ShutdownWindow => WindowFromPoint(at) == GetDlgItem(window, Ok) && TextOf(GetDlgItem(window, Choice)) == Word,
-        Place.Menu => Ask(() => AutomationElement.FromPoint(new(at.X, at.Y))),
+        Place.Menu => Ask(() => EntryAt(at)),
         _ => false,
     };
+
+    /// <summary>
+    /// The entry of a menu there. Asked for what is at a point, Windows looks through the Start menu and names the window behind it
+    /// (seen on 2026-12-21), so the window is asked for its entries instead.
+    /// </summary>
+    static AutomationElement? EntryAt(POINT at)
+    {
+        nint there = WindowFromPoint(at);
+        return there == 0 ? null : AutomationElement.FromHandle(there).FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.MenuItem))
+            .Cast<AutomationElement>().FirstOrDefault(e => e.Current.BoundingRectangle.Contains(at.X, at.Y));
+    }
 
     /// <summary>With the keys.</summary>
     bool IsSleepChosen(bool bySpace)
@@ -142,7 +154,7 @@ sealed class SleepWatch
             try
             {
                 var at = find();
-                for (int i = 0; i < 3 && at is not null; i++, at = TreeWalker.ControlViewWalker.GetParent(at)) // the mouse may be on the text in it
+                for (int i = 0; i < 3 && at is not null; i++, at = TreeWalker.ControlViewWalker.GetParent(at))
                     if (at.Current.ControlType == ControlType.MenuItem) return Plain(at.Current.Name) == Word;
             }
             catch (Exception e) when (e is ElementNotAvailableException or COMException or InvalidOperationException or ArgumentException) { } // it has just closed
