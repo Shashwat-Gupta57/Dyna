@@ -30,6 +30,13 @@ C# on .NET 10 with WPF. One package: NAudio.Wasapi, for the loudness and for VLC
 
 - A long title is drawn once as a picture and moved with the screen's refresh (`Pulse`), at most 60 times a second.
 
+## Bluetooth devices
+
+- A `DeviceWatcher` over the paired devices, classic and low energy. Its filter must contain `IssueInquiry:=False`, or Windows searches the air for new devices the whole time.
+- Mice, keyboards, gamepads and phones say what they are. Earbuds, headphones, headsets and wireless microphones mostly all report "headset" (class 4/1), so for sound the name decides, and without a telling name the settings ask.
+- A device is known by its name, also in `settings.json`. A headset has one entry for each kind of Bluetooth, and a mouse gets a new address with every pairing. Two devices with the same name therefore count as one.
+- A connection is shown unless the device was there within the last 30 seconds, or 10 minutes for those that disconnect when idle, such as mice.
+
 ## Control panel
 
 - Wi-Fi and Bluetooth: `Windows.Devices.Radios`. Volume: Core Audio. Brightness: the `\\.\LCD` device, for the built-in screen only.
@@ -80,6 +87,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Segmented.cs`, `Frameless.cs` | From Snipper: a row of choices, and windows without a title bar |
 | `Dyna.App/StatusIcons` | Wi-Fi and battery, used in two sizes |
 | `Dyna.App/Notices.cs` | Reading notifications, finding one-time passwords |
+| `Dyna.App/Devices.cs` | Bluetooth devices: what they are, their icons, when they connect |
 | `Dyna.App/Status.cs` | Reads battery, charger and Wi-Fi |
 | `Dyna.App/Triggers.cs` | When to open, leave and announce; no Windows calls, so it can be tested |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
@@ -93,4 +101,4 @@ Nothing here is built. The shape of a module should be decided when the second o
 |---|---|---|
 | Camera, microphone, location in use, and by which app | `HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore`, watched with `RegNotifyChangeKeyValue` | `LastUsedTimeStop` should be 0 while in use. Not documented by Microsoft; not yet tested live. |
 | Volume, muting the microphone | Core Audio, through NAudio | |
-| Bluetooth devices | `Windows.Devices.Enumeration` | Not every device reports its battery |
+| Battery of Bluetooth devices | `Windows.Devices.Enumeration` | Not every device reports it |

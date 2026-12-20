@@ -22,6 +22,9 @@ public sealed class Settings
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;
+    public bool ShowDevices { get; set; } = true;
+    /// <summary>By the name of the Bluetooth device.</summary>
+    public Dictionary<string, DeviceChoice> Devices { get; set; } = [];
     public List<Section> Order { get; set; } = [.. Enum.GetValues<Section>()];
     public List<Section> Hidden { get; set; } = [];
     /// <summary>By name.</summary>
@@ -37,6 +40,7 @@ public sealed class Settings
             s.Order = Complete(s.Order);
             s.Hidden ??= [];
             s.ExtensionsOff ??= [];
+            s.Devices ??= [];
             return s;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }

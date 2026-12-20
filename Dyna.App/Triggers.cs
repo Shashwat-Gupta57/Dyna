@@ -58,6 +58,24 @@ sealed class Repeats
     }
 }
 
+/// <summary>Which devices have just connected. The first ones told are those that were there before.</summary>
+sealed class Arrivals
+{
+    const int Reconnects = 30_000, Wakes = 10 * 60_000;
+    readonly Dictionary<string, long> left = [];
+    HashSet<string>? here;
+
+    /// <param name="connected">Sleeps: it disconnects by itself when it isn't used, as a mouse does.</param>
+    public List<string> News(IReadOnlyCollection<(string Name, bool Sleeps)> connected, long now)
+    {
+        var before = here;
+        here = [.. connected.Select(d => d.Name)];
+        if (before is null) return [];
+        foreach (var name in before.Except(here)) left[name] = now;
+        return [.. connected.Where(d => !before.Contains(d.Name) && !(now - left.GetValueOrDefault(d.Name, long.MinValue / 2) < (d.Sleeps ? Wakes : Reconnects))).Select(d => d.Name)];
+    }
+}
+
 /// <summary>Finds the changes worth showing without being asked.</summary>
 sealed class Announcer(Status first)
 {

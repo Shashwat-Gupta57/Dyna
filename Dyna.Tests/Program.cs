@@ -84,6 +84,20 @@ Check(OneTimeCode.Call().IsMatch("Mum\nIncoming video call") && !OneTimeCode.Cal
 
 Check(Settings.Complete([Section.Modes, Section.Modes, Section.Clock]).SequenceEqual([Section.Modes, Section.Clock, Section.Levels, Section.Switches]) && Settings.Complete(null).Count == 4, "an incomplete order of the control panel is completed");
 
+DeviceKind? Sure(string name, int? major = null, int? minor = null, int? appearance = null) => Device.Identify(name, major, minor, appearance) is { Sure: true } found ? found.Kind : null;
+Check(Sure("AB24XTK01", appearance: 961) == DeviceKind.Keyboard && Sure("FLOW", appearance: 962) == DeviceKind.Mouse && Sure("Xbox Wireless Controller", appearance: 964) == DeviceKind.Gamepad && Sure("Redmi Note 11 Pro", 2, 3) == DeviceKind.Phone, "believes what keyboards, mice, gamepads and phones say they are");
+Check(Sure("Old keyboard", 5, 0x10) == DeviceKind.Keyboard && Sure("Old mouse", 5, 0x20) == DeviceKind.Mouse && Sure("Old pad", 5, 2) == DeviceKind.Gamepad, "also over classic Bluetooth");
+Check(Sure("Shashwat\u2019s buds", 4, 1) == DeviceKind.Earbuds && Sure("AirPods Pro", 4, 6) == DeviceKind.Earbuds && Sure("AirPods Max", 4, 6) == DeviceKind.Headphones && Sure("boAt Rockerz 450", 4, 1) == DeviceKind.Headphones && Sure("Wireless Mic", 4, 1) == DeviceKind.Microphone, "tells sound devices apart by their names");
+Check(Device.Identify("Audio Array", 4, 1, null) == (DeviceKind.Headset, false) && Device.Identify("X1", null, null, null) == (DeviceKind.Other, false), "isn't sure when neither says it");
+Check(Devices.Merge([new("Mouse", false, DeviceKind.Mouse, true), new("Mouse", true, DeviceKind.Other, false), new("", true, DeviceKind.Other, false)]) is [{ Name: "Mouse", Connected: true, Kind: DeviceKind.Mouse }], "several entries of one device are one");
+var arrivals = new Arrivals();
+(string, bool) buds = ("Buds", false), mouse = ("Mouse", true);
+Check(arrivals.News([mouse], 0).Count == 0 && arrivals.News([mouse, buds], 1000) is ["Buds"], "a device that connects is news, one that was there before isn't");
+arrivals.News([], 2000);
+Check(arrivals.News([mouse, buds], 60_000) is ["Buds"], "a mouse that woke up isn't");
+arrivals.News([], 61_000);
+Check(arrivals.News([buds], 62_000).Count == 0 && arrivals.News([buds, mouse], 700_000) is ["Mouse"], "nor a short interruption, but a mouse after a long time is");
+
 IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new Fake("Windows");
 Check(ExtensionList.Choose([brand, windows], null) == brand && ExtensionList.Choose([brand, other, windows], "Other") == other && ExtensionList.Choose([windows], "Brand") == windows, "modes come from the chosen extension, else the first, else Windows");
 Check(ExtensionList.Ask<string>(() => throw new InvalidOperationException()) is null, "a failing extension is like one without an answer");

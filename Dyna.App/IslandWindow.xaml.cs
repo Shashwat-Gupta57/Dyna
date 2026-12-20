@@ -19,6 +19,7 @@ public partial class IslandWindow : Window
     Notice? notice;
     View view;
     bool isOpen;
+    Device? arrived;
 
     internal event Action? Clicked;
     internal View View => view;
@@ -63,6 +64,7 @@ public partial class IslandWindow : Window
         View.Media => [Cover, SmallSong, Sound],
         View.Panel => Panel.Parts,
         View.Notice => [NoticeTime, NoticeText, NoticeFrom],
+        _ when arrived is not null => [ArrivalIcon, ArrivalName, ArrivalState],
         _ => [Clock, .. Icons.Parts],
     };
 
@@ -170,6 +172,26 @@ public partial class IslandWindow : Window
         Motion.Pop(Parts, delay: view == View.Panel ? 120 : 60, fromCentre: true, together: view == View.Panel);
     }
 
+    /// <summary>A device that has just connected, or null for the usual time, Wi-Fi and battery.</summary>
+    internal void SetArrival(Device? device)
+    {
+        if (device == arrived) return;
+        void Show()
+        {
+            arrived = device;
+            if (device is not null) (ArrivalIcon.Text, ArrivalName.Text) = (device.Glyph, device.Name);
+            SwitchTo(view);
+        }
+        if (IsLoaded && view == View.Status) Change(Show);
+        else Show();
+    }
+
+    internal void UpdateDevices(Status s)
+    {
+        if (IsLoaded && view == View.Status && arrived is null) Change(() => Update(s));
+        else Update(s);
+    }
+
     internal void ApplySettings(Status s) => Change(() =>
     {
         Update(s);
@@ -191,7 +213,8 @@ public partial class IslandWindow : Window
     {
         view = wanted;
         static Visibility If(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
-        (Items.Visibility, MediaView.Visibility, NoticeView.Visibility, Panel.Visibility) = (If(view == View.Status), If(view == View.Media), If(view == View.Notice), If(view == View.Panel));
+        Arrival.Visibility = If(view == View.Status && arrived is not null);
+        (Items.Visibility, MediaView.Visibility, NoticeView.Visibility, Panel.Visibility) = (If(view == View.Status && arrived is null), If(view == View.Media), If(view == View.Notice), If(view == View.Panel));
         Bar.Cursor = view is View.Status or View.Notice ? Cursors.Hand : null; // the whole of it can be clicked
     }
 

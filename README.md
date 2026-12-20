@@ -8,6 +8,7 @@ A dynamic island for Windows 11. It drops from the top centre of the screen and 
 - **By itself:** for 4 seconds when the charger is connected or disconnected, the battery falls to 20% or 10%, or Wi-Fi is lost or back.
 - **Music:** a small island with the cover, the title and moving bars stays while something plays. Rest the mouse on it for the position and controls, with Wi-Fi and battery in the corner; click the position to jump. It leaves 8 seconds after pausing. The small arrow hides it until the music stops; **Music** in the control panel brings it back.
 - **Notifications** appear in the island instead of Windows' box. Click one to read all of it, click again to put it away, or the ✕ to remove it from Windows' list too. One-time passwords are shown as "OTP is: 123456 from SENDER". The others stay in Windows' notification list.
+- **Bluetooth devices:** one that connects is shown by its icon and name, and then stays as an icon next to the time. Dyna tells earbuds, headsets, mice, keyboards and others apart. Many sound devices all call themselves a headset; for those you can choose in the settings what they are, or give any device one of 15 other icons.
 - **Not** over full-screen apps, games or presentations.
 - **Quit:** right-click its icon in the notification area, then Exit.
 

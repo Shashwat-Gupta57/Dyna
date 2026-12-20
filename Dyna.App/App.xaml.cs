@@ -27,7 +27,9 @@ public partial class App : Application
     IslandWindow? island;
     Stay? stay, details, reading; // for the time, Wi-Fi and battery; for the music being open; for a notification
     bool leaving, quiet, introduced, panel;
-    bool hello; // just installed: shows itself once
+    bool hello; // shows itself once: just installed, or a device has connected
+    Device? arrival;
+    long arrivalEnds;
     bool musicHidden; // until it stops, or is asked for in the control panel
     long opened, nextRead, nextCheck;
 
@@ -166,6 +168,9 @@ public partial class App : Application
             first.ControlPanel.Refresh(status);
             first.Close();
         }, DispatcherPriority.ApplicationIdle);
+        Devices.Changed += () => { if (!leaving) island?.UpdateDevices(status); };
+        Devices.Arrived += d => (arrival, arrivalEnds, hello) = (d, Environment.TickCount64 + 3200, true);
+        Devices.Start();
         Autostart.Refresh();
         Settings.Changed += () =>
         {
@@ -219,6 +224,7 @@ public partial class App : Application
         bool mouseOn = island?.Contains(mouse) == true || Mouse.Captured is not null; // a level may be dragged past its end
         bool news = announcer.IsNews(status, now) | hello;
         hello = false;
+        if (now >= arrivalEnds) arrival = null;
         var monitor = Desktop.MonitorAt(mouse);
         // Also while it is open, or the time from before would count the next time.
         bool asked = edge.ShouldOpen(monitor.IsAtEdge(mouse) && !Desktop.MouseButtonDown, now);
@@ -263,6 +269,9 @@ public partial class App : Application
         if (stay?.ShouldLeave(mouseOn, now) == true) (stay, panel, opened) = (null, false, now);
         if (stay is not null)
         {
+            // Its icon is seen among the others before the island leaves.
+            if (arrival is not null) stay.Announce(arrivalEnds, 1800);
+            island.SetArrival(arrival);
             if (panel && island.View != View.Panel) nextRead = now;
             island.ControlPanel.HasHiddenMusic = musicHidden;
             island.SetView(panel ? View.Panel : View.Status);
@@ -329,6 +338,7 @@ public partial class App : Application
         island.HideClicked += (_, _) => (musicHidden, details) = (true, null);
         island.ControlPanel.MusicWanted += () => (musicHidden, introduced, stay, panel, details) = (false, true, null, false, new(Environment.TickCount64, announced: true));
         island.ControlPanel.SettingsWanted += OpenSettings;
+        island.SetArrival(arrival);
         if (view == View.Status) island.ControlPanel.Refresh(status); // ready before it is clicked
         island.ControlPanel.Done += () => (stay, panel) = (null, false);
         reading = notice is null ? null : StayFor(now);

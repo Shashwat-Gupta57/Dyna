@@ -13,6 +13,13 @@
                 <local:StatusIcons x:Name="Icons" Gap="18" Margin="18,0,0,0" VerticalAlignment="Center" />
             </StackPanel>
 
+            <!-- In place of the time, for a moment, when a Bluetooth device connects. -->
+            <StackPanel x:Name="Arrival" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Height="34" Margin="16,0,18,0">
+                <TextBlock x:Name="ArrivalIcon" Style="{StaticResource Icon}" FontSize="16" Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
+                <TextBlock x:Name="ArrivalName" FontWeight="SemiBold" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0,0,2" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="ArrivalState" Text="Connected" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,1" />
+            </StackPanel>
+
             <local:ControlPanel x:Name="Panel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top" />
 
             <Grid x:Name="NoticeView" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top" Width="350" MinHeight="34" Background="Transparent">
@@ -41,7 +48,7 @@
             <!-- The cover and the bars travel between their places in the small and the open island: see SetOpenness. -->
             <Grid x:Name="MediaView" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Grid x:Name="Details" Width="360" HorizontalAlignment="Center" VerticalAlignment="Top">
-                    <local:StatusIcons x:Name="SmallIcons" Gap="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,13,26,0">
+                    <local:StatusIcons x:Name="SmallIcons" Gap="9" HasDevices="False" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,13,26,0">
                         <local:StatusIcons.LayoutTransform><ScaleTransform ScaleX="0.75" ScaleY="0.75" /></local:StatusIcons.LayoutTransform>
                     </local:StatusIcons>
                     <StackPanel VerticalAlignment="Top" Margin="90,30,60,0">
