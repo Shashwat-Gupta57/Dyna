@@ -1,4 +1,5 @@
 using System.IO;
+using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
@@ -14,13 +15,7 @@ static class Desktop
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT { public int Left, Top, Right, Bottom; }
 
-    public readonly record struct Monitor(RECT Bounds, RECT Work)
-    {
-        public int CentreX => (Bounds.Left + Bounds.Right) / 2;
-
-        /// <summary>The top row of pixels, without 30% on either side.</summary>
-        public bool IsAtEdge((int X, int Y) mouse) => mouse.Y == Bounds.Top && Math.Abs(mouse.X - CentreX) <= 0.2 * (Bounds.Right - Bounds.Left);
-    }
+    public readonly record struct Monitor(RECT Bounds, RECT Work);
 
     public static (int X, int Y) Mouse()
     {
@@ -57,10 +52,12 @@ static class Desktop
     public static void NeverActivate(nint window) =>
         SetWindowLongW(window, -20 /* extended style */, GetWindowLongW(window, -20) | 0x08000000 /* no activate */ | 0x80 /* tool window */);
 
-    public static void PlaceAtTop(nint window, Monitor monitor)
+    /// <summary>At this edge, but not over the taskbar.</summary>
+    public static void PlaceAt(nint window, Monitor monitor, Edge edge)
     {
         GetWindowRect(window, out var r);
-        SetWindowPos(window, LowestOfSnipper() ?? -1 /* topmost */, monitor.CentreX - (r.Right - r.Left) / 2, monitor.Work.Top, 0, 0, 0x0011 /* keep size, no activate */);
+        int x = edge == Edge.Right ? monitor.Work.Right - (r.Right - r.Left) : monitor.Work.Left, y = edge == Edge.Bottom ? monitor.Work.Bottom - (r.Bottom - r.Top) : monitor.Work.Top;
+        SetWindowPos(window, LowestOfSnipper() ?? -1 /* topmost */, x, y, 0, 0, 0x0011 /* keep size, no activate */);
     }
 
     /// <summary>Snipper stays above Dyna, so that it can capture it.</summary>
@@ -130,13 +127,33 @@ static class Desktop
     public static string? ProgramOf(nint window)
     {
         GetWindowThreadProcessId(window, out int id);
+        return Look(id).Program;
+    }
+
+    static (string? Program, int StartedBy) Look(int id)
+    {
         nint process = OpenProcess(0x1000 /* limited information */, false, id);
-        if (process == 0) return null;
+        if (process == 0) return default;
         var path = new StringBuilder(1024);
         int length = path.Capacity;
         bool read = QueryFullProcessImageNameW(process, 0, path, ref length);
+        var info = new nint[6];
+        bool known = NtQueryInformationProcess(process, 0, info, nint.Size * info.Length, out _) == 0;
         CloseHandle(process);
-        return read ? path.ToString() : null;
+        return (read ? path.ToString() : null, known ? (int)info[5] : 0);
+    }
+
+    /// <summary>The program that started the one at the other end. Some browsers put a command prompt in between.</summary>
+    public static string? StarterOf(NamedPipeServerStream pipe)
+    {
+        if (!GetNamedPipeClientProcessId(pipe.SafePipeHandle, out int id)) return null;
+        for (int i = 0; i < 3; i++)
+        {
+            id = Look(id).StartedBy;
+            if (id == 0 || Look(id).Program is not { } program) return null;
+            if (!Path.GetFileName(program).Equals("cmd.exe", StringComparison.OrdinalIgnoreCase)) return program;
+        }
+        return null;
     }
 
     /// <summary>As in the Start menu.</summary>
@@ -213,6 +230,8 @@ static class Desktop
     [DllImport("user32")] static extern bool SendNotifyMessageW(nint window, int message, nint w, nint l);
     [DllImport("kernel32")] static extern nint OpenProcess(int access, bool inherit, int process);
     [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageNameW(nint process, int flags, StringBuilder path, ref int length);
+    [DllImport("kernel32")] static extern bool GetNamedPipeClientProcessId(Microsoft.Win32.SafeHandles.SafePipeHandle pipe, out int process);
+    [DllImport("ntdll")] static extern int NtQueryInformationProcess(nint process, int what, nint[] info, int size, out int used);
     [DllImport("kernel32")] static extern bool CloseHandle(nint handle);
     [DllImport("user32")] static extern bool GetWindowRect(nint window, out RECT r);
     [DllImport("user32")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int w, int h, uint flags);

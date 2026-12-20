@@ -156,8 +156,12 @@ IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new F
 Check(ExtensionList.Choose([brand, windows], null) == brand && ExtensionList.Choose([brand, other, windows], "Other") == other && ExtensionList.Choose([windows], "Brand") == windows, "modes come from the chosen extension, else the first, else Windows");
 Check(ExtensionList.Ask<string>(() => throw new InvalidOperationException()) is null, "a failing extension is like one without an answer");
 
-var second = new Desktop.Monitor(new() { Left = 1920, Top = 100, Right = 2920, Bottom = 800 }, default);
-Check(second.IsAtEdge((2220, 100)) && second.IsAtEdge((2620, 100)) && !second.IsAtEdge((2219, 100)) && !second.IsAtEdge((2621, 100)) && !second.IsAtEdge((2420, 101)), "the middle 40% of the top edge opens it, also on a second screen");
+var second = new Desktop.RECT { Left = 1920, Top = 100, Right = 2920, Bottom = 800 };
+var top = new Place(Edge.Top, Spot.Middle);
+Check(top.IsAsked(second, (2220, 100)) && top.IsAsked(second, (2620, 100)) && !top.IsAsked(second, (2219, 100)) && !top.IsAsked(second, (2621, 100)) && !top.IsAsked(second, (2420, 101)), "the middle 40% of the top edge opens it, also on a second screen");
+string Asked(int x, int y) => string.Join(" ", Place.All.Where(p => p.IsAsked(second, (x, y))).Select(p => p.Name));
+Check(Asked(2100, 100) == "Top, left" && Asked(2750, 799) == "Bottom, right" && Asked(1920, 450) == "Left, centre" && Asked(2919, 650) == "Right, bottom" && Asked(1920, 250) == "Left, top", "every place is opened at its own part of the edge");
+Check(Asked(1920, 100) == "" && Asked(2919, 100) == "" && Asked(2919, 799) == "" && Asked(2400, 400) == "" && Place.All.Count() == 12, "the corners and the middle of the screen open nothing");
 
 string Json(string version, string name, string url, string digest) => $$"""{"tag_name":"{{version}}","assets":[{"name":"LICENSE","browser_download_url":"x","size":1},{"name":"{{name}}","browser_download_url":"{{url}}","digest":"{{digest}}","size":188}]}""";
 Release? Take(string json) => SnipperSetup.Choose(GitHub.Read(json, "Snipper"));

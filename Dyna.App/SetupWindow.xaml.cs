@@ -83,7 +83,7 @@ public partial class SetupWindow : CardWindow
         var grid = new UniformGrid { Columns = 3, Margin = new(14, 10, 14, 8) };
         foreach (var f in features)
         {
-            var mark = new TextBlock { Style = (Style)FindResource("Icon"), FontSize = 12, Text = f.Problem is null ? "\uE73E" : "\uE738", Foreground = Brush(f.Problem is null ? "Good" : "Saver"), VerticalAlignment = VerticalAlignment.Center };
+            var mark = new TextBlock { Style = (Style)FindResource("Icon"), FontSize = 12, Text = f.Problem is null ? "\uE73E" : "\uE738", Foreground = Brush(f.Problem is null ? "Accent" : "Muted"), VerticalAlignment = VerticalAlignment.Center };
             var name = new TextBlock { Text = f.Name, Margin = new(8, 0, 0, 0) };
             AutomationProperties.SetName(name, f.Problem is null ? $"{f.Name}: works" : $"{f.Name}: {f.Problem}");
             grid.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 5, 0, 5), Children = { mark, name } });
@@ -128,7 +128,7 @@ public partial class SetupWindow : CardWindow
         Progress.Text = "Installing Dyna…";
         var s = Settings.Current;
         s.ExtensionsOff = [.. off];
-        (s.Browser, s.BrowsersAdded) = (browser, []);
+        (s.Browser, s.BrowsersAdded, s.BrowserAdded) = (browser, [], false);
         try
         {
             s.Save();

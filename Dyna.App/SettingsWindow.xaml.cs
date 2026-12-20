@@ -23,6 +23,7 @@ public partial class SettingsWindow : CardWindow
 
     internal event Action? QuitClicked;
     internal event Action<InstalledBrowser>? BrowserClicked;
+    internal event Action? PlaceChosen;
 
     /// <param name="open">The name of a page, or null for the last one.</param>
     public SettingsWindow(string? open = null)
@@ -35,22 +36,29 @@ public partial class SettingsWindow : CardWindow
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
 
-        foreach (var (name, icon, colour, build) in new (string, string, string, Action)[]
+        foreach (var (name, icon, build) in new (string, string, Action)[]
         {
-            ("General", "\uE713", "#FF8E8E93", General),
-            ("Customisation", "\uE790", "#FFBF5AF2", Customisation),
-            ("Audio", "\uE8D6", "#FFFF375F", AudioPage),
-            ("Notifications", "\uEA8F", "#FFFF453A", Notifications),
-            ("Phone", "\uE8EA", "#FF30D158", PhoneCard),
-            ("Bluetooth", "\uE702", "#FF0A84FF", Bluetooth),
-            ("Extensions", "\uEA86", "#FF5E5CE6", Extensions),
-            ("Updates", "\uE777", "#FFFF9F0A", Updates),
+            ("General", "\uE713", General),
+            ("Customisation", "\uE790", Customisation),
+            ("Audio", "\uE8D6", AudioPage),
+            ("Notifications", "\uEA8F", Notifications),
+            ("Phone", "\uE8EA", PhoneCard),
+            ("Bluetooth", "\uE702", Bluetooth),
+            ("Extensions", "\uEA86", Extensions),
+            ("Updates", "\uE777", Updates),
         })
         {
-            var tile = new Border { Width = 24, Height = 24, CornerRadius = new(7), Background = (Brush)new BrushConverter().ConvertFrom(colour)!, Child = new TextBlock { Style = (Style)FindResource("Icon"), FontSize = 13, Text = icon, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
-            var tab = new RadioButton { Style = (Style)FindResource("Tab"), GroupName = "Pages", Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { tile, new TextBlock { Text = name, FontSize = 13.5, Margin = new(11, 0, 0, 1), VerticalAlignment = VerticalAlignment.Center } } } };
+            var sign = new TextBlock { Style = (Style)FindResource("Icon"), FontSize = 16, Text = icon, VerticalAlignment = VerticalAlignment.Center };
+            var tab = new RadioButton { Style = (Style)FindResource("Tab"), GroupName = "Pages", Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { sign, new TextBlock { Text = name, FontSize = 13.5, Margin = new(13, 0, 0, 1), VerticalAlignment = VerticalAlignment.Center } } } };
             AutomationProperties.SetName(tab, name);
-            tab.Checked += (_, _) => Open(name, build);
+            double top = Tabs.Children.Count * tab.Height;
+            tab.Checked += (_, _) =>
+            {
+                sign.Foreground = Brush("Accent");
+                Motion.Slide(Here, Canvas.TopProperty, top, animate: IsLoaded);
+                Open(name, build);
+            };
+            tab.Unchecked += (_, _) => sign.ClearValue(TextBlock.ForegroundProperty);
             Tabs.Children.Add(tab);
             if (name == (open ?? lastPage)) tab.IsChecked = true;
         }
@@ -75,7 +83,7 @@ public partial class SettingsWindow : CardWindow
     {
         Section("Dyna");
         Row("Start with Windows", null, Switch("Start with Windows", Autostart.Enabled, v => Autostart.Enabled = v));
-        var quit = new Button { Content = "Quit Dyna", Style = (Style)FindResource("Destructive") };
+        var quit = new Button { Content = "Quit Dyna", Style = (Style)FindResource("Tinted") };
         AutomationProperties.SetName(quit, "Quit Dyna");
         quit.Click += (_, _) => QuitClicked?.Invoke();
         Row("Dyna runs in the background", "Open it again from the Start menu.", quit);
@@ -85,6 +93,8 @@ public partial class SettingsWindow : CardWindow
 
     void Customisation()
     {
+        Section("Place on the screen");
+        Places();
         var status = Status.Read(); // once for all pictures
         Section("Battery");
         Pictures("Looks", s.BatteryLook, v => s.BatteryLook = v, look =>
@@ -116,6 +126,39 @@ public partial class SettingsWindow : CardWindow
             parts.Children.Add(new PanelEditor(Switch) { Margin = new(0, 10, 0, 14) });
         };
         order();
+    }
+
+    /// <summary>A small screen with the places at its edges.</summary>
+    void Places()
+    {
+        var screen = new Grid { Width = 400, Height = 208 };
+        var name = new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center };
+        AutomationProperties.SetLiveSetting(name, AutomationLiveSetting.Polite);
+        var how = new TextBlock { FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Width = 210, Margin = new(0, 3, 0, 0) };
+        screen.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { name, how } });
+        foreach (var place in Place.All)
+        {
+            var spot = new RadioButton
+            {
+                Style = (Style)FindResource("Spot"), GroupName = "Place", IsChecked = place == Place.Chosen,
+                HorizontalAlignment = place.Edge switch { Edge.Left => HorizontalAlignment.Left, Edge.Right => HorizontalAlignment.Right, _ => (HorizontalAlignment)(int)place.Spot },
+                VerticalAlignment = place.Edge switch { Edge.Top => VerticalAlignment.Top, Edge.Bottom => VerticalAlignment.Bottom, _ => (VerticalAlignment)(int)place.Spot },
+                Margin = place.IsColumn ? new(0, 34, 0, 34) : new(14, 0, 14, 0), // the sides start below the corners
+            };
+            AutomationProperties.SetName(spot, place.Name);
+            spot.Checked += (_, _) =>
+            {
+                (s.Edge, s.Spot) = (place.Edge, place.Spot);
+                Changed();
+                Show();
+                PlaceChosen?.Invoke();
+            };
+            screen.Children.Add(spot);
+        }
+        Show();
+        card.Children.Add(new Border { Child = screen, Background = Brush("Page"), BorderBrush = Brush("Separator"), BorderThickness = new(2), CornerRadius = new(16), HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 16, 0, 16) });
+
+        void Show() => (name.Text, how.Text) = (Place.Chosen.Name, $"Push the mouse against this part of the {Place.Chosen.Edge.ToString().ToLowerInvariant()} edge to open it.");
     }
 
     void AudioPage()
@@ -199,10 +242,15 @@ public partial class SettingsWindow : CardWindow
         var modes = card;
         ShowModes(modes);
         Section("Browsers");
-        ShowBrowsers(card);
+        var browsers = card;
+        ShowBrowsers(browsers);
+        BrowserTabs.Found += Found;
+        Closed += (_, _) => BrowserTabs.Found -= Found;
         Section("Snipper");
         var snipper = card;
         ShowSnipper(snipper);
+
+        void Found(string exe) => Dispatcher.BeginInvoke(() => ShowBrowsers(browsers)); // it has been saved by then
 
         void ShowModes(StackPanel modes)
         {
@@ -249,6 +297,7 @@ public partial class SettingsWindow : CardWindow
         void ShowBrowsers(StackPanel browsers)
         {
             card = browsers;
+            card.Children.Clear();
             if (!Installer.IsInstalledCopy)
             {
                 Row("An audio island for every tab", "The extension for browsers needs Dyna to be installed: open its file again and choose Install.");

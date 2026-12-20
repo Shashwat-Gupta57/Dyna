@@ -15,7 +15,7 @@ public abstract partial class CardWindow
     {
         Section("Your phone");
         var rows = new StackPanel();
-        Row("Send files by dragging", "Drag files in Explorer or any other file manager, and an island comes down to drop them on. No app of Dyna is needed on the phone. With more than one way, the others help out when one doesn't work.",
+        Row("Send files by dragging", "Drag files in Explorer or any other file manager, and an island comes to drop them on. No app of Dyna is needed on the phone. With more than one way, the others help out when one doesn't work.",
             Switch("Send files by dragging", Settings.Current.SendToPhone, on => Settings.Current.SendToPhone = on));
         card.Children.Add(rows);
 
@@ -74,7 +74,7 @@ public abstract partial class CardWindow
 
         static string Names(IEnumerable<PhoneTarget> targets) => string.Join(", ", targets.Select(t => t.Name).Distinct());
 
-        TextBlock Ready() => new() { Text = "Ready", Foreground = Brush("Good") };
+        TextBlock Ready() => new() { Text = "Ready", Foreground = Brush("Accent") };
 
         Button Do(string text, string name, Action click)
         {

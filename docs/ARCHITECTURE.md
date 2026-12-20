@@ -1,6 +1,6 @@
 # Architecture
 
-C# on .NET 10 with WPF. One package: NAudio.Wasapi, for the loudness and for VLC. The look and motion are Snipper's, with the same values.
+C# on .NET 10 with WPF. One package: NAudio.Wasapi, for the loudness and for VLC. The motion is Snipper's, with the same values. The colours are those of Dyna's icon: black, white and one green (`Accent` in `App.xaml`). Others only where they say something: system modes, a low battery, energy saver.
 
 ## Why this framework
 
@@ -18,7 +18,8 @@ C# on .NET 10 with WPF. One package: NAudio.Wasapi, for the loudness and for VLC
 - Every opening gets a new window, because leaving ends in held animations. One is built and discarded at start, so that the first opening finds its code loaded.
 - The Wi-Fi is the connected wireless profile, not the internet connection, which may be a VPN. The network's name is never read.
 - It does not open over full-screen apps, games or presentations. Notifications do, when Windows shows them there.
-- `App.Tick` makes a list of the islands that should be there (`IslandItem`) about 16 times a second, and `IslandWindow.Show` brings them in, changes them or takes them away. Each has a `Slot` in one row of one window as wide as the screen, so they move aside for each other. Sleek audio islands lose their title and then their bars when there are many. A notification waits only when there is no room.
+- `App.Tick` makes a list of the islands that should be there (`IslandItem`) about 16 times a second, and `IslandWindow.Show` brings them in, changes them or takes them away. Each has a `Slot` in one row of one window as wide as the screen, or in a column at the left and right edge, so they move aside for each other. Sleek audio islands lose their title and then their bars when there are many. A notification waits only when there is no room.
+- `Place` is the edge and the part of it that was chosen: where the mouse opens the island, the corners that stay free, and which way it comes and goes. Another place closes the window, and the next one opens there. Between two monitors there is no edge to push against, so there it is hard to open.
 - The expanded status island opens in place of the island it was asked from.
 
 ## Names
@@ -41,7 +42,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 - `Browsers` finds them in Windows' own list (`Clients\StartMenuInternet`), in which every browser enters itself, and tells the family by the files of the engine: `xul.dll` for Firefox, `*_elf.dll` for Chromium. No name is needed, so new ones are found too.
 - Browsers accept extensions from other programs only out of their stores, and then still ask. Policies would force one in, but only on managed PCs. They don't open their extensions page for other programs either. So the extension is loaded unpacked from `Programs\Dyna\Browser`, by the user. Its id follows from `key` in `manifest.json`. In a store it may get another id, which then has to be added to `allowed_origins` in `BrowserSetup`.
 - Firefox and its relatives take only extensions signed by Mozilla. The same files work there, as `dyna@shashwat-gupta57.github.io`, and Dyna already tells them where its program is.
-- `DynaLink` tells which browser started it. That is how the settings know where the extension has been added, and which entry of Windows to drop; where that name isn't known, the entry with the same title is dropped.
+- `BrowserTabs` looks up which browser started the `DynaLink` at the other end of the pipe. `DynaLink` doesn't tell it itself, because a browser keeps running an old one after an update. That is how the settings know where the extension has been added, and which entry of Windows to drop; where that name isn't known, the entry with the same title is dropped.
 - An update of Dyna replaces these files; browsers take the new ones at their next start.
 
 - Apps report what they play to Windows (`GlobalSystemMediaTransportControlsSessionManager`), and Dyna sends the controls back the same way. For a browser this is the title the page gives, not the tab.
@@ -142,6 +143,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Devices.cs` | Bluetooth devices: what they are, their icons, when they connect |
 | `Dyna.App/Status.cs` | Reads battery, charger and Wi-Fi |
 | `Dyna.App/Triggers.cs` | When to open, leave and announce; no Windows calls, so it can be tested |
+| `Dyna.App/Place.cs` | The 12 places at the edges of the screen |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 

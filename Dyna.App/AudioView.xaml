@@ -27,7 +27,7 @@
             <TextBlock x:Name="Remaining" Grid.Column="2" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextAlignment="Right" />
         </Grid>
         <Button x:Name="HideButton" Style="{StaticResource Control}" Margin="0,0,14,9" HorizontalAlignment="Right" VerticalAlignment="Bottom" AutomationProperties.Name="Hide music">
-            <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE70E;" Foreground="{StaticResource Muted}" />
+            <TextBlock x:Name="HideGlyph" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Muted}" />
         </Button>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,9">
             <Button x:Name="PreviousButton" Style="{StaticResource Control}" Click="OnPrevious" AutomationProperties.Name="Previous">

@@ -12,7 +12,7 @@ public sealed class Level : FrameworkElement
     const int Lines = 49, Marks = 41; // of the ruler, and of the dial
     const double First = 135, Sweep = 270; // of the dial, in degrees, clockwise from the right
     const double Left = 30, Right = 34, Thickness = 2; // room for the icon and the number
-    static readonly Brush Unlit = Frozen(Color.FromRgb(0x48, 0x48, 0x4A)), Here = Frozen(Color.FromRgb(0x4C, 0xC2, 0xFF)), Grey = Frozen(Color.FromRgb(0xA1, 0xA1, 0xA8));
+    static readonly Brush Unlit = Frozen(Color.FromRgb(0x48, 0x48, 0x4A)), Here = Frozen(Color.FromRgb(0x30, 0xD1, 0x58)), Grey = Frozen(Color.FromRgb(0xA1, 0xA1, 0xA8));
     static readonly DependencyProperty SwellProperty = DependencyProperty.Register("Swell", typeof(double), typeof(Level),
         new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
     double? wanted;

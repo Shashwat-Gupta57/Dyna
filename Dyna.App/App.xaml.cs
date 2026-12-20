@@ -35,7 +35,7 @@ public partial class App : Application
     IslandWindow? island;
     Stay? stay, details; // for the status island, and for the expanded audio island
     bool leaving, quiet, panel;
-    bool hello; // just installed: shows itself once
+    bool hello; // shows itself once: just installed, or at a new place
     long opened, nextRead, nextCheck, nextLook;
 
     /// <summary>On screen for a while, in an island of its own.</summary>
@@ -231,6 +231,7 @@ public partial class App : Application
             settings = new SettingsWindow(page);
             settings.QuitClicked += Shutdown;
             settings.BrowserClicked += OpenBrowserGuide;
+            settings.PlaceChosen += () => hello = true; // shows itself there
             settings.Closed += (_, _) => settings = null;
         }
         settings.Show();
@@ -270,14 +271,14 @@ public partial class App : Application
         var mouse = Desktop.Mouse();
         var monitor = Desktop.MonitorAt(mouse);
         var over = Mouse.Captured is not null ? lastOver : leaving ? null : island?.KeyAt(mouse); // a level may be dragged past its end
-        bool atEdge = over is null && (island is null || monitor == island.Monitor) && monitor.IsAtEdge(mouse);
+        bool atEdge = over is null && (island is null || monitor == island.Monitor) && Place.Chosen.IsAsked(monitor.Bounds, mouse);
         // Also while it is open, or the time from before would count the next time.
         bool asked = edge.ShouldOpen(atEdge && !Desktop.MouseButtonDown, now);
         bool rested = hover.ShouldOpen(over is not null && over == lastOver && !Desktop.MouseButtonDown, now);
         lastOver = over;
 
-        bool news = announcer.IsNews(status, now) | hello;
-        hello = false;
+        bool news = announcer.IsNews(status, now) | (hello && !leaving);
+        hello &= leaving;
         if (news && announcer.ChargerCame)
         {
             news = false;
@@ -364,8 +365,8 @@ public partial class App : Application
             else if (Updater.IsReady && settings is null && !quiet) Updater.Install();
             return;
         }
-        // Monitors may be rearranged while it is open.
-        if (island?.Monitor is { } at && Desktop.MonitorAt((at.CentreX, at.Bounds.Top)) != at)
+        // Monitors may be rearranged while it is open, or another place chosen.
+        if (island is not null && (island.Place != Place.Chosen || Desktop.MonitorAt((island.Monitor.Bounds.Left, island.Monitor.Bounds.Top)) != island.Monitor))
         {
             Leave(island);
             return;

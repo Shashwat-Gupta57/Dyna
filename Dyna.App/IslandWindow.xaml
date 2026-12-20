@@ -4,6 +4,6 @@
         Title="Dyna" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowActivated="False" ShowInTaskbar="False" Focusable="False" Width="980" Height="330" UseLayoutRounding="True"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="{StaticResource Text}">
-    <!-- As wide as the screen. Empty parts let clicks through. Every island has a Slot in this row. -->
-    <StackPanel x:Name="Row" Orientation="Horizontal" HorizontalAlignment="Center" />
+    <!-- As long as the edge of the screen. Empty parts let clicks through. Every island has a Slot in this row, which is a column at the sides. -->
+    <StackPanel x:Name="Row" />
 </Window>

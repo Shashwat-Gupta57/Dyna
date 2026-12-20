@@ -16,6 +16,7 @@ sealed class Slot : Decorator
 {
     public const double Gap = 8;
     readonly ScaleTransform scale = new();
+    readonly bool column;
 
     public string Key { get; set; }
     public Island Island { get; }
@@ -25,11 +26,13 @@ sealed class Slot : Decorator
     public bool IsLeaving { get; private set; }
     public event Action? Gone;
 
-    public Slot(string key, Style style)
+    public Slot(string key, Style style, Place place)
     {
-        Key = key;
-        Child = Island = new Island { Style = style, Margin = new(0, Island.Gap, 0, 0) };
-        (VerticalAlignment, RenderTransformOrigin, RenderTransform) = (VerticalAlignment.Top, new(0.5, 0), scale);
+        (Key, column) = (key, place.IsColumn);
+        Child = Island = new Island(place.Edge) { Style = style };
+        if (column) HorizontalAlignment = place.Edge == Edge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        else VerticalAlignment = place.Edge == Edge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+        (RenderTransformOrigin, RenderTransform) = (Island.Origin, scale);
     }
 
     /// <summary>Comes in next to islands that are there already, or makes room for them.</summary>
@@ -80,14 +83,17 @@ sealed class Slot : Decorator
 
     protected override Size MeasureOverride(Size available)
     {
-        Child.Measure(new(double.PositiveInfinity, available.Height));
-        return new((Child.DesiredSize.Width + Gap) * Room, Child.DesiredSize.Height);
+        Child.Measure(column ? new(available.Width, double.PositiveInfinity) : new(double.PositiveInfinity, available.Height));
+        var (width, height) = (Child.DesiredSize.Width, Child.DesiredSize.Height);
+        return column ? new(width, (height + Gap) * Room) : new((width + Gap) * Room, height);
     }
 
     protected override Size ArrangeOverride(Size size)
     {
-        double width = Child.DesiredSize.Width;
-        Child.Arrange(new(Gap / 2 * Room + width * (Room - 1) / 2, 0, width, Child.DesiredSize.Height));
+        var (width, height) = (Child.DesiredSize.Width, Child.DesiredSize.Height);
+        Child.Arrange(column ? new(0, Start(height), width, height) : new(Start(width), 0, width, height));
         return size;
+
+        double Start(double length) => Gap / 2 * Room + length * (Room - 1) / 2;
     }
 }

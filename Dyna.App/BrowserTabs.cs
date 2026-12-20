@@ -19,7 +19,7 @@ sealed class BrowserTabs(Action changed)
     sealed class Link(Stream pipe)
     {
         readonly SemaphoreSlim writing = new(1);
-        /// <summary>The program of the browser, told by DynaLink.</summary>
+        /// <summary>The program of the browser.</summary>
         public string? Program;
         public readonly ConcurrentDictionary<string, Media> Tabs = new();
 
@@ -67,10 +67,12 @@ sealed class BrowserTabs(Action changed)
     internal static bool Covers((HashSet<string> Browsers, List<Media> Playing) told, Media fromWindows) =>
         told.Browsers.Any(b => fromWindows.Source.StartsWith(b)) || told.Playing.Any(t => t.Title == fromWindows.Title);
 
-    async Task Serve(Stream pipe)
+    async Task Serve(NamedPipeServerStream pipe)
     {
         int number = Interlocked.Increment(ref links);
-        var link = connected[number] = new(pipe);
+        // Found out here and not told by DynaLink: after an update, a browser keeps running the old one.
+        var link = connected[number] = new(pipe) { Program = Desktop.StarterOf(pipe) };
+        if (link.Program is { } browser) Found?.Invoke(browser);
         try
         {
             await using (pipe)
@@ -102,17 +104,8 @@ sealed class BrowserTabs(Action changed)
         using var json = JsonDocument.Parse(message);
         var m = json.RootElement;
         var type = m.GetProperty("type").GetString();
-        if (type == "from")
-        {
-            link.Program = m.GetProperty("exe").GetString();
-            return false;
-        }
-        if (type == "browser")
-        {
-            if (link.Program is { } exe) Found?.Invoke(exe);
-            return false;
-        }
-        var id = m.GetProperty("id").GetString()!;
+        if (!m.TryGetProperty("id", out var tab)) return false; // only says that it is there
+        var id = tab.GetString()!;
         link.Tabs.TryGetValue(id, out var before);
         switch (type)
         {

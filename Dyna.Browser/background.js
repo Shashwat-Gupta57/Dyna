@@ -91,9 +91,14 @@ chrome.runtime.onConnect.addListener(port => {
   port.onDisconnect.addListener(gone);
 });
 
-chrome.runtime.onInstalled.addListener(async () => {
-  connect(); // so that Dyna knows it is there
+/** So that Dyna knows it is there. */
+function greet() {
+  connect();
   rest();
+}
+chrome.runtime.onStartup.addListener(greet);
+chrome.runtime.onInstalled.addListener(async () => {
+  greet();
   // Tabs that were open before.
   for (const tab of await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] })) {
     const target = { tabId: tab.id, allFrames: true };

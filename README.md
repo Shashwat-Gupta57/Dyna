@@ -1,9 +1,10 @@
 # Dyna
 
-A dynamic island for Windows 11. It drops from the top centre of the screen and shows what is playing, notifications, and the time, Wi-Fi and battery.
+A dynamic island for Windows 11. It comes from the edge of the screen, at the top centre or at one of 11 other places, and shows what is playing, notifications, and the time, Wi-Fi and battery.
 
-- **Open it:** push the mouse against the top edge, anywhere but the outer 30% on either side. It leaves when the mouse does. The battery is green while charging, orange with energy saver on, and red at 20% or less.
+- **Open it:** push the mouse against the edge where it is; at first that is the middle of the top edge. It leaves when the mouse does. The battery is green while charging, orange with energy saver on, and red at 20% or less.
 - **Status island, expanded:** click the island then. It has brightness, volume, the system modes (those of ASUS, Lenovo, HP and Samsung laptops, elsewhere Windows' own), Wi-Fi, Bluetooth, airplane mode, sleep and settings.
+- **Place:** top, bottom, left or right edge, and three places along each, in the settings under Customisation. At the sides the islands stand below each other. At the bottom they stay above the taskbar. At the top right they leave the window buttons free.
 - **Looks:** the settings offer three batteries and three designs of the expanded status island, whose parts can be dragged into another order.
 - **Settings:** start Dyna again, click its tray icon, or use the gear in the control panel. `--background` starts it without them.
 - **Side by side:** whatever comes up gets its own island next to the others, and they make room for each other.
@@ -11,7 +12,7 @@ A dynamic island for Windows 11. It drops from the top centre of the screen and 
 - **By itself:** for 4 seconds when the charger is disconnected, the battery falls to 20% or 10%, or Wi-Fi is lost or back.
 - **Audio island:** a sleek one with the cover, the title and moving bars stays while something plays. Rest the mouse on it to expand it, with the position and controls; click the position to jump. Every app that plays gets its own, side by side; the more there are, the smaller they get. An island leaves 8 seconds after pausing. The small arrow hides one until it stops. The Wi-Fi and battery icons in it open the expanded status island; when the mouse leaves that, the audio islands are back. The note in the status island opens the audio island whenever there is something to play.
 - **Notifications** appear in the island instead of Windows' box. Click one to read all of it, click again to put it away, or the ✕ to remove it from Windows' list too. One-time passwords are shown as "OTP is: 123456 from SENDER". The others stay in Windows' notification list. Their buttons are shown too and can be pressed for as long as Windows keeps its own box open, usually 6 seconds; those that send a typed text are left out.
-- **Send to phone:** drag files in Explorer, on the desktop or in another file manager such as File Pilot, and the share island comes down to drop them on. Nothing of Dyna is needed on the phone. There are three ways, set up in the setup or the settings under Your phone; when one doesn't work, the island offers the others:
+- **Send to phone:** drag files in Explorer, on the desktop or in another file manager such as File Pilot, and the share island comes to drop them on. Nothing of Dyna is needed on the phone. There are three ways, set up in the setup or the settings under Your phone; when one doesn't work, the island offers the others:
   - **Phone Link**, the easiest: switch on "Show mobile device in File Explorer" in Windows' settings under Mobile devices. Files go to the phone's downloads, or to the folder you choose in the settings.
   - **LocalSend**, fast: the free app of that name, open on the phone and in the same network. Find the phone once in Dyna's settings.
   - **Bluetooth**, slow but without Wi-Fi: the phone has to be paired.

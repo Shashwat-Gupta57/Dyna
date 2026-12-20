@@ -64,7 +64,7 @@ public partial class BrowserWindow : CardWindow
     void OnFound(string exe) => Dispatcher.BeginInvoke(() =>
     {
         if (!exe.Equals(browser.Exe, StringComparison.OrdinalIgnoreCase)) return;
-        (State.Text, State.Foreground) = ("Connected. Tabs get their own audio islands now.", Brush("Good"));
+        (State.Text, State.Foreground) = ("Connected. Tabs get their own audio islands now.", Brush("Accent"));
         (CloseButton.Content, CloseButton.Style) = ("Done", (Style)FindResource("Filled"));
         AutomationProperties.SetName(CloseButton, "Done");
     });

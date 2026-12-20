@@ -22,6 +22,7 @@ public partial class AudioView : Grid, IIslandView
     public AudioView()
     {
         InitializeComponent();
+        HideGlyph.Text = Place.Chosen.Edge switch { Edge.Top => "\uE70E", Edge.Bottom => "\uE70D", Edge.Left => "\uE76B", _ => "\uE76C" }; // where it goes
         HideButton.Click += (_, _) => HideClicked?.Invoke(Source!);
         StatusButton.Click += (_, _) => StatusClicked?.Invoke(Source!);
         Refit();

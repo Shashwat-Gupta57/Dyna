@@ -1,13 +1,15 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 
 namespace Dyna.App;
 
-/// <summary>All islands that are on screen, side by side. It leaves with the last one, and the next one gets a new window.</summary>
+/// <summary>All islands that are on screen, next to each other. It leaves with the last one, and the next one gets a new window.</summary>
 public partial class IslandWindow : Window
 {
-    const double Margins = 40, NoticeWidth = 440 /* with buttons */;
+    const double Margins = 40, NoticeWidth = 440 /* with buttons */, NoticeHeight = 60, Widest = 600, Highest = 330;
+    readonly Place place = Place.Chosen;
     readonly Desktop.Monitor monitor;
     readonly bool announcing;
     readonly ControlPanel panel = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
@@ -25,42 +27,50 @@ public partial class IslandWindow : Window
     internal event Action? ShareCancelled;
     internal ControlPanel ControlPanel => panel;
     internal Desktop.Monitor Monitor => monitor;
+    internal Place Place => place;
 
     /// <param name="announcing">It opens by itself, so it comes in more slowly.</param>
     internal IslandWindow(Desktop.Monitor monitor, Status status, bool announcing)
     {
         (this.monitor, this.status, this.announcing) = (monitor, status, announcing);
         InitializeComponent();
+        if (place.IsColumn) (Row.HorizontalAlignment, Row.VerticalAlignment) = (place.Edge == Edge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right, (VerticalAlignment)(int)place.Spot);
+        else (Row.Orientation, Row.VerticalAlignment, Row.HorizontalAlignment) = (Orientation.Horizontal, place.Edge == Edge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom, (HorizontalAlignment)(int)place.Spot);
+        Row.Margin = new(0, place.Free.Top, place.Free.Right, 0);
         SourceInitialized += (_, _) =>
         {
             Desktop.NeverActivate(Handle);
-            Place();
-            TakeWidth();
+            MoveToEdge();
+            TakeSize();
         };
         // Not Loaded: the first frame takes longest, and would swallow the start of the movement.
         ContentRendered += (_, _) =>
         {
-            Place(); // being shown put it above Snipper
+            MoveToEdge(); // being shown put it above Snipper
             dropped = true;
             foreach (var slot in Slots) Motion.Drop(slot.Island, ((IIslandView)slot.View!).Parts, calm: announcing);
         };
-        SizeChanged += (_, _) => Place();
+        SizeChanged += (_, _) => MoveToEdge();
         // Landing on a monitor with another scale makes WPF resize the window.
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(() =>
         {
-            TakeWidth();
-            Place();
+            TakeSize();
+            MoveToEdge();
         });
     }
 
     nint Handle => new WindowInteropHelper(this).Handle;
 
-    void Place()
+    void MoveToEdge()
     {
-        if (Handle != 0) Desktop.PlaceAtTop(Handle, monitor);
+        if (Handle != 0) Desktop.PlaceAt(Handle, monitor, place.Edge);
     }
 
-    void TakeWidth() => Width = (monitor.Bounds.Right - monitor.Bounds.Left) / VisualTreeHelper.GetDpi(this).DpiScaleX;
+    void TakeSize()
+    {
+        var (work, scale) = (monitor.Work, VisualTreeHelper.GetDpi(this).DpiScaleX);
+        (Width, Height) = place.IsColumn ? (Widest, (work.Bottom - work.Top) / scale) : ((work.Right - work.Left) / scale, Highest);
+    }
 
     List<Slot> Slots => [.. Row.Children.OfType<Slot>()];
 
@@ -71,7 +81,16 @@ public partial class IslandWindow : Window
     {
         if (PresentationSource.FromVisual(island) is null) return false; // not on screen yet, or no longer
         var (from, to) = (island.PointToScreen(new(0, 0)), island.PointToScreen(new(island.ActualWidth, island.ActualHeight)));
-        return mouse.X >= from.X && mouse.X <= to.X && mouse.Y >= monitor.Bounds.Top && mouse.Y <= to.Y;
+        // Up to the edge of the screen, but a taskbar there doesn't count.
+        var work = monitor.Work;
+        switch (place.Edge)
+        {
+            case Edge.Top: from.Y = work.Top; break;
+            case Edge.Bottom: to.Y = work.Bottom - 1; break;
+            case Edge.Left: from.X = work.Left; break;
+            case Edge.Right: to.X = work.Right - 1; break;
+        }
+        return mouse.X >= from.X && mouse.X <= to.X && mouse.Y >= from.Y && mouse.Y <= to.Y;
     }
 
     /// <summary>Brings in what is new, takes away what is gone, and changes the rest. Asked many times a second, so it does nothing when nothing has changed.</summary>
@@ -90,7 +109,7 @@ public partial class IslandWindow : Window
             }
             if (slot is null)
             {
-                slot = new Slot(item.Key, (Style)FindResource("Island"));
+                slot = new Slot(item.Key, (Style)FindResource("Island"), place);
                 Fill(slot, item);
                 slot.Gone += () => Row.Children.Remove(slot);
                 slot.Island.MouseLeftButtonUp += (_, _) => Clicked?.Invoke(slot.Key);
@@ -194,9 +213,11 @@ public partial class IslandWindow : Window
     {
         var sleek = Slots.Where(s => !s.IsLeaving && s.View is AudioView { IsOpen: false }).ToList();
         if (sleek.Count == 0) return;
-        double width = AudioView.SleekFor((Width - Margins - Others(sleek)) / sleek.Count - Slot.Gap);
+        double width = AudioView.SleekFor(place.IsColumn ? Widest : (Room - Others(sleek)) / sleek.Count - Slot.Gap);
         foreach (var slot in sleek) ((AudioView)slot.View!).SetSleek(width, animate: dropped);
     }
+
+    double Room => Width - Margins - place.Free.Right;
 
     double Others(List<Slot> except) => Slots.Where(s => !s.IsLeaving && !except.Contains(s))
         .Sum(s => Math.Max(s.View is AudioView { IsOpen: true } ? 360 : 0, s.Island.ActualWidth) + Slot.Gap);
@@ -206,8 +227,9 @@ public partial class IslandWindow : Window
     {
         get
         {
+            if (place.IsColumn) return Height - Margins - place.Free.Top - Slots.Where(s => !s.IsLeaving).Sum(s => s.Island.ActualHeight + Slot.Gap) >= NoticeHeight;
             var sleek = Slots.Where(s => s.View is AudioView { IsOpen: false }).ToList();
-            return Width - Margins - Others(sleek) - sleek.Count * (AudioView.Smallest + Slot.Gap) >= NoticeWidth;
+            return Room - Others(sleek) - sleek.Count * (AudioView.Smallest + Slot.Gap) >= NoticeWidth;
         }
     }
 

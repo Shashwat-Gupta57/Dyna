@@ -26,6 +26,8 @@ public sealed class Settings
     public bool BatteryPercent { get; set; }
     public BatteryLook BatteryLook { get; set; }
     public PanelLook PanelLook { get; set; }
+    public Edge Edge { get; set; }
+    public Spot Spot { get; set; } = Spot.Middle;
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;
@@ -41,6 +43,8 @@ public sealed class Settings
     public List<Phone.LocalSendDevice> LocalSend { get; set; } = [];
     /// <summary>The extension for browsers is wanted, so what it needs is kept up to date.</summary>
     public bool Browser { get; set; }
+    /// <summary>Until 0.16, when only Chrome could have it. Now in <see cref="BrowsersAdded"/>.</summary>
+    public bool BrowserAdded { get; set; }
     /// <summary>The programs of the browsers it has been heard from.</summary>
     public List<string> BrowsersAdded { get; set; } = [];
     /// <summary>Where files go on a phone of Phone Link, by its folder: the way from there. Without one, its downloads.</summary>

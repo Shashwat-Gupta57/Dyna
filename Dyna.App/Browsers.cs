@@ -9,7 +9,8 @@ enum BrowserFamily { Chromium, Firefox, Unknown }
 sealed record InstalledBrowser(string Name, string Exe, BrowserFamily Family)
 {
     /// <summary>The extension has been heard from there.</summary>
-    public bool IsAdded => Settings.Current.BrowsersAdded.Contains(Exe, StringComparer.OrdinalIgnoreCase);
+    public bool IsAdded => Settings.Current.BrowsersAdded.Contains(Exe, StringComparer.OrdinalIgnoreCase)
+        || Settings.Current.BrowserAdded && Path.GetFileName(Exe).Equals("chrome.exe", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>How its entry in Windows' media controls begins, where that is known.</summary>
     public static string? WindowsName(string? exe) => Path.GetFileName(exe)?.ToLowerInvariant() switch

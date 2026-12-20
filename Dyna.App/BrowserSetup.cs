@@ -24,6 +24,9 @@ static class BrowserSetup
     public static void Register()
     {
         Directory.CreateDirectory(Folder);
+        foreach (var old in Directory.GetFiles(Installer.Folder, "DynaLink.exe*.old"))
+            try { File.Delete(old); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // still running
         var here = Assembly.GetExecutingAssembly();
         foreach (var name in here.GetManifestResourceNames().Where(n => n.StartsWith("Browser/")))
             Write(here, name, Path.Combine(Folder, name["Browser/".Length..]));
@@ -52,8 +55,8 @@ static class BrowserSetup
         if (File.Exists(path))
         {
             if (File.ReadAllBytes(path).AsSpan().SequenceEqual(wanted)) return;
-            // A browser may be running it. A running exe can't be overwritten, but it can be moved.
-            if (path == Link) File.Move(path, path + ".old", overwrite: true);
+            // A browser may be running it. A running exe can't be overwritten, but it can be moved. Those of earlier updates may be running too.
+            if (path == Link) File.Move(path, $"{path}.{Guid.NewGuid():N}.old");
         }
         File.WriteAllBytes(path, wanted);
     }

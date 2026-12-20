@@ -117,7 +117,7 @@ static class Program
                 try { if (p.MainModule!.FileName.StartsWith(Dir, StringComparison.OrdinalIgnoreCase)) p.Kill(); }
                 catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { } // not ours, or just ended
         Retry(() => File.Delete(link));
-        Retry(() => File.Delete(link + ".old"));
+        foreach (var old in Directory.GetFiles(Dir, "DynaLink.exe*.old")) Retry(() => File.Delete(old));
         Retry(() => File.Delete(Path.Combine(Dir, host + ".json")));
         Retry(() => File.Delete(Path.Combine(Dir, host + ".firefox.json")));
         DeleteFolder(Path.Combine(Dir, "Browser"));

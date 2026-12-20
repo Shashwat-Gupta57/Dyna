@@ -72,7 +72,8 @@ static class Motion
         var (scale, move) = Place(island);
         island.Opacity = 1;
         var spring = calm ? CalmOpen : Open;
-        move.BeginAnimation(TranslateTransform.YProperty, To(Outside(island), 0, spring));
+        var (axis, outside) = Outside(island);
+        move.BeginAnimation(axis, To(outside, 0, spring));
         Scale(scale, SmallScale, 1, spring);
         Resize(island, FrameworkElement.WidthProperty, CapsuleLength, island.ActualWidth, spring, delay: calm ? 180 : 60);
         island.Child.Opacity = 1;
@@ -94,19 +95,25 @@ static class Motion
         }
         island.BeginAnimation(FrameworkElement.WidthProperty, To(island.ActualWidth, Math.Min(CapsuleLength, island.ActualWidth), Shut));
         Scale(scale, null, SmallScale, 230, Leave, 90);
-        move.BeginAnimation(TranslateTransform.YProperty, To(null, Outside(island), 230, Leave, 90));
+        var (axis, outside) = Outside(island);
+        move.BeginAnimation(axis, To(null, outside, 230, Leave, 90));
         await Task.Delay(330);
     }
 
     /// <summary>Just out of sight at its small size, so that it comes into view at once.</summary>
-    static double Outside(Island island) => -(island.ActualHeight * SmallScale + Island.Gap + 2);
+    static (DependencyProperty Axis, double At) Outside(Island island)
+    {
+        bool side = island.Edge is Edge.Left or Edge.Right;
+        double away = (side ? Math.Min(CapsuleLength, island.ActualWidth) : island.ActualHeight) * SmallScale + Island.Gap + 2;
+        return (side ? TranslateTransform.XProperty : TranslateTransform.YProperty, island.Edge is Edge.Top or Edge.Left ? -away : away);
+    }
 
     static (ScaleTransform Scale, TranslateTransform Move) Place(Island island)
     {
         if (island.RenderTransform is TransformGroup { IsFrozen: false } g) return ((ScaleTransform)g.Children[0], (TranslateTransform)g.Children[1]);
         var (scale, move) = (new ScaleTransform(), new TranslateTransform());
         // It shrinks towards its edge.
-        island.RenderTransformOrigin = new(0.5, 0);
+        island.RenderTransformOrigin = island.Origin;
         island.RenderTransform = new TransformGroup { Children = { scale, move } };
         return (scale, move);
     }
