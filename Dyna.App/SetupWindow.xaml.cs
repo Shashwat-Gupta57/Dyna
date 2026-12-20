@@ -22,6 +22,7 @@ public partial class SetupWindow : CardWindow
 
     /// <summary>How it ended: installed, or running from where it is. Closing the window is neither.</summary>
     public bool Installed => installed;
+    bool screenTime = true;
     public bool RunHere { get; private set; }
 
     internal SetupWindow()
@@ -58,6 +59,7 @@ public partial class SetupWindow : CardWindow
 
         Section("Options");
         Row("Start with Windows", null, Switch("Start with Windows", autostart, on => autostart = on));
+        Row("Screen time", "Counts how long each app and window is in front. No screenshots, and only on this PC.", Switch("Screen time", true, on => screenTime = on));
         Row("Desktop shortcut", null, Switch("Desktop shortcut", desktop, on => desktop = on));
 
         Loaded += async (_, _) => ShowFeatures(pc, await PcCheck.Run());
@@ -128,6 +130,7 @@ public partial class SetupWindow : CardWindow
         Progress.Text = "Installing Dyna…";
         var s = Settings.Current;
         s.ExtensionsOff = [.. off];
+        s.ScreenTime = screenTime;
         (s.Browser, s.BrowsersAdded, s.BrowserAdded) = (browser, [], false);
         try
         {

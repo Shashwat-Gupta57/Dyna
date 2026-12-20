@@ -309,6 +309,7 @@ public partial class App : Application
             if (!media.Playing) audio.Resume(media.Source, now);
             media.Toggle!();
         }
+        ScreenTime.Tick(now);
         var playing = audio.Tick(over, now);
         inbox.Tick(now);
         bool dragged = Settings.Current.SendToPhone && !quiet && Phone.Phones.AnyKnown && drag.Tick(now);
@@ -512,6 +513,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         inbox?.Stop();
+        if (inbox is not null) ScreenTime.Save(); // not the copy that only opens the running one
         tray?.Dispose(); // otherwise the icon lingers until hovered
         base.OnExit(e);
     }

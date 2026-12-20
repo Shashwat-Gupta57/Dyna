@@ -1,4 +1,4 @@
-# Push a tag such as v0.8.0 to build Dyna.exe and publish it. Dyna has no updater yet: people open the newer exe.
+# Push a tag such as v0.8.0 to build Dyna.exe and publish it. Installed copies update themselves to it within an hour.
 name: Release
 on:
   push:

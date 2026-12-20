@@ -168,6 +168,44 @@ Check(Located(10_000, 8, ("Map", 2)) == "" && Located(13_000, 8, ("Map", 2)) == 
 Check(Located(20_000, 9, ("Map", 2), ("*service", 1)) == "" && Located(30_000, 9, ("Map", 2), ("*service", 1)) == "" && Located(31_000, null, ("Map", 3), ("*service", 1)) == "Map", "services of the PC are left out, and it works without the counter");
 Check(!new SensorUse(@"C:\Windows\explorer.exe", "", Sensor.Camera, true).CanClose && !new SensorUse("", "", Sensor.Location, true).CanClose && new SensorUse(@"D:\Chat\chat.exe", "", Sensor.Camera, true).CanClose, "offers to close apps, but nothing of Windows");
 
+foreach (var (title, app, browser, name) in new (string, string, bool, string?)[]
+{
+    ("(3) Inbox - Google Chrome", "Google Chrome", true, "Inbox"),
+    ("Cats - YouTube - Google Chrome", "Google Chrome", true, "Cats - YouTube"),
+    ("Secret - Google Chrome (Incognito)", "Google Chrome", true, ScreenTime.PrivateWindow),
+    ("Geheim - Google Chrome (Inkognito)", "Google Chrome", true, ScreenTime.PrivateWindow),
+    ("News and 3 more pages - Personal - Microsoft\u200B Edge", "Microsoft Edge", true, "News"),
+    ("New tab - [InPrivate] - Microsoft\u200B Edge", "Microsoft Edge", true, ScreenTime.PrivateWindow),
+    ("Wiki — Mozilla Firefox", "Firefox", true, "Wiki"),
+    ("Wiki — Mozilla Firefox Private Browsing", "Firefox", true, ScreenTime.PrivateWindow),
+    ("Page - Brave", "Brave Browser", true, "Page"),
+    ("Page - Brave (Private)", "Brave Browser", true, ScreenTime.PrivateWindow),
+    ("● Program.cs - Dyna - Visual Studio Code", "Visual Studio Code", false, "Program.cs - Dyna"),
+    ("#general | Friends - Discord", "Discord", false, "#general | Friends"),
+    ("Downloads", "Windows Explorer", false, "Downloads"),
+    ("Discord", "Discord", false, null),
+    ("", "Discord", false, null),
+})
+    Check(ScreenTime.NameOf(title, app, browser) == name, $"window \"{title}\": {name ?? "none"}");
+Check(ScreenTime.Text(30) == "under 1 min" && ScreenTime.Text(59 * 60 + 59) == "59 min" && ScreenTime.Text(7200) == "2 h" && ScreenTime.Text(3900) == "1 h 5 min", "writes times");
+var drain = new Drain();
+drain.Use("Game", 10);
+Check(drain.Look(80, false).Count == 0, "what was before the first level is unknown");
+drain.Use("Game", 30); drain.Use("Chat", 10); drain.Use(null, 10);
+Check(drain.Look(80, false).Count == 0 && drain.Look(75, false) is { Count: 2 } lost && Math.Abs(lost["Game"] - 3) < 1e-9 && Math.Abs(lost["Chat"] - 1) < 1e-9, "shares out what the battery lost by time, also to nobody");
+drain.Use("Game", 10);
+Check(drain.Look(74, true).Count == 0 && drain.Look(90, true).Count == 0 && drain.Look(90, false).Count == 0, "nothing while plugged in");
+drain.Use("Game", 10); drain.Forget();
+Check(drain.Look(40, false).Count == 0, "nor what was lost asleep");
+var use = new DayUse();
+use.Add("Chat", "a", "One", 60); use.Add("Chat", "b", null, 30); use.Add("Game", "c", null, 10);
+use.Look(5, 80, false); use.Look(6, 80, false); use.Look(7, 79, false); use.Look(17, 79, false); use.Look(60, 70, true);
+Check(use.Total == 100 && use.Apps["Chat"] is { Seconds: 90, Program: "b" } chat && chat.Windows["One"] == 60 && use.Battery.Count == 4 && BatteryChart.Stretches(use.Battery).Select(s => s.Count).SequenceEqual([3, 1]), "adds up a day, and knows when the PC was off");
+for (int i = 0; i < 100; i++) use.Add("Chat", "a", $"Window {i}", i);
+use.Trim();
+Check(use.Apps["Chat"].Windows.Count == 30 && use.Apps["Chat"].Windows.ContainsKey("Window 99") && use.Apps["Chat"].Seconds == 90 + 4950, "keeps the longest windows and all the time");
+Check(Desktop.Battery() is null or { Percent: >= 0 and <= 100 } && Desktop.IdleFor < 1_000_000_000, "reads the battery and how long nobody was there");
+
 IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new Fake("Windows");
 Check(ExtensionList.Choose([brand, windows], null) == brand && ExtensionList.Choose([brand, other, windows], "Other") == other && ExtensionList.Choose([windows], "Brand") == windows, "modes come from the chosen extension, else the first, else Windows");
 Check(ExtensionList.Ask<string>(() => throw new InvalidOperationException()) is null, "a failing extension is like one without an answer");

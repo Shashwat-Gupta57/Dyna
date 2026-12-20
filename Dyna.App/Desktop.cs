@@ -132,6 +132,43 @@ static class Desktop
 
     public static string? ProgramOf(int process) => Look(process).Program;
 
+    /// <summary>The window people work in, and its title.</summary>
+    public static (nint Window, string Title) Front()
+    {
+        nint window = GetForegroundWindow();
+        var title = new StringBuilder(512);
+        GetWindowTextW(window, title, title.Capacity);
+        return (window, title.ToString());
+    }
+
+    /// <summary>Apps from the Store are shown in a window of Windows, with their own inside.</summary>
+    public static string? ProgramInFront(nint window)
+    {
+        GetWindowThreadProcessId(window, out int id);
+        var program = OwnerOf(id);
+        if (program?.EndsWith(@"\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase) != true) return program;
+        nint inside = FindWindowExW(window, 0, "Windows.UI.Core.CoreWindow", null);
+        return inside == 0 ? null : ProgramOf(inside);
+    }
+
+    /// <summary>In milliseconds, since a key or the mouse was touched.</summary>
+    public static uint IdleFor
+    {
+        get
+        {
+            var last = new LASTINPUT { Size = Marshal.SizeOf<LASTINPUT>() };
+            return GetLastInputInfo(ref last) ? (uint)Environment.TickCount - last.Time : 0;
+        }
+    }
+
+    /// <summary>An app has asked for it, as players do during a film.</summary>
+    public static bool IsScreenKeptOn => CallNtPowerInformation(16 /* execution state */, 0, 0, out uint state, sizeof(uint)) == 0 && (state & 2) != 0;
+
+    /// <summary>More exact than Windows' percentage. Null without a battery.</summary>
+    public static (double Percent, bool PluggedIn)? Battery() =>
+        CallNtPowerInformation(5 /* battery state */, 0, 0, out BATTERY b, Marshal.SizeOf<BATTERY>()) == 0 && b.Present != 0 && b.Full > 0
+            ? (Math.Clamp(100.0 * b.Remaining / b.Full, 0, 100), b.PluggedIn != 0) : null;
+
     /// <summary>The app a process belongs to. Pages inside an app run in Edge's WebView2, which the app has started.</summary>
     public static string? OwnerOf(int process)
     {
@@ -221,8 +258,17 @@ static class Desktop
     [StructLayout(LayoutKind.Sequential)]
     struct MONITORINFO { public int Size; public RECT Bounds, Work; public int Flags; }
 
+    [StructLayout(LayoutKind.Sequential)]
+    struct LASTINPUT { public int Size; public uint Time; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct BATTERY { public byte PluggedIn, Present, Charging, Discharging; public int Unused; public uint Full, Remaining, Rate, Time, Warning, Low; }
+
     delegate bool WindowProc(nint window, nint data);
 
+    [DllImport("user32")] static extern bool GetLastInputInfo(ref LASTINPUT last);
+    [DllImport("powrprof")] static extern int CallNtPowerInformation(int what, nint input, int inputSize, out uint value, int size);
+    [DllImport("powrprof")] static extern int CallNtPowerInformation(int what, nint input, int inputSize, out BATTERY value, int size);
     [DllImport("user32")] static extern bool GetCursorPos(out POINT p);
     [DllImport("user32")] static extern short GetAsyncKeyState(int key);
     [DllImport("user32")] static extern nint MonitorFromPoint(POINT p, int otherwise);

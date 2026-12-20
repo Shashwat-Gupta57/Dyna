@@ -40,6 +40,7 @@ public partial class SettingsWindow : CardWindow
         {
             ("General", "\uE713", General),
             ("Customisation", "\uE790", Customisation),
+            ("Screen time", "\uE916", ScreenTimePage),
             ("Audio", "\uE8D6", AudioPage),
             ("Notifications", "\uEA8F", Notifications),
             ("Phone", "\uE8EA", PhoneCard),

@@ -68,6 +68,17 @@ The states are called islands: the **status**, **audio** and **notification** is
 - Windows has no interface for taking the camera or the location from one app, so the island opens its settings or closes the app.
 - Pages inside apps run in `msedgewebview2.exe`; the app that started it is named instead.
 
+## Screen time
+
+Names and times only. No screenshots and no recording of the screen, ever.
+
+`ScreenTime` looks once a second at the window in front, on the interface thread, and writes one JSON file per day each minute.
+
+- Steps of more than 10 seconds are sleep and count for nothing.
+- A title names the tab. Private windows of browsers are told by what follows the name of the browser, because the word itself is translated; anything unusual there counts as private.
+- `Drain` shares out every loss of the battery among the apps that were in front since the last level. That is measured, but it includes what apps in the background use. Windows' own numbers for each app are only for administrators.
+- `SystemExecutionState` tells films, where nobody touches anything, from an empty chair.
+
 ## Sending to the phone
 
 - A drag is noticed from outside: while files are dragged, Windows gives the mouse to a hidden window (`CLIPBRDWNDCLASS`) of the program they come from. `DragWatch` looks at every thread of the program in which the button went down, because some drag on another one.
@@ -155,6 +166,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Triggers.cs` | When to open, leave and announce; no Windows calls, so it can be tested |
 | `Dyna.App/Place.cs` | The 12 places at the edges of the screen |
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
+| `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs` | Counting, page and chart of the screen time |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 

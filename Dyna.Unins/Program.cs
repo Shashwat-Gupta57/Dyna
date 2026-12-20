@@ -31,7 +31,7 @@ static class Program
             return Fail(quiet, "Dyna is not installed here. Uninstall it from Windows Settings, Apps, Installed apps.");
 
         if (!quiet && MessageBox.Show(
-            "Remove Dyna from this computer?\n\nYour settings will be kept, and Windows shows its own notifications again.",
+            "Remove Dyna from this computer?\n\nYour settings will be kept, the history of your screen time is deleted, and Windows shows its own notifications again.",
             "Uninstall Dyna", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             return 1;
 
@@ -57,6 +57,7 @@ static class Program
         DeleteFolder(Path.Combine(Local, Name, "power"));
         if (!quiet) RemoveHelper();
         DeleteFolder(Path.Combine(Local, Name, "update"));
+        DeleteFolder(Path.Combine(Local, Name, "screentime"));
         // Only if empty: it may hold extensions somebody added.
         try { Directory.Delete(Path.Combine(Local, Name)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
