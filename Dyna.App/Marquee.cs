@@ -43,7 +43,7 @@ public sealed class Marquee : FrameworkElement
         new(TextElement.GetFontFamily(this), FontStyles.Normal, TextElement.GetFontWeight(this), FontStretches.Normal),
         TextElement.GetFontSize(this), TextElement.GetForeground(this), VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
-    bool Fits => Line.WidthIncludingTrailingWhitespace <= ActualWidth;
+    bool Fits => Line.WidthIncludingTrailingWhitespace <= ActualWidth + 1; // its own width may have been rounded down
 
     /// <summary>The text with the gap after it, as a picture. Text itself is fitted to the pixels anew at every step, which makes it tremble.</summary>
     BitmapSource Strip

@@ -70,6 +70,20 @@ Check(here.IsHere(true, false, true, 17000) && here.IsHere(true, false, false, 2
 here.IsHere(true, true, false, 40000);
 Check(here.IsHere(false, false, false, 41000) && here.IsHere(true, true, false, 41400) && here.IsHere(false, false, true, 42000) && !here.IsHere(false, false, true, 43000), "bridges the gap between songs, then leaves when the player is gone");
 
+var audio = new AudioSources();
+Media Plays(string source, bool playing = true) => new(source, "", playing) { Source = source };
+string Shown(string? mouse, long at) => string.Join(" ", audio.Tick(mouse, at).Select(m => m.Source));
+audio.Report([Plays("Chrome"), Plays("Old", false)]);
+Check(Shown(null, 0) == "Chrome" && audio.Introduce(600) is null && audio.Introduce(700) == "Chrome" && audio.Introduce(800) is null, "one app that plays gets one audio island, expanded once");
+audio.Report([Plays("Spotify"), Plays("Chrome"), Plays("Old", false)]);
+Check(Shown(null, 1000) == "Chrome Spotify" && audio.Introduce(1700) == "Spotify", "a second one comes next to it, whichever Windows prefers");
+audio.Hide("Chrome");
+Check(Shown(null, 2000) == "Spotify" && audio.Bring(2100) == "Chrome" && Shown(null, 2200) == "Chrome Spotify", "each is hidden on its own, and comes back when asked for");
+audio.Report([Plays("Spotify"), Plays("Chrome", false), Plays("Old", false)]);
+Check(Shown("Spotify", 10_300) == "Spotify" && audio.Any, "a paused one leaves after 8 s, the other stays");
+audio.Report([Plays("Old", false)]);
+Check(Shown(null, 10_400) == "Spotify" && Shown(null, 12_000) == "" && audio.Bring(12_100) == "Old" && Shown(null, 12_200) == "Old", "an app that closed is gone, and one paused long ago comes when asked for");
+
 var start = DateTimeOffset.Now;
 var song = new Media("a", "b", true) { Position = TimeSpan.FromSeconds(10), Length = TimeSpan.FromSeconds(60), PositionAt = start };
 Check(song.PositionNow(start.AddSeconds(5)) == TimeSpan.FromSeconds(15) && song.PositionNow(start.AddSeconds(99)) == song.Length, "position counts on, up to the end");

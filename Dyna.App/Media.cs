@@ -15,6 +15,8 @@ namespace Dyna.App;
 /// <summary>What is playing, and how to control it. A length of 0 means unknown, as for a live stream.</summary>
 sealed record Media(string Title, string Artist, bool Playing)
 {
+    /// <summary>The app it comes from. One app may play several things.</summary>
+    public string Source { get; init; } = "";
     public BitmapSource? Cover { get; init; }
     public Brush Tint { get; init; } = Brushes.White;
     public TimeSpan Position { get; init; }
@@ -35,13 +37,14 @@ sealed record Media(string Title, string Artist, bool Playing)
 }
 
 /// <summary>Follows what apps tell Windows they are playing. VLC tells nothing, so its window is read instead.</summary>
-sealed class Player(Action<Media?> changed)
+sealed class Player(Action<IReadOnlyList<Media>> changed)
 {
     GlobalSystemMediaTransportControlsSessionManager? manager;
     List<Session> sessions = [];
     readonly Lock gate = new();
     Vlc? vlc;
-    int reading, polling;
+    string songs = "";
+    int reading, polling, looking, settling;
 
     public async void Start()
     {
@@ -94,36 +97,88 @@ sealed class Player(Action<Media?> changed)
         });
     }
 
+    /// <summary>
+    /// Looks whether another song is playing. Returns at once. Chrome signals a new song up to 20 seconds late, or not at all,
+    /// while Windows can already tell its name.
+    /// </summary>
+    public void Look()
+    {
+        if (Interlocked.Exchange(ref looking, 1) == 1) return;
+        Task.Run(async () =>
+        {
+            try
+            {
+                var now = string.Concat(await Each(async s =>
+                {
+                    var status = s.GetPlaybackInfo()?.PlaybackStatus;
+                    var info = await s.TryGetMediaPropertiesAsync();
+                    return $"{s.SourceAppUserModelId}\n{info?.Title}\n{info?.Artist}\n{status}\n";
+                }));
+                // A few more times after a change, because the cover and the length come later than the name.
+                if (now != songs) (songs, settling) = (now, 5);
+                if (settling > 0)
+                {
+                    settling--;
+                    Refresh();
+                }
+            }
+            finally { looking = 0; }
+        });
+    }
+
     async void Refresh()
     {
         int turn = Interlocked.Increment(ref reading);
-        Media? media;
-        try { media = await Task.Run(Read); }
-        catch (Exception e) when (e is COMException or InvalidOperationException) { return; } // the app closed meanwhile; another event follows
-        if (turn == reading) changed(media); // otherwise something newer is being read
+        var playing = await Task.Run(Read);
+        if (turn == reading) changed(playing); // otherwise something newer is being read
     }
 
-    async Task<Media?> Read()
+    /// <summary>Everything that can be played, also what is paused. The one Windows prefers comes first.</summary>
+    async Task<IReadOnlyList<Media>> Read()
     {
-        static bool Plays(Session s) => s.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+        string? preferred = null;
+        try { preferred = manager?.GetCurrentSession()?.SourceAppUserModelId; }
+        catch (COMException) { } // it is just closing
+        var found = new List<Media>();
+        foreach (var media in await Each(Read))
+        {
+            if (media is null) continue;
+            var named = media with { Source = $"{media.Source} {found.Count(m => m.Source.StartsWith(media.Source + " "))}" };
+            found.Insert(media.Source == preferred ? 0 : found.Count, named);
+        }
+        if (vlc is { } v) found.Add(v.ToMedia());
+        return found;
+    }
 
-        var current = manager?.GetCurrentSession();
+    /// <summary>
+    /// Asks every player on a thread of its own. After waiting for an answer, above all for a cover, the code goes on in the thread
+    /// that brought it, and from there Windows refuses the next player as "wrong thread" (0x8001010E).
+    /// </summary>
+    async Task<IEnumerable<T>> Each<T>(Func<Session, Task<T>> read)
+    {
         List<Session> all;
         lock (gate) all = sessions;
-        var playing = current is not null && Plays(current) ? current : all.FirstOrDefault(Plays);
-        if (playing is null && vlc is { Playing: true } v) return v.ToMedia();
-        return (playing ?? current) is { } session ? await Read(session) : vlc?.ToMedia();
+        var answers = await Task.WhenAll(all.Select(session => Task.Run(async () =>
+        {
+            try { return (true, await read(session)); }
+            catch (Exception e) when (e is COMException or InvalidOperationException) { return (false, default(T)!); } // the app closed meanwhile; another event follows
+        })));
+        return answers.Where(a => a.Item1).Select(a => a.Item2);
     }
 
     static async Task<Media?> Read(Session session)
     {
-        var info = await session.TryGetMediaPropertiesAsync();
-        if (info is null || string.IsNullOrEmpty(info.Title) || session.GetPlaybackInfo() is not { } playback) return null;
+        // Before anything is waited for: see Each.
+        if (session.GetPlaybackInfo() is not { } playback) return null;
         var timeline = session.GetTimelineProperties();
         var can = playback.Controls;
+        var app = session.SourceAppUserModelId;
+        var info = await session.TryGetMediaPropertiesAsync();
+        if (info is null || string.IsNullOrEmpty(info.Title)) return null;
         var cover = await ReadCover(info.Thumbnail);
         return new(info.Title, info.Artist, playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
         {
+            Source = app,
             Cover = cover,
             Tint = cover is null ? Brushes.White : TintOf(cover),
             Position = timeline.Position - timeline.StartTime,
@@ -247,6 +302,7 @@ readonly record struct Vlc(nint Window, string Title, bool Playing)
         var window = Window;
         return new(Title, "VLC", Playing)
         {
+            Source = "VLC",
             Cover = icon ??= ReadIcon(window),
             Tint = Orange,
             Previous = () => Desktop.SendMediaKey(window, 12),

@@ -27,7 +27,7 @@ public partial class SettingsWindow : CardWindow
         Section("Island");
         Choice("Battery", [("Icon", false), ("Icon and %", true)], s.BatteryPercent, v => s.BatteryPercent = v);
         Row("Lightning while charging", "The battery is green then in any case.", Switch("Lightning while charging", s.ChargingBolt, v => s.ChargingBolt = v));
-        Row("Song name in the small island", "Without it, the island is half as long.", Switch("Song name in the small island", s.SongName, v => s.SongName = v));
+        Row("Song name in the sleek audio island", "Without it, the island is half as long.", Switch("Song name in the sleek audio island", s.SongName, v => s.SongName = v));
 
         Section("Notifications");
         Row("Show notifications in Dyna", "When off, Windows shows its own boxes again.", Switch("Show notifications in Dyna", s.TakeNotifications, v => s.TakeNotifications = v));
@@ -39,7 +39,7 @@ public partial class SettingsWindow : CardWindow
         Devices.Changed += ShowDevices;
         Closed += (_, _) => Devices.Changed -= ShowDevices;
 
-        Section("Control panel");
+        Section("Status island, expanded");
         var order = card;
         ShowOrder();
 

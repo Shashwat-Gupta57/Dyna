@@ -1,0 +1,71 @@
+namespace Dyna.App;
+
+/// <summary>Which audio islands there are: one for each app that plays, in the order they came. Times are in milliseconds.</summary>
+sealed class AudioSources
+{
+    sealed class Item(Media media)
+    {
+        public Media Media = media;
+        public readonly Presence Presence = new();
+        public bool Exists = true, Here, Hidden, Introduced;
+        public long Came;
+    }
+
+    readonly List<Item> items = [];
+
+    /// <summary>There is something to play, even if it is paused or hidden.</summary>
+    public bool Any => items.Any(i => i.Exists);
+
+    /// <param name="now">Everything apps report at this moment, the one Windows prefers first.</param>
+    public void Report(IReadOnlyList<Media> now)
+    {
+        foreach (var item in items) item.Exists = false;
+        foreach (var media in now)
+        {
+            if (items.Find(i => i.Media.Source == media.Source) is { } known) (known.Media, known.Exists) = (media, true);
+            else items.Add(new(media));
+        }
+    }
+
+    /// <summary>The ones to show.</summary>
+    /// <param name="mouseOn">The source whose island the mouse is on.</param>
+    public List<Media> Tick(string? mouseOn, long now)
+    {
+        foreach (var item in items)
+        {
+            bool here = item.Presence.IsHere(item.Exists, item.Exists && item.Media.Playing, mouseOn == item.Media.Source, now);
+            if (here && !item.Here) item.Came = now;
+            if (!here) item.Hidden = item.Introduced = false;
+            item.Here = here;
+        }
+        items.RemoveAll(i => !i.Exists && !i.Here);
+        return [.. items.Where(i => i.Here && !i.Hidden).OrderBy(i => i.Came).Select(i => i.Media)];
+    }
+
+    /// <summary>One that has not been shown expanded yet, a moment after it came.</summary>
+    public string? Introduce(long now)
+    {
+        var item = items.Where(i => i.Here && !i.Hidden && !i.Introduced && now - i.Came >= 700).MinBy(i => i.Came);
+        if (item is null) return null;
+        item.Introduced = true;
+        return item.Media.Source;
+    }
+
+    /// <summary>Until it stops, or is asked for.</summary>
+    public void Hide(string source)
+    {
+        if (items.Find(i => i.Media.Source == source) is { } item) item.Hidden = true;
+    }
+
+    /// <summary>Brings back what is hidden, or else what was paused long ago. Returns the one to expand.</summary>
+    public string? Bring(long now)
+    {
+        var hidden = items.Where(i => i.Here && i.Hidden).ToList();
+        foreach (var item in hidden) item.Hidden = false;
+        var wanted = hidden.FirstOrDefault() ?? items.Where(i => i.Here).MinBy(i => i.Came) ?? items.Find(i => i.Exists);
+        if (wanted is null) return null;
+        wanted.Presence.Bring(now);
+        wanted.Introduced = true;
+        return wanted.Media.Source;
+    }
+}

@@ -17,21 +17,20 @@ public partial class App : Application
     SettingsWindow? settings;
     Forms.NotifyIcon? tray;
     readonly EdgeTrigger edge = new(), hover = new();
-    readonly Presence presence = new();
+    readonly AudioSources audio = new();
     Player player = null!;
-    Media? media;
+    string? expanded, lastOver; // the sources of audio islands: the expanded one, and the one the mouse was on
     Inbox inbox = null!;
     readonly Queue<Notice> notices = new();
     Announcer announcer = null!;
     Status status;
     IslandWindow? island;
-    Stay? stay, details, reading; // for the time, Wi-Fi and battery; for the music being open; for a notification
-    bool leaving, quiet, introduced, panel;
+    Stay? stay, details, reading; // for the time, Wi-Fi and battery; for the expanded audio island; for a notification
+    bool leaving, quiet, panel;
     bool hello; // shows itself once: just installed, or a device has connected
     Arrival? arrival;
     long arrivalEnds;
-    bool musicHidden; // until it stops, or is asked for in the control panel
-    long opened, nextRead, nextCheck;
+    long opened, nextRead, nextCheck, nextLook;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -152,11 +151,7 @@ public partial class App : Application
         status = Status.Read();
         announcer = new(status);
         Status.Watch(Refresh);
-        player = new(m => Dispatcher.BeginInvoke(() =>
-        {
-            media = m;
-            if (m is not null) island?.Update(m);
-        }));
+        player = new(playing => Dispatcher.BeginInvoke(() => audio.Report(playing)));
         player.Start();
         inbox = new(n => Dispatcher.BeginInvoke(() => notices.Enqueue(n)));
         inbox.TurnOn(Settings.Current.TakeNotifications);
@@ -164,7 +159,7 @@ public partial class App : Application
         // Loads and compiles what the first opening needs.
         _ = Dispatcher.BeginInvoke(() =>
         {
-            var first = new IslandWindow(Desktop.MonitorAt((0, 0)), status, null, null, View.Media, announcing: false);
+            var first = new IslandWindow(Desktop.MonitorAt((0, 0)), status, [], null, View.Media, announcing: false);
             first.ControlPanel.Refresh(status);
             first.Close();
         }, DispatcherPriority.ApplicationIdle);
@@ -229,25 +224,30 @@ public partial class App : Application
         var monitor = Desktop.MonitorAt(mouse);
         // Also while it is open, or the time from before would count the next time.
         bool asked = edge.ShouldOpen(monitor.IsAtEdge(mouse) && !Desktop.MouseButtonDown, now);
-        bool rested = hover.ShouldOpen(mouseOn && !Desktop.MouseButtonDown, now);
+        var over = island?.AudioAt(mouse);
+        bool rested = hover.ShouldOpen(over is not null && over == lastOver && !Desktop.MouseButtonDown, now);
+        lastOver = over;
         if (now >= nextCheck)
         {
             nextCheck = now + 1000;
             quiet = Desktop.DoNotDisturb;
             player.Poll();
         }
-        bool music = presence.IsHere(media is not null, media is { Playing: true }, mouseOn, now);
-        if (!music) introduced = musicHidden = false;
-        music &= !musicHidden;
+        if (now >= nextLook)
+        {
+            nextLook = now + 500;
+            player.Look();
+        }
+        var playing = audio.Tick(over, now);
 
         inbox.Tick(now);
 
         if (island is null)
         {
             // Windows has already decided that a notification may be shown now.
-            if (notices.Count > 0) Open(Desktop.MonitorAt((0, 0)), View.Notice, announcing: true, now);
-            else if ((asked || news || music && media is not null) && !Desktop.DoNotDisturb)
-                Open(asked ? monitor : Desktop.MonitorAt((0, 0)), asked || news ? View.Status : View.Media, announcing: !asked, now);
+            if (notices.Count > 0) Open(Desktop.MonitorAt((0, 0)), View.Notice, announcing: true, now, playing);
+            else if ((asked || news || playing.Count > 0) && !Desktop.DoNotDisturb)
+                Open(asked ? monitor : Desktop.MonitorAt((0, 0)), asked || news ? View.Status : View.Media, announcing: !asked, now, playing);
             // Nothing of Dyna is on screen, and no game or presentation is running.
             else if (Updater.IsReady && settings is null && !quiet) Updater.Install();
             return;
@@ -274,29 +274,32 @@ public partial class App : Application
             if (arrival is { Charger: false }) stay.Announce(arrivalEnds, 1800);
             island.SetArrival(arrival);
             if (panel && island.View != View.Panel) nextRead = now;
-            island.ControlPanel.HasMusic = media is not null;
+            island.ControlPanel.HasMusic = audio.Any;
             island.SetView(panel ? View.Panel : View.Status);
             RefreshEverySecond(now);
             return;
         }
         // Monitors may be rearranged while it is open.
         var place = island.Monitor;
-        if (!music || quiet || Desktop.MonitorAt((place.CentreX, place.Bounds.Top)) != place)
+        if (playing.Count == 0 || quiet || Desktop.MonitorAt((place.CentreX, place.Bounds.Top)) != place)
         {
             Leave(island);
             return;
         }
-        if (!introduced && now - opened >= 700)
-        {
-            introduced = true;
-            details = new(now, announced: true);
-        }
-        else if (rested) details ??= new(now, announced: false);
-        if (details?.ShouldLeave(mouseOn, now) == true) details = null;
-        island.SetView(View.Media, open: details is not null);
+        if (details is null && now - opened >= 700 && audio.Introduce(now) is { } another) Expand(another, announced: true, now);
+        else if (rested && (details is null || over != expanded)) Expand(over!, announced: false, now);
+        if (!playing.Any(m => m.Source == expanded) || details?.ShouldLeave(over == expanded, now) == true) (details, expanded) = (null, null);
+        island.SetAudio(playing, expanded);
         if (details is null) return;
         island.ShowPosition();
         RefreshEverySecond(now);
+    }
+
+    /// <summary>One audio island at a time.</summary>
+    void Expand(string source, bool announced, long now)
+    {
+        (expanded, details) = (source, new(now, announced));
+        island!.ControlPanel.Refresh(status); // ready before the status is opened from it
     }
 
     /// <summary>Windows doesn't tell when the signal gets weaker, or that a minute has passed.</summary>
@@ -315,10 +318,10 @@ public partial class App : Application
         return stay;
     }
 
-    void Open(Desktop.Monitor monitor, View view, bool announcing, long now)
+    void Open(Desktop.Monitor monitor, View view, bool announcing, long now, List<Media> playing)
     {
         var notice = view == View.Notice ? notices.Dequeue() : null;
-        island = new IslandWindow(monitor, status, media, notice, view, announcing);
+        island = new IslandWindow(monitor, status, playing, notice, view, announcing);
         island.Clicked += () =>
         {
             if (island.View == View.Status) panel = stay is not null;
@@ -336,11 +339,22 @@ public partial class App : Application
             (reading, opened) = (null, Environment.TickCount64);
             Task.Run(() => Inbox.Dismiss(n));
         };
-        island.HideClicked += (_, _) => (musicHidden, details) = (true, null);
+        island.HideClicked += source =>
+        {
+            audio.Hide(source);
+            (details, expanded) = (null, null);
+        };
+        // For as long as the mouse stays there. Then the audio islands are back, because they were never hidden.
+        island.StatusWanted += source =>
+        {
+            long clicked = Environment.TickCount64;
+            (stay, panel, details, expanded) = (new(clicked, announced: false), true, null, null);
+            if (island.IsBeside(source)) stay.Announce(clicked, 2500); // it opens in the middle, so the mouse has to get there
+        };
         island.ControlPanel.MusicWanted += () =>
         {
-            presence.Bring(Environment.TickCount64);
-            (musicHidden, introduced, stay, panel, details) = (false, true, null, false, new(Environment.TickCount64, announced: true));
+            (stay, panel) = (null, false);
+            if (audio.Bring(Environment.TickCount64) is { } source) Expand(source, announced: true, Environment.TickCount64);
         };
         island.ControlPanel.SettingsWanted += OpenSettings;
         island.SetArrival(arrival);
@@ -348,7 +362,7 @@ public partial class App : Application
         island.ControlPanel.Done += () => (stay, panel) = (null, false);
         reading = notice is null ? null : StayFor(now);
         stay = view == View.Status ? new(now, announcing) : null;
-        (details, panel) = (null, false);
+        (details, expanded, panel) = (null, null, false);
         (opened, nextRead) = (now, now);
         island.Show();
     }

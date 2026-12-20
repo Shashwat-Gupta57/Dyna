@@ -53,7 +53,7 @@ public partial class StatusIcons : StackPanel
         Percent.Text = $"{percent}%";
         Percent.Visibility = BatteryOnly || Settings.Current.BatteryPercent ? Visibility.Visible : Visibility.Collapsed;
         Bolt.Visibility = !BatteryOnly && Settings.Current.ChargingBolt && s.PluggedIn ? Visibility.Visible : Visibility.Collapsed;
-        Charge.Width = Math.Max(2, 16 * percent / 100.0);
+        Charge.Width = Math.Max(4, 22 * percent / 100.0);
         Charge.Background = (Brush)FindResource(s.PluggedIn ? "Good" : s.Saver ? "Saver" : percent <= 20 ? "Danger" : "Text");
     }
 }

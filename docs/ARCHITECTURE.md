@@ -20,13 +20,21 @@ C# on .NET 10 with WPF. One package: NAudio.Wasapi, for the loudness and for VLC
 - It does not open over full-screen apps, games or presentations. Notifications do, when Windows shows them there.
 - A notification comes before the status, and the status before music.
 
+## Names
+
+The states are called islands: the **status**, **audio** and **notification** island, each **sleek** or **expanded**, and the **charging** island, which is only sleek. The expanded status island is `ControlPanel` in the code.
+
 ## Music
 
+- Every app that plays has its own audio island, in the order they came (`AudioSources`). The first lives in the main island (`Bar`), the others in a `Slot` next to it. All are in one window, so that they move aside for each other. Only one is expanded at a time, and the others go while the main island shows something else.
+- A browser reports only one of its tabs to Windows, so two tabs of one browser are one audio island.
+
 - Apps report what they play to Windows (`GlobalSystemMediaTransportControlsSessionManager`), and Dyna sends the controls back the same way. For a browser this is the title the page gives, not the tab.
+- Chrome signals a new song up to 20 seconds late, or never (measured 2026-12-20), while Windows already has its name. So the names are also read twice a second, which takes about 1 ms.
 - VLC 3 reports nothing. Its window title, its sound session and the media keys are used instead, so there is no position.
 - Other apps that only make sound are not shown.
-- The bars follow the loudness of everything the PC plays, each in its own random way. They are not a spectrum.
-- One spring (`Openness` in `IslandWindow`) moves the size, the cover and the bars together.
+- The bars follow the loudness of everything the PC plays, each in its own random way, also with several audio islands. They are not a spectrum.
+- One spring (`Openness` in `AudioView`) moves the size, the cover and the bars together.
 
 - A long title is drawn once as a picture and moved with the screen's refresh (`Pulse`), at most 60 times a second.
 
@@ -71,6 +79,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/IslandWindow` | The island and its items |
 | `Dyna.App/Island.cs`, `Motion.cs` | The shape, its springs and animations |
 | `Dyna.App/Orbit.cs` | The light that runs around the island when the charger is connected |
+| `Dyna.App/AudioSources.cs`, `AudioView`, `Slot.cs` | Which audio islands there are, what is in one, and the room for those next to the first |
 | `Dyna.App/Media.cs` | What is playing, controls, loudness, VLC |
 | `Dyna.App/Bars.cs`, `Marquee.cs` | The moving bars; text that runs past when it is too long |
 | `Dyna.App/ControlPanel`, `Level.cs`, `ModeGlyph.cs` | The control panel, its sliders, and the moving drawings of the modes |

@@ -14,29 +14,30 @@ enum View { Status, Panel, Media, Notice }
 /// <summary>One appearance of the island. The next one gets a new window.</summary>
 public partial class IslandWindow : Window
 {
+    const int MostAudio = 4; // as many as the window has room for with one of them expanded
     readonly Desktop.Monitor monitor;
-    Media? media;
     Notice? notice;
+    Status status;
     View view;
-    bool isOpen;
     Arrival? arrived;
 
     internal event Action? Clicked;
     internal View View => view;
     internal ControlPanel ControlPanel => Panel;
-    internal event RoutedEventHandler HideClicked { add => HideButton.Click += value; remove => HideButton.Click -= value; }
+    /// <summary>With the source of the audio island it was in.</summary>
+    internal event Action<string>? HideClicked, StatusWanted;
     internal event Action<Notice>? Dismissed;
     internal bool IsNoticeOpen { get; private set; }
 
     /// <param name="announcing">It opens by itself, so it comes in more slowly.</param>
-    internal IslandWindow(Desktop.Monitor monitor, Status status, Media? media, Notice? notice, View view, bool announcing)
+    internal IslandWindow(Desktop.Monitor monitor, Status status, IReadOnlyList<Media> playing, Notice? notice, View view, bool announcing)
     {
         this.monitor = monitor;
         InitializeComponent();
         Bar.Margin = new(0, Island.Gap, 0, 0);
         Update(status);
-        if (media is not null) Update(media);
-        else SetOpenness(0);
+        Listen(Audio);
+        if (playing.Count > 0) Audio.Update(playing[0]); // the others come when it has dropped
         if (notice is not null) Update(notice);
         SwitchTo(view);
         DismissButton.Click += (_, _) => Dismissed?.Invoke(this.notice!);
@@ -61,8 +62,7 @@ public partial class IslandWindow : Window
     internal Desktop.Monitor Monitor => monitor;
     IEnumerable<FrameworkElement> Parts => view switch
     {
-        View.Media when isOpen => [MediaView],
-        View.Media => [Cover, SmallSong, Sound],
+        View.Media => Audio.Parts,
         View.Panel => Panel.Parts,
         View.Notice => [NoticeTime, NoticeText, NoticeFrom],
         _ when arrived is not null => [ArrivalIcon, ArrivalName, ArrivalState, ArrivalBattery],
@@ -76,52 +76,33 @@ public partial class IslandWindow : Window
         if (Handle != 0) Desktop.PlaceAtTop(Handle, monitor);
     }
 
-    /// <summary>On the island, between it and the edge of the screen, or where the edge opens it.</summary>
-    internal bool Contains((int X, int Y) mouse)
+    /// <summary>On an island, between it and the edge of the screen, or where the edge opens it.</summary>
+    internal bool Contains((int X, int Y) mouse) => monitor.IsAtEdge(mouse) || IsOver(Bar, mouse) || Slots.Any(s => IsOver(s.Island, mouse));
+
+    /// <summary>The source of the audio island the mouse is on. The edge belongs to the first.</summary>
+    internal string? AudioAt((int X, int Y) mouse) => view != View.Media ? null
+        : Slots.Find(s => !s.IsLeaving && IsOver(s.Island, mouse)) is { } slot ? slot.Audio.Source
+        : Contains(mouse) ? Audio.Source : null;
+
+    internal bool IsBeside(string source) => Audio.Source != source;
+
+    bool IsOver(Island island, (int X, int Y) mouse)
     {
-        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        return monitor.IsAtEdge(mouse) || Math.Abs(mouse.X - monitor.CentreX) <= Bar.ActualWidth * scale / 2
-            && mouse.Y >= monitor.Bounds.Top && mouse.Y <= monitor.Work.Top + (Island.Gap + Bar.ActualHeight) * scale;
+        if (PresentationSource.FromVisual(island) is null) return false; // not on screen yet, or no longer
+        var (from, to) = (island.PointToScreen(new(0, 0)), island.PointToScreen(new(island.ActualWidth, island.ActualHeight)));
+        return mouse.X >= from.X && mouse.X <= to.X && mouse.Y >= monitor.Bounds.Top && mouse.Y <= to.Y;
     }
 
     internal void Update(Status s)
     {
+        status = s;
         Clock.Text = DateTime.Now.ToString("t");
         Icons.Update(s);
-        SmallIcons.Update(s);
+        Audio.Update(s);
+        foreach (var slot in Slots) slot.Audio.Update(s);
         ArrivalBattery.Update(s);
         if (view == View.Panel) Panel.Refresh(s);
     }
-
-    internal void Update(Media m)
-    {
-        bool another = media is not null && (m.Title != media.Title || m.Artist != media.Artist);
-        media = m;
-        Song.Text = SmallSong.Text = m.Title;
-        Artist.Text = m.Artist;
-        Cover.Background = m.Cover is null ? (Brush)FindResource("Card") : new ImageBrush(m.Cover) { Stretch = Stretch.UniformToFill };
-        NoCover.Visibility = m.Cover is null ? Visibility.Visible : Visibility.Collapsed;
-        if (another) Motion.FadeIn(Cover);
-        Sound.Fill = m.Tint;
-        Sound.Playing = m.Playing;
-        ToggleGlyph.Data = Geometry.Parse(m.Playing ? "M 0,0 H 5 V 22 H 0 Z M 12,0 H 17 V 22 H 12 Z" : "M 0,0 L 19,11 L 0,22 Z");
-        AutomationProperties.SetName(ToggleButton, m.Playing ? "Pause" : "Play");
-        (PreviousButton.IsEnabled, ToggleButton.IsEnabled, NextButton.IsEnabled) = (m.Previous is not null, m.Toggle is not null, m.Next is not null);
-        Timeline.Visibility = m.Length > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
-        SetOpenness(Openness); // it is lower without a timeline
-        ShowPosition();
-    }
-
-    internal void ShowPosition()
-    {
-        if (media is not { Length.Ticks: > 0 } m) return;
-        var position = m.PositionNow(DateTimeOffset.Now);
-        Elapsed.Text = Format(position);
-        Remaining.Text = "-" + Format(m.Length - position);
-        Played.Width = Math.Max(6, Track.ActualWidth * (position / m.Length));
-    }
-
-    static string Format(TimeSpan t) => t.ToString(t.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
 
     /// <summary>Short: the code of a one-time password, or the beginning of the text.</summary>
     void Update(Notice n)
@@ -171,7 +152,7 @@ public partial class IslandWindow : Window
         change();
         Motion.Morph(Bar, size, calm);
         // Large content comes in as one, the panel when there is room for all of it.
-        bool music = view == View.Media && isOpen, large = view == View.Panel || music;
+        bool music = view == View.Media && Audio.IsOpen, large = view == View.Panel || music;
         Motion.Pop(Parts, delay: view == View.Panel ? 120 : music ? 20 : 60, fromCentre: true, calm: calm, together: large);
     }
 
@@ -205,70 +186,91 @@ public partial class IslandWindow : Window
     {
         Update(s);
         Panel.Arrange();
-        SetOpenness(Openness);
+        Audio.Refit();
+        foreach (var slot in Slots) slot.Audio.Refit();
     });
 
-    /// <param name="open">Media with details and controls, instead of only the cover and the bars.</param>
-    internal void SetView(View wanted, bool open = false)
+    /// <param name="open">The source whose island is expanded.</param>
+    internal void SetAudio(IReadOnlyList<Media> playing, string? open)
     {
-        if (wanted == View.Media && wanted != view && open)
+        Audio.Update(playing[0]);
+        bool first = Audio.Source == open;
+        if (view != View.Media)
+            // Straight to its size. Sleek first and then expanded would be two movements, the first of them cut off.
+            Change(() =>
+            {
+                Audio.SetOpen(first, animate: false);
+                SwitchTo(View.Media);
+            }, calm: first);
+        else if (Audio.IsOpen != first)
         {
-            // Straight to the open size. Small first and then open would be two movements, the first of them cut off.
-            isOpen = true;
-            Motion.Slide(this, OpennessProperty, 1, animate: false);
-            Change(() => SwitchTo(wanted), calm: true);
-            return;
+            Motion.Follow(Bar); // it may still be dropping
+            Audio.SetOpen(first);
         }
-        if (wanted != view) Change(() => SwitchTo(wanted));
-        if (open == isOpen) return;
-        isOpen = open;
-        if (wanted == View.Media) Motion.Follow(Bar); // it may still be dropping
-        Motion.Spring(this, OpennessProperty, open);
+        ShowOthers([.. playing.Skip(1).Take(MostAudio - 1)], open);
+    }
+
+    internal void SetView(View wanted)
+    {
+        if (wanted != view) Change(() => SwitchTo(wanted), calm: wanted == View.Panel && Audio.IsOpen);
+    }
+
+    List<Slot> Slots => [.. Row.Children.OfType<Slot>()];
+
+    void ShowOthers(List<Media> others, string? open)
+    {
+        var slots = Slots;
+        foreach (var slot in slots.Where(s => !s.IsLeaving && !others.Any(m => m.Source == s.Audio.Source))) slot.Show(false);
+        foreach (var media in others)
+        {
+            var slot = slots.Find(s => s.Audio.Source == media.Source);
+            if (slot is null)
+            {
+                var audio = new AudioView();
+                Listen(audio);
+                audio.Update(status);
+                slot = new Slot(audio, (Style)FindResource("Island"));
+                slot.Gone += () => Row.Children.Remove(slot);
+                Row.Children.Add(slot);
+                slot.Show(true);
+            }
+            else if (slot.IsLeaving) slot.Show(true);
+            slot.Audio.Update(media);
+            slot.Audio.SetOpen(media.Source == open);
+        }
+    }
+
+    void Listen(AudioView audio)
+    {
+        audio.HideClicked += source => HideClicked?.Invoke(source);
+        audio.StatusClicked += source => StatusWanted?.Invoke(source);
+    }
+
+    internal void ShowPosition()
+    {
+        Audio.ShowPosition();
+        foreach (var slot in Slots) slot.Audio.ShowPosition();
     }
 
     void SwitchTo(View wanted)
     {
         view = wanted;
+        if (view != View.Media)
+        {
+            // Only next to each other.
+            Audio.SetOpen(false, animate: false);
+            ShowOthers([], null);
+        }
         static Visibility If(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
         Light.Visibility = If(view == View.Status && arrived is { Charger: true });
         ArrivalView.Visibility = If(view == View.Status && arrived is not null);
-        (Items.Visibility, MediaView.Visibility, NoticeView.Visibility, Panel.Visibility) = (If(view == View.Status && arrived is null), If(view == View.Media), If(view == View.Notice), If(view == View.Panel));
+        (Items.Visibility, Audio.Visibility, NoticeView.Visibility, Panel.Visibility) = (If(view == View.Status && arrived is null), If(view == View.Media), If(view == View.Notice), If(view == View.Panel));
         Bar.Cursor = view is View.Status or View.Notice ? Cursors.Hand : null; // the whole of it can be clicked
     }
 
-    static readonly DependencyProperty OpennessProperty = DependencyProperty.Register(nameof(Openness), typeof(double), typeof(IslandWindow),
-        new PropertyMetadata(0.0, (d, e) => ((IslandWindow)d).SetOpenness((double)e.NewValue)));
-
-    double Openness => (double)GetValue(OpennessProperty);
-
-    /// <summary>One spring moves everything, so that it stays together and can turn back at any moment. It goes a little past 1.</summary>
-    void SetOpenness(double openness)
-    {
-        double Between(double small, double large) => small + (large - small) * openness;
-        Details.Height = Timeline.Visibility == Visibility.Visible ? 166 : 138;
-        MediaView.Width = Between(Settings.Current.SongName ? 188 : 92, 360);
-        MediaView.Height = Between(34, Details.Height);
-        Cover.Width = Cover.Height = Between(24, 58);
-        Cover.Margin = new(Between(8, 20), Between(5, 20), 0, 0);
-        Cover.CornerRadius = new(Between(7, 13));
-        Sound.Margin = new(0, Between(8, 34), Between(13, 24), 0);
-        SmallSong.Margin = new(Between(40, 90), Between(8, 30), 0, 0);
-        SmallSong.Visibility = openness < 0.3 && Settings.Current.SongName ? Visibility.Visible : Visibility.Hidden;
-        Details.Opacity = Math.Clamp((openness - 0.55) / 0.4, 0, 1);
-        Details.Visibility = Details.Opacity > 0 ? Visibility.Visible : Visibility.Hidden;
-        double scale = Between(0.8, 1);
-        Details.RenderTransform = new ScaleTransform(scale, scale, Details.Width / 2, 0);
-    }
-
-    void OnPrevious(object sender, RoutedEventArgs e) => media?.Previous?.Invoke();
-    void OnToggle(object sender, RoutedEventArgs e) => media?.Toggle?.Invoke();
-    void OnNext(object sender, RoutedEventArgs e) => media?.Next?.Invoke();
-
-    void OnSeek(object sender, MouseButtonEventArgs e) =>
-        media?.Seek?.Invoke(media.Length * Math.Clamp(e.GetPosition(Track).X / Track.ActualWidth, 0, 1));
-
     public async Task Leave()
     {
+        foreach (var slot in Slots) slot.Show(false);
         await Motion.Retract(Bar);
         Close();
     }
