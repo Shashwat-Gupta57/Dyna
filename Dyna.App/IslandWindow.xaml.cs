@@ -19,7 +19,7 @@ public partial class IslandWindow : Window
     Notice? notice;
     View view;
     bool isOpen;
-    Device? arrived;
+    Arrival? arrived;
 
     internal event Action? Clicked;
     internal View View => view;
@@ -64,7 +64,7 @@ public partial class IslandWindow : Window
         View.Media => [Cover, SmallSong, Sound],
         View.Panel => Panel.Parts,
         View.Notice => [NoticeTime, NoticeText, NoticeFrom],
-        _ when arrived is not null => [ArrivalIcon, ArrivalName, ArrivalState],
+        _ when arrived is not null => [ArrivalIcon, ArrivalName, ArrivalState, ArrivalBattery],
         _ => [Clock, .. Icons.Parts],
     };
 
@@ -88,6 +88,7 @@ public partial class IslandWindow : Window
         Clock.Text = DateTime.Now.ToString("t");
         Icons.Update(s);
         SmallIcons.Update(s);
+        ArrivalBattery.Update(s);
         if (view == View.Panel) Panel.Refresh(s);
     }
 
@@ -172,14 +173,20 @@ public partial class IslandWindow : Window
         Motion.Pop(Parts, delay: view == View.Panel ? 120 : 60, fromCentre: true, together: view == View.Panel);
     }
 
-    /// <summary>A device that has just connected, or null for the usual time, Wi-Fi and battery.</summary>
-    internal void SetArrival(Device? device)
+    /// <summary>What has just been connected, or null for the usual time, Wi-Fi and battery.</summary>
+    internal void SetArrival(Arrival? arrival)
     {
-        if (device == arrived) return;
+        if (arrival == arrived) return;
         void Show()
         {
-            arrived = device;
-            if (device is not null) (ArrivalIcon.Text, ArrivalName.Text) = (device.Glyph, device.Name);
+            arrived = arrival;
+            if (arrival is not null)
+            {
+                (ArrivalIcon.Text, ArrivalName.Text) = (arrival.Glyph, arrival.Name);
+                ArrivalIcon.Foreground = (Brush)FindResource(arrival.Charger ? "Good" : "Accent");
+                ArrivalState.Visibility = arrival.Charger ? Visibility.Collapsed : Visibility.Visible;
+                ArrivalBattery.Visibility = arrival.Charger ? Visibility.Visible : Visibility.Collapsed;
+            }
             SwitchTo(view);
         }
         if (IsLoaded && view == View.Status) Change(Show);
@@ -213,7 +220,8 @@ public partial class IslandWindow : Window
     {
         view = wanted;
         static Visibility If(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
-        Arrival.Visibility = If(view == View.Status && arrived is not null);
+        Light.Visibility = If(view == View.Status && arrived is { Charger: true });
+        ArrivalView.Visibility = If(view == View.Status && arrived is not null);
         (Items.Visibility, MediaView.Visibility, NoticeView.Visibility, Panel.Visibility) = (If(view == View.Status && arrived is null), If(view == View.Media), If(view == View.Notice), If(view == View.Panel));
         Bar.Cursor = view is View.Status or View.Notice ? Cursors.Hand : null; // the whole of it can be clicked
     }

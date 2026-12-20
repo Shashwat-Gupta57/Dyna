@@ -28,7 +28,7 @@ public partial class ControlPanel : StackPanel
     public ControlPanel()
     {
         InitializeComponent();
-        music = Act("\uE8D6", "Show music again", () => MusicWanted?.Invoke());
+        music = Act("\uE8D6", "Show music", () => MusicWanted?.Invoke());
         Act("\uE708", "Sleep", () => { Done?.Invoke(); Task.Run(Controls.Sleep); });
         Act("\uE713", "Dyna settings", () => { Done?.Invoke(); SettingsWanted?.Invoke(); });
 
@@ -38,11 +38,11 @@ public partial class ControlPanel : StackPanel
 
         Brightness.Apply = Controls.SetBrightness;
         Volume.Apply = Controls.SetVolume;
-        HasHiddenMusic = false;
+        HasMusic = false;
         Arrange();
     }
 
-    internal bool HasHiddenMusic { set => music.Visibility = value ? Visibility.Visible : Visibility.Collapsed; }
+    internal bool HasMusic { set => music.Visibility = value ? Visibility.Visible : Visibility.Collapsed; }
 
     internal IEnumerable<FrameworkElement> Parts => Children.OfType<FrameworkElement>();
 

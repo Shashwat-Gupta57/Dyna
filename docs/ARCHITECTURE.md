@@ -70,6 +70,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/App.xaml.cs` | Start, tray icon, opening and leaving |
 | `Dyna.App/IslandWindow` | The island and its items |
 | `Dyna.App/Island.cs`, `Motion.cs` | The shape, its springs and animations |
+| `Dyna.App/Orbit.cs` | The light that runs around the island when the charger is connected |
 | `Dyna.App/Media.cs` | What is playing, controls, loudness, VLC |
 | `Dyna.App/Bars.cs`, `Marquee.cs` | The moving bars; text that runs past when it is too long |
 | `Dyna.App/ControlPanel`, `Level.cs`, `ModeGlyph.cs` | The control panel, its sliders, and the moving drawings of the modes |

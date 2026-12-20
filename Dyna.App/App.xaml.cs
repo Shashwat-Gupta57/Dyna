@@ -28,7 +28,7 @@ public partial class App : Application
     Stay? stay, details, reading; // for the time, Wi-Fi and battery; for the music being open; for a notification
     bool leaving, quiet, introduced, panel;
     bool hello; // shows itself once: just installed, or a device has connected
-    Device? arrival;
+    Arrival? arrival;
     long arrivalEnds;
     bool musicHidden; // until it stops, or is asked for in the control panel
     long opened, nextRead, nextCheck;
@@ -169,7 +169,7 @@ public partial class App : Application
             first.Close();
         }, DispatcherPriority.ApplicationIdle);
         Devices.Changed += () => { if (!leaving) island?.UpdateDevices(status); };
-        Devices.Arrived += d => (arrival, arrivalEnds, hello) = (d, Environment.TickCount64 + 3200, true);
+        Devices.Arrived += d => (arrival, arrivalEnds, hello) = (new(d.Glyph, d.Name), Environment.TickCount64 + 3200, true);
         Devices.Start();
         Autostart.Refresh();
         Settings.Changed += () =>
@@ -224,7 +224,8 @@ public partial class App : Application
         bool mouseOn = island?.Contains(mouse) == true || Mouse.Captured is not null; // a level may be dragged past its end
         bool news = announcer.IsNews(status, now) | hello;
         hello = false;
-        if (now >= arrivalEnds) arrival = null;
+        if (news && announcer.ChargerCame) (arrival, arrivalEnds) = (Arrival.Power, now + 4000); // then the island leaves
+        if (now >= arrivalEnds || arrival is { Charger: true } && !status.PluggedIn) arrival = null;
         var monitor = Desktop.MonitorAt(mouse);
         // Also while it is open, or the time from before would count the next time.
         bool asked = edge.ShouldOpen(monitor.IsAtEdge(mouse) && !Desktop.MouseButtonDown, now);
@@ -270,10 +271,10 @@ public partial class App : Application
         if (stay is not null)
         {
             // Its icon is seen among the others before the island leaves.
-            if (arrival is not null) stay.Announce(arrivalEnds, 1800);
+            if (arrival is { Charger: false }) stay.Announce(arrivalEnds, 1800);
             island.SetArrival(arrival);
             if (panel && island.View != View.Panel) nextRead = now;
-            island.ControlPanel.HasHiddenMusic = musicHidden;
+            island.ControlPanel.HasMusic = media is not null;
             island.SetView(panel ? View.Panel : View.Status);
             RefreshEverySecond(now);
             return;
@@ -336,7 +337,11 @@ public partial class App : Application
             Task.Run(() => Inbox.Dismiss(n));
         };
         island.HideClicked += (_, _) => (musicHidden, details) = (true, null);
-        island.ControlPanel.MusicWanted += () => (musicHidden, introduced, stay, panel, details) = (false, true, null, false, new(Environment.TickCount64, announced: true));
+        island.ControlPanel.MusicWanted += () =>
+        {
+            presence.Bring(Environment.TickCount64);
+            (musicHidden, introduced, stay, panel, details) = (false, true, null, false, new(Environment.TickCount64, announced: true));
+        };
         island.ControlPanel.SettingsWanted += OpenSettings;
         island.SetArrival(arrival);
         if (view == View.Status) island.ControlPanel.Refresh(status); // ready before it is clicked

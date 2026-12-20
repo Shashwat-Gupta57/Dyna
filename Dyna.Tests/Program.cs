@@ -44,6 +44,22 @@ Check(!a.IsNews(offline, 0) && !a.IsNews(offline, 2000) && !a.IsNews(normal, 250
 Check(a.IsNews(offline, 6500) && !a.IsNews(offline, 9600), "lost Wi-Fi is announced once");
 Check(!a.IsNews(normal, 10000) && a.IsNews(normal, 13000), "Wi-Fi is back");
 Check(!a.IsNews(normal with { Wifi = 1 }, 20000), "a weaker signal is not news");
+var paused = new Presence();
+bool before = paused.IsHere(true, false, true, 0);
+paused.Bring(60_000);
+Check(!before && paused.IsHere(true, false, false, 60_060) && !paused.IsHere(true, false, false, 70_000), "music paused long ago comes when asked for, and leaves again");
+a = new Announcer(normal with { PluggedIn = false });
+Check(a.IsNews(normal with { PluggedIn = true }, 0) && a.ChargerCame && !a.IsNews(normal with { PluggedIn = true }, 60) && !a.ChargerCame && a.IsNews(normal with { PluggedIn = false }, 120) && !a.ChargerCame, "the charger coming is told from it going");
+double round = Orbit.Length(200, 34, 17), longest = 0;
+bool onEdge = true;
+for (double d = 0; d < round; d++)
+{
+    var (p, next) = (Orbit.PointAt(d, 200, 34, 17), Orbit.PointAt(d + 1, 200, 34, 17));
+    longest = Math.Max(longest, (next - p).Length);
+    double side = Math.Clamp(p.X, 17, 183) - p.X;
+    onEdge &= Math.Abs(Math.Sqrt(side * side + (p.Y - 17) * (p.Y - 17)) - 17) < 0.01;
+}
+Check(onEdge && longest < 1.01 && (Orbit.PointAt(-1, 200, 34, 17) - Orbit.PointAt(round - 1, 200, 34, 17)).Length < 0.01, "the light stays on the edge and never jumps");
 Check(!new Announcer(new(null, true, 4)).IsNews(new(null, false, 4), 0), "no charger news without a battery");
 
 var here = new Presence();

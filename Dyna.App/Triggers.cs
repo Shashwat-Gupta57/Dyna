@@ -37,6 +37,9 @@ sealed class Presence
     const int Paused = 8000, Gone = 1500; // some apps vanish for a moment between two songs
     long? last;
 
+    /// <summary>Asked for, however long it has been paused.</summary>
+    public void Bring(long now) => last = now;
+
     public bool IsHere(bool exists, bool playing, bool mouseOn, long now)
     {
         if (playing || exists && mouseOn && last is not null) last = now;
@@ -56,6 +59,13 @@ sealed class Repeats
         foreach (var old in seen.Where(s => now - s.Value >= Window).ToList()) seen.Remove(old.Key);
         return !seen.TryAdd(content, now);
     }
+}
+
+/// <summary>What the island says for a moment in place of the time.</summary>
+/// <param name="Charger">With the battery and a light around the island, instead of "Connected".</param>
+sealed record Arrival(string Glyph, string Name, bool Charger = false)
+{
+    public static readonly Arrival Power = new("\uE945", "Plugged in", Charger: true);
 }
 
 /// <summary>Which devices have just connected. The first ones told are those that were there before.</summary>
@@ -84,6 +94,9 @@ sealed class Announcer(Status first)
     int warned = Level(first);
     long? wifiChanged;
 
+    /// <summary>The last news was that the charger was connected.</summary>
+    public bool ChargerCame { get; private set; }
+
     /// <summary>The lowest level the battery has reached.</summary>
     static int Level(Status s) => s.PluggedIn || s.Battery is null ? 100 : LowLevels.Where(l => s.Battery <= l).Append(100).Min();
 
@@ -91,6 +104,7 @@ sealed class Announcer(Status first)
     {
         bool news = false;
         if (s.Battery is not null && s.PluggedIn != pluggedIn) news = true;
+        ChargerCame = news && s.PluggedIn;
         pluggedIn = s.PluggedIn;
 
         // Only downwards, or a reading that wavers around a level would announce it again and again.
