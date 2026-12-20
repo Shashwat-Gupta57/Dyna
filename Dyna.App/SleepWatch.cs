@@ -35,12 +35,21 @@ sealed class SleepWatch
         (onMouse, onKey, onFront) = (Mouse, Key, (_, _, front, _, _, _, _) => Look(front));
     }
 
-    public void Start() => new Thread(() =>
+    /// <summary>Windows calls it, which .NET doesn't see. Without this it would be cleaned up, and the next call would end Dyna (seen on 2026-12-21).</summary>
+    static readonly List<SleepWatch> alive = [];
+
+    public void Start()
+    {
+        alive.Add(this);
+        new Thread(Watch) { IsBackground = true, Name = "Sleep watch" }.Start();
+    }
+
+    void Watch()
     {
         SetWinEventHook(3 /* another window is in front */, 3, 0, onFront, 0, 0, 0);
         Look(GetForegroundWindow());
         while (GetMessageW(out var message, 0, 0, 0) > 0) DispatchMessageW(ref message);
-    }) { IsBackground = true, Name = "Sleep watch" }.Start();
+    }
 
     /// <summary>It is ready to catch a click.</summary>
     internal bool IsWatching => place != Place.None;
