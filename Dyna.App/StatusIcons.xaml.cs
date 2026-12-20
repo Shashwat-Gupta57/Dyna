@@ -5,16 +5,22 @@ using System.Windows.Media;
 
 namespace Dyna.App;
 
-/// <summary>Connected Bluetooth devices, Wi-Fi and battery.</summary>
+/// <summary>Microphone, camera and location in use, connected Bluetooth devices, Wi-Fi and battery.</summary>
 public partial class StatusIcons : StackPanel
 {
-    public StatusIcons() => InitializeComponent();
+    internal event Action? SensorsWanted;
+
+    public StatusIcons()
+    {
+        InitializeComponent();
+        Sensing.Click += (_, _) => SensorsWanted?.Invoke();
+    }
 
     const int MostDevices = 4;
     List<(string Name, string Glyph)> shown = [];
 
     /// <summary>Between the parts.</summary>
-    public double Gap { set => (Connected.Margin, Battery.Margin) = (new(0, 0, value, 0), new(value, 0, 0, 0)); }
+    public double Gap { set => (Sensing.Margin, Connected.Margin, Battery.Margin) = (new(0, 0, value, 0), new(0, 0, value, 0), new(value, 0, 0, 0)); }
 
     public bool HasDevices { get; set; } = true;
 
@@ -24,7 +30,22 @@ public partial class StatusIcons : StackPanel
     /// <summary>The battery alone, always with its percentage.</summary>
     public bool BatteryOnly { get; set; }
 
-    public IEnumerable<FrameworkElement> Parts => [Connected, Wifi, Battery];
+    public IEnumerable<FrameworkElement> Parts => [Sensing, Connected, Wifi, Battery];
+
+    /// <param name="sensors">Whether each is heard, or only gets silence.</param>
+    internal void Show(IReadOnlyList<(Sensor Sensor, bool Lit)> sensors)
+    {
+        Sensors.Children.Clear();
+        foreach (var (sensor, lit) in sensors)
+        {
+            var icon = Glyph.Make(SensorView.GlyphOf(sensor), 14);
+            icon.Margin = new(Sensors.Children.Count > 0 ? 7 : 0, 0, 0, 0);
+            System.Windows.Documents.TextElement.SetForeground(icon, (Brush)FindResource(lit ? "Accent" : "Muted"));
+            Sensors.Children.Add(icon);
+        }
+        Sensing.Visibility = sensors.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetName(Sensing, $"In use: {string.Join(", ", sensors.Select(s => s.Sensor))}. Show by which app");
+    }
 
     void ShowDevices()
     {

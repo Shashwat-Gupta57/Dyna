@@ -2,6 +2,10 @@
             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             Orientation="Horizontal" Opacity="0.9">
+    <!-- What apps use at the moment. A click tells which. -->
+    <Button x:Name="Sensing" Style="{StaticResource Tool}" Focusable="False" Cursor="Hand" Width="Auto" Height="24" VerticalAlignment="Center" Visibility="Collapsed">
+        <StackPanel x:Name="Sensors" Orientation="Horizontal" />
+    </Button>
     <StackPanel x:Name="Connected" Orientation="Horizontal" VerticalAlignment="Center" />
     <Grid x:Name="Wifi" VerticalAlignment="Center">
         <TextBlock Style="{StaticResource Icon}" FontSize="14" Text="&#xE701;" Opacity="0.3" />

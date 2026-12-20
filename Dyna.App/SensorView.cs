@@ -9,7 +9,7 @@ namespace Dyna.App;
 /// <summary>What can be done about it. Only a microphone can be taken from a single app by another program.</summary>
 enum SensorAct { Stop, Allow, Settings, Close }
 
-/// <summary>The sensor island. Sleek: big icons of what is used, and by whom. Expanded: each app, with a way to stop it.</summary>
+/// <summary>The sensor island. Sleek: what is used, and by whom, on one line. Expanded: each app, with a way to stop it.</summary>
 sealed class SensorView : Grid, IIslandView
 {
     IReadOnlyList<SensorUse> uses = [];
@@ -35,14 +35,16 @@ sealed class SensorView : Grid, IIslandView
     StackPanel Sleek()
     {
         var (who, what) = SensorUse.Say(uses);
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 54, Margin = new(9, 0, 24, 0) };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 34, Margin = new(5, 0, 18, 0) };
         foreach (var sensor in uses.Select(u => u.Sensor).Distinct().Order())
-            row.Children.Add(Sign(sensor, 38, 20, uses.Any(u => u.Sensor == sensor && !u.Stopped), new(0, 0, 6, 0)));
-        var name = Text(who, 15, FontWeights.SemiBold);
-        (name.MaxWidth, name.HorizontalAlignment) = (230, HorizontalAlignment.Left);
-        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(8, 0, 0, 2), Children = { name, Text(what, 12.5, FontWeights.Normal, "Muted") } };
+            row.Children.Add(Sign(sensor, 24, 13, uses.Any(u => u.Sensor == sensor && !u.Stopped), new(0, 0, 4, 0)));
+        var name = Text(who, 13.5, FontWeights.SemiBold);
+        (name.MaxWidth, name.Margin) = (200, new(6, 0, 6, 2));
+        var words = Text(what, 12, FontWeights.Normal, "Muted");
+        words.Margin = new(0, 0, 0, 1);
         AutomationProperties.SetLiveSetting(name, AutomationLiveSetting.Assertive);
         AutomationProperties.SetName(name, $"{who} {what}");
+        row.Children.Add(name);
         row.Children.Add(words);
         return row;
     }
@@ -59,13 +61,13 @@ sealed class SensorView : Grid, IIslandView
             all.Children.Add(head);
             foreach (var use in app.OrderBy(u => u.Sensor))
             {
-                var row = new DockPanel { Height = 46 };
+                var row = new DockPanel { Height = 40 };
                 bool microphone = use.Sensor == Sensor.Microphone;
                 var act = microphone ? use.Stopped ? SensorAct.Allow : SensorAct.Stop : SensorAct.Settings;
                 var button = Do(act == SensorAct.Settings ? "Block in Windows" : act.ToString(), $"{act}: {use.Sensor}, {use.Name}", () => Asked?.Invoke(use, act));
                 // Without its program there is nobody to stop, and one that has finished is stopped already.
                 if (!microphone || use.InUse || use.Stopped) row.Children.Add(Docked(button));
-                row.Children.Add(Sign(use.Sensor, 34, 17, !use.Stopped, new(0, 0, 11, 0)));
+                row.Children.Add(Sign(use.Sensor, 28, 14, !use.Stopped, new(0, 0, 11, 0)));
                 var state = use.Stopped ? "Stopped, hears only silence" : use.InUse && use.Sensor != Sensor.Location ? "In use now" : use.App.Length == 0 ? "Windows doesn't say who" : "Used just now";
                 row.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Text(use.Sensor.ToString(), 13.5, FontWeights.Normal), Text(state, 11.5, FontWeights.Normal, "Muted") } });
                 all.Children.Add(row);

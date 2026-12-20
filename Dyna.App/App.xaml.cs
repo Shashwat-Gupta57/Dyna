@@ -383,24 +383,25 @@ public partial class App : Application
         bool opens = island is null;
         island ??= Create(asked || dragged ? monitor : Desktop.MonitorAt((0, 0)), announcing: !asked && !dragged, now);
         island.ControlPanel.HasMusic = audio.Any;
+        island.ShowSensors(InUse);
         island.Show(items);
         if (opens) island.Show();
         island.ShowPosition();
         if (stay is not null || details is not null) RefreshEverySecond(now);
     }
 
-    /// <summary>It comes by itself when an app starts to use something, and next to the status island for as long as it does.</summary>
+    IReadOnlyList<SensorUse> InUse => Settings.Current.ShowSensors ? sensors.Current : [];
+
+    /// <summary>It comes by itself when an app starts to use something. After that, the status island has an icon for as long as it does.</summary>
     void TickSensors(string? over, long now)
     {
-        bool shown = Settings.Current.ShowSensors;
         // Also when it isn't shown, for the apps that were stopped or allowed again.
-        if (shown || Settings.Current.Microphones.Count > 0) sensors.Tick(now);
-        var current = shown ? sensors.Current : [];
+        if (Settings.Current.ShowSensors || Settings.Current.Microphones.Count > 0) sensors.Tick(now);
+        var current = InUse;
         // Not used up while a game or film is in front: then it is told afterwards, if it still goes on.
         if (!quiet && sensorLog.IsNews(current, now)) (sensed ??= new(now, announced: true)).Announce(now, 6000);
-        if (over == SensorItem.Name) sensed ??= new(now, announced: false);
         if (sensed?.ShouldLeave(over == SensorItem.Name, now) == true) (sensed, sensorsOpen) = (null, false);
-        used = sensed is not null ? SensorUse.Join(used, current) : place == StatusItem.Name ? [.. current] : [];
+        used = sensed is not null ? SensorUse.Join(used, current) : [];
         if (used.Count == 0) (sensed, sensorsOpen) = (null, false); // switched off
     }
 
@@ -490,6 +491,12 @@ public partial class App : Application
         window.Retried += sharing.Retry;
         window.ShareCancelled += sharing.Cancel;
         window.SensorAsked += Act;
+        window.SensorsWanted += () =>
+        {
+            long clicked = Environment.TickCount64;
+            (sensed ??= new(clicked, announced: true)).Announce(clicked, 6000);
+            sensorsOpen = true;
+        };
         window.ControlPanel.MusicWanted += () =>
         {
             // The audio island it was opened from, or else the one that is hidden or paused.

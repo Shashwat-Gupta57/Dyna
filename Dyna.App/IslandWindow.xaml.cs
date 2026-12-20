@@ -26,6 +26,9 @@ public partial class IslandWindow : Window
     internal event Action<Phone.PhoneTarget>? Retried;
     internal event Action? ShareCancelled;
     internal event Action<SensorUse, SensorAct>? SensorAsked;
+    /// <summary>Their icon in the status island was clicked.</summary>
+    internal event Action? SensorsWanted;
+    IReadOnlyList<(Sensor Sensor, bool Lit)> sensing = [];
     internal ControlPanel ControlPanel => panel;
     internal Desktop.Monitor Monitor => monitor;
     internal Place Place => place;
@@ -35,6 +38,7 @@ public partial class IslandWindow : Window
     {
         (this.monitor, this.status, this.announcing) = (monitor, status, announcing);
         InitializeComponent();
+        panel.Icons.SensorsWanted += () => SensorsWanted?.Invoke();
         if (place.IsColumn) (Row.HorizontalAlignment, Row.VerticalAlignment) = (place.Edge == Edge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right, (VerticalAlignment)(int)place.Spot);
         else (Row.Orientation, Row.VerticalAlignment, Row.HorizontalAlignment) = (Orientation.Horizontal, place.Edge == Edge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom, (HorizontalAlignment)(int)place.Spot);
         Row.Margin = new(0, place.Free.Top, place.Free.Right, 0);
@@ -133,6 +137,8 @@ public partial class IslandWindow : Window
                 if (slot.Own is not StatusView time)
                 {
                     slot.Own = time = new StatusView { Cursor = System.Windows.Input.Cursors.Hand };
+                    time.Icons.SensorsWanted += () => SensorsWanted?.Invoke();
+                    time.Icons.Show(sensing);
                     time.Update(status);
                 }
                 Turn(slot, s.Panel ? panel : time);
@@ -242,6 +248,21 @@ public partial class IslandWindow : Window
             var sleek = Slots.Where(s => s.View is AudioView { IsOpen: false }).ToList();
             return Room - Others(sleek) - sleek.Count * (AudioView.Smallest + Slot.Gap) >= NoticeWidth;
         }
+    }
+
+    /// <summary>As small icons in the status island. Asked many times a second.</summary>
+    internal void ShowSensors(IReadOnlyList<SensorUse> uses)
+    {
+        var now = uses.GroupBy(u => u.Sensor).OrderBy(g => g.Key).Select(g => (g.Key, g.Any(u => !u.Stopped))).ToList();
+        if (now.SequenceEqual(sensing)) return;
+        sensing = now;
+        panel.Icons.Show(now);
+        foreach (var slot in Slots)
+            if (slot.Own is StatusView time)
+            {
+                if (slot.View == time) slot.Change(() => time.Icons.Show(now));
+                else time.Icons.Show(now);
+            }
     }
 
     internal void Update(Status s)
