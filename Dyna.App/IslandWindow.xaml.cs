@@ -25,6 +25,7 @@ public partial class IslandWindow : Window
     internal event Action<string[], Phone.PhoneTarget>? Dropped;
     internal event Action<Phone.PhoneTarget>? Retried;
     internal event Action? ShareCancelled;
+    internal event Action<SensorUse, SensorAct>? SensorAsked;
     internal ControlPanel ControlPanel => panel;
     internal Desktop.Monitor Monitor => monitor;
     internal Place Place => place;
@@ -188,6 +189,16 @@ public partial class IslandWindow : Window
                 }
                 else if (share.IsSameAs(s.State)) share.Show(s.State);
                 else slot.Change(() => share.Show(s.State));
+                break;
+            case SensorItem s:
+                if (slot.Own is not SensorView sensors)
+                {
+                    slot.Own = sensors = new SensorView();
+                    sensors.Asked += (use, act) => SensorAsked?.Invoke(use, act);
+                    sensors.Show(s);
+                    Turn(slot, sensors);
+                }
+                else if (!sensors.Shows(s)) slot.Change(() => sensors.Show(s));
                 break;
             case NoticeItem n:
                 if (slot.Own is not NoticeView notice)

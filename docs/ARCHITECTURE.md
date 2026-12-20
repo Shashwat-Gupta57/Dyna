@@ -58,6 +58,16 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 `MutePause` looks at the speaker 16 times a second. Muting with the same volume is the button; with another volume, or with the volume up key, it isn't. What it paused goes on only if it is still paused then.
 
+## Sensor island
+
+`SensorWatch` looks once a second on another thread, which takes about 2 ms. `SensorLog` decides what is news.
+
+- **Microphone:** the active recording sessions of Core Audio, with their process. Works on every Windows, also for desktop apps. Stopping mutes the session; measured 2026-12-20, the app then gets silence. Windows keeps that mute for the program, so the choice is kept in the settings (`Microphones`) and applied to every new session.
+- **Camera:** `IMFSensorActivityMonitor` reports the processes that have one open.
+- **Location:** Windows writes the last use of each app into `CapabilityAccessManager\ConsentStore\location` in the registry. With the per-app permissions for desktop apps (Insider builds from August 2026; seen on 26300.10251) it stopped doing that: the list is now in a database only administrators can read, and a `Deny` written to the registry changes nothing. What is left is the state `UsageChangeWnf`, a counter without a name. It is not documented.
+- Windows has no interface for taking the camera or the location from one app, so the island opens its settings or closes the app.
+- Pages inside apps run in `msedgewebview2.exe`; the app that started it is named instead.
+
 ## Sending to the phone
 
 - A drag is noticed from outside: while files are dragged, Windows gives the mouse to a hidden window (`CLIPBRDWNDCLASS`) of the program they come from. `DragWatch` looks at every thread of the program in which the button went down, because some drag on another one.
@@ -144,6 +154,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Status.cs` | Reads battery, charger and Wi-Fi |
 | `Dyna.App/Triggers.cs` | When to open, leave and announce; no Windows calls, so it can be tested |
 | `Dyna.App/Place.cs` | The 12 places at the edges of the screen |
+| `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 
@@ -153,7 +164,6 @@ Nothing here is built. The shape of a module should be decided when the second o
 
 | Feature | Windows API | Notes |
 |---|---|---|
-| Camera, microphone, location in use, and by which app | `HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore`, watched with `RegNotifyChangeKeyValue` | `LastUsedTimeStop` should be 0 while in use. Not documented by Microsoft; not yet tested live. |
 | Phone to PC, and Quick Share | See Sending to the phone | |
 | Volume, muting the microphone | Core Audio, through NAudio | |
 | Battery of Bluetooth devices | `Windows.Devices.Enumeration` | Not every device reports it |

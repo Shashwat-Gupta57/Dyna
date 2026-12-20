@@ -26,6 +26,11 @@ public partial class App : Application
     readonly MutePause mute = new();
     readonly Phone.DragWatch drag = new();
     readonly Phone.Sharing sharing = new(Phone.Phones.Known, Phone.Phones.Send);
+    readonly SensorWatch sensors = new();
+    readonly SensorLog sensorLog = new();
+    List<SensorUse> used = []; // what the sensor island says
+    Stay? sensed; // for the sensor island
+    bool sensorsOpen;
     readonly List<Live<Notice>> notices = [];
     readonly List<Live<Arrival>> arrivals = [];
     Inbox inbox = null!;
@@ -320,6 +325,7 @@ public partial class App : Application
                 n.Stay.Announce(now, 5000);
             }
         }
+        TickSensors(over, now);
         arrivals.RemoveAll(a => a.Stay.ShouldLeave(over == a.Key, now));
         notices.RemoveAll(n => n.Stay.ShouldLeave(over == n.Key, now));
         // Next to the others, as long as there is room.
@@ -347,12 +353,13 @@ public partial class App : Application
         if (!playing.Any(m => m.Source == expanded) || details?.ShouldLeave(over == expanded, now) == true) (details, expanded) = (null, null);
 
         // Windows has already decided that a notification may be shown now. The others keep away from games and films.
-        if (island is null && !quiet && (playing.Count > 0 || stay is not null || arrivals.Count > 0 || sharing.State is not null)) quiet = Desktop.DoNotDisturb;
+        if (island is null && !quiet && (playing.Count > 0 || stay is not null || arrivals.Count > 0 || sensed is not null || sharing.State is not null)) quiet = Desktop.DoNotDisturb;
         List<IslandItem> items = [];
         if (!quiet)
         {
             items.AddRange(playing.Select(m => new AudioItem(m, m.Source == expanded, panel && m.Source == place)));
             if (place == StatusItem.Name) items.Add(new StatusItem(panel));
+            if (used.Count > 0) items.Add(new SensorItem(used, sensorsOpen));
             items.AddRange(arrivals.Select(a => new ArrivalItem(a.What)));
             if (sharing.State is { } share) items.Add(new ShareItem(share));
         }
@@ -378,6 +385,30 @@ public partial class App : Application
         if (opens) island.Show();
         island.ShowPosition();
         if (stay is not null || details is not null) RefreshEverySecond(now);
+    }
+
+    /// <summary>It comes by itself when an app starts to use something, and next to the status island for as long as it does.</summary>
+    void TickSensors(string? over, long now)
+    {
+        bool shown = Settings.Current.ShowSensors;
+        // Also when it isn't shown, for the apps that were stopped or allowed again.
+        if (shown || Settings.Current.Microphones.Count > 0) sensors.Tick(now);
+        var current = shown ? sensors.Current : [];
+        // Not used up while a game or film is in front: then it is told afterwards, if it still goes on.
+        if (!quiet && sensorLog.IsNews(current, now)) (sensed ??= new(now, announced: true)).Announce(now, 6000);
+        if (over == SensorItem.Name) sensed ??= new(now, announced: false);
+        if (sensed?.ShouldLeave(over == SensorItem.Name, now) == true) (sensed, sensorsOpen) = (null, false);
+        used = sensed is not null ? SensorUse.Join(used, current) : place == StatusItem.Name ? [.. current] : [];
+        if (used.Count == 0) (sensed, sensorsOpen) = (null, false); // switched off
+    }
+
+    void Act(SensorUse use, SensorAct act)
+    {
+        if (act == SensorAct.Close) SensorWatch.Close(use.App);
+        else if (act != SensorAct.Settings) sensors.Stop(use.App, act == SensorAct.Stop);
+        else
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(use.Sensor == Sensor.Camera ? "ms-settings:privacy-webcam" : "ms-settings:privacy-location") { UseShellExecute = true })?.Dispose(); }
+            catch (System.ComponentModel.Win32Exception) { } // Windows' settings are blocked on this PC
     }
 
     void Arrive(Arrival arrival, long now)
@@ -419,6 +450,7 @@ public partial class App : Application
         window.Clicked += key =>
         {
             if (key == StatusItem.Name) OpenPanel(key);
+            else if (key == SensorItem.Name) sensorsOpen = !sensorsOpen;
             else if (notices.Find(n => n.Key == key) is not { } notice) return;
             // A click opens it, another one puts it away.
             else if (notice.Open) notices.Remove(notice);
@@ -455,6 +487,7 @@ public partial class App : Application
         window.Dropped += sharing.Send;
         window.Retried += sharing.Retry;
         window.ShareCancelled += sharing.Cancel;
+        window.SensorAsked += Act;
         window.ControlPanel.MusicWanted += () =>
         {
             // The audio island it was opened from, or else the one that is hidden or paused.

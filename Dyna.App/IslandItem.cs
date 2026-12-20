@@ -25,6 +25,12 @@ sealed record ShareItem(Phone.ShareState State) : IslandItem(Name)
     public const string Name = "share";
 }
 
+/// <summary>Apps that use the microphone, the camera or the location.</summary>
+sealed record SensorItem(IReadOnlyList<SensorUse> Uses, bool Open) : IslandItem(Name)
+{
+    public const string Name = "sensors";
+}
+
 /// <summary>What the island says for a moment.</summary>
 /// <param name="State">"Connected" or "Disconnected". Null for the charger, which shows the battery, with a light around the island.</param>
 sealed record Arrival(string Glyph, string Name, string? State)

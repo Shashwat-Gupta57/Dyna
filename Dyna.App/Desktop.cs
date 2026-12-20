@@ -127,7 +127,21 @@ static class Desktop
     public static string? ProgramOf(nint window)
     {
         GetWindowThreadProcessId(window, out int id);
-        return Look(id).Program;
+        return ProgramOf(id);
+    }
+
+    public static string? ProgramOf(int process) => Look(process).Program;
+
+    /// <summary>The app a process belongs to. Pages inside an app run in Edge's WebView2, which the app has started.</summary>
+    public static string? OwnerOf(int process)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            var (program, startedBy) = Look(process);
+            if (program is null || !program.EndsWith(@"\msedgewebview2.exe", StringComparison.OrdinalIgnoreCase) || startedBy == 0) return program;
+            process = startedBy;
+        }
+        return null;
     }
 
     static (string? Program, int StartedBy) Look(int id)

@@ -174,6 +174,22 @@ public partial class SettingsWindow : CardWindow
     {
         Section("Notifications");
         Row("Show notifications in Dyna", "When off, Windows shows its own boxes again.", Switch("Show notifications in Dyna", s.TakeNotifications, v => s.TakeNotifications = v));
+        Section("Microphone, camera and location");
+        Row("Say when an app uses them", "The sensor island comes once when an app starts. Click it to stop the app.", Switch("Say when an app uses the microphone, the camera or the location", s.ShowSensors, v => s.ShowSensors = v));
+        foreach (var app in s.Microphones.Where(m => m.Value).Select(m => m.Key).ToList())
+        {
+            var name = SensorWatch.NameOf(app);
+            var allow = new Button { Content = "Allow", Style = (Style)FindResource("Tinted") };
+            AutomationProperties.SetName(allow, $"Let {name} use the microphone again");
+            allow.Click += (_, _) =>
+            {
+                s.Microphones[app] = false;
+                Changed();
+                allow.IsEnabled = false;
+                allow.Content = "Allowed";
+            };
+            Row(name, "Stopped by you: it hears only silence, also when Dyna isn't running.", allow);
+        }
     }
 
     void Bluetooth()

@@ -1,0 +1,124 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
+
+namespace Dyna.App;
+
+/// <summary>What can be done about it. Only a microphone can be taken from a single app by another program.</summary>
+enum SensorAct { Stop, Allow, Settings, Close }
+
+/// <summary>The sensor island. Sleek: big icons of what is used, and by whom. Expanded: each app, with a way to stop it.</summary>
+sealed class SensorView : Grid, IIslandView
+{
+    IReadOnlyList<SensorUse> uses = [];
+    bool open;
+
+    public event Action<SensorUse, SensorAct>? Asked;
+
+    public IEnumerable<FrameworkElement> Parts => Children[0] is Panel row ? row.Children.OfType<FrameworkElement>() : [this];
+
+    public SensorView() => (Cursor, Background) = (System.Windows.Input.Cursors.Hand, Brushes.Transparent);
+
+    public static string GlyphOf(Sensor sensor) => sensor switch { Sensor.Microphone => "\uE720", Sensor.Camera => "\uE722", _ => Glyph.Pin };
+
+    public bool Shows(SensorItem item) => item.Open == open && item.Uses.SequenceEqual(uses);
+
+    public void Show(SensorItem item)
+    {
+        (uses, open) = (item.Uses, item.Open);
+        Children.Clear();
+        Children.Add(open ? Expanded() : Sleek());
+    }
+
+    StackPanel Sleek()
+    {
+        var (who, what) = SensorUse.Say(uses);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 54, Margin = new(9, 0, 24, 0) };
+        foreach (var sensor in uses.Select(u => u.Sensor).Distinct().Order())
+            row.Children.Add(Sign(sensor, 38, 20, uses.Any(u => u.Sensor == sensor && !u.Stopped), new(0, 0, 6, 0)));
+        var name = Text(who, 15, FontWeights.SemiBold);
+        (name.MaxWidth, name.HorizontalAlignment) = (230, HorizontalAlignment.Left);
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(8, 0, 0, 2), Children = { name, Text(what, 12.5, FontWeights.Normal, "Muted") } };
+        AutomationProperties.SetLiveSetting(name, AutomationLiveSetting.Assertive);
+        AutomationProperties.SetName(name, $"{who} {what}");
+        row.Children.Add(words);
+        return row;
+    }
+
+    ScrollViewer Expanded()
+    {
+        var all = new StackPanel { Width = 320, Margin = new(20, 14, 16, 12) };
+        foreach (var app in uses.GroupBy(u => u.App))
+        {
+            var first = app.First();
+            var head = new DockPanel { Height = 32, Margin = new(4, all.Children.Count > 0 ? 10 : 0, 0, 2) };
+            if (first.CanClose) head.Children.Add(Docked(CloseButton(first)));
+            head.Children.Add(Text(first.Name, 15, FontWeights.SemiBold));
+            all.Children.Add(head);
+            foreach (var use in app.OrderBy(u => u.Sensor))
+            {
+                var row = new DockPanel { Height = 46 };
+                bool microphone = use.Sensor == Sensor.Microphone;
+                var act = microphone ? use.Stopped ? SensorAct.Allow : SensorAct.Stop : SensorAct.Settings;
+                var button = Do(act == SensorAct.Settings ? "Block in Windows" : act.ToString(), $"{act}: {use.Sensor}, {use.Name}", () => Asked?.Invoke(use, act));
+                // Without its program there is nobody to stop, and one that has finished is stopped already.
+                if (!microphone || use.InUse || use.Stopped) row.Children.Add(Docked(button));
+                row.Children.Add(Sign(use.Sensor, 34, 17, !use.Stopped, new(0, 0, 11, 0)));
+                var state = use.Stopped ? "Stopped, hears only silence" : use.InUse && use.Sensor != Sensor.Location ? "In use now" : use.App.Length == 0 ? "Windows doesn't say who" : "Used just now";
+                row.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Text(use.Sensor.ToString(), 13.5, FontWeights.Normal), Text(state, 11.5, FontWeights.Normal, "Muted") } });
+                all.Children.Add(row);
+            }
+        }
+        return new() { MaxHeight = 300, Focusable = false, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = all };
+    }
+
+    /// <summary>The only way that surely ends everything, and not one to press by accident.</summary>
+    Button CloseButton(SensorUse use)
+    {
+        bool sure = false;
+        Button button = null!;
+        button = Do("Close app", $"Close {use.Name}", () =>
+        {
+            if (sure) { Asked?.Invoke(use, SensorAct.Close); return; }
+            sure = true;
+            button.Content = "Close without saving?";
+            button.Foreground = (Brush)FindResource("Danger");
+            AutomationProperties.SetName(button, $"Really close {use.Name}? What isn't saved is lost");
+        });
+        return button;
+    }
+
+    static UIElement Docked(FrameworkElement element)
+    {
+        DockPanel.SetDock(element, Dock.Right);
+        element.VerticalAlignment = VerticalAlignment.Center;
+        return element;
+    }
+
+    Button Do(string text, string name, Action click)
+    {
+        var button = new Button { Style = (Style)FindResource("Small"), FontSize = 12, Content = text };
+        AutomationProperties.SetName(button, name);
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    Border Sign(Sensor sensor, double size, double glyph, bool lit, Thickness margin)
+    {
+        var icon = Glyph.Make(GlyphOf(sensor), glyph);
+        icon.HorizontalAlignment = HorizontalAlignment.Center;
+        var accent = (SolidColorBrush)FindResource("Accent");
+        var sign = new Border { Width = size, Height = size, CornerRadius = new(size / 2), Margin = margin, VerticalAlignment = VerticalAlignment.Center, Child = icon, Background = lit ? new SolidColorBrush(accent.Color) { Opacity = 0.2 } : (Brush)FindResource("Card") };
+        TextElement.SetForeground(sign, lit ? accent : (Brush)FindResource("Muted"));
+        return sign;
+    }
+
+    TextBlock Text(string text, double size, FontWeight weight, string? colour = null)
+    {
+        var block = new TextBlock { Text = text, FontSize = size, FontWeight = weight, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+        if (colour is not null) block.Foreground = (Brush)FindResource(colour);
+        return block;
+    }
+}

@@ -152,6 +152,22 @@ Check(AudioView.SleekFor(500) == 188 && AudioView.SleekFor(150.7) == 150 && Audi
 double[] parts = [90, 60, 50];
 Check(PanelEditor.Slot(parts, 0) == 0 && PanelEditor.Slot(parts, 44) == 0 && PanelEditor.Slot(parts, 46) == 1 && PanelEditor.Slot(parts, 130) == 2 && PanelEditor.Slot(parts, 200) == 3, "a dragged part goes to the nearest place");
 
+SensorUse Uses(string app, Sensor sensor, bool now = true, bool stopped = false) => new(app, app, sensor, now, stopped);
+var sensorLog = new SensorLog();
+Check(sensorLog.IsNews([Uses("Chat", Sensor.Microphone)], 0) && !Enumerable.Range(1, 60).Any(s => sensorLog.IsNews([Uses("Chat", Sensor.Microphone)], s * 1000)) && sensorLog.IsNews([Uses("Chat", Sensor.Microphone), Uses("Chat", Sensor.Camera)], 61_000), "an app that starts to listen is told once, and its camera when that comes");
+Check(!sensorLog.IsNews([], 65_000) && !sensorLog.IsNews([Uses("Chat", Sensor.Microphone)], 70_000) && sensorLog.IsNews([Uses("Chat", Sensor.Microphone)], 80_000), "a short pause is not told again, a longer one is");
+Check(sensorLog.IsNews([Uses("Map", Sensor.Location)], 100_000) && !sensorLog.IsNews([Uses("Map", Sensor.Location)], 3_000_000) && sensorLog.IsNews([Uses("Map", Sensor.Location)], 3_700_000), "a location that is asked for again and again is told once an hour");
+Check(sensorLog.IsNews([Uses("", Sensor.Location)], 0) && !sensorLog.IsNews([Uses("", Sensor.Location)], 14_000_000) && sensorLog.IsNews([Uses("", Sensor.Location)], 14_400_000), "every four hours when nobody knows who it was");
+Check(SensorUse.Say([Uses("Chat", Sensor.Location), Uses("Chat", Sensor.Microphone), Uses("Chat", Sensor.Camera)]) == ("Chat", "is using your microphone, camera and location") && SensorUse.Say([Uses("Chat", Sensor.Microphone), Uses("Web", Sensor.Camera)]) == ("Chat and Web", "are using your microphone and camera"), "says who uses what, all in one");
+Check(SensorUse.Say([Uses("Map", Sensor.Location)]) == ("Map", "used your location") && SensorUse.Say([Uses("Chat", Sensor.Camera, now: false)]) == ("Chat", "used your camera") && SensorUse.Say([Uses("Chat", Sensor.Microphone, stopped: true)]) == ("Chat", "Microphone stopped"), "also what is over, or stopped");
+Check(SensorUse.Join([Uses("Chat", Sensor.Microphone)], [Uses("Chat", Sensor.Camera)]).SequenceEqual([Uses("Chat", Sensor.Microphone, now: false), Uses("Chat", Sensor.Camera)]), "what comes while the island is there joins it");
+var asked = new LocationWatch();
+string Located(long at, uint? count, params (string, long)[] entries) => string.Join(" ", asked.News(at, count, entries.ToDictionary(e => e.Item1, e => e.Item2)).Select(a => a.Length == 0 ? "?" : a));
+Check(Located(0, 5, ("Map", 1)) == "" && Located(1000, 6, ("Map", 2)) == "Map" && Located(2000, 7, ("Map", 2)) == "" && Located(9000, 7, ("Map", 2)) == "", "tells who asked for the location, and not a second time without a name");
+Check(Located(10_000, 8, ("Map", 2)) == "" && Located(13_000, 8, ("Map", 2)) == "?" && Located(14_000, 8, ("Map", 2)) == "", "only that somebody did, where Windows doesn't say who");
+Check(Located(20_000, 9, ("Map", 2), ("*service", 1)) == "" && Located(30_000, 9, ("Map", 2), ("*service", 1)) == "" && Located(31_000, null, ("Map", 3), ("*service", 1)) == "Map", "services of the PC are left out, and it works without the counter");
+Check(!new SensorUse(@"C:\Windows\explorer.exe", "", Sensor.Camera, true).CanClose && !new SensorUse("", "", Sensor.Location, true).CanClose && new SensorUse(@"D:\Chat\chat.exe", "", Sensor.Camera, true).CanClose, "offers to close apps, but nothing of Windows");
+
 IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new Fake("Windows");
 Check(ExtensionList.Choose([brand, windows], null) == brand && ExtensionList.Choose([brand, other, windows], "Other") == other && ExtensionList.Choose([windows], "Brand") == windows, "modes come from the chosen extension, else the first, else Windows");
 Check(ExtensionList.Ask<string>(() => throw new InvalidOperationException()) is null, "a failing extension is like one without an answer");

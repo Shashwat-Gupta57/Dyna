@@ -38,6 +38,10 @@ public sealed class Settings
     public List<Section> Hidden { get; set; } = [];
     /// <summary>The mute button pauses what plays.</summary>
     public bool MutePauses { get; set; } = true;
+    /// <summary>Say when an app uses the microphone, the camera or the location.</summary>
+    public bool ShowSensors { get; set; } = true;
+    /// <summary>By program: true for apps that may not hear, false for those that may again, until they have been told.</summary>
+    public Dictionary<string, bool> Microphones { get; set; } = [];
     public bool SendToPhone { get; set; } = true;
     /// <summary>Devices with the LocalSend app that were chosen.</summary>
     public List<Phone.LocalSendDevice> LocalSend { get; set; } = [];
@@ -64,6 +68,7 @@ public sealed class Settings
             s.ExtensionsOff ??= [];
             s.Devices ??= [];
             s.LocalSend ??= [];
+            s.Microphones ??= [];
             s.BrowsersAdded ??= [];
             s.PhoneFolders ??= [];
             return s;
