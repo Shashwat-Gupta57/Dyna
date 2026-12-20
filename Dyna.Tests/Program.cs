@@ -114,6 +114,9 @@ Check(arrivals.News([mouse, buds], 60_000) is ["Buds"], "a mouse that woke up is
 arrivals.News([], 61_000);
 Check(arrivals.News([buds], 62_000).Count == 0 && arrivals.News([buds, mouse], 700_000) is ["Mouse"], "nor a short interruption, but a mouse after a long time is");
 
+double[] parts = [90, 60, 50];
+Check(PanelEditor.Slot(parts, 0) == 0 && PanelEditor.Slot(parts, 44) == 0 && PanelEditor.Slot(parts, 46) == 1 && PanelEditor.Slot(parts, 130) == 2 && PanelEditor.Slot(parts, 200) == 3, "a dragged part goes to the nearest place");
+
 IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new Fake("Windows");
 Check(ExtensionList.Choose([brand, windows], null) == brand && ExtensionList.Choose([brand, other, windows], "Other") == other && ExtensionList.Choose([windows], "Brand") == windows, "modes come from the chosen extension, else the first, else Windows");
 Check(ExtensionList.Ask<string>(() => throw new InvalidOperationException()) is null, "a failing extension is like one without an answer");

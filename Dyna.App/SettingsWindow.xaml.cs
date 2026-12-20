@@ -39,7 +39,7 @@ public partial class SettingsWindow : CardWindow
         Devices.Changed += ShowDevices;
         Closed += (_, _) => Devices.Changed -= ShowDevices;
 
-        Section("Control panel, from top to bottom");
+        Section("Control panel");
         var order = card;
         ShowOrder();
 
@@ -170,40 +170,12 @@ public partial class SettingsWindow : CardWindow
                 Choice("System modes from", [.. sources.Select(m => (m.Name, m.Name))], ExtensionList.ModeSource.Name, v => { s.ModesFrom = v; Dispatcher.BeginInvoke(ShowOrder); });
         }
 
+        // Anew when the system modes come from elsewhere.
         void ShowOrder()
         {
-            card = order;
-            card.Children.Clear();
-            foreach (var part in s.Order)
-            {
-                var (name, note) = part switch
-                {
-                    Dyna.App.Section.Clock => ("Clock, sleep and settings", "Always shown."),
-                    Dyna.App.Section.Levels => ("Brightness and volume", null),
-                    Dyna.App.Section.Modes => ("System mode", (string?)$"From {ExtensionList.ModeSource.Name}."),
-                    _ => ("Wi-Fi, Bluetooth and airplane mode", (string?)null),
-                };
-                int at = s.Order.IndexOf(part);
-                var controls = new List<FrameworkElement> { Mover("\uE70E", $"Move up: {name}", at - 1), Mover("\uE70D", $"Move down: {name}", at + 1) };
-                var shown = Switch($"Show: {name}", !s.Hidden.Contains(part), on => { if (on) s.Hidden.Remove(part); else s.Hidden.Add(part); });
-                shown.Margin = new(8, 0, 0, 0);
-                if (part == Dyna.App.Section.Clock) shown.Visibility = Visibility.Hidden; // keeps its room
-                Row(name, note, [.. controls, shown]);
-
-                Button Mover(string icon, string label, int to)
-                {
-                    var button = new Button { Style = (Style)FindResource("Tool"), Width = 34, Height = 34, IsEnabled = to >= 0 && to < s.Order.Count, Content = new TextBlock { Style = (Style)FindResource("Icon"), FontSize = 12, Text = icon } };
-                    AutomationProperties.SetName(button, label);
-                    button.Click += (_, _) =>
-                    {
-                        s.Order.Remove(part);
-                        s.Order.Insert(to, part);
-                        s.Save();
-                        ShowOrder();
-                    };
-                    return button;
-                }
-            }
+            order.Children.Clear();
+            order.Children.Add(new TextBlock { Text = "Drag the parts into the order you like. What is switched off isn't shown in the panel.", FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(14, 9, 14, 0) });
+            order.Children.Add(new PanelEditor(Switch) { Margin = new(0, 10, 0, 14) });
         }
     }
 

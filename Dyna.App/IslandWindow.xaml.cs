@@ -61,6 +61,7 @@ public partial class IslandWindow : Window
     internal Desktop.Monitor Monitor => monitor;
     IEnumerable<FrameworkElement> Parts => view switch
     {
+        View.Media when isOpen => [MediaView],
         View.Media => [Cover, SmallSong, Sound],
         View.Panel => Panel.Parts,
         View.Notice => [NoticeTime, NoticeText, NoticeFrom],
@@ -164,13 +165,14 @@ public partial class IslandWindow : Window
     internal void OpenNotice() => Change(() => ShowText(full: true));
 
     /// <summary>Glides from the old content to the new.</summary>
-    void Change(Action change)
+    void Change(Action change, bool calm = false)
     {
         var size = new Size(Bar.ActualWidth, Bar.ActualHeight);
         change();
-        Motion.Morph(Bar, size);
-        // The panel comes in as one, when there is room for all of it.
-        Motion.Pop(Parts, delay: view == View.Panel ? 120 : 60, fromCentre: true, together: view == View.Panel);
+        Motion.Morph(Bar, size, calm);
+        // Large content comes in as one, the panel when there is room for all of it.
+        bool music = view == View.Media && isOpen, large = view == View.Panel || music;
+        Motion.Pop(Parts, delay: view == View.Panel ? 120 : music ? 20 : 60, fromCentre: true, calm: calm, together: large);
     }
 
     /// <summary>What has just been connected, or null for the usual time, Wi-Fi and battery.</summary>
@@ -209,6 +211,14 @@ public partial class IslandWindow : Window
     /// <param name="open">Media with details and controls, instead of only the cover and the bars.</param>
     internal void SetView(View wanted, bool open = false)
     {
+        if (wanted == View.Media && wanted != view && open)
+        {
+            // Straight to the open size. Small first and then open would be two movements, the first of them cut off.
+            isOpen = true;
+            Motion.Slide(this, OpennessProperty, 1, animate: false);
+            Change(() => SwitchTo(wanted), calm: true);
+            return;
+        }
         if (wanted != view) Change(() => SwitchTo(wanted));
         if (open == isOpen) return;
         isOpen = open;

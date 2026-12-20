@@ -85,6 +85,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/SnipperSetup.cs` | Installing Snipper without its windows |
 | `Dyna.App/CardWindow.cs` | Cards and rows, for the settings and the setup |
 | `Dyna.App/Settings.cs`, `SettingsWindow` | Settings, in `%APPDATA%\Dyna\settings.json` |
+| `Dyna.App/PanelEditor.cs` | The control panel in the settings, with parts that can be dragged into another order |
 | `Dyna.App/Segmented.cs`, `Frameless.cs` | From Snipper: a row of choices, and windows without a title bar |
 | `Dyna.App/StatusIcons` | Wi-Fi and battery, used in two sizes |
 | `Dyna.App/Notices.cs` | Reading notifications, finding one-time passwords |

@@ -42,7 +42,7 @@ static class Motion
     const double CapsuleLength = 110, SmallScale = 0.6;
     static readonly SpringEase Open = new(0.42, 0.28), Glide = new(0.36, 0.14), Shut = new(0.26, 0), Bounce = new(0.32, 0.34);
     // For when it opens by itself.
-    static readonly SpringEase CalmOpen = new(0.72, 0.2), CalmBounce = new(0.55, 0.24);
+    static readonly SpringEase CalmOpen = new(0.72, 0.2), CalmBounce = new(0.55, 0.24), CalmGlide = new(0.55, 0.12);
     static readonly IEasingFunction Smooth = Frozen(new QuinticEase { EasingMode = EasingMode.EaseOut });
     static readonly IEasingFunction Leave = Frozen(new CubicEase { EasingMode = EasingMode.EaseIn });
 
@@ -166,13 +166,13 @@ static class Motion
     }
 
     /// <summary>Glides from an earlier size to that of its content.</summary>
-    public static void Morph(Island island, Size from)
+    public static void Morph(Island island, Size from, bool calm = false)
     {
         Follow(island);
         island.UpdateLayout();
         var to = new Size(island.ActualWidth, island.ActualHeight);
-        if (Math.Abs(to.Width - from.Width) > 1) Resize(island, FrameworkElement.WidthProperty, from.Width, to.Width, Glide, 0);
-        if (Math.Abs(to.Height - from.Height) > 1) Resize(island, FrameworkElement.HeightProperty, from.Height, to.Height, Glide, 0);
+        if (Math.Abs(to.Width - from.Width) > 1) Resize(island, FrameworkElement.WidthProperty, from.Width, to.Width, calm ? CalmGlide : Glide, 0);
+        if (Math.Abs(to.Height - from.Height) > 1) Resize(island, FrameworkElement.HeightProperty, from.Height, to.Height, calm ? CalmGlide : Glide, 0);
     }
 
     /// <summary>Springs to 1 or back to 0, from wherever it is.</summary>
