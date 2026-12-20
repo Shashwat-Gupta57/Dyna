@@ -24,9 +24,10 @@ public partial class SettingsWindow
         var open = new HashSet<string>();
         var report = new StackPanel();
         here.Children.Add(report);
+        var size = new TextBlock { Foreground = Brush("Muted"), Margin = new(0, 0, 12, 0) }; // of the history
 
         Section("What is counted");
-        Row("Count screen time", "Only names and times: which apps are open, and which one is in front. Never screenshots or what is on the screen. It stays on this PC, for 30 days.", Switch("Count screen time", s.ScreenTime, v =>
+        Row("Count screen time", "Only names, times and places: which windows are open, where, and which one is in front. Never screenshots or what is in them. It stays on this PC, for 30 days.", Switch("Count screen time", s.ScreenTime, v =>
         {
             s.ScreenTime = v;
             Dispatcher.BeginInvoke(Show);
@@ -43,13 +44,15 @@ public partial class SettingsWindow
             (sure, delete.Content) = (false, "Deleted");
             Show();
         };
-        Row("Delete history", null, delete);
+        Row("Delete history", null, size, delete);
 
         here.IsVisibleChanged += (_, _) => { if (here.IsVisible) Show(); }; // time goes on while other pages are open
         Show();
 
         void Show()
         {
+            var (bytes, kept) = ScreenTime.Size();
+            size.Text = kept == 0 ? "Empty" : $"{(bytes < 1_000_000 ? $"{Math.Max(1, bytes / 1000)} KB" : $"{bytes / 1e6:0.0} MB")} for {(kept == 1 ? "1 day" : $"{kept} days")}";
             var settings = (page, card);
             page = report;
             report.Children.Clear();
@@ -129,6 +132,12 @@ public partial class SettingsWindow
             return button;
         }
 
+        void Travel(int? second)
+        {
+            TimeMachineWanted?.Invoke(day, second);
+            Close();
+        }
+
         // The whole day, or one hour of it with a list.
         void Timeline(DayUse use)
         {
@@ -154,16 +163,22 @@ public partial class SettingsWindow
                 var closer = new Button { Content = "Last hour", Style = (Style)FindResource("Plain"), VerticalAlignment = VerticalAlignment.Center };
                 AutomationProperties.SetName(closer, "Look closer at the last hour");
                 closer.Click += (_, _) => { hour = last; Show(); };
-                DockPanel.SetDock(closer, Dock.Right);
-                head.Children.Add(closer);
-                head.Children.Add(new TextBlock { Text = "Click a time to look closer.", Foreground = Brush("Muted"), VerticalAlignment = VerticalAlignment.Center });
+                var machine = new Button { Content = "Time machine", Style = (Style)FindResource("Tinted"), VerticalAlignment = VerticalAlignment.Center };
+                AutomationProperties.SetName(machine, "Open the time machine");
+                machine.Click += (_, _) => Travel(null);
+                foreach (var button in new[] { machine, closer })
+                {
+                    DockPanel.SetDock(button, Dock.Right);
+                    head.Children.Add(button);
+                }
+                head.Children.Add(new TextBlock { Text = "Click a time to see the desktop then.", Foreground = Brush("Muted"), VerticalAlignment = VerticalAlignment.Center });
             }
             card.Children.Add(head);
             var chart = new TimelineChart(use, from, to, IconOf) { Margin = new(8, 4, 2, 6) };
             if (hour is null)
             {
                 chart.Cursor = System.Windows.Input.Cursors.Hand;
-                chart.Clicked += second => { hour = Math.Clamp(second / 3600, first, last); Show(); };
+                chart.Clicked += second => Travel(second);
             }
             card.Children.Add(chart);
             if (hour is null) return;
@@ -227,7 +242,7 @@ public partial class SettingsWindow
 
     static readonly Dictionary<string, BitmapSource?> icons = [];
 
-    static BitmapSource? IconOf(string program)
+    internal static BitmapSource? IconOf(string program)
     {
         if (icons.TryGetValue(program, out var known)) return known;
         BitmapSource? image = null;

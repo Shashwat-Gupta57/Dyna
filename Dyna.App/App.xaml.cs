@@ -16,6 +16,7 @@ public partial class App : Application
     SetupWindow? setup;
     SettingsWindow? settings;
     BrowserWindow? guide;
+    TimeMachineWindow? machine;
     Forms.NotifyIcon? tray;
     readonly EdgeTrigger edge = new(), hover = new();
     readonly AudioSources audio = new();
@@ -243,6 +244,14 @@ public partial class App : Application
             settings = new SettingsWindow(page);
             settings.QuitClicked += Shutdown;
             settings.BrowserClicked += OpenBrowserGuide;
+            settings.TimeMachineWanted += (day, second) =>
+            {
+                machine?.Close(); // of another time
+                machine = new(day, second);
+                machine.Closed += (sender, _) => { if (machine == sender) machine = null; };
+                machine.Show();
+                machine.Activate();
+            };
             settings.PlaceChosen += () => hello = true; // shows itself there
             settings.Closed += (_, _) => settings = null;
         }
@@ -379,7 +388,7 @@ public partial class App : Application
         {
             if (island is not null) Leave(island);
             // Nothing of Dyna is on screen, and no game or presentation is running.
-            else if (Updater.IsReady && settings is null && !quiet) Updater.Install();
+            else if (Updater.IsReady && settings is null && machine is null && !quiet) Updater.Install();
             return;
         }
         // Monitors may be rearranged while it is open, or another place chosen.

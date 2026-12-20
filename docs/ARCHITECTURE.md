@@ -70,7 +70,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 ## Screen time
 
-Names and times only. No screenshots and no recording of the screen, ever.
+Names, times and places of windows only. No screenshots and no recording of the screen, ever.
 
 `ScreenTime` looks once a second, and `Journal` writes a line only when something has changed, into one text file per day. `DayUse.Add` reads it and adds it up. So what was open and in front at any moment can be told later too.
 
@@ -82,6 +82,15 @@ Names and times only. No screenshots and no recording of the screen, ever.
 02:20:11	======shutdown======
 ```
 
+```
+01:03:12	screens	0,0,1920,1080
+01:03:12	window	4	Google Chrome	0,0,960,1040
+01:03:12	order	4 2
+01:10:40	hide	2
+```
+
+- Since 2.7, the windows too: `window` is the number, the app and the place (left, top, width, height in pixels, without the shadow), written when one opens, has been moved or comes back; `hide` when it is minimised or on another virtual desktop; `gone`; `order` from the front to the back. `front` has the number of the window at its end. A window that is dragged is written when it has stood for a second.
+- `DeskHistory` plays these lines up to any second and gives a `DeskState`; `DeskView` draws it, `LaneView` is the timeline, both in `TimeMachineWindow`. Where nothing is known, such as before 2.7, it says so.
 - Every line goes on until the next one. After a line with `======` all apps count as closed; what is open is written again after the start.
 - Marks that begin: `startup`, `Dyna started`, `awake`, `new day`. All others end: `shutdown`, `signed out`, `sleep`, `midnight`, `Dyna closed` and so on.
 - Once a minute only the time of the file is changed. If the power fails, the next start adds the missing end at that time.
@@ -182,6 +191,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Place.cs` | The 12 places at the edges of the screen |
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
 | `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
+| `Dyna.App/DeskHistory.cs`, `DeskView.cs`, `LaneView.cs`, `TimeMachineWindow.xaml` | The time machine: the desktop of any moment |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 

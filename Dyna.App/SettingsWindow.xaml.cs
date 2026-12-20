@@ -24,6 +24,8 @@ public partial class SettingsWindow : CardWindow
     internal event Action? QuitClicked;
     internal event Action<InstalledBrowser>? BrowserClicked;
     internal event Action? PlaceChosen;
+    /// <summary>For this day, and a second of it.</summary>
+    internal event Action<DateOnly, int?>? TimeMachineWanted;
 
     /// <param name="open">The name of a page, or null for the last one.</param>
     public SettingsWindow(string? open = null)

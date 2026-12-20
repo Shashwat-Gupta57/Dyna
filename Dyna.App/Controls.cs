@@ -105,7 +105,26 @@ static class Controls
         if (!SetSuspendState(false, false, false)) PostMessageW(0xFFFF /* everyone */, 0x0112 /* WM_SYSCOMMAND */, 0xF170 /* monitor power */, 2 /* off */);
     }
 
-    [DllImport("powrprof")] static extern bool SetSuspendState(bool hibernate, bool force, bool noWake);
+    /// <summary>The PC can do it, and it is switched on in Windows.</summary>
+    public static bool CanHibernate { get; } = ReadCanHibernate();
+
+    static bool ReadCanHibernate()
+    {
+        var can = new byte[256]; // SYSTEM_POWER_CAPABILITIES is shorter
+        return GetPwrCapabilities(can) != 0 && can[6] != 0 /* S4 */ && can[8] != 0 /* its file is there */;
+    }
+
+    /// <summary>Everything that is open is saved to the disk, and the PC goes off.</summary>
+    public static void Hibernate()
+    {
+        if (SetSuspendState(true, false, false)) return;
+        // Windows' own command, should it be refused.
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/h") { CreateNoWindow = true })?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
+
+    [DllImport("powrprof")] static extern byte GetPwrCapabilities(byte[] capabilities);
+    [DllImport("powrprof")] [return: MarshalAs(UnmanagedType.U1)] static extern bool SetSuspendState([MarshalAs(UnmanagedType.U1)] bool hibernate, [MarshalAs(UnmanagedType.U1)] bool force, [MarshalAs(UnmanagedType.U1)] bool noWake);
     [DllImport("user32")] static extern bool PostMessageW(nint window, int message, nint w, nint l);
     [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern nint CreateFileW(string name, uint access, uint share, nint security, uint how, uint flags, nint template);
     [DllImport("kernel32")] static extern bool DeviceIoControl(nint device, uint code, byte[]? send, int sendLength, byte[]? receive, int receiveLength, out int received, nint overlapped);

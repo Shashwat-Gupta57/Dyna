@@ -171,6 +171,26 @@ static class Desktop
         return found;
     }
 
+    /// <summary>As it is seen, without its shadow. Null when it is minimised or on another virtual desktop.</summary>
+    public static Area? PlaceOf(nint window) =>
+        !IsIconic(window) && IsBoxShown(window) && DwmGetWindowAttribute(window, 9 /* extended frame bounds */, out RECT r, Marshal.SizeOf<RECT>()) == 0 && r.Right > r.Left && r.Bottom > r.Top
+            ? new(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top) : null;
+
+    /// <summary>The window a dialog belongs to, or itself.</summary>
+    public static nint OwnerWindow(nint window) => GetAncestor(window, 3 /* root owner */);
+
+    /// <summary>All monitors.</summary>
+    public static List<Area> Screens()
+    {
+        var found = new List<Area>();
+        EnumDisplayMonitors(0, 0, (nint _, nint _, ref RECT r, nint _) =>
+        {
+            found.Add(new(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top));
+            return true;
+        }, 0);
+        return found;
+    }
+
     /// <summary>Of the Explorer, and not its desktop or taskbar.</summary>
     public static bool IsFolder(nint window)
     {
@@ -303,6 +323,7 @@ static class Desktop
     struct BATTERY { public byte PluggedIn, Present, Charging, Discharging; public int Unused; public uint Full, Remaining, Rate, Time, Warning, Low; }
 
     delegate bool WindowProc(nint window, nint data);
+    delegate bool MonitorProc(nint monitor, nint context, ref RECT bounds, nint data);
 
     [DllImport("user32")] static extern bool GetLastInputInfo(ref LASTINPUT last);
     [DllImport("powrprof")] static extern int CallNtPowerInformation(int what, nint input, int inputSize, out uint value, int size);
@@ -318,6 +339,10 @@ static class Desktop
     [DllImport("user32")] static extern bool EnumWindows(WindowProc proc, nint data);
     [DllImport("user32")] static extern bool IsWindowVisible(nint window);
     [DllImport("user32")] static extern nint GetWindow(nint window, int which);
+    [DllImport("user32")] static extern nint GetAncestor(nint window, int which);
+    [DllImport("user32")] static extern bool IsIconic(nint window);
+    [DllImport("user32")] static extern bool EnumDisplayMonitors(nint context, nint clip, MonitorProc proc, nint data);
+    [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(nint window, int attribute, out RECT value, int size);
     [DllImport("user32")] static extern int GetWindowTextLengthW(nint window);
     [DllImport("user32")] static extern int GetWindowLongW(nint window, int index);
     [DllImport("user32")] static extern int SetWindowLongW(nint window, int index, int value);

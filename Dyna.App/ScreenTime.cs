@@ -147,10 +147,13 @@ static class Sessions
 /// <param name="write">The second of the day, and the rest of the line.</param>
 sealed class Journal(Action<int, string> write)
 {
-    public const string Started = "Dyna started", Startup = "startup", Awake = "awake", NewDay = "new day";
+    public const string Started = "Dyna started", Startup = "startup", Awake = "awake", NewDay = "new day", Hidden = "hidden";
     const int Settled = 3; // titles that keep changing, such as a progress or a clock, would fill the file
     readonly HashSet<string> open = [];
-    (string App, string Title)? front;
+    readonly Dictionary<int, WindowSeen> placed = [];
+    readonly Dictionary<int, Area> moving = [];
+    string order = "", screens = "";
+    (string App, string Title, int? Window)? front;
     (string Title, int Since)? next;
     (int Percent, bool PluggedIn)? battery;
     bool away;
@@ -167,12 +170,17 @@ sealed class Journal(Action<int, string> write)
     {
         write(at, Mark(what));
         open.Clear();
+        placed.Clear();
+        moving.Clear();
+        (order, screens) = ("", "");
         (front, next, battery, away) = (null, null, null, false);
     }
 
     /// <param name="app">In front, or null while nobody is there.</param>
     /// <param name="apps">All that have a window, with their programs.</param>
-    public void Look(int at, string? app, string title, IReadOnlyDictionary<string, string> apps, (int Percent, bool PluggedIn)? power)
+    /// <param name="window">The number of the one in front.</param>
+    /// <param name="windows">From the front to the back.</param>
+    public void Look(int at, string? app, string title, IReadOnlyDictionary<string, string> apps, (int Percent, bool PluggedIn)? power, int? window = null, IReadOnlyList<WindowSeen>? windows = null, string monitors = "")
     {
         foreach (var gone in open.Where(o => !apps.ContainsKey(o)).ToList())
         {
@@ -181,6 +189,7 @@ sealed class Journal(Action<int, string> write)
         }
         foreach (var (name, program) in apps)
             if (open.Add(name)) write(at, $"open\t{name}\t{program}");
+        Arrange(at, windows ?? [], monitors);
         if (power is { } p && power != battery)
         {
             battery = power;
@@ -193,14 +202,46 @@ sealed class Journal(Action<int, string> write)
             (away, front, next) = (true, null, null);
             return;
         }
-        if (front?.App == app)
+        if (front?.App == app && front?.Window == window)
         {
             if (front?.Title == title) { next = null; return; }
             if (next?.Title != title) next = (title, at);
             if (at - next!.Value.Since < Settled) return;
         }
-        (away, front, next) = (false, (app, title), null);
-        write(at, $"front\t{app}\t{title}");
+        (away, front, next) = (false, (app, title, window), null);
+        write(at, $"front\t{app}\t{title}{(window is null ? "" : $"\t{window}")}");
+    }
+
+    /// <summary>Where the windows are, and which is before which.</summary>
+    void Arrange(int at, IReadOnlyList<WindowSeen> windows, string monitors)
+    {
+        if (monitors.Length > 0 && monitors != screens) write(at, $"screens\t{screens = monitors}");
+        foreach (int gone in placed.Keys.Where(id => !windows.Any(w => w.Id == id)).ToList())
+        {
+            placed.Remove(gone);
+            moving.Remove(gone);
+            write(at, $"gone\t{gone}");
+        }
+        foreach (var now in windows)
+        {
+            bool known = placed.TryGetValue(now.Id, out var before);
+            if (known && now.Hidden == before.Hidden && (now.Hidden || now.Place == before.Place))
+            {
+                moving.Remove(now.Id);
+                continue;
+            }
+            // One that is being dragged is written where it is let go.
+            if (known && !now.Hidden && !before.Hidden && (!moving.TryGetValue(now.Id, out var place) || place != now.Place))
+            {
+                moving[now.Id] = now.Place;
+                continue;
+            }
+            moving.Remove(now.Id);
+            placed[now.Id] = now;
+            write(at, known && now.Hidden ? $"hide\t{now.Id}" : $"window\t{now.Id}\t{now.App}\t{(now.Hidden ? Hidden : now.Place)}");
+        }
+        var ids = string.Join(' ', windows.Where(w => !w.Hidden).Select(w => w.Id));
+        if (ids != order) write(at, $"order\t{order = ids}");
     }
 }
 
@@ -234,16 +275,18 @@ sealed class Drain
 }
 
 /// <summary>
-/// Which app, window and tab is in front, and which are open: names and times that Windows tells, never pictures of the screen.
+/// Which app, window and tab is in front, which are open, and where: names, times and places that Windows tells, never pictures of the screen.
 /// It stays on this PC, in one file for each day. Only for the interface thread.
 /// </summary>
 static partial class ScreenTime
 {
     public const string PrivateWindow = "Private window";
     const string Desk = "Desktop";
-    const int Away = 180_000, KeptDays = 30;
+    const int Away = 180_000;
+    internal const int KeptDays = 30;
     static readonly Journal journal = new((at, what) => Write(date, $"{Journal.TimeOf(at)}\t{what}\r\n"));
-    static readonly Dictionary<nint, (string? Program, string Name)> windows = [];
+    static readonly Dictionary<nint, (string? Program, string Name, int Id)> windows = [];
+    static int windowsSeen;
     static DateOnly date;
     static bool counting;
     static long last, nextBeat;
@@ -281,10 +324,11 @@ static partial class ScreenTime
         if (window != front.Window) front = Known(window);
         // With a film, nobody touches anything. Players ask Windows to keep the screen on then, music doesn't.
         bool here = front.Program is { } p && !IsLocked(p) && (Desktop.IdleFor < Away || Desktop.IsScreenKeptOn);
-        var apps = Open();
+        var (apps, places) = Open();
         if (here && front.Name != Desk) apps[front.Name] = front.Program!;
         title = front.Name == Desk ? "" : !Settings.Current.WindowNames ? "" : NameOf(title, front.Name, here && IsBrowser(front.Program!)) ?? "";
-        journal.Look(lastSecond, here ? front.Name : null, title, apps, Desktop.Battery() is { } b ? ((int)Math.Round(b.Percent), b.PluggedIn) : null);
+        journal.Look(lastSecond, here ? front.Name : null, title, apps, Desktop.Battery() is { } b ? ((int)Math.Round(b.Percent), b.PluggedIn) : null,
+            here && front.Name != Desk && windows.TryGetValue(Desktop.OwnerWindow(window), out var known) ? known.Id : null, places, string.Join(';', Desktop.Screens()));
 
         if (now < nextBeat) return;
         // Nothing is written, only the time of the file: if the power fails, this is when it was.
@@ -322,21 +366,25 @@ static partial class ScreenTime
     }
 
     /// <summary>The apps with a window. One that was seen stays, also on another virtual desktop, until it is closed.</summary>
-    static Dictionary<string, string> Open()
+    static (Dictionary<string, string> Apps, List<WindowSeen> Windows) Open()
     {
         var all = Desktop.Windows(windows.ContainsKey);
         foreach (var closed in windows.Keys.Except(all).ToList()) windows.Remove(closed);
         var apps = new Dictionary<string, string>();
+        var places = new List<WindowSeen>();
         foreach (var window in all)
         {
             if (!windows.TryGetValue(window, out var app))
             {
                 var (_, program, name) = Known(window);
-                windows[window] = app = (program, name);
+                windows[window] = app = (program, name, ++windowsSeen);
             }
-            if (app.Program is not null && app.Name != Desk && !IsLocked(app.Program)) apps[app.Name] = app.Program;
+            if (app.Program is null || app.Name == Desk || IsLocked(app.Program)) continue;
+            apps[app.Name] = app.Program;
+            var place = Desktop.PlaceOf(window);
+            places.Add(new(app.Id, app.Name, place ?? default, place is null));
         }
-        return apps;
+        return (apps, places);
     }
 
     static (nint, string?, string) Known(nint window)
@@ -436,6 +484,26 @@ static partial class ScreenTime
         var before = ReadOld(day);
         try { return (before ?? new()).Add(File.ReadLines(FileOf(day)), day == date && counting ? Second : null); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return before; }
+    }
+
+    /// <summary>For looking at any moment of it.</summary>
+    internal static DeskHistory History(DateOnly day)
+    {
+        if (day == date) Finish();
+        try { return new(File.ReadLines(FileOf(day)), day == date && counting ? Second : null); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new([]); }
+    }
+
+    /// <summary>On the disk, and for how many days.</summary>
+    internal static (long Bytes, int Days) Size()
+    {
+        Finish();
+        try
+        {
+            var files = new DirectoryInfo(Folder).GetFiles();
+            return (files.Sum(f => f.Length), files.Select(f => DayOf(f.Name)).OfType<DateOnly>().Distinct().Count());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return default; } // there is none yet
     }
 
     /// <summary>Dyna 2.3.0 kept only sums. Can go when those days are over, at the end of January 2027.</summary>
