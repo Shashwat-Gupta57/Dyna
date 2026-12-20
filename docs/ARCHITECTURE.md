@@ -27,7 +27,18 @@ The states are called islands: the **status**, **audio** and **notification** is
 ## Music
 
 - Every app that plays has its own audio island, in the order they came (`AudioSources`). The first lives in the main island (`Bar`), the others in a `Slot` next to it. All are in one window, so that they move aside for each other. Only one is expanded at a time, and the others go while the main island shows something else.
-- A browser reports only one of its tabs to Windows, so two tabs of one browser are one audio island.
+- A browser reports only one of its tabs to Windows, so without the extension two tabs of one browser are one audio island.
+- VLC must get its commands sent, not posted: 3.0.24 crashes on a posted `WM_APPCOMMAND`.
+
+### Chrome extension
+
+`page.js` (in the page) -> `relay.js` -> `background.js` -> `DynaLink.exe` (started by Chrome, native messaging) -> pipe `Dyna.Media.<session>` -> `BrowserTabs.cs`, and the same way back for the controls.
+
+- While a browser's extension reports tabs, what Windows says about that browser is dropped. A song that was first heard of through Windows keeps its island (`AudioSources.Report`).
+- `page.js` reports straight from the events of the player. Timers run only once a second in tabs that are not seen.
+- Covers are loaded and drawn anew as small JPEGs by the extension, so no file of a website reaches Dyna.
+- Chrome on Windows accepts extensions from other programs only out of its Web Store, and then still asks. Policies would force one in, but only on managed PCs. So the extension is loaded unpacked from `Programs\Dyna\Browser`, by the user. Its id follows from `key` in `manifest.json`. In the Web Store it gets another id, which then has to be added to `allowed_origins` in `BrowserSetup`.
+- An update of Dyna replaces these files; Chrome takes the new ones at its next start.
 
 - Apps report what they play to Windows (`GlobalSystemMediaTransportControlsSessionManager`), and Dyna sends the controls back the same way. For a browser this is the title the page gives, not the tab.
 - Chrome signals a new song up to 20 seconds late, or never (measured 2026-12-20), while Windows already has its name. So the names are also read twice a second, which takes about 1 ms.
@@ -88,6 +99,8 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.Extensions/IExtension.cs` | What an extension has to provide |
 | `Dyna.Asus/AsusExtension.cs` | The modes of Armoury Crate |
 | `Dyna.App/SetupWindow`, `PcCheck.cs` | The setup, and what works on this PC |
+| `Dyna.App/BrowserTabs.cs`, `BrowserSetup.cs`, `BrowserWindow` | What browser tabs play; putting the extension in place; the guide for adding it |
+| `Dyna.Browser/`, `Dyna.Link/Program.cs` | The Chrome extension, and its connection to Dyna |
 | `Dyna.App/Installer.cs`, `Dyna.Unins/Program.cs` | Installing and uninstalling, the same way as Snipper |
 | `Dyna.App/GitHub.cs` | Finding the newest release of Dyna or Snipper, downloading and checking it |
 | `Dyna.App/Updater.cs` | Dyna's own updates: the downloaded exe replaces the installed one through the setup |

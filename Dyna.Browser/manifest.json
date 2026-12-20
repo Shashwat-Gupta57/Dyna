@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Dyna audio islands",
+  "version": "1.0.0",
+  "description": "Gives every tab that plays something its own audio island in Dyna, the dynamic island for Windows. Needs Dyna on this PC.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp6+sklUxJC5igNvWaZwtAV3hDyyGFBG5gzgc+JGCwFHpOTiP7I+9ou9dqb1WAHLVpth4CSghOhAfSvwmtP/9hjkdupARB90csT8bQnCnbEWmeGMD5jBRqNAij6ffdBUBgylrPxev+iEsto6/XZctkW3rMdgvT6u6BkVxxeyBmMiAqiR6SNUcjvTu3JrFmmxxs6o2qEZ/dqgy+YpF4cXH305YYba/BCc/3W5MfP7gn/Qh0TKvo++7EGoEASYIFGcEiwJyaESxkgRj4MQC4JI4jXBI5Ck0dM6rM/E9+p6kSmhU+XGrpobN0ZlfyEz0q9+r4srtpVH2TLCeMhzhQMwVXwIDAQAB",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "permissions": [
+    "nativeMessaging",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "relay.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "page.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}

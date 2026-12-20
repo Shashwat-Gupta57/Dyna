@@ -84,6 +84,25 @@ Check(Shown("Spotify", 10_300) == "Spotify" && audio.Any, "a paused one leaves a
 audio.Report([Plays("Old", false)]);
 Check(Shown(null, 10_400) == "Spotify" && Shown(null, 12_000) == "" && audio.Bring(12_100) == "Old" && Shown(null, 12_200) == "Old", "an app that closed is gone, and one paused long ago comes when asked for");
 
+audio = new AudioSources();
+audio.Report([new("Song", "", true) { Source = "Chrome 0" }]);
+Shown(null, 0);
+audio.Introduce(700);
+audio.Report([new("Song", "", true) { Source = "Chrome tab 1 5.0" }, new("Other", "", true) { Source = "Chrome tab 1 6.0" }]);
+Check(Shown(null, 800) == "Chrome 0 Chrome tab 1 6.0" && audio.Introduce(800) is null, "a song the extension takes over from Windows keeps its island, and the second tab gets one");
+audio.Report([new("Next", "", true) { Source = "Chrome tab 1 5.0" }]);
+Check(audio.Tick(null, 900)[0] is { Title: "Next", Source: "Chrome 0" }, "and goes on in it");
+
+var sent = new List<string>();
+Media FromTab(string json) { using var page = System.Text.Json.JsonDocument.Parse(json); return BrowserTabs.Describe(page.RootElement, sent.Add, to => sent.Add($"seek {to.TotalSeconds}")); }
+var tab = FromTab("""{"title":"A\nB","artist":"C","playing":true,"length":100,"rate":1,"previous":false,"next":true,"position":10}""");
+tab.Next!(); tab.Seek!(TimeSpan.FromSeconds(50));
+Check(tab is { Title: "A B", Artist: "C", Playing: true, Previous: null, Length.TotalSeconds: 100 } && sent.SequenceEqual(["next", "seek 50"]), "reads what a tab plays, and controls it");
+Check(FromTab($$"""{"title":"{{new string('x', 5000)}}","artist":null,"playing":false,"length":1e300,"rate":-5,"previous":false,"next":false,"position":-3}""") is { Title.Length: 300, Rate: 0, Position.Ticks: 0 } && FromTab("""{"title":"","artist":"site.com","playing":true,"length":0,"rate":1,"previous":false,"next":false,"position":5}""") is { Title: "site.com", Seek: null }, "nonsense from a page does no harm");
+string manifest = new StreamReader(typeof(BrowserSetup).Assembly.GetManifestResourceStream("Browser/manifest.json")!).ReadToEnd();
+var keyHash = System.Security.Cryptography.SHA256.HashData(Convert.FromBase64String(System.Text.Json.JsonDocument.Parse(manifest).RootElement.GetProperty("key").GetString()!));
+Check(string.Concat(Convert.ToHexString(keyHash)[..32].Select(c => (char)('a' + Convert.ToInt32(c.ToString(), 16)))) == BrowserSetup.ExtensionId, "Chrome's number for the extension is the one Dyna lets in");
+
 var start = DateTimeOffset.Now;
 var song = new Media("a", "b", true) { Position = TimeSpan.FromSeconds(10), Length = TimeSpan.FromSeconds(60), PositionAt = start };
 Check(song.PositionNow(start.AddSeconds(5)) == TimeSpan.FromSeconds(15) && song.PositionNow(start.AddSeconds(99)) == song.Length, "position counts on, up to the end");

@@ -19,12 +19,13 @@ Download `Dyna.exe` from the [latest release](https://github.com/Shashwat-Gupta5
 
 - **Updates:** an installed Dyna looks for a newer version every hour, downloads it at once, checks it against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app is running. Not on metered connections. **Update automatically** in the settings turns it off; the button above it updates by hand.
 - **Snipper** is downloaded from its GitHub releases and checked against GitHub's checksum before it runs. It needs Snipper 2.5.0 or newer.
-- **Uninstall** in Windows settings, Apps, Installed apps. Your settings are kept in `%APPDATA%\Dyna`.
+- **Chrome extension:** Windows hears of only one playing tab per browser. With the extension, every tab that plays something has its own audio island, with its own controls. The setup prepares it and shows the last step, because Chrome lets only you add an extension. You can also start that in the settings, under Extensions. It works in Edge and Brave too. A player that was already running before the extension came may only appear when it is started again.
+- **Uninstall** in Windows settings, Apps, Installed apps. Your settings are kept in `%APPDATA%\Dyna`. Remove the extension in Chrome itself.
 - The exe is not signed, so Windows may warn you the first time.
 
 ## Notifications and privacy
 
-Dyna reads notifications only to show them. It stores nothing and sends nothing anywhere. It goes online only to GitHub: for its own updates, which you can turn off, and for Snipper, in the setup or when you ask for it in the settings. **Ask the developer** opens a page with your PC's model and what is missing; nothing is sent unless you send it.
+Dyna reads notifications only to show them. It stores nothing and sends nothing anywhere. It goes online only to GitHub: for its own updates, which you can turn off, and for Snipper, in the setup or when you ask for it in the settings. The Chrome extension looks at what plays in web pages, passes title, artist, cover and position to Dyna on this PC, and sends nothing anywhere else. It isn't active in incognito windows unless you allow it there. **Ask the developer** opens a page with your PC's model and what is missing; nothing is sent unless you send it.
 
 - Windows' box is made invisible while Dyna runs, and given back when it exits. If Dyna is killed, the box stays invisible until Dyna is started again or you sign out.
 - Alarms and calls keep Windows' box, because their buttons can't be pressed from Dyna. So does any notification that Windows keeps open until it is answered, after 35 seconds.

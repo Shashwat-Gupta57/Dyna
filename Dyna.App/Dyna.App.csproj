@@ -6,7 +6,7 @@
     <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
     <AssemblyName>Dyna</AssemblyName>
     <RootNamespace>Dyna.App</RootNamespace>
-    <Version>0.11.0</Version>
+    <Version>0.12.0</Version>
     <Product>Dyna</Product>
     <AssemblyTitle>Dyna</AssemblyTitle>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -36,9 +36,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Carried inside Dyna.exe: the uninstaller, and the extensions for brands. -->
-    <ProjectReference Include="..\Dyna.Unins\Dyna.Unins.csproj;..\Dyna.Asus\Dyna.Asus.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="RuntimeIdentifier;SelfContained;TargetFramework" />
+    <!-- Carried inside Dyna.exe: the uninstaller, the extension for Chrome and its connection to Dyna, and the extensions for brands. -->
+    <ProjectReference Include="..\Dyna.Unins\Dyna.Unins.csproj;..\Dyna.Link\Dyna.Link.csproj;..\Dyna.Asus\Dyna.Asus.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="RuntimeIdentifier;SelfContained;TargetFramework" />
     <EmbeddedResource Include="..\Dyna.Unins\bin\$(Configuration)\net48\unins.exe" LogicalName="unins.exe" />
+    <EmbeddedResource Include="..\Dyna.Link\bin\$(Configuration)\net48\DynaLink.exe" LogicalName="DynaLink.exe" />
+    <EmbeddedResource Include="..\Dyna.Browser\*" LogicalName="Browser/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Dyna.Asus\bin\$(Configuration)\net10.0-windows\Dyna.Asus.dll" LogicalName="Extensions/Dyna.Asus.dll" />
   </ItemGroup>
 

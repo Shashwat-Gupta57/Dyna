@@ -15,6 +15,7 @@ public partial class App : Application
     EventWaitHandle? openSignal, quitSignal;
     SetupWindow? setup;
     SettingsWindow? settings;
+    BrowserWindow? browser;
     Forms.NotifyIcon? tray;
     readonly EdgeTrigger edge = new(), hover = new();
     readonly AudioSources audio = new();
@@ -93,7 +94,7 @@ public partial class App : Application
             if (done.RunHere) Begin(arguments);
             else
             {
-                if (done.Installed) Installer.StartInstalled(Installer.InstalledArgument);
+                if (done.Installed) Installer.StartInstalled([Installer.InstalledArgument, .. Settings.Current.Browser ? [BrowserSetup.Argument] : Array.Empty<string>()]);
                 Shutdown();
             }
         };
@@ -175,10 +176,21 @@ public partial class App : Application
         if (Installer.IsInstalledCopy)
         {
             // So that both are right after an update.
-            try { Installer.Register(); }
+            try
+            {
+                Installer.Register();
+                if (Settings.Current.Browser) BrowserSetup.Register();
+            }
             catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } // tried again at the next start
             Updater.Start(automatic: !arguments.Contains(Installer.FailedArgument));
         }
+        BrowserTabs.Found += () => Dispatcher.BeginInvoke(() =>
+        {
+            if (Settings.Current.BrowserAdded) return;
+            Settings.Current.BrowserAdded = true;
+            Settings.Current.Save();
+        });
+        if (arguments.Contains(BrowserSetup.Argument)) OpenBrowserGuide();
         if (arguments.Contains(Installer.InstalledArgument)) hello = true;
         else if (!arguments.Contains(Autostart.Argument)) OpenSettings();
 
@@ -196,10 +208,30 @@ public partial class App : Application
         {
             settings = new SettingsWindow();
             settings.QuitClicked += Shutdown;
+            settings.BrowserClicked += OpenBrowserGuide;
             settings.Closed += (_, _) => settings = null;
         }
         settings.Show();
         settings.Activate();
+    }
+
+    void OpenBrowserGuide()
+    {
+        Settings.Current.Browser = true;
+        Settings.Current.Save();
+        try { BrowserSetup.Register(); }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show($"The extension could not be prepared: {x.Message}", "Dyna", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        if (browser is null)
+        {
+            browser = new BrowserWindow();
+            browser.Closed += (_, _) => browser = null;
+        }
+        browser.Show();
+        browser.Activate();
     }
 
     /// <summary>Reading can take a while, so it happens on another thread.</summary>

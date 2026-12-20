@@ -1,0 +1,142 @@
+using System.Collections.Concurrent;
+using System.IO;
+using System.IO.Pipes;
+using System.Text.Json;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace Dyna.App;
+
+/// <summary>
+/// What the tabs of browsers play, told by the Dyna extension (Dyna.Browser). Windows itself only hears of one tab per browser.
+/// Each browser has a DynaLink.exe, which connects to a pipe here. A message is its length in four bytes, then JSON.
+/// </summary>
+sealed class BrowserTabs(Action changed)
+{
+    const int Longest = 1 << 20;
+
+    /// <summary>One browser that is connected.</summary>
+    sealed class Link(Stream pipe)
+    {
+        readonly SemaphoreSlim writing = new(1);
+        public string Browser = "Chrome";
+        public readonly ConcurrentDictionary<string, Media> Tabs = new();
+
+        public async void Send(object message)
+        {
+            var json = JsonSerializer.SerializeToUtf8Bytes(message);
+            await writing.WaitAsync();
+            try { await pipe.WriteAsync((byte[])[.. BitConverter.GetBytes(json.Length), .. json]); }
+            catch (Exception e) when (e is IOException or ObjectDisposedException) { } // the browser was closed
+            finally { writing.Release(); }
+        }
+    }
+
+    static int links; // a number for each, so that tabs of two browsers are never mixed up
+    readonly ConcurrentDictionary<int, Link> connected = new();
+
+    /// <summary>The extension is in a browser of this PC. Raised on any thread.</summary>
+    public static event Action? Found;
+
+    public static string PipeName { get; } = $"Dyna.Media.{System.Diagnostics.Process.GetCurrentProcess().SessionId}";
+
+    public async void Start()
+    {
+        for (; ; )
+        {
+            try
+            {
+                // Only for programs of the same user.
+                var pipe = new NamedPipeServerStream(PipeName, PipeDirection.InOut, 16, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                await pipe.WaitForConnectionAsync().ConfigureAwait(false);
+                _ = Serve(pipe);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Task.Delay(5000).ConfigureAwait(false); } // too many, or the name is taken
+        }
+    }
+
+    /// <summary>The names of the browsers whose tabs are known, and everything they play.</summary>
+    public (HashSet<string> Browsers, List<Media> Playing) Read()
+    {
+        var links = connected.OrderBy(l => l.Key).Select(l => l.Value).Where(l => !l.Tabs.IsEmpty).ToList();
+        return ([.. links.Select(l => l.Browser)], [.. links.SelectMany(l => l.Tabs.OrderBy(t => t.Key).Select(t => t.Value))]);
+    }
+
+    async Task Serve(Stream pipe)
+    {
+        int number = Interlocked.Increment(ref links);
+        var link = connected[number] = new(pipe);
+        try
+        {
+            await using (pipe)
+                while (await ReadMessage(pipe) is { } message)
+                {
+                    if (!Take(link, number, message)) continue;
+                    changed();
+                }
+        }
+        catch (Exception e) when (e is IOException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { } // closed, or not what the extension sends
+        connected.TryRemove(number, out _);
+        changed();
+    }
+
+    static async Task<byte[]?> ReadMessage(Stream pipe)
+    {
+        var length = new byte[4];
+        if (await pipe.ReadAtLeastAsync(length, 4, throwOnEndOfStream: false) < 4) return null;
+        int size = BitConverter.ToInt32(length);
+        if (size is < 0 or > Longest) return null;
+        var message = new byte[size];
+        await pipe.ReadExactlyAsync(message);
+        return message;
+    }
+
+    /// <summary>Returns whether what plays has changed.</summary>
+    static bool Take(Link link, int number, byte[] message)
+    {
+        using var json = JsonDocument.Parse(message);
+        var m = json.RootElement;
+        var type = m.GetProperty("type").GetString();
+        if (type == "browser")
+        {
+            link.Browser = m.GetProperty("name").GetString() is "MSEdge" ? "MSEdge" : m.GetProperty("name").GetString() is "Brave" ? "Brave" : "Chrome";
+            Found?.Invoke();
+            return false;
+        }
+        var id = m.GetProperty("id").GetString()!;
+        link.Tabs.TryGetValue(id, out var before);
+        switch (type)
+        {
+            case "gone": return link.Tabs.TryRemove(id, out _);
+            case "cover" when before is not null:
+                var cover = m.GetProperty("data").GetString() is { } data ? Player.Decode(Convert.FromBase64String(data)) : null;
+                link.Tabs[id] = before with { Cover = cover, Tint = cover is null ? Brushes.White : Player.TintOf(cover) };
+                return true;
+            case "tab":
+                var now = Describe(m, what => link.Send(new { type = "do", id, what }), to => link.Send(new { type = "do", id, what = "seek", to = to.TotalSeconds }));
+                link.Tabs[id] = now with { Source = $"{link.Browser} tab {number} {id}", Cover = before?.Cover, Tint = before?.Tint ?? Brushes.White };
+                return true;
+            default: return false;
+        }
+    }
+
+    /// <summary>What comes from a page may be anything.</summary>
+    internal static Media Describe(JsonElement m, Action<string> send, Action<TimeSpan> seek)
+    {
+        string Text(string name) => m.GetProperty(name).GetString() is { } text ? (text.Length > 300 ? text[..300] : text).ReplaceLineEndings(" ").Trim() : "";
+        TimeSpan Seconds(string name) => TimeSpan.FromSeconds(Math.Clamp(m.GetProperty(name).GetDouble(), 0, 1_000_000));
+        var length = Seconds("length");
+        var title = Text("title");
+        return new(title.Length > 0 ? title : Text("artist"), Text("artist"), m.GetProperty("playing").GetBoolean())
+        {
+            Position = Seconds("position"),
+            PositionAt = DateTimeOffset.Now,
+            Length = length,
+            Rate = Math.Clamp(m.GetProperty("rate").GetDouble(), 0, 16),
+            Previous = m.GetProperty("previous").GetBoolean() ? () => send("previous") : null,
+            Toggle = () => send("toggle"),
+            Next = m.GetProperty("next").GetBoolean() ? () => send("next") : null,
+            Seek = length > TimeSpan.Zero ? seek : null,
+        };
+    }
+}

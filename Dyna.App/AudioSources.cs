@@ -5,7 +5,9 @@ sealed class AudioSources
 {
     sealed class Item(Media media)
     {
+        /// <summary>Keeps the source it came with, also when the same song is told by another one.</summary>
         public Media Media = media;
+        public string Reported = media.Source;
         public readonly Presence Presence = new();
         public bool Exists = true, Here, Hidden, Introduced;
         public long Came;
@@ -19,11 +21,14 @@ sealed class AudioSources
     /// <param name="now">Everything apps report at this moment, the one Windows prefers first.</param>
     public void Report(IReadOnlyList<Media> now)
     {
-        foreach (var item in items) item.Exists = false;
+        foreach (var item in items) item.Exists = now.Any(m => m.Source == item.Reported);
         foreach (var media in now)
         {
-            if (items.Find(i => i.Media.Source == media.Source) is { } known) (known.Media, known.Exists) = (media, true);
-            else items.Add(new(media));
+            var known = items.Find(i => i.Reported == media.Source)
+                // First Windows told of the song, and now the browser's extension does: it is still the same island.
+                ?? items.Find(i => !i.Exists && i.Media.Title == media.Title);
+            if (known is null) items.Add(new(media));
+            else (known.Media, known.Reported, known.Exists) = (media with { Source = known.Media.Source }, media.Source, true);
         }
     }
 

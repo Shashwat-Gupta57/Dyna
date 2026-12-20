@@ -151,7 +151,8 @@ static class Desktop
     }
 
     /// <param name="key">11 next, 12 previous, 14 play or pause.</param>
-    public static void SendMediaKey(nint window, int key) => PostMessageW(window, 0x0319 /* WM_APPCOMMAND */, window, key << 16);
+    /// <remarks>Not posted: VLC 3.0.24 writes its answer to where a posted message has none, and crashes. This doesn't wait either.</remarks>
+    public static void SendMediaKey(nint window, int key) => SendNotifyMessageW(window, 0x0319 /* WM_APPCOMMAND */, window, key << 16);
 
     [StructLayout(LayoutKind.Sequential)]
     struct POINT { public int X, Y; }
@@ -179,7 +180,7 @@ static class Desktop
     [DllImport("user32")] static extern bool SetLayeredWindowAttributes(nint window, uint key, byte alpha, uint flags);
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetClassNameW(nint window, StringBuilder s, int max);
     [DllImport("user32")] static extern int GetWindowThreadProcessId(nint window, out int process);
-    [DllImport("user32")] static extern bool PostMessageW(nint window, int message, nint w, nint l);
+    [DllImport("user32")] static extern bool SendNotifyMessageW(nint window, int message, nint w, nint l);
     [DllImport("kernel32")] static extern nint OpenProcess(int access, bool inherit, int process);
     [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageNameW(nint process, int flags, StringBuilder path, ref int length);
     [DllImport("kernel32")] static extern bool CloseHandle(nint handle);

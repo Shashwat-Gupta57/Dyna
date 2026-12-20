@@ -46,6 +46,7 @@ static class Program
             RemoveLink(Environment.SpecialFolder.Programs);
             RemoveLink(Environment.SpecialFolder.DesktopDirectory);
             RemoveAutostart();
+            RemoveFromChrome();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException)
         {
@@ -98,6 +99,24 @@ static class Program
         if (!File.Exists(path)) return;
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         if (Same((string)shell.CreateShortcut(path).TargetPath, Exe)) File.Delete(path);
+    }
+
+    /// <summary>The extension itself stays in the browser's list until the user removes it there. Without its folder it does nothing.</summary>
+    static void RemoveFromChrome()
+    {
+        const string hosts = @"Software\Google\Chrome\NativeMessagingHosts", host = "com.dyna.media";
+        using (var key = Registry.CurrentUser.OpenSubKey(hosts, writable: true))
+            key?.DeleteSubKeyTree(host, throwOnMissingSubKey: false);
+        var link = Path.Combine(Dir, "DynaLink.exe");
+        // Chrome runs it while something plays. It only passes messages on, so nothing is lost.
+        foreach (var p in Process.GetProcessesByName("DynaLink"))
+            using (p)
+                try { if (p.MainModule!.FileName.StartsWith(Dir, StringComparison.OrdinalIgnoreCase)) p.Kill(); }
+                catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { } // not ours, or just ended
+        Retry(() => File.Delete(link));
+        Retry(() => File.Delete(link + ".old"));
+        Retry(() => File.Delete(Path.Combine(Dir, host + ".json")));
+        DeleteFolder(Path.Combine(Dir, "Browser"));
     }
 
     static void RemoveAutostart()

@@ -27,6 +27,10 @@ public sealed class Settings
     public Dictionary<string, DeviceChoice> Devices { get; set; } = [];
     public List<Section> Order { get; set; } = [.. Enum.GetValues<Section>()];
     public List<Section> Hidden { get; set; } = [];
+    /// <summary>The Chrome extension is wanted, so what it needs is kept up to date.</summary>
+    public bool Browser { get; set; }
+    /// <summary>It has been heard from.</summary>
+    public bool BrowserAdded { get; set; }
     /// <summary>By name.</summary>
     public List<string> ExtensionsOff { get; set; } = [];
     /// <summary>The name of the extension whose system modes are shown. Null leaves it to Dyna.</summary>

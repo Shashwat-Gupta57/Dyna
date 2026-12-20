@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="Dyna.App/Dyna.App.csproj" />
   <Project Path="Dyna.Asus/Dyna.Asus.csproj" />
+  <Project Path="Dyna.Link/Dyna.Link.csproj" />
   <Project Path="Dyna.Extensions/Dyna.Extensions.csproj" />
   <Project Path="Dyna.Tests/Dyna.Tests.csproj" />
   <Project Path="Dyna.Unins/Dyna.Unins.csproj" />

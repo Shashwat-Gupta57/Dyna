@@ -16,7 +16,7 @@ public partial class SetupWindow : CardWindow
 
     readonly CancellationTokenSource skip = new();
     readonly HashSet<string> off = [];
-    bool snipper, desktop, autostart = true, busy, installed;
+    bool snipper, chrome = BrowserSetup.Chrome is not null, desktop, autostart = true, busy, installed;
 
     protected override StackPanel Cards => Sections;
 
@@ -43,6 +43,7 @@ public partial class SetupWindow : CardWindow
             Row(e.Name, "Made for this PC.", Switch(e.Name, true, on => { if (on) off.Remove(e.Name); else off.Add(e.Name); }));
         if (extensions.Count > 1)
             Choice("System modes from", [.. extensions.Select(m => (m.Name, m.Name))], extensions[0].Name, v => Settings.Current.ModesFrom = v);
+        if (chrome) Row("Chrome extension", "An audio island for every tab that plays something. Chrome asks you for one last step.", Switch("Chrome extension", true, on => chrome = on));
         if (SnipperSetup.IsInstalled) Row("Snipper", "Screenshots and screen recording.", new TextBlock { Text = "Already installed", Foreground = Brush("Muted") });
         else OfferSnipper();
 
@@ -118,6 +119,7 @@ public partial class SetupWindow : CardWindow
         Progress.Text = "Installing Dyna…";
         var s = Settings.Current;
         s.ExtensionsOff = [.. off];
+        (s.Browser, s.BrowserAdded) = (chrome, false);
         try
         {
             s.Save();

@@ -12,7 +12,7 @@ public partial class SettingsWindow : CardWindow
     protected override StackPanel Cards => Sections;
     protected override void Changed() => Settings.Current.Save();
 
-    public event Action? QuitClicked;
+    public event Action? QuitClicked, BrowserClicked;
 
     public SettingsWindow()
     {
@@ -147,6 +147,13 @@ public partial class SettingsWindow : CardWindow
                 });
                 on.IsEnabled = e.WhyNot is null;
                 Row(e.Version is null ? e.Name : $"{e.Name} {e.Version}", e.WhyNot is null ? "Works on this PC." : $"Not for this PC: {e.WhyNot}.", on);
+            }
+            if (BrowserSetup.Chrome is not null && Installer.IsInstalledCopy)
+            {
+                var add = new Button { Content = s.BrowserAdded ? "Added" : "Add to Chrome", Style = (Style)FindResource(s.BrowserAdded ? "Plain" : "Tinted") };
+                AutomationProperties.SetName(add, s.BrowserAdded ? "Chrome, added. Show how again" : "Add to Chrome");
+                add.Click += (_, _) => { BrowserClicked?.Invoke(); Close(); };
+                Row("Chrome", "An audio island for every tab that plays something.", add);
             }
             if (SnipperSetup.IsInstalled) Row("Snipper", "Screenshots and screen recording.", new TextBlock { Text = "Installed", Foreground = Brush("Muted") });
             else

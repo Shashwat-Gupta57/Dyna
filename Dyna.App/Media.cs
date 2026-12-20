@@ -43,11 +43,14 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
     List<Session> sessions = [];
     readonly Lock gate = new();
     Vlc? vlc;
+    BrowserTabs? tabs;
     string songs = "";
     int reading, polling, looking, settling;
 
     public async void Start()
     {
+        tabs = new(Refresh);
+        tabs.Start();
         try { manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync(); }
         catch (COMException) { return; } // VLC still works
         manager.SessionsChanged += (_, _) => Follow();
@@ -146,6 +149,12 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
             var named = media with { Source = $"{media.Source} {found.Count(m => m.Source.StartsWith(media.Source + " "))}" };
             found.Insert(media.Source == preferred ? 0 : found.Count, named);
         }
+        if (tabs?.Read() is { } told)
+        {
+            // Windows knows one tab at most, which is among these.
+            found.RemoveAll(m => told.Browsers.Any(b => m.Source.StartsWith(b)));
+            found.AddRange(told.Playing);
+        }
         if (vlc is { } v) found.Add(v.ToMedia());
         return found;
     }
@@ -206,17 +215,25 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
             using var stream = await thumbnail.OpenReadAsync();
             using var copy = new MemoryStream();
             await stream.AsStreamForRead().CopyToAsync(copy);
-            copy.Position = 0;
+            return Decode(copy.ToArray());
+        }
+        catch (Exception e) when (e is COMException or IOException) { return null; }
+    }
+
+    internal static BitmapSource? Decode(byte[] picture)
+    {
+        try
+        {
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
             image.DecodePixelHeight = 120;
-            image.StreamSource = copy;
+            image.StreamSource = new MemoryStream(picture);
             image.EndInit();
             image.Freeze();
             return image;
         }
-        catch (Exception e) when (e is COMException or IOException or NotSupportedException or FileFormatException or ArgumentException) { return null; } // a picture from another app may be anything
+        catch (Exception e) when (e is COMException or IOException or NotSupportedException or FileFormatException or ArgumentException or InvalidOperationException) { return null; } // a picture from another app may be anything
     }
 
     /// <summary>The colour that stands out in the cover, made bright enough for a black background.</summary>

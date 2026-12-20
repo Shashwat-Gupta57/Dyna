@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- .NET Framework is part of Windows, so this stays a few KB. Chrome starts one for as long as something plays. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>DynaLink</AssemblyName>
+    <RootNamespace>Dyna.Link</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <ApplicationIcon>..\Dyna.App\Dyna.ico</ApplicationIcon>
+    <AssemblyTitle>Dyna for browsers</AssemblyTitle>
+    <Product>Dyna</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
