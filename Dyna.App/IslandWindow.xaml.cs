@@ -184,7 +184,7 @@ public partial class IslandWindow : Window
             {
                 (ArrivalIcon.Text, ArrivalName.Text) = (arrival.Glyph, arrival.Name);
                 ArrivalIcon.Foreground = (Brush)FindResource(arrival.Charger ? "Good" : "Accent");
-                ArrivalState.Visibility = arrival.Charger ? Visibility.Collapsed : Visibility.Visible;
+                ArrivalName.Visibility = ArrivalState.Visibility = arrival.Charger ? Visibility.Collapsed : Visibility.Visible;
                 ArrivalBattery.Visibility = arrival.Charger ? Visibility.Visible : Visibility.Collapsed;
             }
             SwitchTo(view);

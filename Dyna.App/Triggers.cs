@@ -62,10 +62,10 @@ sealed class Repeats
 }
 
 /// <summary>What the island says for a moment in place of the time.</summary>
-/// <param name="Charger">With the battery and a light around the island, instead of "Connected".</param>
+/// <param name="Charger">Only the battery, with a light around the island.</param>
 sealed record Arrival(string Glyph, string Name, bool Charger = false)
 {
-    public static readonly Arrival Power = new("\uE945", "Plugged in", Charger: true);
+    public static readonly Arrival Power = new("\uE945", "", Charger: true);
 }
 
 /// <summary>Which devices have just connected. The first ones told are those that were there before.</summary>

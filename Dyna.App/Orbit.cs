@@ -8,7 +8,7 @@ public sealed class Orbit : FrameworkElement
 {
     /// <summary>In seconds. It starts when the island has dropped.</summary>
     const double Round = 1.5, Start = 0.35, Fade = 0.4, End = 3.9;
-    const double Tail = 110, Inset = 1;
+    const double Tail = 80, Inset = 1;
     const int Pieces = 28;
     static readonly Pen[] line = Pens();
     static readonly Brush bright = Glow(0x78), faint = Glow(0x3C);
