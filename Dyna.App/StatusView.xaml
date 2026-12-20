@@ -2,7 +2,11 @@
             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             xmlns:local="clr-namespace:Dyna.App"
-            Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Height="34" Margin="18,0">
-    <TextBlock x:Name="Clock" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,2.4" /> <!-- digits sit low in their line -->
-    <local:StatusIcons x:Name="Icons" Gap="18" Margin="18,0,0,0" VerticalAlignment="Center" />
+            Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Height="34" Margin="16,0,5,0">
+    <TextBlock x:Name="Clock" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,1.5" /> <!-- digits sit low in their line -->
+    <TextBlock x:Name="Day" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,16,0.5" />
+    <!-- What belongs together, as round as the island around it. -->
+    <Border x:Name="Tray" Background="#FF1E1E20" CornerRadius="12" Height="24" Padding="11,0" VerticalAlignment="Center">
+        <local:StatusIcons x:Name="Icons" Gap="10" VerticalAlignment="Center" />
+    </Border>
 </StackPanel>
