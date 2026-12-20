@@ -18,7 +18,8 @@ C# on .NET 10 with WPF. One package: NAudio.Wasapi, for the loudness and for VLC
 - Every opening gets a new window, because leaving ends in held animations. One is built and discarded at start, so that the first opening finds its code loaded.
 - The Wi-Fi is the connected wireless profile, not the internet connection, which may be a VPN. The network's name is never read.
 - It does not open over full-screen apps, games or presentations. Notifications do, when Windows shows them there.
-- A notification comes before the status, and the status before music.
+- `App.Tick` makes a list of the islands that should be there (`IslandItem`) about 16 times a second, and `IslandWindow.Show` brings them in, changes them or takes them away. Each has a `Slot` in one row of one window as wide as the screen, so they move aside for each other. Sleek audio islands lose their title and then their bars when there are many. A notification waits only when there is no room.
+- The expanded status island opens in place of the island it was asked from.
 
 ## Names
 
@@ -26,7 +27,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 ## Music
 
-- Every app that plays has its own audio island, in the order they came (`AudioSources`). The first lives in the main island (`Bar`), the others in a `Slot` next to it. All are in one window, so that they move aside for each other. Only one is expanded at a time, and the others go while the main island shows something else.
+- Every app that plays has its own audio island, in the order they came (`AudioSources`). Only one is expanded at a time.
 - A browser reports only one of its tabs to Windows, so without the extension two tabs of one browser are one audio island.
 - VLC must get its commands sent, not posted: 3.0.24 crashes on a posted `WM_APPCOMMAND`.
 
@@ -54,7 +55,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 - A `DeviceWatcher` over the paired devices, classic and low energy. Its filter must contain `IssueInquiry:=False`, or Windows searches the air for new devices the whole time.
 - Mice, keyboards, gamepads and phones say what they are. Earbuds, headphones, headsets and wireless microphones mostly all report "headset" (class 4/1), so for sound the name decides, and without a telling name the settings ask.
 - A device is known by its name, also in `settings.json`. A headset has one entry for each kind of Bluetooth, and a mouse gets a new address with every pairing. Two devices with the same name therefore count as one.
-- A connection is shown unless the device was there within the last 30 seconds, or 10 minutes for those that disconnect when idle, such as mice.
+- Connecting is told at once, disconnecting after 2 seconds, so that short interruptions are not. A mouse that disconnects when idle is told too.
 
 ## Control panel
 
@@ -68,6 +69,8 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 - `UserNotificationListener` works without package identity, except for its event, which fails with 0x80070490.
 - So the box is the signal: Windows keeps one window for it and uncloaks it. It is found by its program, ShellExperienceHost, and its width, because its title is translated. Only then is the list read. This also keeps Windows' own rules.
+- Buttons are not told to other apps. They are read from the hidden box with UI Automation (`VerbButton`) and pressed there, so they work only while it is open. `BuddyButton` sends the text of an input field and is left out.
+- Windows' notification center has the same class, owner and width as the box. It starts at the top of the screen, the box doesn't.
 - The box is hidden by making that window fully transparent, also for the mouse. No setting of Windows is changed.
 - There is no documented way to keep another app's box from appearing, and administrator rights would not add one.
 - Phone Link sends the same notification several times within seconds; repeats within 10 s are dropped.
@@ -87,10 +90,11 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 |---|---|
 | `Dyna.App/App.xaml` | Colours and styles |
 | `Dyna.App/App.xaml.cs` | Start, tray icon, opening and leaving |
-| `Dyna.App/IslandWindow` | The island and its items |
+| `Dyna.App/IslandWindow`, `IslandItem.cs`, `Slot.cs` | The row of islands, what can be in it, and the room for each |
+| `Dyna.App/StatusView`, `NoticeView`, `ArrivalView` | The sleek status island, a notification, and a device or the charger |
 | `Dyna.App/Island.cs`, `Motion.cs` | The shape, its springs and animations |
 | `Dyna.App/Orbit.cs` | The light that runs around the island when the charger is connected |
-| `Dyna.App/AudioSources.cs`, `AudioView`, `Slot.cs` | Which audio islands there are, what is in one, and the room for those next to the first |
+| `Dyna.App/AudioSources.cs`, `AudioView` | Which audio islands there are, and what is in one |
 | `Dyna.App/Media.cs` | What is playing, controls, loudness, VLC |
 | `Dyna.App/Bars.cs`, `Marquee.cs` | The moving bars; text that runs past when it is too long |
 | `Dyna.App/ControlPanel`, `Level.cs`, `ModeGlyph.cs` | The control panel, its sliders, and the moving drawings of the modes |
@@ -105,6 +109,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/GitHub.cs` | Finding the newest release of Dyna or Snipper, downloading and checking it |
 | `Dyna.App/Updater.cs` | Dyna's own updates: the downloaded exe replaces the installed one through the setup |
 | `Dyna.App/SnipperSetup.cs` | Installing Snipper without its windows |
+| `Dyna.App/Glyph.cs`, `SmoothScroll.cs` | Icons that are not in Windows' font; calmer scrolling |
 | `Dyna.App/CardWindow.cs` | Cards and rows, for the settings and the setup |
 | `Dyna.App/Settings.cs`, `SettingsWindow` | Settings, in `%APPDATA%\Dyna\settings.json` |
 | `Dyna.App/PanelEditor.cs` | The control panel in the settings, with parts that can be dragged into another order |

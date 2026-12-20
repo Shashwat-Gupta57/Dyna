@@ -140,12 +140,12 @@ Check(Sure("Shashwat\u2019s buds", 4, 1) == DeviceKind.Earbuds && Sure("AirPods 
 Check(Device.Identify("Audio Array", 4, 1, null) == (DeviceKind.Headset, false) && Device.Identify("X1", null, null, null) == (DeviceKind.Other, false), "isn't sure when neither says it");
 Check(Devices.Merge([new("Mouse", false, DeviceKind.Mouse, true), new("Mouse", true, DeviceKind.Other, false), new("", true, DeviceKind.Other, false)]) is [{ Name: "Mouse", Connected: true, Kind: DeviceKind.Mouse }], "several entries of one device are one");
 var arrivals = new Arrivals();
-(string, bool) buds = ("Buds", false), mouse = ("Mouse", true);
-Check(arrivals.News([mouse], 0).Count == 0 && arrivals.News([mouse, buds], 1000) is ["Buds"], "a device that connects is news, one that was there before isn't");
-arrivals.News([], 2000);
-Check(arrivals.News([mouse, buds], 60_000) is ["Buds"], "a mouse that woke up isn't");
-arrivals.News([], 61_000);
-Check(arrivals.News([buds], 62_000).Count == 0 && arrivals.News([buds, mouse], 700_000) is ["Mouse"], "nor a short interruption, but a mouse after a long time is");
+string Told(long at, params string[] connected) => string.Join(" ", arrivals.News(connected, at).Select(n => (n.Connected ? "+" : "-") + n.Name));
+Check(Told(0, "Mouse") == "" && Told(1000, "Mouse", "Buds") == "+Buds" && Told(1100, "Mouse", "Buds") == "", "a device that connects is news, one that was there before isn't");
+Check(Told(5000, "Mouse") == "" && Told(6000, "Mouse", "Buds") == "" && Told(7000, "Mouse") == "" && Told(8900, "Mouse") == "" && Told(9000, "Mouse") == "-Buds" && Told(9100, "Mouse") == "" && Told(9200, "Mouse", "Buds") == "+Buds", "one that disconnects is news after 2 s, a short interruption isn't");
+
+Check(Level.OnDial(-1, 1) is < 0.01 && Level.OnDial(0, -1) is > 0.49 and < 0.51 && Level.OnDial(1, 1) is > 0.99 && Level.OnDial(0.1, 1) == 1 && Level.OnDial(-0.1, 1) == 0, "a dial goes from the bottom left over the top to the bottom right");
+Check(AudioView.SleekFor(500) == 188 && AudioView.SleekFor(150.7) == 150 && AudioView.SleekFor(120) == 92 && AudioView.SleekFor(50) == AudioView.Smallest, "sleek audio islands get smaller when there are many");
 
 double[] parts = [90, 60, 50];
 Check(PanelEditor.Slot(parts, 0) == 0 && PanelEditor.Slot(parts, 44) == 0 && PanelEditor.Slot(parts, 46) == 1 && PanelEditor.Slot(parts, 130) == 2 && PanelEditor.Slot(parts, 200) == 3, "a dragged part goes to the nearest place");

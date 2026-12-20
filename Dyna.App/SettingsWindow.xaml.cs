@@ -19,13 +19,20 @@ public partial class SettingsWindow : CardWindow
         InitializeComponent();
         Frameless.Apply(this, BackButton);
         Motion.Appear(this);
+        SmoothScroll.Apply(Page);
         ClickedAway.Watch(this, Close);
         MaxHeight = SystemParameters.WorkArea.Height;
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
         var s = Settings.Current;
 
         Section("Island");
-        Choice("Battery", [("Icon", false), ("Icon and %", true)], s.BatteryPercent, v => s.BatteryPercent = v);
+        Pictures("Battery", s.BatteryLook, v => s.BatteryLook = v, look =>
+        {
+            var battery = new StatusIcons { BatteryOnly = true, Look = look, LayoutTransform = new ScaleTransform(1.35, 1.35) };
+            battery.Update(new(Status.Read().Battery ?? 70, false, null));
+            return battery;
+        }, 34);
+        Row("Percentage next to the battery", null, Switch("Percentage next to the battery", s.BatteryPercent, v => s.BatteryPercent = v));
         Row("Lightning while charging", "The battery is green then in any case.", Switch("Lightning while charging", s.ChargingBolt, v => s.ChargingBolt = v));
         Row("Song name in the sleek audio island", "Without it, the island is half as long.", Switch("Song name in the sleek audio island", s.SongName, v => s.SongName = v));
 
@@ -40,7 +47,18 @@ public partial class SettingsWindow : CardWindow
         Closed += (_, _) => Devices.Changed -= ShowDevices;
 
         Section("Status island, expanded");
-        var order = card;
+        var order = new StackPanel();
+        Pictures("Design", s.PanelLook, v =>
+        {
+            s.PanelLook = v;
+            Dispatcher.BeginInvoke(() => ShowOrder());
+        }, look =>
+        {
+            var panel = new ControlPanel(look);
+            panel.Refresh(Status.Read());
+            return new Border { Background = Brushes.Black, CornerRadius = new(30), Child = panel, LayoutTransform = new ScaleTransform(0.42, 0.42) };
+        }, 134);
+        card.Children.Add(order);
         ShowOrder();
 
         Section("Extensions");
@@ -61,7 +79,7 @@ public partial class SettingsWindow : CardWindow
         {
             card = devices;
             card.Children.Clear();
-            Row("Show connected devices", "As icons next to the time. A device that connects is shown by its name first.", Switch("Show connected devices", s.ShowDevices, v => s.ShowDevices = v));
+            Row("Show connected devices", "As icons next to the time, and by name when one connects or disconnects.", Switch("Show connected devices", s.ShowDevices, v => s.ShowDevices = v));
             if (Devices.All.Count == 0) Row("No Bluetooth device is paired", null);
             foreach (var d in Devices.All.OrderByDescending(d => d.Connected).ThenByDescending(d => d.NeedsAnswer).ThenBy(d => d.Name))
             {
@@ -103,7 +121,7 @@ public partial class SettingsWindow : CardWindow
             TextBlock Heading(string text) => new() { Text = text, FontSize = 11.5, Foreground = Brush("Muted"), Margin = new(0, 2, 0, 6) };
         }
 
-        TextBlock Glyph(string glyph) => new() { Style = (Style)FindResource("Icon"), FontSize = 15, Text = glyph, VerticalAlignment = VerticalAlignment.Center };
+        FrameworkElement Glyph(string glyph) => Dyna.App.Glyph.Make(glyph, 15);
 
         StackPanel Label(string glyph, string text) => new() { Orientation = Orientation.Horizontal, Children = { Glyph(glyph), new TextBlock { Text = text, Margin = new(7, 0, 0, 1), VerticalAlignment = VerticalAlignment.Center } } };
 

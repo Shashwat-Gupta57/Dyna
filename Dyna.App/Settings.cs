@@ -8,6 +8,11 @@ namespace Dyna.App;
 /// <summary>The parts of the control panel. Their order is the one they start with.</summary>
 public enum Section { Clock, Levels, Modes, Switches }
 
+public enum BatteryLook { Full, Detailed, Number }
+
+/// <summary>The designs of the expanded status island.</summary>
+public enum PanelLook { Lines, Dials, Slim }
+
 public sealed class Settings
 {
     static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dyna", "settings.json");
@@ -19,6 +24,8 @@ public sealed class Settings
     public bool TakeNotifications { get; set; } = true;
     public bool AutoUpdate { get; set; } = true;
     public bool BatteryPercent { get; set; }
+    public BatteryLook BatteryLook { get; set; }
+    public PanelLook PanelLook { get; set; }
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;

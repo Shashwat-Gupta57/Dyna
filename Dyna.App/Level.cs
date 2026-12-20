@@ -5,11 +5,12 @@ using System.Windows.Media;
 
 namespace Dyna.App;
 
-/// <summary>A ruler of fine lines that is lit up to its value. The lines rise around it, higher while the mouse is there.</summary>
+/// <summary>Sets a value by dragging. A ruler of fine lines that is lit up to it and rises around it, the same bent to a dial, or a slim line.</summary>
 public sealed class Level : FrameworkElement
 {
-    static readonly Typeface Icons = new("Segoe Fluent Icons"), Digits = new("Segoe UI Variable Text, Segoe UI");
-    const int Lines = 49;
+    static readonly Typeface Icons = new("Segoe Fluent Icons"), Digits = new("Segoe UI Variable Text, Segoe UI"), Number = new(new("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.Light, FontStretches.Normal);
+    const int Lines = 49, Marks = 41; // of the ruler, and of the dial
+    const double First = 135, Sweep = 270; // of the dial, in degrees, clockwise from the right
     const double Left = 30, Right = 34, Thickness = 2; // room for the icon and the number
     static readonly Brush Unlit = Frozen(Color.FromRgb(0x48, 0x48, 0x4A)), Here = Frozen(Color.FromRgb(0x4C, 0xC2, 0xFF)), Grey = Frozen(Color.FromRgb(0xA1, 0xA1, 0xA8));
     static readonly DependencyProperty SwellProperty = DependencyProperty.Register("Swell", typeof(double), typeof(Level),
@@ -18,6 +19,18 @@ public sealed class Level : FrameworkElement
     bool applying;
 
     public string Icon { get; set; } = "";
+
+    internal PanelLook Look
+    {
+        get;
+        set
+        {
+            field = value;
+            (Width, Height) = value == PanelLook.Dials ? (128, 112) : (double.NaN, value == PanelLook.Slim ? 28 : 34);
+            InvalidateVisual();
+        }
+    }
+
     /// <summary>Called on another thread, with the newest value only, as often as it can keep up.</summary>
     public Action<double>? Apply { get; set; }
 
@@ -65,7 +78,8 @@ public sealed class Level : FrameworkElement
 
     async void Drag(MouseEventArgs e)
     {
-        wanted = dragged = Math.Clamp((e.GetPosition(this).X - Left) / (ActualWidth - Left - Right), 0, 1);
+        var at = e.GetPosition(this);
+        wanted = dragged = Look == PanelLook.Dials ? OnDial(at.X - ActualWidth / 2, at.Y - ActualHeight / 2) : Math.Clamp((at.X - Left) / (ActualWidth - Left - Right), 0, 1);
         InvalidateVisual();
         if (applying) return;
         applying = true;
@@ -78,10 +92,32 @@ public sealed class Level : FrameworkElement
         Value = dragged;
     }
 
+    /// <summary>The value in that direction from the middle. The gap at the bottom belongs to the nearer end.</summary>
+    internal static double OnDial(double x, double y)
+    {
+        double angle = (Math.Atan2(y, x) * 180 / Math.PI - First + 720) % 360;
+        return angle <= Sweep ? angle / Sweep : angle < Sweep + (360 - Sweep) / 2 ? 1 : 0;
+    }
+
     protected override void OnRender(DrawingContext dc)
     {
         dc.DrawRectangle(Brushes.Transparent, null, new(0, 0, ActualWidth, ActualHeight)); // all of it can be dragged
-        double middle = ActualHeight / 2, step = (ActualWidth - Left - Right - Thickness) / (Lines - 1);
+        double middle = ActualHeight / 2;
+        if (Look == PanelLook.Dials)
+        {
+            DrawDial(dc);
+            return;
+        }
+        if (Look == PanelLook.Slim)
+        {
+            double thick = 3 + 2 * (double)GetValue(SwellProperty), all = ActualWidth - Left - Right;
+            dc.DrawRoundedRectangle(Unlit, null, new(Left, middle - thick / 2, all, thick), thick / 2, thick / 2);
+            if (Shown > 0) dc.DrawRoundedRectangle(Brushes.White, null, new(Left, middle - thick / 2, Math.Max(thick, all * Shown), thick), thick / 2, thick / 2);
+            Write(Icon, Icons, 14, Grey, 0);
+            Write(Math.Round(Shown * 100).ToString(CultureInfo.CurrentCulture), Digits, 12, Grey, 1);
+            return;
+        }
+        double step = (ActualWidth - Left - Right - Thickness) / (Lines - 1);
         double at = Shown * (Lines - 1), rise = 5 + 13 * (double)GetValue(SwellProperty);
         for (int i = 0; i < Lines; i++)
         {
@@ -96,6 +132,28 @@ public sealed class Level : FrameworkElement
         {
             var line = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
             dc.DrawText(line, new((ActualWidth - line.Width) * side, middle - line.Height / 2));
+        }
+    }
+
+    void DrawDial(DrawingContext dc)
+    {
+        var middle = new Point(ActualWidth / 2, ActualHeight / 2 + 2);
+        double at = Shown * (Marks - 1), rise = 4 + 5 * (double)GetValue(SwellProperty);
+        for (int i = 0; i < Marks; i++)
+        {
+            double away = (i - at) / 1.9, length = 6 + rise * Math.Exp(-away * away), angle = First + Sweep * i / (Marks - 1);
+            var brush = i == (int)Math.Round(at) ? Here : i < at ? Brushes.White : Unlit;
+            dc.PushTransform(new RotateTransform(angle, middle.X, middle.Y));
+            dc.DrawRoundedRectangle(brush, null, new(middle.X + 40, middle.Y - Thickness / 2, length, Thickness), Thickness / 2, Thickness / 2);
+            dc.Pop();
+        }
+        Write(Math.Round(Shown * 100).ToString(CultureInfo.CurrentCulture), Number, 24, Brushes.White, middle.Y - 3);
+        Write(Icon, Icons, 14, Grey, middle.Y + 24);
+
+        void Write(string text, Typeface face, double size, Brush brush, double y)
+        {
+            var line = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            dc.DrawText(line, new(middle.X - line.Width / 2, y - line.Height / 2));
         }
     }
 

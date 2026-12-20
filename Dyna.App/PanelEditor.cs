@@ -10,9 +10,9 @@ namespace Dyna.App;
 /// <summary>The control panel as it looks, with parts that are dragged into another order. The arrow keys move the focused one.</summary>
 sealed class PanelEditor : Canvas
 {
-    const double PanelWidth = 350, Bottom = 10;
+    const double PanelWidth = 350, Bottom = 10; // PanelWidth is the room in the middle, which the slim design doesn't fill
     readonly List<Part> order;
-    readonly Border panel = new() { Width = PanelWidth, CornerRadius = new(30), Background = Brushes.Black, BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3C)), BorderThickness = new(1) };
+    readonly Border panel = new() { CornerRadius = new(30), Background = Brushes.Black, BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3C)), BorderThickness = new(1) };
     Part? dragged;
     double grabbed; // where in the part the mouse took it
 
@@ -24,6 +24,7 @@ sealed class PanelEditor : Canvas
         var real = new ControlPanel();
         real.Refresh(Status.Read());
         real.Children.Clear();
+        panel.Width = real.Width;
         var hidden = Settings.Current.Hidden;
         order = [.. Settings.Current.Order.Select(section =>
         {
@@ -41,7 +42,7 @@ sealed class PanelEditor : Canvas
                 if (on) hidden.Remove(section); else hidden.Add(section);
                 part.ShowAs(on);
             });
-            part = new Part(section, name, content, shown);
+            part = new Part(section, name, content, real.Width, shown);
             part.ShowAs(!hidden.Contains(section));
             return part;
         })];
@@ -73,7 +74,7 @@ sealed class PanelEditor : Canvas
         SizeChanged += (_, _) =>
         {
             foreach (var part in order) part.Width = ActualWidth;
-            SetLeft(panel, (ActualWidth - PanelWidth) / 2);
+            SetLeft(panel, (ActualWidth - panel.Width) / 2);
         };
     }
 
@@ -155,14 +156,14 @@ sealed class PanelEditor : Canvas
         public Section Section { get; }
         public string Title { get; }
 
-        public Part(Section section, string title, FrameworkElement content, CheckBox? shown)
+        public Part(Section section, string title, FrameworkElement content, double width, CheckBox? shown)
         {
             (Section, Title) = (section, title);
             (Focusable, Cursor, Background) = (true, Cursors.SizeNS, Brushes.Transparent);
             FocusVisualStyle = (Style)Application.Current.FindResource("FocusRing");
             (RenderTransform, RenderTransformOrigin) = (scale, new(0.5, 0.5));
             grip = new() { Style = (Style)Application.Current.FindResource("Icon"), Text = "\uE76F", FontSize = 16, Opacity = 0.45, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            inside = new() { IsHitTestVisible = false, MinHeight = 44, Children = { content } };
+            inside = new() { IsHitTestVisible = false, MinHeight = 44, Width = width, Children = { content } };
             KeyboardNavigation.SetTabNavigation(inside, KeyboardNavigationMode.None);
             var grid = new Grid { ColumnDefinitions = { new(), new() { Width = new(PanelWidth) }, new() }, Children = { grip, back, inside } };
             Grid.SetColumn(back, 1);

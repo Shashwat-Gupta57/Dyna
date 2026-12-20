@@ -29,6 +29,7 @@ public partial class SetupWindow : CardWindow
         InitializeComponent();
         Frameless.Apply(this);
         Motion.Appear(this);
+        SmoothScroll.Apply(Page);
         MaxHeight = SystemParameters.WorkArea.Height;
         // Copying and installing must not be left halfway. The download can be skipped.
         Closing += (_, e) => e.Cancel = busy;

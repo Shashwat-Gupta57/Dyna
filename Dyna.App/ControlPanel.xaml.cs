@@ -9,14 +9,16 @@ using Windows.Devices.Radios;
 namespace Dyna.App;
 
 /// <summary>Quick settings: the system mode, switches, brightness and volume.</summary>
-public partial class ControlPanel : StackPanel
+public partial class ControlPanel : StackPanel, IIslandView
 {
-    const double ModesWidth = 322, SmallMode = 54;
+    double SmallMode => Width < 350 ? 46 : 54;
+    double ModesWidth => Width - 28;
     static ControlState known; // so that the next panel opens complete, instead of growing when Windows has answered
 
     readonly List<ButtonBase> described = [];
     readonly ToggleButton wifi, bluetooth, airplane;
     readonly Button music;
+    readonly PanelLook? look;
     ControlState state;
     int changes;
     bool showing; // not the user, but Show is switching
@@ -25,8 +27,10 @@ public partial class ControlPanel : StackPanel
     internal event Action? Done;
     internal event Action? MusicWanted, SettingsWanted;
 
-    public ControlPanel()
+    /// <param name="look">Null for the one chosen in the settings.</param>
+    internal ControlPanel(PanelLook? look = null)
     {
+        this.look = look;
         InitializeComponent();
         music = Act("\uE8D6", "Show music", () => MusicWanted?.Invoke());
         Act("\uE708", "Sleep", () => { Done?.Invoke(); Task.Run(Controls.Sleep); });
@@ -44,11 +48,27 @@ public partial class ControlPanel : StackPanel
 
     internal bool HasMusic { set => music.Visibility = value ? Visibility.Visible : Visibility.Collapsed; }
 
-    internal IEnumerable<FrameworkElement> Parts => Children.OfType<FrameworkElement>();
+    public IEnumerable<FrameworkElement> Parts => Children.OfType<FrameworkElement>();
 
     /// <summary>As chosen in the settings.</summary>
     internal void Arrange()
     {
+        var look = this.look ?? Settings.Current.PanelLook;
+        Width = look == PanelLook.Slim ? 310 : 350;
+        Brightness.Look = Volume.Look = look;
+        (Levels.Orientation, Levels.HorizontalAlignment) = look == PanelLook.Dials ? (Orientation.Horizontal, HorizontalAlignment.Center) : (Orientation.Vertical, HorizontalAlignment.Stretch);
+        Levels.Margin = look == PanelLook.Dials ? new(0, 2, 0, 2) : new(28, 4, 28, 2);
+        (Clock.FontSize, Clock.LineHeight) = look == PanelLook.Slim ? (22, 27) : (32, 38);
+        Icons.Margin = look == PanelLook.Slim ? new(0, 5, 4, 0) : new(0, 9, 4, 3);
+        Modes.Background = look == PanelLook.Slim ? Brushes.Transparent : new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1C));
+        // Round keys without a name; the name is shown under the time while the mouse is on one.
+        bool round = look != PanelLook.Lines;
+        Switches.HorizontalAlignment = round ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
+        foreach (ToggleButton key in Switches.Children)
+        {
+            ((StackPanel)key.Content).Children[1].Visibility = round ? Visibility.Collapsed : Visibility.Visible;
+            (key.Width, key.Height, key.Margin) = !round ? (double.NaN, 46, new Thickness(3, 0, 3, 0)) : look == PanelLook.Dials ? (72, 46, new(7, 0, 7, 0)) : (60, 46, new(6, 0, 6, 0));
+        }
         ModeButtons.Children.Clear();
         foreach (var mode in ExtensionList.Ask(() => ExtensionList.ModeSource.Modes.All) ?? []) Mode(mode);
         Modes.Visibility = ModeButtons.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;

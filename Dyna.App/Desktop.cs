@@ -72,15 +72,23 @@ static class Desktop
         return lowest;
     }
 
-    /// <summary>By its owner and shape, because its title is translated. It is always as wide as a notification, also when it is closed.</summary>
+    /// <summary>
+    /// By its owner and shape, because its title is translated. It is always as wide as a notification, also when it is closed.
+    /// Windows' notification center looks the same, but starts at the top of the screen. Dyna before 0.13 hid it too, so it is given back.
+    /// </summary>
     public static nint FindNotificationBox()
     {
+        nint box = 0;
         for (nint window = 0; (window = FindWindowExW(0, window, "Windows.UI.Core.CoreWindow", null)) != 0;)
         {
             GetWindowRect(window, out var r);
-            if (r.Right - r.Left is > 250 and < 1600 && Path.GetFileName(ProgramOf(window)) == "ShellExperienceHost.exe") return window;
+            if (r.Right - r.Left is <= 250 or >= 1600 || Path.GetFileName(ProgramOf(window)) != "ShellExperienceHost.exe") continue;
+            var screen = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
+            GetMonitorInfoW(MonitorFromPoint(new() { X = r.Left, Y = r.Top }, 2 /* nearest */), ref screen);
+            if (r.Top > screen.Bounds.Top) box = window;
+            else HideBox(window, false);
         }
-        return 0;
+        return box;
     }
 
     /// <summary>Windows keeps the box around and only cloaks it.</summary>

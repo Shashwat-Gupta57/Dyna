@@ -12,7 +12,7 @@
             </Button>
             <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,0" />
         </StackPanel>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="Sections" Margin="20,0,20,20" />
         </ScrollViewer>
     </DockPanel>

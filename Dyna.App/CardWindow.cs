@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Dyna.App;
@@ -34,6 +35,37 @@ public abstract class CardWindow : Window
             panel.Children.Add(button);
         }
         Row(label, null, new Segmented { Child = panel });
+    }
+
+    /// <summary>A choice that is made by looking: each value as it will be.</summary>
+    protected void Pictures<T>(string label, T current, Action<T> set, Func<T, FrameworkElement> draw, double height) where T : struct, Enum
+    {
+        var row = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Margin = new(10, 8, 10, 10) };
+        foreach (var value in Enum.GetValues<T>())
+        {
+            var picture = draw(value);
+            (picture.HorizontalAlignment, picture.VerticalAlignment) = (HorizontalAlignment.Center, VerticalAlignment.Center);
+            var content = new StackPanel
+            {
+                Children =
+                {
+                    new Grid { Height = height, IsHitTestVisible = false, Children = { picture } },
+                    new TextBlock { Text = value.ToString(), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 4, 0, 0) },
+                },
+            };
+            KeyboardNavigation.SetTabNavigation(content, KeyboardNavigationMode.None);
+            var button = new RadioButton { Content = content, GroupName = label, IsChecked = Equals(value, current), Style = (Style)FindResource("Picture"), Margin = new(4, 0, 4, 0) };
+            AutomationProperties.SetName(button, $"{label}: {value}");
+            button.Checked += (_, e) =>
+            {
+                if (e.OriginalSource != button) return; // a picture may have such buttons itself
+                set(value);
+                Changed();
+            };
+            row.Children.Add(button);
+        }
+        card.Children.Add(new TextBlock { Text = label, Margin = new(14, 10, 14, 0) });
+        card.Children.Add(row);
     }
 
     protected CheckBox Switch(string label, bool current, Action<bool> set)

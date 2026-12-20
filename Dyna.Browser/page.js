@@ -61,6 +61,7 @@
     return {
       title: about?.title || document.title.replace(/^\(\d+\) /, ''),
       artist: about?.artist || location.hostname.replace(/^www\./, ''),
+      named: !!about?.title,
       art: [...(about?.artwork ?? [])].sort((a, b) => size(b) - size(a))[0]?.src ?? null,
       playing: heard(media),
       length: Number.isFinite(media.duration) ? media.duration : 0,

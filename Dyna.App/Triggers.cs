@@ -61,28 +61,35 @@ sealed class Repeats
     }
 }
 
-/// <summary>What the island says for a moment in place of the time.</summary>
-/// <param name="Charger">Only the battery, with a light around the island.</param>
-sealed record Arrival(string Glyph, string Name, bool Charger = false)
-{
-    public static readonly Arrival Power = new("\uE945", "", Charger: true);
-}
-
-/// <summary>Which devices have just connected. The first ones told are those that were there before.</summary>
+/// <summary>Which devices have just connected or disconnected. The first ones told are those that were there before.</summary>
 sealed class Arrivals
 {
-    const int Reconnects = 30_000, Wakes = 10 * 60_000;
-    readonly Dictionary<string, long> left = [];
-    HashSet<string>? here;
+    const int Interruption = 2000; // shorter ones are not worth telling
+    readonly Dictionary<string, long> missing = [];
+    HashSet<string>? told;
 
-    /// <param name="connected">Sleeps: it disconnects by itself when it isn't used, as a mouse does.</param>
-    public List<string> News(IReadOnlyCollection<(string Name, bool Sleeps)> connected, long now)
+    public List<(string Name, bool Connected)> News(IReadOnlyCollection<string> connected, long now)
     {
-        var before = here;
-        here = [.. connected.Select(d => d.Name)];
-        if (before is null) return [];
-        foreach (var name in before.Except(here)) left[name] = now;
-        return [.. connected.Where(d => !before.Contains(d.Name) && !(now - left.GetValueOrDefault(d.Name, long.MinValue / 2) < (d.Sleeps ? Wakes : Reconnects))).Select(d => d.Name)];
+        if (told is null)
+        {
+            told = [.. connected];
+            return [];
+        }
+        var news = new List<(string, bool)>();
+        foreach (var name in connected)
+        {
+            missing.Remove(name);
+            if (told.Add(name)) news.Add((name, true));
+        }
+        foreach (var name in told.Except(connected).ToList())
+        {
+            missing.TryAdd(name, now);
+            if (now - missing[name] < Interruption) continue;
+            missing.Remove(name);
+            told.Remove(name);
+            news.Add((name, false));
+        }
+        return news;
     }
 }
 

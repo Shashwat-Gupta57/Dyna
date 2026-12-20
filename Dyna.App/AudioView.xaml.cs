@@ -7,14 +7,17 @@ using System.Windows.Media;
 namespace Dyna.App;
 
 /// <summary>What one app plays: the content of an audio island, sleek or expanded.</summary>
-public partial class AudioView : Grid
+public partial class AudioView : Grid, IIslandView
 {
+    /// <summary>Sleek: with the title, with only the cover and the bars, and with only the cover.</summary>
+    const double WithTitle = 188, WithBars = 92, ShortestTitle = 130;
+    internal const double Smallest = 42;
     Media? media;
 
     internal event Action<string>? HideClicked, StatusClicked;
     internal string? Source => media?.Source;
     internal bool IsOpen { get; private set; }
-    internal IEnumerable<FrameworkElement> Parts => IsOpen ? [this] : [Cover, SmallSong, Sound];
+    public IEnumerable<FrameworkElement> Parts => IsOpen ? [this] : [Cover, SmallSong, Sound];
 
     public AudioView()
     {
@@ -68,6 +71,23 @@ public partial class AudioView : Grid
     /// <summary>Takes the size that fits its content and the settings.</summary>
     internal void Refit() => SetOpenness(Openness);
 
+    static double Usual => Settings.Current.SongName ? WithTitle : WithBars;
+
+    /// <summary>How wide a sleek one is when it gets this much room.</summary>
+    internal static double SleekFor(double room) => room >= Usual ? Usual : room >= ShortestTitle && Settings.Current.SongName ? Math.Floor(room) : room >= WithBars ? WithBars : Smallest;
+
+    internal void SetSleek(double width, bool animate)
+    {
+        if (width == sleek) return;
+        if (animate) SetValue(SleekProperty, sleek); // where the movement begins
+        sleek = width;
+        Motion.Slide(this, SleekProperty, width, animate);
+    }
+
+    double sleek = Usual;
+    static readonly DependencyProperty SleekProperty = DependencyProperty.Register("Sleek", typeof(double), typeof(AudioView),
+        new PropertyMetadata(0.0, (d, e) => ((AudioView)d).Refit()));
+
     static readonly DependencyProperty OpennessProperty = DependencyProperty.Register(nameof(Openness), typeof(double), typeof(AudioView),
         new PropertyMetadata(0.0, (d, e) => ((AudioView)d).SetOpenness((double)e.NewValue)));
 
@@ -78,14 +98,17 @@ public partial class AudioView : Grid
     {
         double Between(double small, double large) => small + (large - small) * openness;
         Details.Height = Timeline.Visibility == Visibility.Visible ? 166 : 138;
-        Width = Between(Settings.Current.SongName ? 188 : 92, 360);
+        double small = (double)GetValue(SleekProperty) is > 0 and var fitted ? fitted : sleek;
+        Width = Between(small, 360);
         Height = Between(34, Details.Height);
         Cover.Width = Cover.Height = Between(24, 58);
-        Cover.Margin = new(Between(8, 20), Between(5, 20), 0, 0);
+        Cover.Margin = new(Between(Math.Min(8, (small - 24) / 2), 20), Between(5, 20), 0, 0);
         Cover.CornerRadius = new(Between(7, 13));
         Sound.Margin = new(0, Between(8, 34), Between(13, 24), 0);
         SmallSong.Margin = new(Between(40, 90), Between(8, 30), 0, 0);
-        SmallSong.Visibility = openness < 0.3 && Settings.Current.SongName ? Visibility.Visible : Visibility.Hidden;
+        SmallSong.Width = Math.Max(0, small - 86);
+        Sound.Visibility = small < 80 && openness < 0.5 ? Visibility.Hidden : Visibility.Visible;
+        SmallSong.Visibility = openness < 0.3 && small >= ShortestTitle - 8 ? Visibility.Visible : Visibility.Hidden;
         Details.Opacity = Math.Clamp((openness - 0.55) / 0.4, 0, 1);
         Details.Visibility = Details.Opacity > 0 ? Visibility.Visible : Visibility.Hidden;
         double scale = Between(0.8, 1);

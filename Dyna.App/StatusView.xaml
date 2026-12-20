@@ -1,0 +1,8 @@
+<StackPanel x:Class="Dyna.App.StatusView"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="clr-namespace:Dyna.App"
+            Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Height="34" Margin="18,0">
+    <TextBlock x:Name="Clock" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,2.4" /> <!-- digits sit low in their line -->
+    <local:StatusIcons x:Name="Icons" Gap="18" Margin="18,0,0,0" VerticalAlignment="Center" />
+</StackPanel>

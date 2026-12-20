@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using System.Windows.Automation;
 using System.Windows.Media.Imaging;
 using Windows.UI.Notifications;
 using Windows.UI.Notifications.Management;
@@ -58,6 +59,7 @@ sealed class Inbox(Action<Notice> arrived)
     long? shownSince;
     int arrivals; // since the box came up
     long nextLook, nextRead;
+    volatile IReadOnlyList<(string Title, string[] Buttons)> inBox = [];
 
     /// <summary>Off, Windows shows its own box again.</summary>
     public void TurnOn(bool on)
@@ -88,7 +90,7 @@ sealed class Inbox(Action<Notice> arrived)
         }
         if (!Desktop.IsBoxShown(box))
         {
-            (shownSince, revealed, arrivals) = (null, false, 0);
+            (shownSince, revealed, arrivals, inBox) = (null, false, 0, []);
             return;
         }
         // Windows shows them one after the other, up to 25 s each. A box that stays longer waits for an answer, and its buttons can't be pressed from here.
@@ -96,6 +98,39 @@ sealed class Inbox(Action<Notice> arrived)
         if (now < nextRead) return;
         nextRead = now + 200; // another may join the first
         if (Interlocked.Exchange(ref reading, 1) == 0) _ = Task.Run(Read);
+    }
+
+    /// <summary>Only for as long as Windows has its box open: the buttons are pressed there.</summary>
+    public IReadOnlyList<string> ButtonsOf(Notice notice) => inBox.FirstOrDefault(b => b.Title == notice.Title).Buttons ?? [];
+
+    /// <summary>Presses a button of the notification in Windows' own box, which is there although nobody sees it.</summary>
+    public void Press(Notice notice, int number)
+    {
+        var window = box;
+        Task.Run(() => Ask<object>(() =>
+        {
+            if (ButtonsIn(window).FirstOrDefault(b => b.Title == notice.Title).Buttons is { } buttons && number < buttons.Count)
+                ((InvokePattern)buttons[number].GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            return null;
+        }));
+    }
+
+    /// <summary>Without those that send a typed text, which Windows calls BuddyButton.</summary>
+    static List<(string Title, List<AutomationElement> Buttons)> ButtonsIn(nint window)
+    {
+        static PropertyCondition Id(string id) => new(AutomationElement.AutomationIdProperty, id);
+        var found = new List<(string, List<AutomationElement>)>();
+        foreach (AutomationElement one in AutomationElement.FromHandle(window).FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Window)))
+            if (one.FindFirst(TreeScope.Descendants, Id("Title")) is { } title)
+                found.Add((title.Current.Name.Trim(), [.. one.FindAll(TreeScope.Descendants, Id("VerbButton")).Cast<AutomationElement>()]));
+        return found;
+    }
+
+    /// <summary>The box may close at any moment.</summary>
+    static T? Ask<T>(Func<T?> ask) where T : class
+    {
+        try { return ask(); }
+        catch (Exception e) when (e is ElementNotAvailableException or ElementNotEnabledException or COMException or InvalidOperationException or ArgumentException) { return null; }
     }
 
     /// <summary>Gives the box back, until it closes by itself.</summary>
@@ -123,6 +158,7 @@ sealed class Inbox(Action<Notice> arrived)
     {
         try
         {
+            inBox = Ask(() => ButtonsIn(box).ConvertAll(b => (b.Title, b.Buttons.ConvertAll(x => x.Current.Name).ToArray()))) ?? [];
             var all = await UserNotificationListener.Current.GetNotificationsAsync(NotificationKinds.Toast);
             if (known is not { } before) return;
             known = [.. all.Select(n => n.Id)];

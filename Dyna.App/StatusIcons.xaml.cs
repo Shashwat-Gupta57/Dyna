@@ -18,6 +18,9 @@ public partial class StatusIcons : StackPanel
 
     public bool HasDevices { get; set; } = true;
 
+    /// <summary>Null for the one chosen in the settings.</summary>
+    public BatteryLook? Look { get; set; }
+
     /// <summary>The battery alone, always with its percentage.</summary>
     public bool BatteryOnly { get; set; }
 
@@ -32,7 +35,8 @@ public partial class StatusIcons : StackPanel
         Connected.Children.Clear();
         foreach (var (name, glyph) in now.Take(MostDevices))
         {
-            var icon = new TextBlock { Style = (Style)FindResource("Icon"), FontSize = 14, Text = glyph, VerticalAlignment = VerticalAlignment.Center, Margin = new(Connected.Children.Count > 0 ? 9 : 0, 0, 0, 0) };
+            var icon = Glyph.Make(glyph, 14);
+            icon.Margin = new(Connected.Children.Count > 0 ? 9 : 0, 0, 0, 0);
             AutomationProperties.SetName(icon, $"{name}, connected");
             Connected.Children.Add(icon);
         }
@@ -50,10 +54,14 @@ public partial class StatusIcons : StackPanel
         Battery.Visibility = s.Battery is null ? Visibility.Collapsed : Visibility.Visible;
         if (s.Battery is not { } percent) return;
         AutomationProperties.SetName(Battery, $"Battery {percent}%{(s.PluggedIn ? ", plugged in" : s.Saver ? ", energy saver" : "")}");
+        var look = Look ?? Settings.Current.BatteryLook;
+        static Visibility If(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
+        (Full.Visibility, Detailed.Visibility, Number.Visibility) = (If(look == BatteryLook.Full), If(look == BatteryLook.Detailed), If(look == BatteryLook.Number));
         Percent.Text = $"{percent}%";
-        Percent.Visibility = BatteryOnly || Settings.Current.BatteryPercent ? Visibility.Visible : Visibility.Collapsed;
-        Bolt.Visibility = !BatteryOnly && Settings.Current.ChargingBolt && s.PluggedIn ? Visibility.Visible : Visibility.Collapsed;
-        Charge.Width = Math.Max(4, 22 * percent / 100.0);
-        Charge.Background = (Brush)FindResource(s.PluggedIn ? "Good" : s.Saver ? "Saver" : percent <= 20 ? "Danger" : "Text");
+        Percent.Visibility = If(look != BatteryLook.Number && (BatteryOnly || Settings.Current.BatteryPercent));
+        Bolt.Visibility = If(!BatteryOnly && Settings.Current.ChargingBolt && s.PluggedIn);
+        Inside.Text = percent.ToString();
+        (FullCharge.Width, DetailedCharge.Width, NumberCharge.Width) = (Math.Max(4, 22 * percent / 100.0), Math.Max(2, 16 * percent / 100.0), 28 * percent / 100.0);
+        FullCharge.Background = DetailedCharge.Background = NumberCharge.Background = (Brush)FindResource(s.PluggedIn ? "Good" : s.Saver ? "Saver" : percent <= 20 ? "Danger" : "Text");
     }
 }

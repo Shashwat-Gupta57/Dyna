@@ -1,0 +1,28 @@
+<Grid x:Class="Dyna.App.NoticeView"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      HorizontalAlignment="Center" VerticalAlignment="Top" MinHeight="34" Background="Transparent" Cursor="Hand">
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+    <TextBlock x:Name="Time" FontSize="8.5" Foreground="{StaticResource Muted}" />
+    <StackPanel x:Name="Message" Grid.Column="1" AutomationProperties.LiveSetting="Polite">
+        <TextBlock x:Name="Heading" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" MaxHeight="210" Focusable="False">
+            <TextBlock x:Name="Body" FontSize="13" Foreground="#FFD0D0D4" TextWrapping="Wrap" />
+        </ScrollViewer>
+        <WrapPanel x:Name="Below" Margin="0,10,0,-4" />
+    </StackPanel>
+    <StackPanel x:Name="Beside" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0" />
+    <Grid x:Name="From" Grid.Column="3" Width="16" Height="16">
+        <Image x:Name="Logo" RenderOptions.BitmapScalingMode="HighQuality" />
+        <TextBlock x:Name="NoLogo" Style="{StaticResource Icon}" FontSize="15" Text="&#xEA8F;" Foreground="{StaticResource Muted}" />
+    </Grid>
+    <Button x:Name="DismissButton" Grid.Column="4" Style="{StaticResource Control}" Width="28" Height="28" Margin="4,10,14,0" VerticalAlignment="Top" AutomationProperties.Name="Dismiss">
+        <TextBlock Style="{StaticResource Icon}" FontSize="11" Text="&#xE711;" Foreground="{StaticResource Muted}" />
+    </Button>
+</Grid>

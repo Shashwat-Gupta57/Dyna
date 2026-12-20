@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Windows.Devices.Enumeration;
 
@@ -16,7 +15,7 @@ sealed partial record Device(string Name, bool Connected, DeviceKind Guess, bool
 {
     static readonly Dictionary<DeviceKind, string> Glyphs = new()
     {
-        [DeviceKind.Earbuds] = "\uF4C0", [DeviceKind.Headphones] = "\uE7F6", [DeviceKind.Headset] = "\uE95B", [DeviceKind.Microphone] = "\uE720", [DeviceKind.Speaker] = "\uE7F5",
+        [DeviceKind.Earbuds] = global::Dyna.App.Glyph.Earbuds, [DeviceKind.Headphones] = "\uE7F6", [DeviceKind.Headset] = "\uE95B", [DeviceKind.Microphone] = "\uE720", [DeviceKind.Speaker] = "\uE7F5",
         [DeviceKind.Keyboard] = "\uE92E", [DeviceKind.Mouse] = "\uE962", [DeviceKind.Gamepad] = "\uE7FC", [DeviceKind.Pen] = "\uEDC6", [DeviceKind.Phone] = "\uE8EA", [DeviceKind.Tablet] = "\uE70A",
         [DeviceKind.Computer] = "\uE7F8", [DeviceKind.Watch] = "\uE916", [DeviceKind.Screen] = "\uE7F4", [DeviceKind.Car] = "\uE804", [DeviceKind.Printer] = "\uE749", [DeviceKind.Other] = "\uE702",
     };
@@ -36,10 +35,7 @@ sealed partial record Device(string Name, bool Connected, DeviceKind Guess, bool
     public string? Icon => Choice?.Icon is { } icon && Library.ContainsKey(icon) ? icon : null;
     public string Glyph => Icon is { } icon ? Library[icon] : GlyphOf(Kind);
 
-    public static string GlyphOf(DeviceKind kind) => kind == DeviceKind.Earbuds && !hasEarbuds.Value ? Glyphs[DeviceKind.Headphones] : Glyphs[kind];
-
-    /// <summary>One of the newer icons, which an older Windows 11 may not have.</summary>
-    static readonly Lazy<bool> hasEarbuds = new(() => new Typeface("Segoe Fluent Icons").TryGetGlyphTypeface(out var font) && font.CharacterToGlyphMap.ContainsKey(0xF4C0));
+    public static string GlyphOf(DeviceKind kind) => Glyphs[kind];
 
     /// <summary>
     /// Earbuds, headphones, headsets and wireless microphones mostly all call themselves a headset, so for sound the name comes first.
@@ -125,8 +121,14 @@ static class Devices
 
     public static IReadOnlyList<Device> All { get; private set; } = [];
     public static event Action? Changed;
-    /// <summary>It has just connected, and that is worth showing.</summary>
-    public static event Action<Device>? Arrived;
+
+    /// <summary>What has connected or disconnected since it was last asked.</summary>
+    public static List<Arrival> News(long now)
+    {
+        if (!complete) return [];
+        var news = arrivals.News([.. All.Where(d => d.Connected).Select(d => d.Name)], now);
+        return !Settings.Current.ShowDevices ? [] : [.. news.Select(n => new Arrival(All.FirstOrDefault(d => d.Name == n.Name)?.Glyph ?? Device.GlyphOf(DeviceKind.Other), n.Name, n.Connected ? "Connected" : "Disconnected"))];
+    }
 
     /// <summary>What the island shows.</summary>
     public static IEnumerable<Device> Shown => Settings.Current.ShowDevices ? All.Where(d => d.Connected).OrderBy(d => d.Kind).ThenBy(d => d.Name) : [];
@@ -160,9 +162,7 @@ static class Devices
         }));
         if (now.SequenceEqual(All)) return;
         All = now;
-        var news = arrivals.News([.. All.Where(d => d.Connected).Select(d => (d.Name, Sleeps: d.Kind is DeviceKind.Mouse or DeviceKind.Keyboard or DeviceKind.Gamepad or DeviceKind.Pen))], Environment.TickCount64);
         Changed?.Invoke();
-        if (Settings.Current.ShowDevices && All.FirstOrDefault(d => news.Contains(d.Name)) is { } arrived) Arrived?.Invoke(arrived);
     }
 
     internal static List<Device> Merge(IEnumerable<Device> entries) =>

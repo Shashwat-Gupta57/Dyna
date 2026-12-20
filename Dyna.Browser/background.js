@@ -1,6 +1,6 @@
 // Collects what the tabs play and passes it to Dyna on this PC, through the small program Dyna installed for that.
 // Nothing is sent anywhere else. Only the covers are loaded, from where the page has them.
-const pages = new Map(); // id -> { port, state, art: the cover Dyna has }
+const pages = new Map(); // id -> { port, state, tab, frame, art: the cover Dyna has }
 let dyna = null, waiting = null;
 
 const brands = navigator.userAgentData?.brands.map(b => b.brand) ?? [];
@@ -44,8 +44,16 @@ function rest() {
 async function tell(id) {
   const page = pages.get(id);
   if (!page || !dyna) return;
-  const { art, ...state } = page.state;
-  dyna.postMessage({ type: 'tab', id, ...state });
+  const state = page.state;
+  let { art, named, title, artist, ...rest } = state;
+  // A player inside another page, and one without a cover, are known by their tab.
+  if (!named || !art) {
+    const tab = await chrome.tabs.get(page.tab).catch(() => null);
+    if (!dyna || pages.get(id)?.state !== state) return; // something newer is being told
+    if (!named && page.frame > 0 && tab?.title) [title, artist] = [tab.title.replace(/^\(\d+\) /, ''), new URL(tab.url).hostname.replace(/^www\./, '')];
+    art ??= tab?.favIconUrl;
+  }
+  dyna.postMessage({ type: 'tab', id, title, artist, ...rest });
   if (art === page.art) return;
   page.art = art;
   const cover = await picture(art);
@@ -77,7 +85,10 @@ chrome.runtime.onConnect.addListener(port => {
   };
   port.onMessage.addListener(state => {
     if (!state) return gone();
-    pages.set(id, { port, state, art: pages.get(id)?.art });
+    const page = pages.get(id);
+    // The same object for as long as the page is there, or a cover that is still loading would be lost.
+    if (page?.port === port) page.state = state;
+    else pages.set(id, { port, state, tab: port.sender.tab.id, frame: port.sender.frameId });
     connect();
     tell(id);
   });
