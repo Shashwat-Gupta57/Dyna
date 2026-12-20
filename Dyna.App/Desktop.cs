@@ -111,10 +111,13 @@ static class Desktop
     /// <summary>Windows keeps the box around and only cloaks it.</summary>
     public static bool IsBoxShown(nint box) => DwmGetWindowAttribute(box, 14 /* cloaked */, out int cloaked, sizeof(int)) == 0 && cloaked == 0;
 
+    const int Hidden = 0x80000 /* layered */ | 0x20 /* transparent to the mouse */;
+
+    public static bool IsBoxHidden(nint box) => (GetWindowLongW(box, -20) & Hidden) == Hidden;
+
     /// <summary>See-through and letting clicks through. The notifications themselves are not affected.</summary>
     public static void HideBox(nint box, bool hide)
     {
-        const int Hidden = 0x80000 /* layered */ | 0x20 /* transparent to the mouse */;
         int style = GetWindowLongW(box, -20);
         if (box == 0 || (style & Hidden) == Hidden == hide) return;
         if (!hide) SetLayeredWindowAttributes(box, 0, 255, 2 /* alpha */);

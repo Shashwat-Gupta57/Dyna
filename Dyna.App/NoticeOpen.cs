@@ -22,7 +22,7 @@ static class NoticeOpen
     {
         if (app.Length == 0) return false;
         AllowSetForegroundWindow(-1 /* anyone: the app has to come to the front, and the user has just clicked */);
-        var (launch, isAddress) = Read(id) ?? default;
+        var (launch, isAddress) = Describe(id) is { } description ? Read(description) ?? default : default;
         if (launch is { Length: > 0 })
         {
             if (isAddress) return Start(launch);
@@ -54,8 +54,8 @@ static class NoticeOpen
         catch (Exception e) when (e is COMException or ArgumentException or NullReferenceException) { return null; }
     }
 
-    /// <summary>From the file in which Windows keeps those of its notification center. Not documented by Microsoft, so it may be gone one day; only the one that was clicked is read.</summary>
-    static (string Launch, bool IsAddress)? Read(uint id)
+    /// <summary>From the file in which Windows keeps those of its notification center. Not documented by Microsoft, so it may be gone one day; only single ones are read: one that was clicked, and new ones to see whether they are calls.</summary>
+    internal static string? Describe(uint id)
     {
         var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Windows\Notifications\wpndatabase.db");
         nint database = 0, query = 0;
@@ -67,7 +67,7 @@ static class NoticeOpen
             var bytes = new byte[sqlite3_column_bytes(query, 0)];
             if (bytes.Length == 0) return null;
             Marshal.Copy(sqlite3_column_blob(query, 0), bytes, 0, bytes.Length);
-            return Read(Encoding.UTF8.GetString(bytes));
+            return Encoding.UTF8.GetString(bytes);
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { return null; }
         finally

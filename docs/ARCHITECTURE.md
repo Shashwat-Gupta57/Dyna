@@ -102,6 +102,15 @@ Names, times and places of windows only. No screenshots and no recording of the 
 - `Drain` shares out every loss of the battery among the apps that were in front since the last percent. That is measured, but it includes what apps in the background use. Windows' own numbers for each app are only for administrators.
 - `SystemExecutionState` tells films, where nobody touches anything, from an empty chair.
 
+## Calls
+
+WhatsApp and Telegram have no interface for calls.
+
+- `CallWindows` is told by Windows (`SetWinEventHook`, only for WhatsApp's process) when WhatsApp shows a window, hides it at once, and looks at its parts with UI Automation. WhatsApp 2.26 is a WinUI 3 app, where the names of parts in the program are their automation ids: `PeerName`, `NewEndCallButton`, `NewMicMuteButton` and so on. The buttons to answer have no name of their own, so they are told by `AcceptCallButtonText` inside, or by their words (`CallLayout.Read`).
+- A window stays hidden only while the buttons that are needed are known. Otherwise it comes back, after at most 1.5 seconds, and also when a press fails or Dyna ends. Hidden means see-through and off the screen, because UI Automation must still work. See-through alone let Windows' opening animation show it for about 150 ms.
+- Apps can tell Windows about a call with a notification of the scenario `incomingCall`. Its buttons are pressed in Windows' hidden box (`Inbox.Answer`).
+- `CallNotes` in the settings writes how call windows are built to `%LOCALAPPDATA%\Dyna\calls.txt`, without who is calling.
+
 ## Going to sleep
 
 `Night` takes a picture of each monitor, covers it with a window that shows the same, and lets `Nightfall` draw on it. The picture stays in memory.
@@ -204,6 +213,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
 | `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
 | `Dyna.App/DeskHistory.cs`, `DeskView.cs`, `LaneView.cs`, `TimeMachineWindow.xaml` | The time machine: the desktop of any moment |
+| `Dyna.App/Calls.cs`, `CallView.cs` | Calls of WhatsApp and others, and their island |
 | `Dyna.App/Night.cs`, `Nightfall.cs` | The darkness before sleep |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |

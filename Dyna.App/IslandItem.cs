@@ -25,6 +25,13 @@ sealed record ShareItem(Phone.ShareState State) : IslandItem(Name)
     public const string Name = "share";
 }
 
+/// <summary>A call of WhatsApp, or of another app that tells Windows about it.</summary>
+/// <param name="Open">With the buttons, while talking.</param>
+sealed record CallItem(Call Call, bool Open) : IslandItem(Name)
+{
+    public const string Name = "call";
+}
+
 /// <summary>Apps that use the microphone, the camera or the location.</summary>
 sealed record SensorItem(IReadOnlyList<SensorUse> Uses, bool Open) : IslandItem(Name)
 {

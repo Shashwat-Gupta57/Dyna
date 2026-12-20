@@ -189,6 +189,9 @@ public partial class SettingsWindow : CardWindow
     {
         Section("Notifications");
         Row("Show notifications in Dyna", "When off, Windows shows its own boxes again.", Switch("Show notifications in Dyna", s.TakeNotifications, v => s.TakeNotifications = v));
+        Section("Calls");
+        Row("Calls in Dyna", "Answer and hang up in the island. The call window of WhatsApp is hidden then, except for videos. Other apps work if they tell Windows about a call.", Switch("Calls in Dyna", s.Calls, v => s.Calls = v));
+        Row("Note how call windows are built", "Only if a call isn't recognised: for finding out why. Keeps names of buttons, never who calls, in calls.txt in Dyna's folder.", Switch("Note how call windows are built", s.CallNotes, v => s.CallNotes = v));
         Section("Sleek notifications");
         Size(null);
         Section("Apps with their own length");

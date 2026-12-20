@@ -46,7 +46,7 @@ sealed unsafe class Nightfall
     public Nightfall(int[] picture, int width, int height, double scale, int seed)
     {
         (this.picture, this.width, this.height) = (picture, width, height);
-        (cellWidth, cellHeight) = (Math.Max(8, (int)Math.Round(15 * scale)), Math.Max(10, (int)Math.Round(18 * scale)));
+        (cellWidth, cellHeight) = (Math.Max(8, (int)Math.Round(20 * scale)), Math.Max(10, (int)Math.Round(24 * scale)));
         (columns, rows) = ((width + cellWidth - 1) / cellWidth, (height + cellHeight - 1) / cellHeight);
         (masks, glows, swollen) = Draw(cellWidth, cellHeight);
         var random = new Random(seed);

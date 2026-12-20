@@ -27,6 +27,7 @@ public partial class IslandWindow : Window
     internal event Action<Phone.PhoneTarget>? Retried;
     internal event Action? ShareCancelled;
     internal event Action<SensorUse, SensorAct>? SensorAsked;
+    internal event Action<CallAct>? CallAsked;
     /// <summary>Their icon in the status island was clicked.</summary>
     internal event Action? SensorsWanted;
     IReadOnlyList<(Sensor Sensor, bool Lit)> sensing = [];
@@ -202,6 +203,17 @@ public partial class IslandWindow : Window
                 }
                 else if (share.IsSameAs(s.State)) share.Show(s.State);
                 else slot.Change(() => share.Show(s.State));
+                break;
+            case CallItem c:
+                if (slot.Own is not CallView call)
+                {
+                    slot.Own = call = new CallView();
+                    call.Asked += act => CallAsked?.Invoke(act);
+                    call.Show(c);
+                    Turn(slot, call);
+                }
+                else if (!call.Shows(c)) slot.Change(() => call.Show(c));
+                else call.ShowTime();
                 break;
             case SensorItem s:
                 if (slot.Own is not SensorView sensors)

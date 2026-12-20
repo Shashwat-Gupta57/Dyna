@@ -27,6 +27,8 @@ public partial class App : Application
     readonly MutePause mute = new();
     readonly Phone.DragWatch drag = new();
     readonly Phone.Sharing sharing = new(Phone.Phones.Known, Phone.Phones.Send);
+    readonly CallWindows calls = new();
+    Stay? callOpen; // its buttons, while talking
     readonly SensorWatch sensors = new();
     readonly SensorLog sensorLog = new();
     List<SensorUse> used = []; // what the sensor island says
@@ -182,7 +184,7 @@ public partial class App : Application
             Settings.Current.Save();
         });
         inbox.TurnOn(Settings.Current.TakeNotifications);
-        AppDomain.CurrentDomain.UnhandledException += (_, _) => inbox.Stop();
+        AppDomain.CurrentDomain.UnhandledException += (_, _) => { inbox.Stop(); calls.Stop(); };
         // Loads and compiles what the first opening needs.
         _ = Dispatcher.BeginInvoke(() =>
         {
@@ -328,6 +330,7 @@ public partial class App : Application
             media.Toggle!();
         }
         ScreenTime.Tick(now);
+        calls.Tick(now, Settings.Current.Calls);
         var playing = audio.Tick(over, now);
         inbox.Tick(now);
         bool dragged = Settings.Current.SendToPhone && !quiet && Phone.Phones.AnyKnown && drag.Tick(now);
@@ -345,6 +348,7 @@ public partial class App : Application
             }
         }
         TickSensors(over, now);
+        if (callOpen?.ShouldLeave(over == CallItem.Name, now) == true) callOpen = null;
         arrivals.RemoveAll(a => a.Stay.ShouldLeave(over == a.Key, now));
         notices.RemoveAll(n => n.Stay.ShouldLeave(over == n.Key, now));
         // Next to the others, as long as there is room.
@@ -375,6 +379,8 @@ public partial class App : Application
         // Windows has already decided that a notification may be shown now. The others keep away from games and films.
         if (island is null && !quiet && (playing.Count > 0 || stay is not null || arrivals.Count > 0 || sensed is not null || sharing.State is not null)) quiet = Desktop.DoNotDisturb;
         List<IslandItem> items = [];
+        // Also over games and films: its own window would have come there too.
+        if (CurrentCall is { } call) items.Add(new CallItem(call, callOpen is not null));
         if (!quiet)
         {
             items.AddRange(playing.Select(m => new AudioItem(m, m.Source == expanded, panel && m.Source == place)));
@@ -409,6 +415,15 @@ public partial class App : Application
     }
 
     IReadOnlyList<SensorUse> InUse => Settings.Current.ShowSensors ? sensors.Current : [];
+
+    /// <summary>In a window of WhatsApp, or else in a notification for one, such as of Telegram.</summary>
+    Call? CurrentCall => !Settings.Current.Calls ? null : calls.Current ?? (inbox.Ringing is { Notice: var n } ? new(n.App, n.Title, false, CallStage.Ringing, false, null, null, false) : null);
+
+    void Act(CallAct act)
+    {
+        if (calls.Current is not null) calls.Do(act);
+        else if (inbox.Ringing is { } ring && act is CallAct.Accept or CallAct.Decline) inbox.Answer(ring, act == CallAct.Accept);
+    }
 
     /// <summary>It comes by itself when an app starts to use something. After that, the status island has an icon for as long as it does.</summary>
     void TickSensors(string? over, long now)
@@ -472,6 +487,7 @@ public partial class App : Application
         {
             if (key == StatusItem.Name) OpenPanel(key);
             else if (key == SensorItem.Name) sensorsOpen = !sensorsOpen;
+            else if (key == CallItem.Name) (callOpen = callOpen is null ? new(Environment.TickCount64, announced: false) : null)?.Announce(Environment.TickCount64, 5000);
             else if (notices.Find(n => n.Key == key) is not { } notice) return;
             // A click opens it, another one puts it away.
             else if (notice.Open) notices.Remove(notice);
@@ -515,6 +531,7 @@ public partial class App : Application
         window.Retried += sharing.Retry;
         window.ShareCancelled += sharing.Cancel;
         window.SensorAsked += Act;
+        window.CallAsked += Act;
         window.SensorsWanted += () =>
         {
             long clicked = Environment.TickCount64;
@@ -545,6 +562,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         inbox?.Stop();
+        calls.Stop(); // its window must not stay hidden
         ScreenTime.Stop("Dyna closed");
         ScreenTime.Finish();
         tray?.Dispose(); // otherwise the icon lingers until hovered

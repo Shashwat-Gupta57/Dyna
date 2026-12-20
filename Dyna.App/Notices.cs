@@ -20,6 +20,9 @@ sealed record Notice(string App, BitmapSource? Icon, DateTimeOffset At, string T
     public string Sender => OneTimeCode.SenderIn(Body) is { } named ? named : Title.Length == 0 || OneTimeCode.Mentioned(Title) ? App : Title;
 }
 
+/// <summary>A call that comes in, told by a notification, with the numbers of its buttons.</summary>
+sealed record Ring(Notice Notice, int Accept, int Decline);
+
 static partial class OneTimeCode
 {
     [GeneratedRegex(@"\b(otp|one[- ]?time\s+(password|passcode|pin|code)|(verification|verify|security|log-?in|sign-?in|confirmation|authentication|access)\s+(code|pin)|passcode|2fa|code\s+is|your\s+([\w-]+\s+)?code|is\s+your\b.{0,30}\bcode)\b", RegexOptions.IgnoreCase)]
@@ -55,6 +58,10 @@ sealed class Inbox(Action<Notice> arrived)
 {
     /// <summary>The name of an app that sends notifications. Raised on any thread.</summary>
     public event Action<string>? Seen;
+
+    /// <summary>A call that is coming in. Windows' box for it stays hidden, as Dyna has its buttons.</summary>
+    public Ring? Ringing => ringing;
+    volatile Ring? ringing;
 
     HashSet<uint>? known; // null while there is no access
     nint box;
@@ -104,12 +111,12 @@ sealed class Inbox(Action<Notice> arrived)
         if (!Desktop.IsBoxShown(box))
         {
             if (shownSince is not null) closedSince = now;
-            (shownSince, revealed, arrivals, inBox) = (null, false, 0, []);
+            (shownSince, revealed, arrivals, inBox, ringing) = (null, false, 0, [], null);
             if (now - closedSince > 2000) pending.Clear(); // the next one follows sooner
             return;
         }
         // Windows shows them one after the other, up to 25 s each. A box that stays longer waits for an answer, and its buttons can't be pressed from here.
-        if (now - (shownSince ??= now) >= 35000L * Math.Max(1, arrivals)) Reveal();
+        if (now - (shownSince ??= now) >= 35000L * Math.Max(1, arrivals) && ringing is null) Reveal();
         if (now < nextRead) return;
         nextRead = now + 200; // another may join the first
         if (Interlocked.Exchange(ref reading, 1) == 0) _ = Task.Run(Read);
@@ -132,6 +139,31 @@ sealed class Inbox(Action<Notice> arrived)
                 Invoke(buttons[number]);
             return null;
         }));
+    }
+
+    /// <summary>Until the box is gone: an answer must not get lost. If it can't be given here, Windows shows its box.</summary>
+    public void Answer(Ring ring, bool accept)
+    {
+        var window = box;
+        Task.Run(() =>
+        {
+            AllowSetForegroundWindow(-1);
+            WaitFor(ring.Notice);
+            for (int i = 0; i < 3; i++)
+            {
+                if (Find() is not { } buttons) { ringing = null; return; }
+                Ask<object>(() => { if ((accept ? ring.Accept : ring.Decline) is var number && number < buttons.Count) Invoke(buttons[number]); return null; });
+                for (int wait = 0; wait < 20; wait++)
+                {
+                    if (Find() is null) { ringing = null; return; }
+                    Thread.Sleep(50);
+                }
+            }
+            ringing = null;
+            Reveal();
+        });
+
+        List<AutomationElement>? Find() => !Desktop.IsBoxShown(window) ? null : Ask(() => InBox(window).FirstOrDefault(b => b.Text.Contains(ring.Notice.Title)).Buttons);
     }
 
     /// <summary>Windows ignores clicks while the box is still moving in.</summary>
@@ -234,6 +266,7 @@ sealed class Inbox(Action<Notice> arrived)
             inBox = Ask(() => boxes.ConvertAll(b => (b.Text, b.Buttons.ConvertAll(x => x.Current.Name).ToArray()))) ?? [];
             var all = await UserNotificationListener.Current.GetNotificationsAsync(NotificationKinds.Toast);
             if (known is not { } before) return;
+            if (ringing is { } over && !all.Any(n => n.Id == over.Notice.Id)) ringing = null;
             known = [.. all.Select(n => n.Id)];
             // Older ones came in silently, so they are not news.
             foreach (var n in all.Where(n => !before.Contains(n.Id) && DateTimeOffset.Now - n.CreationTime < TimeSpan.FromSeconds(10)).OrderBy(n => n.CreationTime))
@@ -243,6 +276,11 @@ sealed class Inbox(Action<Notice> arrived)
                     arrivals++;
                     var (id, app, icon) = await ReadApp(n);
                     var texts = n.Notification.Visual?.GetBinding(KnownNotificationBindings.ToastGeneric)?.GetTextElements().Select(t => t.Text.Trim()).Where(t => t.Length > 0).ToList() ?? [];
+                    if (Settings.Current.Calls && NoticeOpen.Describe(n.Id) is { } description && CallWords.InNotification(description) is { } answers)
+                    {
+                        ringing = new(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id, AppId = id }, answers.Accept, answers.Decline);
+                        continue;
+                    }
                     if (id.Contains("WindowsAlarms") || id.Contains("Calling") || OneTimeCode.Call().IsMatch(string.Join("\n", texts))) Reveal(); // ringing can't wait
                     if (!repeats.IsRepeat($"{id}\n{string.Join("\n", texts)}", Environment.TickCount64)) Arrive(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id, AppId = id });
                 }
