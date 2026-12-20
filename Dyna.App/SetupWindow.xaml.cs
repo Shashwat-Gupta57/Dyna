@@ -53,6 +53,9 @@ public partial class SetupWindow : CardWindow
         if (SnipperSetup.IsInstalled) Row("Snipper", "Screenshots and screen recording.", new TextBlock { Text = "Already installed", Foreground = Brush("Muted") });
         else OfferSnipper();
 
+        Devices.Start(); // for the phones among them
+        PhoneCard();
+
         Section("Options");
         Row("Start with Windows", null, Switch("Start with Windows", autostart, on => autostart = on));
         Row("Desktop shortcut", null, Switch("Desktop shortcut", desktop, on => desktop = on));

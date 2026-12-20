@@ -262,24 +262,32 @@ static class Loudness
 {
     static readonly MMDeviceEnumerator devices = new();
     static MMDevice? device;
+    static string id = "";
     static long lookAgain;
+
+    static MMDevice? Device()
+    {
+        if (Environment.TickCount64 < lookAgain) return device;
+        // Headphones may have been connected.
+        lookAgain = Environment.TickCount64 + 2000;
+        device?.Dispose();
+        device = null;
+        if (devices.TryGetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia, out device)) id = device.ID;
+        return device;
+    }
 
     /// <summary>From 0 to 1. Only for the interface thread.</summary>
     public static double Now()
     {
-        try
-        {
-            if (Environment.TickCount64 >= lookAgain)
-            {
-                // Headphones may have been connected.
-                lookAgain = Environment.TickCount64 + 2000;
-                device?.Dispose();
-                device = null;
-                devices.TryGetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia, out device);
-            }
-            return device?.AudioMeterInformation.MasterPeakValue ?? 0;
-        }
+        try { return Device()?.AudioMeterInformation.MasterPeakValue ?? 0; }
         catch (COMException) { return 0; } // just disconnected
+    }
+
+    /// <summary>Whether it is muted, and how loud it is set. Only for the interface thread.</summary>
+    public static Speaker? Speaker()
+    {
+        try { return Device()?.AudioEndpointVolume is { } volume ? new(id, volume.Mute, volume.MasterVolumeLevelScalar) : null; }
+        catch (COMException) { return null; } // just disconnected
     }
 }
 

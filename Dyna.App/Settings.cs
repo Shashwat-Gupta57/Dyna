@@ -34,6 +34,11 @@ public sealed class Settings
     public Dictionary<string, DeviceChoice> Devices { get; set; } = [];
     public List<Section> Order { get; set; } = [.. Enum.GetValues<Section>()];
     public List<Section> Hidden { get; set; } = [];
+    /// <summary>The mute button pauses what plays.</summary>
+    public bool MutePauses { get; set; } = true;
+    public bool SendToPhone { get; set; } = true;
+    /// <summary>Devices with the LocalSend app that were chosen.</summary>
+    public List<Phone.LocalSendDevice> LocalSend { get; set; } = [];
     /// <summary>The Chrome extension is wanted, so what it needs is kept up to date.</summary>
     public bool Browser { get; set; }
     /// <summary>It has been heard from.</summary>
@@ -52,6 +57,7 @@ public sealed class Settings
             s.Hidden ??= [];
             s.ExtensionsOff ??= [];
             s.Devices ??= [];
+            s.LocalSend ??= [];
             return s;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }

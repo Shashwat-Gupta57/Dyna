@@ -135,6 +135,7 @@ static class Devices
 
     public static void Start()
     {
+        if (watcher is not null) return; // the setup has started it
         var window = Dispatcher.CurrentDispatcher;
         void Then(Action action) => window.BeginInvoke(() => { action(); Refresh(); });
         (complete, watcher) = (false, DeviceInformation.CreateWatcher(Paired, [IsConnected, Major, Minor, Appearance], DeviceInformationKind.AssociationEndpoint));
@@ -146,7 +147,7 @@ static class Devices
         watcher.Stopped += async (_, _) =>
         {
             await Task.Delay(5000);
-            _ = window.BeginInvoke(() => { found.Clear(); Start(); });
+            _ = window.BeginInvoke(() => { watcher = null; found.Clear(); Start(); });
         };
         watcher.Start();
     }

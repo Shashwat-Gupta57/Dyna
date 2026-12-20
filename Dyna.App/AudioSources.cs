@@ -18,6 +18,17 @@ sealed class AudioSources
     /// <summary>There is something to play, even if it is paused or hidden.</summary>
     public bool Any => items.Any(i => i.Exists);
 
+    /// <summary>Also those whose island is hidden, or has left.</summary>
+    public List<Media> All => [.. items.Where(i => i.Exists).Select(i => i.Media)];
+
+    /// <summary>It goes on by itself after a pause, so its island comes back without expanding.</summary>
+    public void Resume(string source, long now)
+    {
+        if (items.Find(i => i.Media.Source == source) is not { } item) return;
+        item.Presence.Bring(now);
+        item.Introduced = true;
+    }
+
     /// <param name="now">Everything apps report at this moment, the one Windows prefers first.</param>
     public void Report(IReadOnlyList<Media> now)
     {

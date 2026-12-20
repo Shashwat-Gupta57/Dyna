@@ -23,6 +23,8 @@ public partial class App : Application
     string? expanded; // the source of the expanded audio island
     string? lastOver; // the key of the island the mouse was on
     string? place; // where the status is: its own island, or the audio island it was opened from
+    readonly MutePause mute = new();
+    readonly Phone.Sharing sharing = new(Phone.Phones.Known, Phone.Phones.Send);
     readonly List<Live<Notice>> notices = [];
     readonly List<Live<Arrival>> arrivals = [];
     Inbox inbox = null!;
@@ -288,9 +290,17 @@ public partial class App : Application
             nextLook = now + 500;
             player.Look();
         }
+        bool louder = Desktop.VolumeUpPressed;
+        foreach (var media in mute.Tick(Settings.Current.MutePauses ? Loudness.Speaker() : null, louder, audio.All, now))
+        {
+            if (!media.Playing) audio.Resume(media.Source, now);
+            media.Toggle!();
+        }
         var playing = audio.Tick(over, now);
         inbox.Tick(now);
+        bool dragged = Desktop.AreFilesDragged();
         if (leaving) return;
+        sharing.Tick(dragged && Settings.Current.SendToPhone && !quiet, over == ShareItem.Name, now);
 
         foreach (var n in notices)
         {
@@ -329,13 +339,14 @@ public partial class App : Application
         if (!playing.Any(m => m.Source == expanded) || details?.ShouldLeave(over == expanded, now) == true) (details, expanded) = (null, null);
 
         // Windows has already decided that a notification may be shown now. The others keep away from games and films.
-        if (island is null && !quiet && (playing.Count > 0 || stay is not null || arrivals.Count > 0)) quiet = Desktop.DoNotDisturb;
+        if (island is null && !quiet && (playing.Count > 0 || stay is not null || arrivals.Count > 0 || sharing.State is not null)) quiet = Desktop.DoNotDisturb;
         List<IslandItem> items = [];
         if (!quiet)
         {
             items.AddRange(playing.Select(m => new AudioItem(m, m.Source == expanded, panel && m.Source == place)));
             if (place == StatusItem.Name) items.Add(new StatusItem(panel));
             items.AddRange(arrivals.Select(a => new ArrivalItem(a.What)));
+            if (sharing.State is { } share) items.Add(new ShareItem(share));
         }
         items.AddRange(notices.Select(n => new NoticeItem(n.What, n.Open, inbox.ButtonsOf(n.What))));
 
@@ -353,7 +364,7 @@ public partial class App : Application
             return;
         }
         bool opens = island is null;
-        island ??= Create(asked ? monitor : Desktop.MonitorAt((0, 0)), announcing: !asked, now);
+        island ??= Create(asked || dragged ? monitor : Desktop.MonitorAt((0, 0)), announcing: !asked && !dragged, now);
         island.ControlPanel.HasMusic = audio.Any;
         island.Show(items);
         if (opens) island.Show();
@@ -433,6 +444,9 @@ public partial class App : Application
             (details, expanded) = (null, null);
             OpenPanel(source);
         };
+        window.Dropped += sharing.Send;
+        window.Retried += sharing.Retry;
+        window.ShareCancelled += sharing.Cancel;
         window.ControlPanel.MusicWanted += () =>
         {
             // The audio island it was opened from, or else the one that is hidden or paused.

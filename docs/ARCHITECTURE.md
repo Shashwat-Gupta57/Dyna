@@ -50,6 +50,21 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 - A long title is drawn once as a picture and moved with the screen's refresh (`Pulse`), at most 60 times a second.
 
+### Mute button
+
+`MutePause` looks at the speaker 16 times a second. Muting with the same volume is the button; with another volume, or with the volume up key, it isn't. What it paused goes on only if it is still paused then.
+
+## Sending to the phone
+
+- A drag is noticed from outside: while files are dragged, Windows gives the mouse to a hidden window (`CLIPBRDWNDCLASS`) of the program they come from. Only Explorer and the desktop are looked at, so that dragging text or windows brings nothing.
+- The phones are found, never assumed: those of Phone Link in Windows' list of synced folders (`SyncRootManager`, names beginning with `CrossDevice`), those of Bluetooth among the paired devices, and those of LocalSend were chosen by the user.
+- **Phone Link** shows the phone as a folder. A copy into its downloads is done at once, but then Windows still has to send it. `System.StorageProviderState` tells: 4 and 10 while it waits, 2 when the phone has it. Measured on one phone: 40 MB in 10 s. There is no progress to read, and Dyna can't delete there.
+- **LocalSend** has a public protocol (version 2). A phone is known by the fingerprint of its certificate, not by its address or name. Dyna only calls and never listens, so the firewall has nothing to ask. The network is searched only when the user asks, or when a chosen phone doesn't answer at its last address.
+- **Bluetooth** is OBEX Object Push (`ObexPush`), which phones have had since before apps.
+- Only the Phone Link way has been tried with a real phone so far. The other two are tested against the other side of their protocols in `Dyna.Tests`.
+- **Quick Share** is not built. Windows can send the Bluetooth call that wakes it, but no phone has answered yet. Its own protocol is documented by [NearDrop](https://github.com/grishka/NearDrop/blob/master/PROTOCOL.md).
+- Microsoft's own "Drag Tray" at the top of the screen would be in the way. It is being removed from Windows; until then it can be switched off in the settings under Nearby sharing.
+
 ## Bluetooth devices
 
 - A `DeviceWatcher` over the paired devices, classic and low energy. Its filter must contain `IssueInquiry:=False`, or Windows searches the air for new devices the whole time.
@@ -118,6 +133,8 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Segmented.cs`, `Frameless.cs` | From Snipper: a row of choices, and windows without a title bar |
 | `Dyna.App/StatusIcons` | Wi-Fi and battery, used in two sizes |
 | `Dyna.App/Notices.cs` | Reading notifications, finding one-time passwords |
+| `Dyna.App/Phone/` | Sending files to the phone: the ways, the share island, and its card in the setup and the settings |
+| `Dyna.App/MutePause.cs` | The mute button pauses the music |
 | `Dyna.App/Devices.cs` | Bluetooth devices: what they are, their icons, when they connect |
 | `Dyna.App/Status.cs` | Reads battery, charger and Wi-Fi |
 | `Dyna.App/Triggers.cs` | When to open, leave and announce; no Windows calls, so it can be tested |
@@ -131,5 +148,6 @@ Nothing here is built. The shape of a module should be decided when the second o
 | Feature | Windows API | Notes |
 |---|---|---|
 | Camera, microphone, location in use, and by which app | `HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore`, watched with `RegNotifyChangeKeyValue` | `LastUsedTimeStop` should be 0 while in use. Not documented by Microsoft; not yet tested live. |
+| Phone to PC, and Quick Share | See Sending to the phone | |
 | Volume, muting the microphone | Core Audio, through NAudio | |
 | Battery of Bluetooth devices | `Windows.Devices.Enumeration` | Not every device reports it |

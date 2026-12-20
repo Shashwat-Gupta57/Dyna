@@ -9,6 +9,7 @@
         <SolidColorBrush x:Key="Page" Color="#FF1C1C1E" />
         <SolidColorBrush x:Key="Separator" Color="#FF3A3A3C" />
         <SolidColorBrush x:Key="Card" Color="#FF2C2C2E" />
+        <SolidColorBrush x:Key="Tray" Color="#FF1E1E20" />
         <SolidColorBrush x:Key="Line" Color="#FF454545" />
         <SolidColorBrush x:Key="Danger" Color="#FFFF6961" />
         <SolidColorBrush x:Key="Good" Color="#FF30D158" />

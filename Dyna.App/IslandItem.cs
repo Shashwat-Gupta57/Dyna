@@ -19,6 +19,12 @@ sealed record NoticeItem(Notice Notice, bool Open, IReadOnlyList<string> Buttons
     public static string KeyOf(Notice notice) => "notice " + notice.Id;
 }
 
+/// <summary>Files for the phone: where to drop them, and how far they are.</summary>
+sealed record ShareItem(Phone.ShareState State) : IslandItem(Name)
+{
+    public const string Name = "share";
+}
+
 /// <summary>What the island says for a moment.</summary>
 /// <param name="State">"Connected" or "Disconnected". Null for the charger, which shows the battery, with a light around the island.</param>
 sealed record Arrival(string Glyph, string Name, string? State)

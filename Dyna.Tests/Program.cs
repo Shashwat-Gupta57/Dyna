@@ -1,3 +1,5 @@
+using System.Net.Http;
+using Dyna.App.Phone;
 using System.IO;
 using Dyna.App;
 using Dyna.Extensions;
@@ -243,6 +245,209 @@ Check(samsung.Check()?.Contains("only from Samsung") == true, "a Samsung service
 book["ModeList"] = "nonsense";
 Check(samsung.All.Count == 0 && samsung.Check() is not null && new Dyna.Samsung.SamsungExtension("none", _ => null).Check() is not null, "no modes without Samsung Settings");
 Check(new Dyna.Lenovo.LenovoExtension().WhyNot() == Reason.OtherBrand || Pc.Maker == "LENOVO", "extensions of other brands stay out of the way");
+
+// ---- The phone, played here
+
+var folder = Directory.CreateTempSubdirectory("dyna-phone").FullName;
+string FileOf(string name, int size) { var path = Path.Combine(folder, name); File.WriteAllBytes(path, [.. Enumerable.Range(0, size).Select(i => (byte)(i * 7))]); return path; }
+string photo = FileOf("photo.jpg", 200_000), little = FileOf("note.txt", 10), empty = FileOf("empty.txt", 0);
+bool Same(string a, byte[] b) => File.ReadAllBytes(a).AsSpan().SequenceEqual(b);
+async Task<string> Fails(Task t) { try { await t; return ""; } catch (IOException e) { return e.Message; } }
+
+// Phone Link
+var phone = Directory.CreateDirectory(Path.Combine(folder, "Any phone", "storage", "Download")).FullName;
+var linkedPhone = Path.Combine(folder, "Any phone");
+var asked2 = new Dictionary<string, int>();
+Task<int?> Arrives(string path) => Task.FromResult<int?>((asked2[path] = asked2.GetValueOrDefault(path) + 1) < 3 ? 4 : 2);
+await Phones.Link(linkedPhone, [photo], _ => { }, Arrives, default, patience: 1);
+await Phones.Link(linkedPhone, [photo, little], _ => { }, Arrives, default, patience: 1);
+Check(Phones.DownloadsIn(linkedPhone) == phone && Same(photo, File.ReadAllBytes(Path.Combine(phone, "photo (1).jpg"))) && File.Exists(Path.Combine(phone, "note.txt")) && asked2.Values.All(n => n == 3), "Phone Link: copies, never over another file, and waits until Windows says that the phone has it");
+Check((await Fails(Phones.Link(linkedPhone, [little], _ => { }, _ => Task.FromResult<int?>(4), default, patience: 1))).Contains("isn't sending") && (await Fails(Phones.Link(linkedPhone, [little], _ => { }, _ => Task.FromResult<int?>(7), default, patience: 1))).Contains("could not") && Phones.DownloadsIn(folder) is null, "and doesn't claim that it was sent when it wasn't");
+
+// Bluetooth: the other side of OBEX
+async Task<(List<(string Name, int Length, byte[] Body)> Got, string Problem)> Push(int longest, byte answerToFirst, params string[] paths)
+{
+    var got = new List<(string, int, byte[])>();
+    using var listener = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.InterNetwork, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp);
+    listener.Bind(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 0));
+    listener.Listen(1);
+    using var client = new System.Net.Sockets.TcpClient();
+    var connecting = client.ConnectAsync((System.Net.IPEndPoint)listener.LocalEndPoint!);
+    using var server = new System.Net.Sockets.NetworkStream(listener.Accept(), true);
+    await connecting;
+    var playing = Task.Run(async () =>
+    {
+        string name = ""; int length = 0; var body = new List<byte>();
+        while (true)
+        {
+            var head = new byte[3];
+            if (await server.ReadAtLeastAsync(head, 3, false) < 3) return;
+            int size = head[1] << 8 | head[2];
+            if (size > longest) throw new InvalidOperationException("packet too long");
+            var packet = new byte[size - 3];
+            await server.ReadExactlyAsync(packet);
+            byte answer = 0xA0;
+            if (head[0] == 0x80) { await server.WriteAsync(new byte[] { 0xA0, 0, 7, 0x10, 0, (byte)(longest >> 8), (byte)longest }); continue; }
+            if (head[0] is 0x02 or 0x82)
+            {
+                bool first = false;
+                for (int i = 0; i < packet.Length;)
+                {
+                    if (packet[i] == 0xC3) { length = packet[i + 1] << 24 | packet[i + 2] << 16 | packet[i + 3] << 8 | packet[i + 4]; i += 5; first = true; continue; }
+                    int part = packet[i + 1] << 8 | packet[i + 2];
+                    if (packet[i] == 0x01) name = System.Text.Encoding.BigEndianUnicode.GetString(packet, i + 3, part - 5);
+                    else body.AddRange(packet.AsSpan(i + 3, part - 3));
+                    i += part;
+                }
+                answer = first ? answerToFirst : (byte)0x90;
+                if (head[0] == 0x82) { got.Add((name, length, [.. body])); body.Clear(); answer = 0xA0; }
+            }
+            await server.WriteAsync(new byte[] { answer, 0, 3 });
+        }
+    });
+    long told = 0;
+    var problem = await Fails(ObexPush.Send(client.GetStream(), paths.Select(p => (Path.GetFileName(p), new FileInfo(p).Length, (Func<Stream>)(() => File.OpenRead(p)))), n => told = n, default));
+    client.Close();
+    await playing;
+    if (problem == "" && told != paths.Sum(p => new FileInfo(p).Length)) problem = "progress is wrong";
+    return (got, problem);
+}
+var (pushed, trouble) = await Push(1024, 0x90, photo, little, empty);
+Check(trouble == "" && pushed is [("photo.jpg", 200_000, _), ("note.txt", 10, _), ("empty.txt", 0, _)] && Same(photo, pushed[0].Body) && Same(little, pushed[1].Body), "Bluetooth: several files arrive whole, in packets as long as the phone takes");
+Check((await Push(65535, 0xC3, photo)) is { Got: [], Problem: var declined } && declined.Contains("declined"), "and it is told when the phone's user declines");
+
+// LocalSend: a server with a certificate of its own
+using var keys = System.Security.Cryptography.RSA.Create(2048);
+using var made = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=LocalSend User", keys, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1).CreateSelfSigned(DateTimeOffset.Now.AddDays(-1), DateTimeOffset.Now.AddDays(1));
+using var certificate = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12(made.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12), null);
+var tcp = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+tcp.Start();
+var uploaded = new Dictionary<string, byte[]>();
+string prepare = "200 OK", prepared = "";
+_ = Task.Run(async () =>
+{
+    while (true)
+    {
+        var connection = await tcp.AcceptTcpClientAsync();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var tls = new System.Net.Security.SslStream(connection.GetStream());
+                await tls.AuthenticateAsServerAsync(certificate);
+                while (true)
+                {
+                    var head = new List<byte>();
+                    while (head.Count < 4 || !head[^4..].SequenceEqual("\r\n\r\n"u8.ToArray())) { int b = tls.ReadByte(); if (b < 0) return; head.Add((byte)b); }
+                    var lines = System.Text.Encoding.ASCII.GetString([.. head]).Split("\r\n");
+                    var path = lines[0].Split(' ')[1];
+                    var length = lines.FirstOrDefault(l => l.StartsWith("Content-Length", StringComparison.OrdinalIgnoreCase)) is { } l ? int.Parse(l.Split(':')[1]) : 0;
+                    byte[] body;
+                    if (lines.Any(x => x.StartsWith("Transfer-Encoding", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        var whole = new List<byte>();
+                        while (true)
+                        {
+                            var line = ""; for (int b; (b = tls.ReadByte()) != '\n';) line += (char)b;
+                            int size = Convert.ToInt32(line.Trim(), 16); var chunk = new byte[size + 2]; await tls.ReadExactlyAsync(chunk); whole.AddRange(chunk[..size]);
+                            if (size == 0) break;
+                        }
+                        body = [.. whole];
+                    }
+                    else { body = new byte[length]; await tls.ReadExactlyAsync(body); }
+                    var (status, answer) = ("200 OK", "");
+                    if (path.EndsWith("/info")) answer = """{"alias":"Nice Phone","version":"2.1","fingerprint":"x"}""";
+                    else if (path.EndsWith("/prepare-upload")) { prepared = System.Text.Encoding.UTF8.GetString(body); (status, answer) = (prepare, prepare[0] == '2' ? """{"sessionId":"s 1","files":{"f0":"t0","f1":"t1"}}""" : "{}"); }
+                    else if (path.Contains("/upload?")) uploaded[path[(path.IndexOf('?') + 1)..]] = body;
+                    await tls.WriteAsync(System.Text.Encoding.UTF8.GetBytes($"HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {System.Text.Encoding.UTF8.GetByteCount(answer)}\r\n\r\n{answer}"));
+                }
+            }
+            catch (Exception e) when (e is IOException or System.Security.Authentication.AuthenticationException) { }
+        });
+    }
+});
+var here2 = $"127.0.0.1:{((System.Net.IPEndPoint)tcp.LocalEndpoint).Port}";
+var device = await LocalSend.Ask(here2, default);
+Check(device is { Name: "Nice Phone", Secure: true } && device.Fingerprint == Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(certificate.RawData)), "LocalSend: knows a device by its certificate, not by what it says");
+long done2 = 0;
+await LocalSend.Send(device!, [photo, little], n => done2 = n, default);
+Check(Same(photo, uploaded["sessionId=s%201&fileId=f0&token=t0"]) && Same(little, uploaded["sessionId=s%201&fileId=f1&token=t1"]) && done2 == 200_010 && prepared.Contains("\"fileName\":\"photo.jpg\"") && !prepared.Contains(Environment.UserName + "\\"), "sends the files, and only their names, not where they are");
+prepare = "403 Forbidden";
+Check((await Fails(LocalSend.Send(device!, [little], _ => { }, default))).Contains("declined"), "is told when it is declined");
+bool stranger = false;
+try { await LocalSend.Send(device! with { Fingerprint = "00" }, [little], _ => { }, default); } catch (HttpRequestException) { stranger = true; }
+Check(stranger && await LocalSend.Ask("127.0.0.1:1", default) is null, "and nothing is sent to another device at the same address");
+tcp.Stop();
+
+// The share island
+PhoneTarget one = new(PhoneWay.PhoneLink, "a", "A"), two = new(PhoneWay.Bluetooth, "b", "B");
+IReadOnlyList<PhoneTarget> ways = [one, two];
+var work = new TaskCompletionSource();
+PhoneTarget? usedWay = null;
+var sharing = new Sharing(() => ways, (to, _, progress, stop) => { usedWay = to; progress(0.5); stop.Register(() => work.TrySetCanceled(stop)); return work.Task; });
+sharing.Tick(true, false, 0);
+bool early = sharing.State is null;
+sharing.Tick(true, false, 250);
+bool offered = sharing.State is { Stage: ShareStage.Offer, Targets.Count: 2 };
+sharing.Tick(false, false, 300);
+sharing.Tick(false, false, 700);
+bool waits = sharing.State is not null;
+sharing.Tick(false, false, 900);
+Check(early && offered && waits && sharing.State is null, "the share island comes with a drag, waits a moment for the drop, and goes");
+sharing.Send([photo], one);
+Check(sharing.State is { Stage: ShareStage.Sending, Title: "photo.jpg" } && usedWay == one, "a dropped file is being sent");
+work.SetException(new IOException("No Wi-Fi."));
+await Task.Delay(50);
+Check(sharing.State is { Stage: ShareStage.Failed, Title: "No Wi-Fi.", Targets: [{ Way: PhoneWay.Bluetooth }] }, "when a way fails, the others are offered");
+work = new();
+sharing.Retry(two);
+work.SetResult();
+await Task.Delay(50);
+Check(usedWay == two && sharing.State?.Stage == ShareStage.Sent, "and send the same file");
+work = new();
+sharing.Send([photo, little], one);
+sharing.Cancel();
+await Task.Delay(50);
+Check(sharing.State is null, "sending can be stopped");
+sharing.Send([folder], one);
+Check(sharing.State is { Stage: ShareStage.Failed, Targets: [] }, "a folder is refused");
+ways = [];
+var nobody = new Sharing(() => ways, (_, _, _, _) => Task.CompletedTask);
+nobody.Tick(true, false, 0);
+nobody.Tick(true, false, 5000);
+Check(nobody.State is null, "without a phone nothing comes");
+Directory.Delete(folder, recursive: true);
+
+// ---- The mute button
+
+Media Song(string source, bool playing) => new(source, "", playing) { Source = source, Toggle = () => { } };
+string Names2(IEnumerable<Media> media) => string.Join(" ", media.Select(m => m.Source));
+var button = new MutePause();
+Speaker loud = new("speaker", false, 0.4), silent = new("speaker", true, 0.4);
+List<Media> songs = [Song("A", true), Song("B", true), Song("C", false), Song("D", false), Song("E", false)];
+button.Tick(loud, false, songs, 0);
+string onMute = Names2(button.Tick(silent, false, songs, 100));
+List<Media> resting = [Song("A", false), Song("B", false), Song("C", false), Song("D", false), Song("E", false)];
+button.Tick(silent, false, resting, 5000);
+bool waitsFirst = button.Tick(loud, false, resting, 60_000).Count == 0;
+Check(onMute == "A B" && waitsFirst && Names2(button.Tick(loud, false, resting, 60_200)) == "A B" && button.Tick(loud, false, resting, 60_300).Count == 0, "muting pauses the two that play, and the button lets only those go on");
+button.Tick(silent, false, songs, 70_000);
+button.Tick(silent, false, resting, 71_000);
+button.Tick(new("speaker", false, 0.42), false, resting, 72_000);
+Check(button.Tick(new("speaker", false, 0.42), false, resting, 73_000).Count == 0, "turning the volume up lets nothing go on");
+button.Tick(loud, false, songs, 74_000); button.Tick(silent, false, songs, 74_100); button.Tick(silent, false, resting, 75_000); button.Tick(loud, false, resting, 76_000);
+Check(button.Tick(new("speaker", false, 0.42), false, resting, 76_060).Count == 0 && button.Tick(new("speaker", false, 0.42), false, resting, 76_500).Count == 0, "also when the volume follows a moment later");
+button.Tick(silent, false, songs, 80_000); button.Tick(silent, false, resting, 81_000); button.Tick(loud, true, resting, 82_000);
+Check(button.Tick(loud, false, resting, 83_000).Count == 0, "or is at its highest already");
+button.Tick(silent, false, songs, 90_000); button.Tick(silent, false, resting, 91_000);
+List<Media> started = [Song("A", true), Song("B", false)];
+button.Tick(new("speaker", true, 0.3), false, started, 92_000); button.Tick(new("speaker", false, 0.3), false, started, 93_000);
+Check(Names2(button.Tick(new("speaker", false, 0.3), false, started, 93_200)) == "B", "what the user has started meanwhile is left alone, and a volume changed while muted doesn't matter");
+button.Tick(silent with { Volume = 0.3 }, false, songs, 100_000); button.Tick(loud with { Volume = 0.3 }, false, songs, 100_300);
+Check(Names2(button.Tick(loud with { Volume = 0.3 }, false, songs, 100_500)) == "A B", "pressed twice quickly, before the apps have answered, everything goes on");
+button.Tick(new("speaker", true, 0), false, songs, 110_000);
+Check(button.Tick(new("headphones", true, 0.5), false, songs, 111_000).Count == 0 && button.Tick(new("headphones", true, 0.5), false, songs, 111_100).Count == 0, "a volume drawn to nothing isn't the button, nor are other headphones");
+Check(Loudness.Speaker() is null or { Volume: >= 0 and <= 1 }, "reads this PC's speaker");
 
 Console.WriteLine(failures == 0 ? "All passed" : $"{failures} failed");
 return failures == 0 ? 0 : 1;

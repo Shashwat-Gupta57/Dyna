@@ -6,7 +6,7 @@
     <TextBlock x:Name="Clock" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,1.5" /> <!-- digits sit low in their line -->
     <TextBlock x:Name="Day" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,16,0.5" />
     <!-- What belongs together, as round as the island around it. -->
-    <Border x:Name="Tray" Background="#FF1E1E20" CornerRadius="12" Height="24" Padding="11,0" VerticalAlignment="Center">
+    <Border x:Name="Tray" Background="{StaticResource Tray}" CornerRadius="12" Height="24" Padding="11,0" VerticalAlignment="Center">
         <local:StatusIcons x:Name="Icons" Gap="10" VerticalAlignment="Center" />
     </Border>
 </StackPanel>

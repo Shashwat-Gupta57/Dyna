@@ -19,6 +19,10 @@ public partial class IslandWindow : Window
     internal event Action<string, int>? Pressed;
     /// <summary>With the source of the audio island.</summary>
     internal event Action<string>? HideClicked, StatusWanted;
+    /// <summary>Files were dropped on the share island, for this phone; another way was chosen; it was closed.</summary>
+    internal event Action<string[], Phone.PhoneTarget>? Dropped;
+    internal event Action<Phone.PhoneTarget>? Retried;
+    internal event Action? ShareCancelled;
     internal ControlPanel ControlPanel => panel;
     internal Desktop.Monitor Monitor => monitor;
 
@@ -152,6 +156,19 @@ public partial class IslandWindow : Window
                     Turn(slot, arrival);
                 }
                 else if (arrival.Arrival != a.Arrival) slot.Change(() => arrival.Show(a.Arrival));
+                break;
+            case ShareItem s:
+                if (slot.Own is not Phone.ShareView share)
+                {
+                    slot.Own = share = new Phone.ShareView();
+                    share.Dropped += (files, to) => Dropped?.Invoke(files, to);
+                    share.Retried += to => Retried?.Invoke(to);
+                    share.Cancelled += () => ShareCancelled?.Invoke();
+                    share.Show(s.State);
+                    Turn(slot, share);
+                }
+                else if (share.IsSameAs(s.State)) share.Show(s.State);
+                else slot.Change(() => share.Show(s.State));
                 break;
             case NoticeItem n:
                 if (slot.Own is not NoticeView notice)

@@ -7,7 +7,7 @@ using System.Windows.Media;
 namespace Dyna.App;
 
 /// <summary>A window of titled cards with rows, as in Snipper's settings.</summary>
-public abstract class CardWindow : Window
+public abstract partial class CardWindow : Window
 {
     /// <summary>The one rows are being added to.</summary>
     protected StackPanel card = null!;
