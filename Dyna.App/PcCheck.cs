@@ -35,7 +35,7 @@ static class PcCheck
         var music = await ReadMusic();
         var s = await Task.Run(Controls.Read);
         var status = await Task.Run(Status.Read);
-        bool brand = ExtensionList.All.Any(e => e.WhyNot is null);
+        bool brand = ExtensionList.All.Any(e => e.WhyNot is null || PowerSetup.IsWanted(e));
         return
         [
             new("Notifications", notifications),

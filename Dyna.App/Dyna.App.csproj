@@ -6,7 +6,7 @@
     <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
     <AssemblyName>Dyna</AssemblyName>
     <RootNamespace>Dyna.App</RootNamespace>
-    <Version>0.13.0</Version>
+    <Version>0.14.0</Version>
     <Product>Dyna</Product>
     <AssemblyTitle>Dyna</AssemblyTitle>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -37,11 +37,15 @@
 
   <ItemGroup>
     <!-- Carried inside Dyna.exe: the uninstaller, the extension for Chrome and its connection to Dyna, and the extensions for brands. -->
-    <ProjectReference Include="..\Dyna.Unins\Dyna.Unins.csproj;..\Dyna.Link\Dyna.Link.csproj;..\Dyna.Asus\Dyna.Asus.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="RuntimeIdentifier;SelfContained;TargetFramework" />
+    <ProjectReference Include="..\Dyna.Unins\Dyna.Unins.csproj;..\Dyna.Link\Dyna.Link.csproj;..\Dyna.Power\Dyna.Power.csproj;..\Dyna.Asus\Dyna.Asus.csproj;..\Dyna.Lenovo\Dyna.Lenovo.csproj;..\Dyna.Hp\Dyna.Hp.csproj;..\Dyna.Samsung\Dyna.Samsung.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="RuntimeIdentifier;SelfContained;TargetFramework" />
     <EmbeddedResource Include="..\Dyna.Unins\bin\$(Configuration)\net48\unins.exe" LogicalName="unins.exe" />
     <EmbeddedResource Include="..\Dyna.Link\bin\$(Configuration)\net48\DynaLink.exe" LogicalName="DynaLink.exe" />
     <EmbeddedResource Include="..\Dyna.Browser\*" LogicalName="Browser/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Dyna.Asus\bin\$(Configuration)\net10.0-windows\Dyna.Asus.dll" LogicalName="Extensions/Dyna.Asus.dll" />
+    <EmbeddedResource Include="..\Dyna.Lenovo\bin\$(Configuration)\net10.0-windows\Dyna.Lenovo.dll" LogicalName="Extensions/Dyna.Lenovo.dll" />
+    <EmbeddedResource Include="..\Dyna.Hp\bin\$(Configuration)\net10.0-windows\Dyna.Hp.dll" LogicalName="Extensions/Dyna.Hp.dll" />
+    <EmbeddedResource Include="..\Dyna.Samsung\bin\$(Configuration)\net10.0-windows\Dyna.Samsung.dll" LogicalName="Extensions/Dyna.Samsung.dll" />
+    <EmbeddedResource Include="..\Dyna.Power\bin\$(Configuration)\net48\DynaPower.exe" LogicalName="DynaPower.exe" />
   </ItemGroup>
 
   <ItemGroup>

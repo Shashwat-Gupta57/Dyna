@@ -56,7 +56,8 @@ public partial class NoticeView : Grid, IIslandView
         Time.VerticalAlignment = From.VerticalAlignment = Message.VerticalAlignment = open ? VerticalAlignment.Top : VerticalAlignment.Center;
         Message.Margin = open ? new(0, 14, 0, 18) : new(0);
         Time.Margin = new(open ? 20 : 16, open ? 18 : 0, 10, 0);
-        From.Margin = new(open ? 12 : 10, open ? 16 : 0, open ? 0 : 14, 0);
+        From.Width = From.Height = open ? 26 : 20;
+        From.Margin = new(open ? 12 : 10, open ? 12 : 0, open ? 0 : 12, 0);
         DismissButton.Visibility = If(open);
 
         Beside.Children.Clear();

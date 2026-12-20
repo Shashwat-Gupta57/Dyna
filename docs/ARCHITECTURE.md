@@ -70,6 +70,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 - `UserNotificationListener` works without package identity, except for its event, which fails with 0x80070490.
 - So the box is the signal: Windows keeps one window for it and uncloaks it. It is found by its program, ShellExperienceHost, and its width, because its title is translated. Only then is the list read. This also keeps Windows' own rules.
 - Buttons are not told to other apps. They are read from the hidden box with UI Automation (`VerbButton`) and pressed there, so they work only while it is open. `BuddyButton` sends the text of an input field and is left out.
+- Windows shows one box after the other, about 6 seconds each, so the buttons of a second notification would come too late. One without buttons is sent to the notification center as soon as another one waits behind it, and an island stays until its own box has come. Buttons are ignored in the first moments of a box, so a press is held back until then.
 - Windows' notification center has the same class, owner and width as the box. It starts at the top of the screen, the box doesn't.
 - The box is hidden by making that window fully transparent, also for the mouse. No setting of Windows is changed.
 - There is no documented way to keep another app's box from appearing, and administrator rights would not add one.
@@ -101,7 +102,8 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Controls.cs`, `WindowsModes.cs` | The Windows calls behind it |
 | `Dyna.App/Extensions.cs` | Finding, loading and choosing extensions |
 | `Dyna.Extensions/IExtension.cs` | What an extension has to provide |
-| `Dyna.Asus/AsusExtension.cs` | The modes of Armoury Crate |
+| `Dyna.Asus/`, `Dyna.Lenovo/`, `Dyna.Hp/`, `Dyna.Samsung/` | The system modes of the brands, see [EXTENSIONS.md](EXTENSIONS.md) |
+| `Dyna.Power/`, `Dyna.Extensions/PowerHelper.cs`, `Dyna.App/PowerSetup.cs` | The helper service for brands that need an administrator, how it is asked, and how it is installed |
 | `Dyna.App/SetupWindow`, `PcCheck.cs` | The setup, and what works on this PC |
 | `Dyna.App/BrowserTabs.cs`, `BrowserSetup.cs`, `BrowserWindow` | What browser tabs play; putting the extension in place; the guide for adding it |
 | `Dyna.Browser/`, `Dyna.Link/Program.cs` | The Chrome extension, and its connection to Dyna |

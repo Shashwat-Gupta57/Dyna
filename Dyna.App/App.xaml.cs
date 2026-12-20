@@ -41,7 +41,7 @@ public partial class App : Application
         public readonly string Key = key;
         public T What = what;
         public Stay Stay = stay;
-        public bool Open;
+        public bool Open, Pressable;
     }
 
     protected override void OnStartup(StartupEventArgs e)
@@ -292,6 +292,16 @@ public partial class App : Application
         inbox.Tick(now);
         if (leaving) return;
 
+        foreach (var n in notices)
+        {
+            // Its buttons come with Windows' box, which may have to wait for another one. Then there must be time to press them.
+            if (inbox.IsPending(n.What)) n.Stay.Announce(now, 1500);
+            else if (!n.Pressable && inbox.ButtonsOf(n.What).Count > 0)
+            {
+                n.Pressable = true;
+                n.Stay.Announce(now, 5000);
+            }
+        }
         arrivals.RemoveAll(a => a.Stay.ShouldLeave(over == a.Key, now));
         notices.RemoveAll(n => n.Stay.ShouldLeave(over == n.Key, now));
         // Next to the others, as long as there is room.

@@ -1,6 +1,10 @@
 <Solution>
   <Project Path="Dyna.App/Dyna.App.csproj" />
   <Project Path="Dyna.Asus/Dyna.Asus.csproj" />
+  <Project Path="Dyna.Hp/Dyna.Hp.csproj" />
+  <Project Path="Dyna.Lenovo/Dyna.Lenovo.csproj" />
+  <Project Path="Dyna.Power/Dyna.Power.csproj" />
+  <Project Path="Dyna.Samsung/Dyna.Samsung.csproj" />
   <Project Path="Dyna.Link/Dyna.Link.csproj" />
   <Project Path="Dyna.Extensions/Dyna.Extensions.csproj" />
   <Project Path="Dyna.Tests/Dyna.Tests.csproj" />

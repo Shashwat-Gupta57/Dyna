@@ -170,7 +170,79 @@ Check(SnipperSetup.Explain(await SnipperSetup.Run(shell, ["/c", "echo The disk i
 Check(SnipperSetup.Explain(await SnipperSetup.Run(shell, ["/c", "exit 2"]))!.StartsWith("The running Snipper"), "exit code 2 says that it was running");
 Check(PcCheck.Describe("ASUSTeK COMPUTER INC.", "ASUS TUF Gaming F16 FX608JMR_FX608JMR") == "ASUS TUF Gaming F16 FX608JMR" && PcCheck.Describe("LENOVO", "82JQ") == "LENOVO 82JQ" && PcCheck.Describe("HP", "HP OMEN 16") == "HP OMEN 16" && PcCheck.Describe(null, null) == "This PC", "names the PC");
 ExtensionList.Load();
-Check(ExtensionList.All.Any(e => e.Name == "ASUS Armoury Crate" && e.Version is not null), "carries the extension for ASUS");
+Check(new[] { "ASUS Armoury Crate", "Lenovo", "HP", "Samsung" }.All(n => ExtensionList.All.Any(e => e.Name == n && e.Version is not null)), "carries the extensions for ASUS, Lenovo, HP and Samsung");
+
+// ---- Brands, without such a PC: their firmware and services are played here.
+
+int legion = 1;
+var told = new List<string>();
+var lenovo = new Dyna.Power.LenovoGaming((method, data) =>
+{
+    if (method == "SetSmartFanMode") { told.Add($"{data}"); legion = data!.Value; return null; }
+    return method == "IsSupportSmartFan" ? 1 : legion;
+});
+Check(lenovo.Current() == "quiet" && lenovo.Set("performance") && told.SequenceEqual(["2", "3"]) && lenovo.Current() == "performance" && lenovo.Set("quiet") && legion == 1, "Lenovo gaming: switches, from quiet to performance over balanced");
+legion = 255;
+Check(lenovo.Current() is null && !lenovo.Set("turbo") && !lenovo.Set("255") && legion == 255, "its custom mode is none of them, and an unknown name does nothing");
+Check(new Dyna.Power.LenovoGaming((_, _) => null).Modes.Count == 0, "no modes on a Lenovo without them");
+
+var sent2 = new List<string>();
+string? last = null;
+Dyna.Power.Hp Hp(string board, string model, int policy = 1, int profile = -1) => new(board, model, (command, type, data, size) =>
+{
+    sent2.Add($"{command:X} {type:X} {Convert.ToHexString(data)} {size}");
+    if (type == 0x28) return (0, policy < 0 ? new byte[128] : [0x8C, 0, 0x35, (byte)policy, 1, 0x9F, 0, 3, 0x1E]);
+    if (type == 0x4C && command == 1) return profile < 0 ? (4, []) : (0, BitConverter.GetBytes(profile));
+    if (type == 0x4C) profile = BitConverter.ToInt32(data);
+    return (0, []);
+}, () => last, m => last = m);
+string Names(Dyna.Power.Hp hp) => string.Join(" ", hp.Modes.Select(m => $"{m.Name}={m.Value:X}"));
+Check(Names(Hp("88F7", "OMEN by HP")) == "cool=50 balanced=30 performance=31" && Names(Hp("88F7", "OMEN by HP", policy: 0)) == "cool=2 balanced=0 performance=1" && Names(Hp("8746", "OMEN by HP")) == "cool=2 balanced=0 performance=1", "HP OMEN: the values follow the version of the firmware, except where it is known to be wrong");
+Check(Names(Hp("8A25", "Victus by HP")) == "quiet=3 balanced=0 performance=1" && Names(Hp("8BBE", "Victus by HP")) == "balanced=0 performance=1" && Names(Hp("8C77", "OMEN Transcend")) == "balanced=30 performance=31", "HP Victus and newer OMEN: the values of their mainboard");
+sent2.Clear();
+Check(Names(Hp("9999", "OMEN by HP")) == "" && Names(Hp("9999", "HP Victus 15")) == "" && Names(Hp("8A15", "OMEN by HP")) == "" && sent2.Count == 0, "an HP gaming laptop that isn't known is not even asked");
+Check(Names(Hp("88F7", "OMEN by HP", policy: -1)) == "" && Names(Hp("88F7", "OMEN by HP", policy: 7)) == "", "an empty or unknown answer is not taken for a version");
+var omen = Hp("88F7", "OMEN by HP");
+sent2.Clear();
+Check(omen.Current() is null && omen.Set("performance") && sent2.SequenceEqual(["20008 1A FF310000 0"]) && omen.Current() == "performance", "HP gaming: sends exactly what HP's own app sends, and remembers it");
+var envy = Hp("8888", "HP ENVY", profile: 1);
+sent2.Clear();
+Check(envy.Current() == "balanced" && envy.Set("quiet") && sent2.Contains("2 4C 03000000 0") && envy.Current() == "quiet" && Hp("8888", "HP ENVY").Modes.Count == 0, "other HP: reads and writes the profile, where the firmware has one");
+
+var registry = new Dictionary<string, int>();
+int? FromRegistry(string path, string name) => registry.TryGetValue(name, out var value) ? value : null;
+Check(Dyna.Lenovo.PowerService.Current(FromRegistry) is null, "no Lenovo power service, no modes");
+registry = new() { ["Version"] = 8192, ["ITS_FN_Capability"] = 0x10, ["ITS_CurrentSetting"] = 0, ["ITS_CurrentSettingV"] = 3 };
+Check(Dyna.Lenovo.PowerService.Current(FromRegistry) == "extreme" && Dyna.Lenovo.PowerService.CommandsFor("saver", FromRegistry) is ("LenovoProcessManagement", [164]), "the newer Lenovo service");
+registry = new() { ["AutomaticModeSetting"] = 1, ["CurrentSetting"] = 1 };
+Check(Dyna.Lenovo.PowerService.Current(FromRegistry) == "saver" && Dyna.Lenovo.PowerService.CommandsFor("extreme", FromRegistry) is ("LITSSVC", [134, 148]), "the older Lenovo service");
+
+var book = new Dictionary<string, object?> { ["Support"] = 1, ["ModeList"] = """["0","2","3"]""", ["Value"] = 2 };
+string refusal = "";
+var pipeName = $"DynaTest.Samsung.{Environment.ProcessId}";
+_ = Task.Run(async () =>
+{
+    while (true)
+    {
+        using var pipe = new System.IO.Pipes.NamedPipeServerStream(pipeName, System.IO.Pipes.PipeDirection.InOut, 1, System.IO.Pipes.PipeTransmissionMode.Message, System.IO.Pipes.PipeOptions.Asynchronous);
+        await pipe.WaitForConnectionAsync();
+        var buffer = new byte[4096];
+        var question = System.Text.Encoding.Unicode.GetString(buffer, 0, await pipe.ReadAsync(buffer));
+        using var asked = System.Text.Json.JsonDocument.Parse(question);
+        if (refusal == "" && asked.RootElement.GetProperty("Key").GetString() == "Value") book["Value"] = int.Parse(asked.RootElement.GetProperty("Input").GetString()!) is 3 ? 6 : 2;
+        await pipe.WriteAsync(System.Text.Encoding.Unicode.GetBytes(refusal != "" ? refusal : question.Replace("\"Output\":\"\"", "\"Output\":\"1\"") + "\0"));
+        pipe.WaitForPipeDrain();
+    }
+});
+var samsung = new Dyna.Samsung.SamsungExtension(pipeName, name => book.GetValueOrDefault(name));
+Check(samsung.Check() is null && string.Join(" ", samsung.All.Select(m => m.Id)) == "silent optimized performance" && samsung.Current() == "optimized", "Samsung: asks its service, and offers the modes it names");
+samsung.Set("performance");
+Check((int)book["Value"]! == 6 && samsung.Current() == "performance", "and switches through it; with the fan at its highest it is still performance");
+refusal = "No Verify Client";
+Check(samsung.Check()?.Contains("only from Samsung") == true, "a Samsung service that refuses other apps is told as such");
+book["ModeList"] = "nonsense";
+Check(samsung.All.Count == 0 && samsung.Check() is not null && new Dyna.Samsung.SamsungExtension("none", _ => null).Check() is not null, "no modes without Samsung Settings");
+Check(new Dyna.Lenovo.LenovoExtension().WhyNot() == Reason.OtherBrand || Pc.Maker == "LENOVO", "extensions of other brands stay out of the way");
 
 Console.WriteLine(failures == 0 ? "All passed" : $"{failures} failed");
 return failures == 0 ? 0 : 1;

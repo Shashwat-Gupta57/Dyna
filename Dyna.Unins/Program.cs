@@ -54,6 +54,8 @@ static class Program
         }
 
         DeleteFolder(Path.Combine(Local, Name, "setup"));
+        DeleteFolder(Path.Combine(Local, Name, "power"));
+        if (!quiet) RemoveHelper();
         DeleteFolder(Path.Combine(Local, Name, "update"));
         // Only if empty: it may hold extensions somebody added.
         try { Directory.Delete(Path.Combine(Local, Name)); }
@@ -117,6 +119,15 @@ static class Program
         Retry(() => File.Delete(link + ".old"));
         Retry(() => File.Delete(Path.Combine(Dir, host + ".json")));
         DeleteFolder(Path.Combine(Dir, "Browser"));
+    }
+
+    /// <summary>The service for system modes, where there is one. Windows asks for permission, as it did when it was installed.</summary>
+    static void RemoveHelper()
+    {
+        var helper = Path.Combine(Environment.GetEnvironmentVariable("ProgramW6432") ?? "", "Dyna", "DynaPower.exe");
+        if (!File.Exists(helper)) return;
+        try { Process.Start(new ProcessStartInfo(helper, "/uninstall") { UseShellExecute = true, Verb = "runas" })?.WaitForExit(); }
+        catch (System.ComponentModel.Win32Exception) { } // not allowed: it stays, and does nothing unless it is asked
     }
 
     static void RemoveAutostart()

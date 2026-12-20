@@ -16,7 +16,7 @@ public partial class SetupWindow : CardWindow
 
     readonly CancellationTokenSource skip = new();
     readonly HashSet<string> off = [];
-    bool snipper, chrome = BrowserSetup.Chrome is not null, desktop, autostart = true, busy, installed;
+    bool helper, snipper, chrome = BrowserSetup.Chrome is not null, desktop, autostart = true, busy, installed;
 
     protected override StackPanel Cards => Sections;
 
@@ -42,6 +42,11 @@ public partial class SetupWindow : CardWindow
         var extensions = ExtensionList.All.Where(e => e.WhyNot is null).ToList();
         foreach (var e in extensions)
             Row(e.Name, "Made for this PC.", Switch(e.Name, true, on => { if (on) off.Remove(e.Name); else off.Add(e.Name); }));
+        foreach (var e in ExtensionList.All.Where(PowerSetup.IsWanted))
+        {
+            helper = true;
+            Row(e.Name, "Made for this PC. Windows asks you once for permission.", Switch(e.Name, true, on => helper = on));
+        }
         if (extensions.Count > 1)
             Choice("System modes from", [.. extensions.Select(m => (m.Name, m.Name))], extensions[0].Name, v => Settings.Current.ModesFrom = v);
         if (chrome) Row("Chrome extension", "An audio island for every tab that plays something. Chrome asks you for one last step.", Switch("Chrome extension", true, on => chrome = on));
@@ -135,6 +140,11 @@ public partial class SetupWindow : CardWindow
             return;
         }
         installed = true;
+        if (helper)
+        {
+            Progress.Text = "Waiting for your permission…";
+            await PowerSetup.Install(); // without it, Windows' modes are used, and the settings offer it again
+        }
         string? problem = null;
         if (snipper)
         {

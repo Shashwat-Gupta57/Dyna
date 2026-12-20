@@ -38,6 +38,9 @@ static class ExtensionList
     public static void Load() =>
         All = [.. Folders.Where(Directory.Exists).SelectMany(Directory.GetDirectories).SelectMany(LoadFolder).Concat(LoadCarried()).DistinctBy(e => e.Name)];
 
+    /// <summary>After something has changed that decides whether they work.</summary>
+    public static void Recheck() => All = [.. All.Select(e => e.Itself is null ? e : e with { WhyNot = Ask(() => e.Itself.WhyNot() ?? "") is { Length: > 0 } why ? why : null })];
+
     static IEnumerable<Extension> LoadCarried()
     {
         var dyna = Assembly.GetExecutingAssembly();

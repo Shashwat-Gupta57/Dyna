@@ -9,6 +9,7 @@ What differs between PCs is in extensions, so that Dyna itself runs on every Win
 - It has a public class that implements `IExtension` from `Dyna.Extensions`. `WhyNot()` says whether it works on this PC; it must not change anything.
 - It is loaded when Dyna starts. A failure is shown in the settings and does not stop Dyna.
 - It runs inside Dyna, with the same rights. Install only those you trust.
+- `WhyNot()` may answer with a `Reason`: `OtherBrand` keeps it out of the lists, `NotAllowed` makes Dyna offer its helper.
 - So far there is one function: system modes. The first extension that works on the PC provides them; with several, the settings ask. Without any, Dyna shows the power modes of Windows.
 
 Example: [`Dyna.Asus/AsusExtension.cs`](../Dyna.Asus/AsusExtension.cs). To carry another one, add it to the two lists in `Dyna.App.csproj`. To try one on a friend's PC without a new Dyna, build it into a folder and copy that to `%LOCALAPPDATA%\Dyna\Extensions`:
@@ -21,23 +22,32 @@ Snipper is an extension of another kind: a program of its own. The setup runs `S
 
 ## Brands
 
-Only ASUS has been built and tried. The rest is from the sources below and has not been run on such a PC.
+Only ASUS has been tried on a real laptop. The others are built from the sources below and tested against imitations of their firmware and services (`Dyna.Tests`), so the first run on such a PC is still a test. Where nothing is found, Windows' own modes are used.
 
-| Brand | How its modes are switched | Administrator | State |
-|---|---|---|---|
-| ASUS | Armoury Crate, by the signal of Fn+F5 through the `\\.\ATKACPI` driver. The mode is read from the registry. | No | Works on a TUF Gaming F16 (FX608JMR) |
-| Lenovo Legion, LOQ, IdeaPad Gaming | WMI `root\WMI`, class `LENOVO_GAMEZONE_DATA`: `IsSupportSmartFan`, `GetSmartFanMode`, `SetSmartFanMode` (input `Data`) | The known tool asks for it | Not built. Numbers as documented by Legion Toolkit: 1 quiet, 2 balanced, 3 performance, 255 custom; whether the call uses the same ones must be checked on a PC. |
-| Other Lenovo | Nothing found | | Windows' modes |
-| HP OMEN, Victus | WMI `root\wmi`, class `hpqBIntM`, method `hpqBIOSInt0`, command `0x20008`, type `0x1A`, data `FF <mode> 00 00`. Newer OMEN: default `0x30`, performance `0x31`, cool `0x50`. Older: `0x00`, `0x01`, `0x02`. | The known tool asks for it | Not built. The mode cannot be read back this way. Wrong numbers for a model are a risk, so the model has to be checked first. |
-| Other HP | The Linux driver knows a command `0x4C`; nothing found for Windows | | Windows' modes |
-| Samsung Galaxy Book | Known only for Linux, through the ACPI method `CSXI`, which Windows programs can't call | | Windows' modes |
+| Brand | How its modes are switched | Administrator |
+|---|---|---|
+| ASUS | Armoury Crate, by the signal of Fn+F5 through the `\\.\ATKACPI` driver. The mode is read from the registry. Works on a TUF Gaming F16 (FX608JMR). | No |
+| Lenovo Legion, LOQ, IdeaPad Gaming | WMI `LENOVO_GAMEZONE_DATA`: `GetSmartFanMode`, `SetSmartFanMode` with 1 quiet, 2 balanced, 3 performance. The custom mode (255) is left to Lenovo's app. | Yes, by the helper |
+| Other Lenovo | Lenovo's power service, `LenovoProcessManagement` or the older `LITSSVC`, with numbers as service commands. The mode is read from the registry. | No |
+| HP OMEN, Victus | WMI `hpqBIntM`, command `0x20008`, type `0x1A`, data `FF <mode> 00 00`. The values depend on the mainboard, from the lists of the Linux driver. It can't be read back, so Dyna knows only what it set since the PC was started. | Yes, by the helper |
+| Other HP | The same class, type `0x4C`, which can be read back | Yes, by the helper |
+| Samsung Galaxy Book | Samsung's service `SamsungSystemSupportEngine`, by its pipe, as Samsung Settings does. Some versions answer only programs signed by Samsung. | No |
 
-Where an administrator is needed, Dyna itself should stay a normal program. The plan is a small helper that is started once, with Windows' question, and accepts nothing but the number of a mode.
+An HP gaming laptop whose mainboard isn't in the lists is not even asked: a wrong value would go straight to its firmware. Four boards (8A15, 8A17, 8A42, 8BAD) are left out because a timer in them goes back to balanced.
+
+### The helper
+
+`DynaPower.exe` is a Windows service for the two brands that need an administrator. Dyna itself stays a normal program.
+
+- It is installed when the user allows it, in the setup or in the settings, and Windows asks. It lies in `Program Files\Dyna`, where only administrators can write.
+- It takes only `current` and `set <mode>`, with the names of modes it found itself, and only from the user at the PC, not over the network.
+- It runs only while it is needed: Windows starts it when it is asked, and it ends after two minutes.
+- The uninstaller removes it, after Windows has asked. A silent uninstall leaves it, because it can't ask.
 
 ## Sources
 
 - Windows power modes: [G-Helper, PowerNative.cs](https://github.com/seerge/g-helper/blob/main/app/Mode/PowerNative.cs), [Microsoft, power slider](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/customize-power-slider)
 - ASUS: [G-Helper, AsusACPI.cs](https://github.com/seerge/g-helper/blob/main/app/AsusACPI.cs)
-- Lenovo: [Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit), [Linux documentation](https://docs.kernel.org/wmi/devices/lenovo-wmi-gamezone.html)
-- HP: [OmenMon](https://omenmon.github.io/), [Linux driver](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/hp/hp-wmi.c)
-- Samsung: [Linux documentation](https://www.kernel.org/doc/html/latest/admin-guide/laptops/samsung-galaxybook.html)
+- Lenovo: [Legion Toolkit](https://github.com/LenovoLegionToolkit-Team/LenovoLegionToolkit), [Linux documentation](https://docs.kernel.org/wmi/devices/lenovo-wmi-gamezone.html)
+- HP: [OmenMon](https://omenmon.github.io/), [Ohman](https://github.com/P4R1H/ohman), [Linux driver](https://github.com/torvalds/linux/blob/master/drivers/platform/x86/hp/hp-wmi.c)
+- Samsung: [OneTaskBar](https://github.com/Bundelldebug/OneTaskBar), [Linux documentation](https://www.kernel.org/doc/html/latest/admin-guide/laptops/samsung-galaxybook.html)

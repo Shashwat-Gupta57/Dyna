@@ -24,7 +24,7 @@ public sealed class AsusExtension : IExtension, ISystemModes
 
     public string Name => "ASUS Armoury Crate";
 
-    public string? WhyNot() => Read("SelectedMode") is null ? "Armoury Crate was not found" : OpenDriver() is var driver && driver == -1 ? "The ASUS driver was not found" : Close(driver);
+    public string? WhyNot() => !Pc.Maker.StartsWith("ASUS", StringComparison.OrdinalIgnoreCase) ? Reason.OtherBrand : Read("SelectedMode") is null ? "Armoury Crate was not found" : OpenDriver() is var driver && driver == -1 ? "The ASUS driver was not found" : Close(driver);
 
     public ISystemModes Modes => this;
 

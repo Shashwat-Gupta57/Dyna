@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace Dyna.App;
@@ -142,7 +143,7 @@ static class Desktop
     {
         var kind = typeof(IShellItemImageFactory).GUID;
         if (SHCreateItemFromParsingName(@"shell:AppsFolder\" + app, 0, ref kind, out var item) != 0) return null;
-        if (((IShellItemImageFactory)item).GetImage(new() { X = 32, Y = 32 }, 4 /* icon only */, out nint bitmap) != 0) return null;
+        if (((IShellItemImageFactory)item).GetImage(new() { X = 64, Y = 64 }, 4 /* icon only */, out nint bitmap) != 0) return null;
         try
         {
             var image = Imaging.CreateBitmapSourceFromHBitmap(bitmap, 0, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
@@ -150,6 +151,25 @@ static class Desktop
             return image;
         }
         finally { DeleteObject(bitmap); }
+    }
+
+    /// <summary>Without the empty room around it, which takes most of the logo of some apps.</summary>
+    public static BitmapSource? Trim(BitmapSource? logo)
+    {
+        if (logo is null) return null;
+        var image = new FormatConvertedBitmap(logo, PixelFormats.Bgra32, null, 0);
+        int width = image.PixelWidth, height = image.PixelHeight;
+        var pixels = new byte[width * height * 4];
+        image.CopyPixels(pixels, width * 4, 0);
+        int left = width, top = height, right = -1, bottom = -1;
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                if (pixels[(y * width + x) * 4 + 3] > 24)
+                    (left, top, right, bottom) = (Math.Min(left, x), Math.Min(top, y), Math.Max(right, x), Math.Max(bottom, y));
+        if (right < left || left == 0 && top == 0 && right == width - 1 && bottom == height - 1) return logo;
+        var trimmed = new CroppedBitmap(image, new(left, top, right - left + 1, bottom - top + 1));
+        trimmed.Freeze();
+        return trimmed;
     }
 
     [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

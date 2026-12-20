@@ -59,7 +59,13 @@ sealed class Inbox(Action<Notice> arrived)
     long? shownSince;
     int arrivals; // since the box came up
     long nextLook, nextRead;
-    volatile IReadOnlyList<(string Title, string[] Buttons)> inBox = [];
+    volatile IReadOnlyList<(string Text, string[] Buttons)> inBox = [];
+    /// <summary>Read already, but Windows has not shown its box yet: it shows one after the other. With the time they came.</summary>
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> pending = new();
+    /// <summary>Since when the box shows them.</summary>
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> shownAt = new();
+    long closedSince;
+    string? lastBare;
 
     /// <summary>Off, Windows shows its own box again.</summary>
     public void TurnOn(bool on)
@@ -90,7 +96,9 @@ sealed class Inbox(Action<Notice> arrived)
         }
         if (!Desktop.IsBoxShown(box))
         {
+            if (shownSince is not null) closedSince = now;
             (shownSince, revealed, arrivals, inBox) = (null, false, 0, []);
+            if (now - closedSince > 2000) pending.Clear(); // the next one follows sooner
             return;
         }
         // Windows shows them one after the other, up to 25 s each. A box that stays longer waits for an answer, and its buttons can't be pressed from here.
@@ -101,7 +109,10 @@ sealed class Inbox(Action<Notice> arrived)
     }
 
     /// <summary>Only for as long as Windows has its box open: the buttons are pressed there.</summary>
-    public IReadOnlyList<string> ButtonsOf(Notice notice) => inBox.FirstOrDefault(b => b.Title == notice.Title).Buttons ?? [];
+    public IReadOnlyList<string> ButtonsOf(Notice notice) => inBox.FirstOrDefault(b => b.Text.Contains(notice.Title)).Buttons ?? [];
+
+    /// <summary>Its buttons, if it has any, are still to come.</summary>
+    public bool IsPending(Notice notice) => pending.TryGetValue(notice.Title, out var since) && Environment.TickCount64 - since < 20_000;
 
     /// <summary>Presses a button of the notification in Windows' own box, which is there although nobody sees it.</summary>
     public void Press(Notice notice, int number)
@@ -109,21 +120,38 @@ sealed class Inbox(Action<Notice> arrived)
         var window = box;
         Task.Run(() => Ask<object>(() =>
         {
-            if (ButtonsIn(window).FirstOrDefault(b => b.Title == notice.Title).Buttons is { } buttons && number < buttons.Count)
-                ((InvokePattern)buttons[number].GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            // Windows ignores its buttons while the box is still moving in.
+            if (shownAt.FirstOrDefault(s => s.Key.Contains(notice.Title)) is { Key: not null, Value: var since })
+                Thread.Sleep((int)Math.Clamp(since + 800 - Environment.TickCount64, 0, 800));
+            if (InBox(window).FirstOrDefault(b => b.Text.Contains(notice.Title)).Buttons is { } buttons && number < buttons.Count)
+                Invoke(buttons[number]);
             return null;
         }));
     }
 
-    /// <summary>Without those that send a typed text, which Windows calls BuddyButton.</summary>
-    static List<(string Title, List<AutomationElement> Buttons)> ButtonsIn(nint window)
+    static void Invoke(AutomationElement button) => ((InvokePattern)button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+
+    /// <summary>What the box shows: all its text, the buttons without those that send a typed text (Windows calls them BuddyButton), and the one that puts it away.</summary>
+    static List<(string Text, List<AutomationElement> Buttons, AutomationElement? Away)> InBox(nint window)
     {
         static PropertyCondition Id(string id) => new(AutomationElement.AutomationIdProperty, id);
-        var found = new List<(string, List<AutomationElement>)>();
+        var found = new List<(string, List<AutomationElement>, AutomationElement?)>();
         foreach (AutomationElement one in AutomationElement.FromHandle(window).FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Window)))
-            if (one.FindFirst(TreeScope.Descendants, Id("Title")) is { } title)
-                found.Add((title.Current.Name.Trim(), [.. one.FindAll(TreeScope.Descendants, Id("VerbButton")).Cast<AutomationElement>()]));
+            found.Add((one.Current.Name, [.. one.FindAll(TreeScope.Descendants, Id("VerbButton")).Cast<AutomationElement>()], one.FindFirst(TreeScope.Descendants, Id("DismissButton"))));
         return found;
+    }
+
+    /// <summary>
+    /// When others wait behind one without buttons, it goes to Windows' notification center at once. Otherwise the next box, and
+    /// with it the buttons of the next notification, would come only after about 6 seconds.
+    /// </summary>
+    void MakeWay(List<(string Text, List<AutomationElement> Buttons, AutomationElement? Away)> boxes)
+    {
+        foreach (var shown in pending.Keys.Where(p => boxes.Any(b => b.Text.Contains(p)))) pending.TryRemove(shown, out _);
+        var bare = boxes is [{ Buttons.Count: 0, Away: not null }] ? boxes[0].Text : null;
+        // Twice, because the buttons of a box that has just opened may come a moment later.
+        if (bare is not null && bare == lastBare && !pending.IsEmpty && !revealed) Ask<object>(() => { Invoke(boxes[0].Away!); return null; });
+        lastBare = bare;
     }
 
     /// <summary>The box may close at any moment.</summary>
@@ -158,7 +186,10 @@ sealed class Inbox(Action<Notice> arrived)
     {
         try
         {
-            inBox = Ask(() => ButtonsIn(box).ConvertAll(b => (b.Title, b.Buttons.ConvertAll(x => x.Current.Name).ToArray()))) ?? [];
+            var boxes = Ask(() => InBox(box)) ?? [];
+            foreach (var gone in shownAt.Keys.Where(k => !boxes.Any(b => b.Text == k))) shownAt.TryRemove(gone, out _);
+            foreach (var b in boxes) shownAt.TryAdd(b.Text, Environment.TickCount64);
+            inBox = Ask(() => boxes.ConvertAll(b => (b.Text, b.Buttons.ConvertAll(x => x.Current.Name).ToArray()))) ?? [];
             var all = await UserNotificationListener.Current.GetNotificationsAsync(NotificationKinds.Toast);
             if (known is not { } before) return;
             known = [.. all.Select(n => n.Id)];
@@ -169,7 +200,14 @@ sealed class Inbox(Action<Notice> arrived)
                 var (id, app, icon) = await ReadApp(n);
                 var texts = n.Notification.Visual?.GetBinding(KnownNotificationBindings.ToastGeneric)?.GetTextElements().Select(t => t.Text.Trim()).Where(t => t.Length > 0).ToList() ?? [];
                 if (id.Contains("WindowsAlarms") || id.Contains("Calling") || OneTimeCode.Call().IsMatch(string.Join("\n", texts))) Reveal(); // ringing can't wait
-                if (!repeats.IsRepeat($"{id}\n{string.Join("\n", texts)}", Environment.TickCount64)) arrived(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id });
+                if (!repeats.IsRepeat($"{id}\n{string.Join("\n", texts)}", Environment.TickCount64)) Arrive(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id });
+            }
+            MakeWay(boxes);
+
+            void Arrive(Notice notice)
+            {
+                pending[notice.Title] = Environment.TickCount64;
+                arrived(notice);
             }
         }
         catch (UnauthorizedAccessException) { Stop(); } // access was taken away in Windows' settings
@@ -185,7 +223,7 @@ sealed class Inbox(Action<Notice> arrived)
             if (n.AppInfo is not { } app) return (id, name, null);
             id = app.AppUserModelId;
             name = app.DisplayInfo.DisplayName;
-            return (id, name, await Player.ReadCover(app.DisplayInfo.GetLogo(new(32, 32))) ?? Desktop.IconOf(id)); // desktop apps give no logo
+            return (id, name, Desktop.Trim(await Player.ReadCover(app.DisplayInfo.GetLogo(new(64, 64))) ?? Desktop.IconOf(id))); // desktop apps give no logo
         }
         catch (Exception e) when (e is COMException or FileNotFoundException or ArgumentException or InvalidOperationException) { return (id, name, null); } // not every app has these
     }

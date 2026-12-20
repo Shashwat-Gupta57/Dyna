@@ -3,7 +3,7 @@
 A dynamic island for Windows 11. It drops from the top centre of the screen and shows what is playing, notifications, and the time, Wi-Fi and battery.
 
 - **Open it:** push the mouse against the top edge, anywhere but the outer 30% on either side. It leaves when the mouse does. The battery is green while charging, orange with energy saver on, and red at 20% or less.
-- **Status island, expanded:** click the island then. It has brightness, volume, the system modes (on ASUS laptops those of Armoury Crate, elsewhere Windows' own), Wi-Fi, Bluetooth, airplane mode, sleep and settings.
+- **Status island, expanded:** click the island then. It has brightness, volume, the system modes (those of ASUS, Lenovo, HP and Samsung laptops, elsewhere Windows' own), Wi-Fi, Bluetooth, airplane mode, sleep and settings.
 - **Looks:** the settings offer three batteries and three designs of the expanded status island, whose parts can be dragged into another order.
 - **Settings:** start Dyna again, click its tray icon, or use the gear in the control panel. `--background` starts it without them.
 - **Side by side:** whatever comes up gets its own island next to the others, and they make room for each other.
@@ -22,6 +22,7 @@ Download `Dyna.exe` from the [latest release](https://github.com/Shashwat-Gupta5
 - **Updates:** an installed Dyna looks for a newer version every hour, downloads it at once, checks it against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app is running. Not on metered connections. **Update automatically** in the settings turns it off; the button above it updates by hand.
 - **Snipper** is downloaded from its GitHub releases and checked against GitHub's checksum before it runs. It needs Snipper 2.5.0 or newer.
 - **Chrome extension:** Windows hears of only one playing tab per browser. With the extension, every tab that plays something has its own audio island, with its own controls. The setup prepares it and shows the last step, because Chrome lets only you add an extension. You can also start that in the settings, under Extensions. It works in Edge and Brave too. A player that was already running before the extension came may only appear when it is started again.
+- **Lenovo gaming and HP laptops** let only administrators switch the system mode. Dyna installs a small helper for that if you allow it; Windows asks once. The extensions for Lenovo, HP and Samsung are new and have not been tried on many models: [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
 - **Uninstall** in Windows settings, Apps, Installed apps. Your settings are kept in `%APPDATA%\Dyna`. Remove the extension in Chrome itself.
 - The exe is not signed, so Windows may warn you the first time.
 

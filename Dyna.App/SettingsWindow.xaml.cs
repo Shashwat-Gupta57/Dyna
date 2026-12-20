@@ -156,8 +156,29 @@ public partial class SettingsWindow : CardWindow
         {
             card = extensions;
             card.Children.Clear();
-            foreach (var e in ExtensionList.All)
+            foreach (var e in ExtensionList.All.Where(e => e.WhyNot != Dyna.Extensions.Reason.OtherBrand))
             {
+                if (PowerSetup.IsWanted(e))
+                {
+                    var answer = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 220, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
+                    AutomationProperties.SetLiveSetting(answer, AutomationLiveSetting.Polite);
+                    var allow = new Button { Content = "Allow", Style = (Style)FindResource("Tinted"), Margin = new(10, 0, 0, 0) };
+                    AutomationProperties.SetName(allow, $"Allow the system modes of {e.Name}");
+                    allow.Click += async (_, _) =>
+                    {
+                        allow.IsEnabled = false;
+                        var problem = await PowerSetup.Install();
+                        if (problem is not null) (answer.Text, allow.IsEnabled) = (problem, true);
+                        else
+                        {
+                            s.Save(); // the status island takes the new modes
+                            ShowExtensions(extensions);
+                            ShowOrder();
+                        }
+                    };
+                    Row(e.Name, "Its system modes need your permission once, for a small helper.", answer, allow);
+                    continue;
+                }
                 var on = Switch(e.Name, e.IsOn, v =>
                 {
                     if (v) s.ExtensionsOff.Remove(e.Name); else s.ExtensionsOff.Add(e.Name);
