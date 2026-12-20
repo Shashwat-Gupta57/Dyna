@@ -60,12 +60,13 @@ sealed class Slot : Decorator
     public void Change(Action change, bool calm = false)
     {
         var size = new Size(Island.ActualWidth, Island.ActualHeight);
-        bool wasLarge = size.Height > 60;
+        static bool IsLarge(Size size) => size.Height > 60 && size.Width > 60;
+        bool wasLarge = IsLarge(size);
         change();
         if (!IsLoaded || View is not IIslandView view) return;
         Motion.Morph(Island, size, calm);
         // Large content comes in as one, and when there is room for all of it.
-        bool large = Island.DesiredSize.Height > 60;
+        bool large = IsLarge(Island.DesiredSize);
         Motion.Pop(large ? [View!] : view.Parts, delay: large && !wasLarge ? 120 : large ? 20 : 60, fromCentre: true, calm: calm, together: large);
     }
 

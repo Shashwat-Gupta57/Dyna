@@ -96,6 +96,11 @@ public partial class SettingsWindow : CardWindow
     {
         Section("Place on the screen");
         Places();
+        Choice("Orientation", [("Horizontal", Orientation.Horizontal), ("Vertical", Orientation.Vertical)], s.Orientation, v =>
+        {
+            s.Orientation = v;
+            PlaceChosen?.Invoke();
+        }, "Vertical stands the sleek status, audio and charging islands upright. Those with sentences, such as notifications, stay horizontal.");
         var status = Status.Read(); // once for all pictures
         Section("Battery");
         Pictures("Looks", s.BatteryLook, v => s.BatteryLook = v, look =>
@@ -176,6 +181,12 @@ public partial class SettingsWindow : CardWindow
     {
         Section("Notifications");
         Row("Show notifications in Dyna", "When off, Windows shows its own boxes again.", Switch("Show notifications in Dyna", s.TakeNotifications, v => s.TakeNotifications = v));
+        Section("Sleek notifications");
+        Size(null);
+        Section("Apps with their own length");
+        var apps = card;
+        string? choosing = null; // the app whose choices are open
+        ShowApps();
         Section("Microphone, camera and location");
         Row("Say when an app uses them", "The sensor island comes once when an app starts. Click it to stop the app.", Switch("Say when an app uses the microphone, the camera or the location", s.ShowSensors, v => s.ShowSensors = v));
         foreach (var app in s.Microphones.Where(m => m.Value).Select(m => m.Key).ToList())
@@ -191,6 +202,47 @@ public partial class SettingsWindow : CardWindow
                 allow.Content = "Allowed";
             };
             Row(name, "Stopped by you: it hears only silence, also when Dyna isn't running.", allow);
+        }
+
+        // For all, or for one app.
+        void Size(string? app)
+        {
+            void Set(Func<NoticeSize, NoticeSize> change)
+            {
+                if (app is null) s.NoticeSize = change(s.NoticeSize);
+                else s.NoticeSizes[app] = change(s.SizeFor(app));
+            }
+            var size = app is null ? s.NoticeSize : s.SizeFor(app);
+            Choice("Length", [.. new[] { 100, 150, 200, 250, 300, 350 }.Select(l => ($"{l}%", l))], size.Length, v => Set(now => now with { Length = v }), app is null ? "At most, if the text needs it." : null, app ?? "Notifications");
+            Choice("Lines", [.. new[] { 1, 2, 3 }.Select(l => (l.ToString(), l))], size.Lines, v => Set(now => now with { Lines = v }), app is null ? "When it is longer than that. A click still shows all of it." : null, app ?? "Notifications");
+        }
+
+        void ShowApps()
+        {
+            var settings = card;
+            card = apps;
+            card.Children.Clear();
+            var names = s.NoticeApps.Union(s.NoticeSizes.Keys).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+            if (names.Count == 0) Row("No app yet", "Apps appear here once they have sent a notification.");
+            foreach (var app in names)
+            {
+                bool own = s.NoticeSizes.ContainsKey(app), open = choosing == app;
+                var size = s.SizeFor(app);
+                var controls = new List<FrameworkElement>();
+                if (own) controls.Add(Do("As above", $"{app}: as all others", "Plain", () => { s.NoticeSizes.Remove(app); s.Save(); choosing = null; }));
+                controls.Add(Do(open ? "Done" : "Change", $"{app}: {(open ? "done" : "change its length")}", "Tinted", () => choosing = open ? null : app));
+                Row(app, own ? $"Up to {size.Length}%, {(size.Lines == 1 ? "1 line" : $"{size.Lines} lines")}" : "As above", [.. controls]);
+                if (open) Size(app);
+            }
+            card = settings;
+        }
+
+        Button Do(string text, string name, string style, Action click)
+        {
+            var button = new Button { Content = text, Style = (Style)FindResource(style) };
+            AutomationProperties.SetName(button, name);
+            button.Click += (_, _) => { click(); ShowApps(); };
+            return button;
         }
     }
 

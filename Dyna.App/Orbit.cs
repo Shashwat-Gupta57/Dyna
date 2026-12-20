@@ -54,8 +54,8 @@ public sealed class Orbit : FrameworkElement
     {
         double strength = Math.Min((time - Start) / Fade, (End - time) / Fade);
         double width = ActualWidth - 2 * Inset, height = ActualHeight - 2 * Inset;
-        if (strength <= 0 || width <= height || height <= 0) return;
-        double radius = Math.Min(36, ActualHeight / 2);
+        if (strength <= 0 || width <= 0 || height <= 0) return;
+        double radius = Math.Min(36, Math.Min(ActualWidth, ActualHeight) / 2);
         // The glow falls on the island only, not on what is behind its round corners.
         dc.PushClip(new RectangleGeometry(new(0, 0, ActualWidth, ActualHeight), radius, radius));
         dc.PushOpacity(Math.Min(1, strength));

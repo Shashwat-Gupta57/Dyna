@@ -10,6 +10,8 @@ public sealed class Island : Border
     public const double Gap = 4;
 
     public Edge Edge { get; }
+    /// <summary>Sleek and upright, so it opens downwards and not sideways.</summary>
+    public bool IsUpright => ActualHeight > ActualWidth && ActualWidth < 60;
     /// <summary>The point at its edge, towards which it shrinks.</summary>
     public Point Origin => Edge switch { Edge.Top => new(0.5, 0), Edge.Bottom => new(0.5, 1), Edge.Left => new(0, 0.5), _ => new(1, 0.5) };
 
@@ -18,6 +20,6 @@ public sealed class Island : Border
     {
         Edge = edge;
         Margin = edge switch { Edge.Top => new(0, Gap, 0, 0), Edge.Bottom => new(0, 0, 0, Gap), Edge.Left => new(Gap, 0, 0, 0), _ => new(0, 0, Gap, 0) };
-        SizeChanged += (_, e) => CornerRadius = new(Math.Min(36, e.NewSize.Height / 2));
+        SizeChanged += (_, e) => CornerRadius = new(Math.Min(36, Math.Min(e.NewSize.Width, e.NewSize.Height) / 2));
     }
 }

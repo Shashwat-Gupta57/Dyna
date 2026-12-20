@@ -12,7 +12,10 @@ public sealed class Level : FrameworkElement
     const int Lines = 49, Marks = 41; // of the ruler, and of the dial
     const double First = 135, Sweep = 270; // of the dial, in degrees, clockwise from the right
     const double Left = 30, Right = 34, Thickness = 2; // room for the icon and the number
-    static readonly Brush Unlit = Frozen(Color.FromRgb(0x48, 0x48, 0x4A)), Here = Frozen(Color.FromRgb(0x30, 0xD1, 0x58)), Grey = Frozen(Color.FromRgb(0xA1, 0xA1, 0xA8));
+    static readonly Brush Unlit = Frozen(Color.FromRgb(0x48, 0x48, 0x4A)), Grey = Frozen(Color.FromRgb(0xA1, 0xA1, 0xA8));
+    /// <summary>The lit lines go over into blue towards the value, so that no single one sticks out.</summary>
+    static readonly Brush[] near = [.. new[] { 1, 0.72, 0.46, 0.25, 0.1 }.Select(blue => Frozen(Color.FromRgb((byte)(0xFF - (0xFF - 0x4C) * blue), (byte)(0xFF - (0xFF - 0xC2) * blue), 0xFF)))];
+    static Brush Lit(int line, double at) => Math.Round(at) - line is var before && before < 0 ? Unlit : before < near.Length ? near[(int)before] : Brushes.White;
     static readonly DependencyProperty SwellProperty = DependencyProperty.Register("Swell", typeof(double), typeof(Level),
         new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
     double? wanted;
@@ -122,8 +125,7 @@ public sealed class Level : FrameworkElement
         for (int i = 0; i < Lines; i++)
         {
             double away = (i - at) / 2.6, height = 7 + rise * Math.Exp(-away * away);
-            var brush = i == (int)Math.Round(at) ? Here : i < at ? Brushes.White : Unlit;
-            dc.DrawRoundedRectangle(brush, null, new(Left + i * step, middle - height / 2, Thickness, height), Thickness / 2, Thickness / 2);
+            dc.DrawRoundedRectangle(Lit(i, at), null, new(Left + i * step, middle - height / 2, Thickness, height), Thickness / 2, Thickness / 2);
         }
         Write(Icon, Icons, 15, Grey, 0);
         Write(Math.Round(Shown * 100).ToString(CultureInfo.CurrentCulture), Digits, 12, Brushes.White, 1);
@@ -142,9 +144,8 @@ public sealed class Level : FrameworkElement
         for (int i = 0; i < Marks; i++)
         {
             double away = (i - at) / 1.9, length = 6 + rise * Math.Exp(-away * away), angle = First + Sweep * i / (Marks - 1);
-            var brush = i == (int)Math.Round(at) ? Here : i < at ? Brushes.White : Unlit;
             dc.PushTransform(new RotateTransform(angle, middle.X, middle.Y));
-            dc.DrawRoundedRectangle(brush, null, new(middle.X + 40, middle.Y - Thickness / 2, length, Thickness), Thickness / 2, Thickness / 2);
+            dc.DrawRoundedRectangle(Lit(i, at), null, new(middle.X + 40, middle.Y - Thickness / 2, length, Thickness), Thickness / 2, Thickness / 2);
             dc.Pop();
         }
         Write(Math.Round(Shown * 100).ToString(CultureInfo.CurrentCulture), Number, 24, Brushes.White, middle.Y - 3);

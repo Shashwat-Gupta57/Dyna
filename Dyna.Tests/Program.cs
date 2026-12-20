@@ -133,6 +133,12 @@ var repeats = new Repeats();
 Check(!repeats.IsRepeat("a", 0) && repeats.IsRepeat("a", 1000) && repeats.IsRepeat("a", 2000) && !repeats.IsRepeat("b", 2000) && !repeats.IsRepeat("a", 10000), "the same notification within 10 s is shown once");
 Check(OneTimeCode.Call().IsMatch("Mum\nIncoming video call") && !OneTimeCode.Call().IsMatch("Call me when the incoming goods are here"), "recognises a ringing call");
 
+Settings.Current.NoticeSizes["Chat"] = new(350, 3);
+Check(Settings.Current.SizeFor("Chat") == new NoticeSize(350, 3) && Settings.Current.SizeFor("Mail") == Settings.Current.NoticeSize, "an app with its own length has it, the others have that of all");
+Settings.Current.NoticeSizes.Remove("Chat");
+double up = Orbit.Length(42, 90, 21);
+Check(Enumerable.Range(0, (int)up).All(d => (Orbit.PointAt(d + 1, 42, 90, 21) - Orbit.PointAt(d, 42, 90, 21)).Length < 1.01), "the light goes around an upright island too");
+
 Check(Settings.Complete([Section.Modes, Section.Modes, Section.Clock]).SequenceEqual([Section.Modes, Section.Clock, Section.Levels, Section.Switches]) && Settings.Complete(null).Count == 4, "an incomplete order of the control panel is completed");
 
 DeviceKind? Sure(string name, int? major = null, int? minor = null, int? appearance = null) => Device.Identify(name, major, minor, appearance) is { Sure: true } found ? found.Kind : null;

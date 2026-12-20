@@ -13,6 +13,10 @@ public enum BatteryLook { Full, Detailed, Number }
 /// <summary>The designs of the expanded status island.</summary>
 public enum PanelLook { Lines, Dials, Slim }
 
+/// <summary>How much of a notification its sleek island shows.</summary>
+/// <param name="Length">At most, in percent of the usual one.</param>
+public sealed record NoticeSize(int Length, int Lines);
+
 public sealed class Settings
 {
     static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dyna", "settings.json");
@@ -22,12 +26,21 @@ public sealed class Settings
     public static event Action? Changed;
 
     public bool TakeNotifications { get; set; } = true;
+    public NoticeSize NoticeSize { get; set; } = new(100, 1);
+    /// <summary>For apps that have their own, by name.</summary>
+    public Dictionary<string, NoticeSize> NoticeSizes { get; set; } = [];
+    /// <summary>The names of those that have sent one.</summary>
+    public List<string> NoticeApps { get; set; } = [];
+    internal NoticeSize SizeFor(string app) => NoticeSizes.GetValueOrDefault(app) ?? NoticeSize;
     public bool AutoUpdate { get; set; } = true;
     public bool BatteryPercent { get; set; }
     public BatteryLook BatteryLook { get; set; }
     public PanelLook PanelLook { get; set; }
     public Edge Edge { get; set; }
     public Spot Spot { get; set; } = Spot.Middle;
+    /// <summary>Of the sleek islands that have no sentences.</summary>
+    public System.Windows.Controls.Orientation Orientation { get; set; }
+    internal bool Upright => Orientation == System.Windows.Controls.Orientation.Vertical;
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;
@@ -79,6 +92,9 @@ public sealed class Settings
             s.BrowsersAdded ??= [];
             s.PhoneFolders ??= [];
             s.PhoneRules ??= [];
+            s.NoticeSize ??= new(100, 1);
+            s.NoticeSizes ??= [];
+            s.NoticeApps ??= [];
             return s;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }

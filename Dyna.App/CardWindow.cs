@@ -24,17 +24,18 @@ public abstract partial class CardWindow : Window
         Cards.Children.Add(new Border { Background = Brush("Card"), CornerRadius = new(12), Child = card });
     }
 
-    protected void Choice<T>(string label, (string Text, T Value)[] options, T current, Action<T> set)
+    protected void Choice<T>(string label, (string Text, T Value)[] options, T current, Action<T> set, string? note = null, string? of = null)
     {
+        var name = of is null ? label : $"{of}, {label}";
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (var (text, value) in options)
         {
-            var button = new RadioButton { Content = text, GroupName = label, IsChecked = Equals(value, current), Style = (Style)FindResource("Segment") };
-            AutomationProperties.SetName(button, $"{label}: {text}");
+            var button = new RadioButton { Content = text, GroupName = name, IsChecked = Equals(value, current), Style = (Style)FindResource("Segment") };
+            AutomationProperties.SetName(button, $"{name}: {text}");
             button.Checked += (_, _) => { set(value); Changed(); };
             panel.Children.Add(button);
         }
-        Row(label, null, new Segmented { Child = panel });
+        Row(label, note, new Segmented { Child = panel });
     }
 
     /// <summary>A choice that is made by looking: each value as it will be.</summary>

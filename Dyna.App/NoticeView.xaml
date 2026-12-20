@@ -1,7 +1,8 @@
 <Grid x:Class="Dyna.App.NoticeView"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      HorizontalAlignment="Center" VerticalAlignment="Top" MinHeight="34" Background="Transparent" Cursor="Hand">
+      HorizontalAlignment="Center" VerticalAlignment="Top" MinHeight="34" Background="Transparent" Cursor="Hand"
+      TextElement.FontFamily="Segoe UI Variable Text, Segoe UI" TextElement.FontSize="14"> <!-- also before it is in the window, to be measured -->
     <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition />

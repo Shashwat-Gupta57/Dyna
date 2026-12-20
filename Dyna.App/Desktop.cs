@@ -60,13 +60,30 @@ static class Desktop
         SetWindowPos(window, LowestOfSnipper() ?? -1 /* topmost */, x, y, 0, 0, 0x0011 /* keep size, no activate */);
     }
 
-    /// <summary>Snipper stays above Dyna, so that it can capture it.</summary>
+    static bool IsTopmost(nint window) => (GetWindowLongW(window, -20) & 0x8) != 0;
+
+    /// <summary>A normal window is above it. Windows sometimes lets topmost ones sink, although they keep their mark (seen on 2026-12-20, also with one of the Explorer).</summary>
+    internal static bool IsBuried(nint window)
+    {
+        bool buried = false;
+        EnumWindows((above, _) => above != window && !(buried = IsWindowVisible(above) && !IsTopmost(above)), 0); // from the top down
+        return buried;
+    }
+
+    public static void KeepOnTop(nint window)
+    {
+        if (IsBuried(window)) SetWindowPos(window, LowestOfSnipper() ?? -1 /* topmost */, 0, 0, 0, 0, 0x0013 /* keep place and size, no activate */);
+    }
+
+    /// <summary>Snipper stays above Dyna, so that it can capture it. One that has sunk itself doesn't count.</summary>
     static nint? LowestOfSnipper()
     {
         nint? lowest = null;
         EnumWindows((window, _) => // from the top down
         {
-            if (IsWindowVisible(window) && (GetWindowLongW(window, -20) & 0x8 /* topmost */) != 0 && IsSnipper(window)) lowest = window;
+            if (!IsWindowVisible(window)) return true;
+            if (!IsTopmost(window)) return false;
+            if (IsSnipper(window)) lowest = window;
             return true;
         }, 0);
         return lowest;

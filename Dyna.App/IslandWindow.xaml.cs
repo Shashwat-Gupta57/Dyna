@@ -10,6 +10,7 @@ public partial class IslandWindow : Window
 {
     const double Margins = 40, NoticeWidth = 440 /* with buttons */, NoticeHeight = 60, Widest = 600, Highest = 330;
     readonly Place place = Place.Chosen;
+    readonly bool upright = Settings.Current.Upright;
     readonly Desktop.Monitor monitor;
     readonly bool announcing;
     readonly ControlPanel panel = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
@@ -31,7 +32,8 @@ public partial class IslandWindow : Window
     IReadOnlyList<(Sensor Sensor, bool Lit)> sensing = [];
     internal ControlPanel ControlPanel => panel;
     internal Desktop.Monitor Monitor => monitor;
-    internal Place Place => place;
+    /// <summary>Where and how the settings want it.</summary>
+    internal bool IsAsChosen => place == Place.Chosen && upright == Settings.Current.Upright;
 
     /// <param name="announcing">It opens by itself, so it comes in more slowly.</param>
     internal IslandWindow(Desktop.Monitor monitor, Status status, bool announcing)
@@ -69,6 +71,11 @@ public partial class IslandWindow : Window
     void MoveToEdge()
     {
         if (Handle != 0) Desktop.PlaceAt(Handle, monitor, place.Edge);
+    }
+
+    internal void KeepOnTop()
+    {
+        if (Handle != 0) Desktop.KeepOnTop(Handle);
     }
 
     void TakeSize()
@@ -209,7 +216,7 @@ public partial class IslandWindow : Window
             case NoticeItem n:
                 if (slot.Own is not NoticeView notice)
                 {
-                    slot.Own = notice = new NoticeView(n.Notice);
+                    slot.Own = notice = new NoticeView(n.Notice, LongestNotice);
                     notice.Dismissed += () => Dismissed?.Invoke(slot.Key);
                     notice.Pressed += number => Pressed?.Invoke(slot.Key, number);
                     notice.Show(n.Open, n.Buttons);
@@ -229,7 +236,7 @@ public partial class IslandWindow : Window
     void Fit(IReadOnlyList<IslandItem> items)
     {
         var sleek = Slots.Where(s => !s.IsLeaving && s.View is AudioView { IsOpen: false }).ToList();
-        if (sleek.Count == 0) return;
+        if (sleek.Count == 0 || upright) return;
         double width = AudioView.SleekFor(place.IsColumn ? Widest : (Room - Others(sleek)) / sleek.Count - Slot.Gap);
         foreach (var slot in sleek) ((AudioView)slot.View!).SetSleek(width, animate: dropped);
     }
@@ -239,15 +246,16 @@ public partial class IslandWindow : Window
     double Others(List<Slot> except) => Slots.Where(s => !s.IsLeaving && !except.Contains(s))
         .Sum(s => Math.Max(s.View is AudioView { IsOpen: true } ? 360 : 0, s.Island.ActualWidth) + Slot.Gap);
 
+    /// <summary>Also before the window has its size.</summary>
+    double LongestNotice => place.IsColumn ? Widest - 20 : (monitor.Work.Right - monitor.Work.Left) / VisualTreeHelper.GetDpi(this).DpiScaleX - Margins - place.Free.Right;
+
     /// <summary>For one more notification, when the audio islands are as small as they get.</summary>
-    internal bool HasRoom
+    internal bool HasRoomFor(Notice notice)
     {
-        get
-        {
-            if (place.IsColumn) return Height - Margins - place.Free.Top - Slots.Where(s => !s.IsLeaving).Sum(s => s.Island.ActualHeight + Slot.Gap) >= NoticeHeight;
-            var sleek = Slots.Where(s => s.View is AudioView { IsOpen: false }).ToList();
-            return Room - Others(sleek) - sleek.Count * (AudioView.Smallest + Slot.Gap) >= NoticeWidth;
-        }
+        var size = Settings.Current.SizeFor(notice.App);
+        if (place.IsColumn) return Height - Margins - place.Free.Top - Slots.Where(s => !s.IsLeaving).Sum(s => s.Island.ActualHeight + Slot.Gap) >= NoticeHeight + (size.Lines - 1) * NoticeView.LineHeight;
+        var sleek = Slots.Where(s => s.View is AudioView { IsOpen: false }).ToList();
+        return Room - Others(sleek) - sleek.Count * (AudioView.Smallest + Slot.Gap) >= Math.Min(LongestNotice, NoticeWidth * size.Length / 100);
     }
 
     /// <summary>As small icons in the status island. Asked many times a second.</summary>

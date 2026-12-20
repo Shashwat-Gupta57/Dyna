@@ -174,6 +174,12 @@ public partial class App : Application
         player = new(playing => Dispatcher.BeginInvoke(() => audio.Report(playing)));
         player.Start();
         inbox = new(n => Dispatcher.BeginInvoke(() => waiting.Enqueue(n)));
+        inbox.Seen += app => Dispatcher.BeginInvoke(() =>
+        {
+            if (Settings.Current.NoticeApps.Contains(app)) return;
+            Settings.Current.NoticeApps.Add(app);
+            Settings.Current.Save();
+        });
         inbox.TurnOn(Settings.Current.TakeNotifications);
         AppDomain.CurrentDomain.UnhandledException += (_, _) => inbox.Stop();
         // Loads and compiles what the first opening needs.
@@ -303,6 +309,7 @@ public partial class App : Application
         {
             nextLook = now + 500;
             player.Look();
+            island?.KeepOnTop();
         }
         bool louder = Desktop.VolumeUpPressed;
         foreach (var media in mute.Tick(Settings.Current.MutePauses ? Loudness.Speaker() : null, louder, audio.All, now))
@@ -331,7 +338,7 @@ public partial class App : Application
         arrivals.RemoveAll(a => a.Stay.ShouldLeave(over == a.Key, now));
         notices.RemoveAll(n => n.Stay.ShouldLeave(over == n.Key, now));
         // Next to the others, as long as there is room.
-        if (waiting.Count > 0 && (notices.Count == 0 || island?.HasRoom == true))
+        if (waiting.Count > 0 && (notices.Count == 0 || island?.HasRoomFor(waiting.Peek()) == true))
         {
             var notice = waiting.Dequeue();
             var read = new Stay(now, announced: false);
@@ -376,7 +383,7 @@ public partial class App : Application
             return;
         }
         // Monitors may be rearranged while it is open, or another place chosen.
-        if (island is not null && (island.Place != Place.Chosen || Desktop.MonitorAt((island.Monitor.Bounds.Left, island.Monitor.Bounds.Top)) != island.Monitor))
+        if (island is not null && (!island.IsAsChosen || Desktop.MonitorAt((island.Monitor.Bounds.Left, island.Monitor.Bounds.Top)) != island.Monitor))
         {
             Leave(island);
             return;

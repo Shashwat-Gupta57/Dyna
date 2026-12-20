@@ -75,7 +75,8 @@ static class Motion
         var (axis, outside) = Outside(island);
         move.BeginAnimation(axis, To(outside, 0, spring));
         Scale(scale, SmallScale, 1, spring);
-        Resize(island, FrameworkElement.WidthProperty, CapsuleLength, island.ActualWidth, spring, delay: calm ? 180 : 60);
+        if (island.IsUpright) Resize(island, FrameworkElement.HeightProperty, Math.Min(CapsuleLength, island.ActualHeight), island.ActualHeight, spring, delay: calm ? 180 : 60);
+        else Resize(island, FrameworkElement.WidthProperty, CapsuleLength, island.ActualWidth, spring, delay: calm ? 180 : 60);
         island.Child.Opacity = 1;
         Pop(items, delay: calm ? 300 : 100, fromCentre: true, calm);
     }
@@ -93,7 +94,8 @@ static class Motion
             content.BeginAnimation(UIElement.OpacityProperty, To(null, 0, 110, Smooth));
             Scale(ScaleOf(content), null, 0.85, 140, Smooth);
         }
-        island.BeginAnimation(FrameworkElement.WidthProperty, To(island.ActualWidth, Math.Min(CapsuleLength, island.ActualWidth), Shut));
+        if (island.IsUpright) island.BeginAnimation(FrameworkElement.HeightProperty, To(island.ActualHeight, Math.Min(CapsuleLength, island.ActualHeight), Shut));
+        else island.BeginAnimation(FrameworkElement.WidthProperty, To(island.ActualWidth, Math.Min(CapsuleLength, island.ActualWidth), Shut));
         Scale(scale, null, SmallScale, 230, Leave, 90);
         var (axis, outside) = Outside(island);
         move.BeginAnimation(axis, To(null, outside, 230, Leave, 90));
@@ -104,7 +106,7 @@ static class Motion
     static (DependencyProperty Axis, double At) Outside(Island island)
     {
         bool side = island.Edge is Edge.Left or Edge.Right;
-        double away = (side ? Math.Min(CapsuleLength, island.ActualWidth) : island.ActualHeight) * SmallScale + Island.Gap + 2;
+        double away = (side ? Math.Min(CapsuleLength, island.ActualWidth) : island.IsUpright ? Math.Min(CapsuleLength, island.ActualHeight) : island.ActualHeight) * SmallScale + Island.Gap + 2;
         return (side ? TranslateTransform.XProperty : TranslateTransform.YProperty, island.Edge is Edge.Top or Edge.Left ? -away : away);
     }
 

@@ -8,7 +8,9 @@ namespace Dyna.App;
 /// <summary>A notification. Sleek: the code of a one-time password, or the beginning of the text, on one line. Expanded: all of it.</summary>
 public partial class NoticeView : Grid, IIslandView
 {
-    const double Usual = 350, MostButtons = 3;
+    const double Usual = 350, MostButtons = 3, Logos = 42 /* with the room around it */;
+    internal const double LineHeight = 19;
+    readonly double longest;
     readonly Notice notice;
     IReadOnlyList<string> buttons = [];
 
@@ -17,9 +19,10 @@ public partial class NoticeView : Grid, IIslandView
     /// <summary>With the number of the button.</summary>
     internal event Action<int>? Pressed;
 
-    internal NoticeView(Notice notice)
+    /// <param name="longest">The room there is on the screen.</param>
+    internal NoticeView(Notice notice, double longest)
     {
-        this.notice = notice;
+        (this.notice, this.longest) = (notice, longest);
         InitializeComponent();
         Time.Text = notice.At.ToLocalTime().ToString("t");
         Logo.Source = notice.Icon;
@@ -47,14 +50,22 @@ public partial class NoticeView : Grid, IIslandView
         else
         {
             Heading.Inlines.Add(new Run(notice.Title));
-            // All on one line, as slim as the rest.
-            if (!open) Heading.Inlines.Add(new Run("  " + notice.Body.ReplaceLineEndings(" ")) { FontSize = 13, FontWeight = FontWeights.Normal, Foreground = Body.Foreground });
+            if (!open) Heading.Inlines.Add(new Run("  " + notice.Body.ReplaceLineEndings(" ").Trim()) { FontSize = 13, FontWeight = FontWeights.Normal, Foreground = Body.Foreground });
         }
         Scroll.Visibility = If(open && notice.Body.Length > 0);
-        Heading.TextWrapping = open ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        var size = Settings.Current.SizeFor(notice.App);
+        // First as long as it may be, and only then on more lines.
+        Heading.TextWrapping = TextWrapping.NoWrap;
+        (Heading.MaxHeight, Heading.LineHeight) = (double.PositiveInfinity, double.NaN);
+        Heading.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+        double words = Heading.DesiredSize.Width;
+        Heading.UseLayoutRounding = false; // rounded down by a fraction of a pixel, the last line would be left out
+        bool several = !open && size.Lines > 1 && notice.Code is null;
+        if (several) (Heading.MaxHeight, Heading.LineHeight, Heading.LineStackingStrategy) = (size.Lines * LineHeight + 1, LineHeight, LineStackingStrategy.BlockLineHeight);
+        Heading.TextWrapping = open || several ? TextWrapping.Wrap : TextWrapping.NoWrap;
         if (open) Scroll.ScrollToTop();
         Time.VerticalAlignment = From.VerticalAlignment = Message.VerticalAlignment = open ? VerticalAlignment.Top : VerticalAlignment.Center;
-        Message.Margin = open ? new(0, 14, 0, 18) : new(0);
+        Message.Margin = open ? new(0, 14, 0, 18) : several ? new(0, 6, 0, 8) : new(0);
         Time.Margin = new(open ? 20 : 16, open ? 18 : 0, 10, 0);
         From.Width = From.Height = open ? 26 : 20;
         From.Margin = new(open ? 12 : 10, open ? 12 : 0, open ? 0 : 12, 0);
@@ -78,6 +89,8 @@ public partial class NoticeView : Grid, IIslandView
         }
         // The buttons take their own room, not that of the text.
         Beside.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
-        Width = Usual + (open ? 0 : Beside.DesiredSize.Width);
+        Time.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+        double buttonsWidth = open ? 0 : Beside.DesiredSize.Width, most = open ? Usual : Math.Max(Usual, Math.Min(Usual * size.Length / 100, longest - buttonsWidth));
+        Width = Math.Clamp(Math.Ceiling(Time.DesiredSize.Width + words + Logos), Usual, most) + buttonsWidth;
     }
 }

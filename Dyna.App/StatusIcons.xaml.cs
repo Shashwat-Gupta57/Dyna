@@ -22,6 +22,19 @@ public partial class StatusIcons : StackPanel
     /// <summary>Between the parts.</summary>
     public double Gap { set => (Sensing.Margin, Connected.Margin, Battery.Margin) = (new(0, 0, value, 0), new(0, 0, value, 0), new(value, 0, 0, 0)); }
 
+    /// <summary>All of it below each other.</summary>
+    internal void StandUp(double gap)
+    {
+        Orientation = Connected.Orientation = Sensors.Orientation = Battery.Orientation = Orientation.Vertical;
+        foreach (FrameworkElement part in Children.OfType<FrameworkElement>().Concat(Battery.Children.OfType<FrameworkElement>())) part.HorizontalAlignment = HorizontalAlignment.Center;
+        (Sensing.Margin, Connected.Margin, Battery.Margin) = (new(0, 0, 0, gap), new(0, 0, 0, gap), new(0, BatteryOnly ? 0 : gap, 0, 0));
+        (Sensing.Height, Percent.FontSize) = (double.NaN, 10.5);
+        UseLayoutRounding = false; // it would cut off the edge of the battery
+        (Percent.Margin, Bolt.Margin) = (new(0, 0, 0, 3), new(0, 0, 0, 3));
+    }
+
+    Thickness Beside(Panel others, double gap) => others.Children.Count == 0 ? new(0) : Orientation == Orientation.Vertical ? new(0, gap, 0, 0) : new(gap, 0, 0, 0);
+
     public bool HasDevices { get; set; } = true;
 
     /// <summary>Null for the one chosen in the settings.</summary>
@@ -39,7 +52,7 @@ public partial class StatusIcons : StackPanel
         foreach (var (sensor, lit) in sensors)
         {
             var icon = Glyph.Make(SensorView.GlyphOf(sensor), 14);
-            icon.Margin = new(Sensors.Children.Count > 0 ? 7 : 0, 0, 0, 0);
+            icon.Margin = Beside(Sensors, 7);
             System.Windows.Documents.TextElement.SetForeground(icon, (Brush)FindResource(lit ? "Accent" : "Muted"));
             Sensors.Children.Add(icon);
         }
@@ -57,11 +70,11 @@ public partial class StatusIcons : StackPanel
         foreach (var (name, glyph) in now.Take(MostDevices))
         {
             var icon = Glyph.Make(glyph, 14);
-            icon.Margin = new(Connected.Children.Count > 0 ? 9 : 0, 0, 0, 0);
+            icon.Margin = Beside(Connected, 9);
             AutomationProperties.SetName(icon, $"{name}, connected");
             Connected.Children.Add(icon);
         }
-        if (now.Count > MostDevices) Connected.Children.Add(new TextBlock { Text = $"+{now.Count - MostDevices}", FontSize = 11, Margin = new(6, 0, 0, 1), VerticalAlignment = VerticalAlignment.Center });
+        if (now.Count > MostDevices) Connected.Children.Add(new TextBlock { Text = $"+{now.Count - MostDevices}", FontSize = 11, Margin = Beside(Connected, 5), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
     }
 
     internal void Update(Status s)

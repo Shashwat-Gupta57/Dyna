@@ -51,6 +51,9 @@ static partial class OneTimeCode
 /// </summary>
 sealed class Inbox(Action<Notice> arrived)
 {
+    /// <summary>The name of an app that sends notifications. Raised on any thread.</summary>
+    public event Action<string>? Seen;
+
     HashSet<uint>? known; // null while there is no access
     nint box;
     bool revealed;
@@ -79,7 +82,9 @@ sealed class Inbox(Action<Notice> arrived)
         try
         {
             if (await UserNotificationListener.Current.RequestAccessAsync() != UserNotificationListenerAccessStatus.Allowed) return;
-            known = [.. (await UserNotificationListener.Current.GetNotificationsAsync(NotificationKinds.Toast)).Select(n => n.Id)];
+            var before = await UserNotificationListener.Current.GetNotificationsAsync(NotificationKinds.Toast);
+            known = [.. before.Select(n => n.Id)];
+            foreach (var app in before.Select(NameOf).OfType<string>().Distinct()) Seen?.Invoke(app);
         }
         catch (COMException) { } // Windows keeps showing them
     }
@@ -208,11 +213,18 @@ sealed class Inbox(Action<Notice> arrived)
             {
                 pending[notice.Title] = Environment.TickCount64;
                 arrived(notice);
+                if (notice.App.Length > 0) Seen?.Invoke(notice.App);
             }
         }
         catch (UnauthorizedAccessException) { Stop(); } // access was taken away in Windows' settings
         catch (COMException) { } // tried again while the box is up
         finally { reading = 0; }
+    }
+
+    static string? NameOf(UserNotification n)
+    {
+        try { return n.AppInfo?.DisplayInfo.DisplayName is { Length: > 0 } name ? name : null; }
+        catch (Exception e) when (e is COMException or FileNotFoundException or ArgumentException or InvalidOperationException) { return null; }
     }
 
     static async Task<(string Id, string Name, BitmapSource? Icon)> ReadApp(UserNotification n)

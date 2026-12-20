@@ -137,6 +137,7 @@ Names and times only. No screenshots and no recording of the screen, ever.
 Snipper is an extension of Dyna and has priority: it is always above Dyna and can capture it.
 
 - Dyna must not hide itself from captures (`SetWindowDisplayAffinity`).
+- Windows sometimes lets a topmost window sink below normal ones although it keeps its mark. Twice a second, Dyna looks whether a normal window is above the island, and goes back up.
 - When Dyna opens, it goes directly below the lowest topmost window whose title starts with "Snipper". Snipper has to keep such titles.
 - `Motion.cs`, `Island.cs` and the styles are copies, trimmed to what Dyna uses. They should become one shared library when the two are packaged together.
 

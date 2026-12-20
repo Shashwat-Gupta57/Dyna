@@ -14,6 +14,7 @@
         <SolidColorBrush x:Key="Danger" Color="#FFFF6961" />
         <SolidColorBrush x:Key="Good" Color="#FF30D158" />
         <SolidColorBrush x:Key="Saver" Color="#FFFF9F0A" />
+        <SolidColorBrush x:Key="Sky" Color="#FF4CC2FF" /> <!-- of the expanded status island, like its usual system mode -->
         <SolidColorBrush x:Key="Accent" Color="#FF30D158" />
 
         <Style x:Key="FocusRing">

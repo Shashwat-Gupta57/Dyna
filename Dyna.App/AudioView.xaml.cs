@@ -99,16 +99,17 @@ public partial class AudioView : Grid, IIslandView
     {
         double Between(double small, double large) => small + (large - small) * openness;
         Details.Height = Timeline.Visibility == Visibility.Visible ? 166 : 138;
-        double small = (double)GetValue(SleekProperty) is > 0 and var fitted ? fitted : sleek;
+        bool upright = Settings.Current.Upright; // the cover with the bars below it
+        double small = upright ? 42 : (double)GetValue(SleekProperty) is > 0 and var fitted ? fitted : sleek;
         Width = Between(small, 360);
-        Height = Between(34, Details.Height);
+        Height = Between(upright ? 78 : 34, Details.Height);
         Cover.Width = Cover.Height = Between(24, 58);
-        Cover.Margin = new(Between(Math.Min(8, (small - 24) / 2), 20), Between(5, 20), 0, 0);
+        Cover.Margin = new(Between(Math.Min(8, (small - 24) / 2), 20), Between(upright ? 9 : 5, 20), 0, 0);
         Cover.CornerRadius = new(Between(7, 13));
-        Sound.Margin = new(0, Between(8, 34), Between(13, 24), 0);
+        Sound.Margin = new(0, Between(upright ? 45 : 8, 34), Between(upright ? (small - Sound.Width) / 2 : 13, 24), 0);
         SmallSong.Margin = new(Between(40, 90), Between(8, 30), 0, 0);
         SmallSong.Width = Math.Max(0, small - 86);
-        Sound.Visibility = small < 80 && openness < 0.5 ? Visibility.Hidden : Visibility.Visible;
+        Sound.Visibility = small < 80 && !upright && openness < 0.5 ? Visibility.Hidden : Visibility.Visible;
         SmallSong.Visibility = openness < 0.3 && small >= ShortestTitle - 8 ? Visibility.Visible : Visibility.Hidden;
         Details.Opacity = Math.Clamp((openness - 0.55) / 0.4, 0, 1);
         Details.Visibility = Details.Opacity > 0 ? Visibility.Visible : Visibility.Hidden;
