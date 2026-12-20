@@ -94,6 +94,35 @@ public partial class SettingsWindow : CardWindow
         Row(PcCheck.Model, $"Dyna {Installer.Current}");
     }
 
+    /// <summary>Which animations Random chooses from.</summary>
+    StackPanel RandomMix()
+    {
+        var all = new WrapPanel { Margin = new(10, 4, 10, 8) };
+        foreach (var look in Fading.All)
+        {
+            var button = new Button { Style = (Style)FindResource("Small"), FontSize = 12, Margin = new(4, 0, 4, 8) };
+            void Show()
+            {
+                bool isIn = Fading.ForRandom.Contains(look);
+                var sign = new TextBlock { Style = (Style)FindResource("Icon"), FontSize = 10, Text = isIn ? "\uE73E" : "\uE711", VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 6, 0), Foreground = Brush(isIn ? "Accent" : "Muted") };
+                button.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { sign, new TextBlock { Text = look.ToString(), Foreground = Brush(isIn ? "Text" : "Muted") } } };
+                AutomationProperties.SetName(button, isIn ? $"{look}, chosen. Leave it out" : $"{look}, left out. Choose it");
+            }
+            Show();
+            button.Click += (_, _) =>
+            {
+                var chosen = Fading.ForRandom;
+                if (!chosen.Contains(look)) s.SleepLeftOut.Remove(look);
+                else if (chosen.Count > 1) s.SleepLeftOut.Add(look);
+                else return; // one has to be left
+                Show();
+                Changed();
+            };
+            all.Children.Add(button);
+        }
+        return new() { Children = { new TextBlock { Text = "Random chooses from", Margin = new(14, 0, 14, 6) }, all } };
+    }
+
     void Customisation()
     {
         Section("Place on the screen");
@@ -119,7 +148,14 @@ public partial class SettingsWindow : CardWindow
         AutomationProperties.SetName(preview, "Show the animation without sleeping");
         preview.Click += (_, _) => Night.Begin(null);
         Row("Animation", "Before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Animation before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
-        Pictures("Style", s.SleepLook, v => s.SleepLook = v, look => new FadingPreview(look), 94, columns: 3);
+        var mix = RandomMix();
+        Pictures("Style", s.SleepLook, v =>
+        {
+            s.SleepLook = v;
+            mix.Visibility = v == SleepLook.Random ? Visibility.Visible : Visibility.Collapsed;
+        }, look => new FadingPreview(look), 94, columns: 3);
+        mix.Visibility = s.SleepLook == SleepLook.Random ? Visibility.Visible : Visibility.Collapsed;
+        card.Children.Add(mix);
 
         Section("Status island, expanded");
         Pictures("Design", s.PanelLook, v =>
@@ -180,6 +216,7 @@ public partial class SettingsWindow : CardWindow
     {
         Section("Audio island");
         Row("Song name in the sleek audio island", "Without it, the island is half as long.", Switch("Song name in the sleek audio island", s.SongName, v => s.SongName = v));
+        Row("Expand for something new", "Shows the cover and the buttons for a few seconds when another app or tab starts to play. When off, the island stays sleek until the mouse rests on it.", Switch("Expand the audio island for something new", s.ExpandNewAudio, v => s.ExpandNewAudio = v));
         Row("Status island next to it", "When off, the edge of the screen doesn't open it while something plays. Rest the mouse on the audio island and click the icons at its top right instead.", Switch("Status island next to the audio island", s.StatusWithAudio, v => s.StatusWithAudio = v));
         Row("Mute button pauses the music", "What was playing goes on when you press it again, but not when you turn the volume up.", Switch("Mute button pauses the music", s.MutePauses, v => s.MutePauses = v));
         Section("Browsers");

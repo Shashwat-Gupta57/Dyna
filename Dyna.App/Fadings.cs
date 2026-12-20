@@ -8,6 +8,23 @@ namespace Dyna.App;
 
 static class Fading
 {
+    /// <summary>All but Random.</summary>
+    public static IReadOnlyList<SleepLook> All { get; } = [.. Enum.GetValues<SleepLook>().Where(l => l != SleepLook.Random)];
+
+    /// <summary>Those Random chooses from. Kept as those left out, so that new ones are in by themselves.</summary>
+    public static List<SleepLook> ForRandom => All.Except(Settings.Current.SleepLeftOut).ToList() is { Count: > 0 } some ? some : [.. All];
+
+    static SleepLook? last;
+
+    /// <summary>The chosen one, or a random one, which isn't the same twice in a row.</summary>
+    public static SleepLook Next()
+    {
+        if (Settings.Current.SleepLook != SleepLook.Random) return Settings.Current.SleepLook;
+        var some = ForRandom;
+        if (some.Count > 1 && last is { } before) some.Remove(before);
+        return (last = some[Random.Shared.Next(some.Count)]).Value;
+    }
+
     /// <param name="picture">Blue, green, red and an unused byte for each pixel.</param>
     /// <param name="scale">Of the monitor, 1 for 100%.</param>
     public static IFading Make(SleepLook look, int[] picture, int width, int height, double scale, int seed) => look switch
@@ -16,6 +33,10 @@ static class Fading
         SleepLook.Blur => new Blurring(picture, width, height, scale),
         SleepLook.Ripple => new Ripple(picture, width, height, scale),
         SleepLook.Flash => new DarkFlash(picture, width, height, scale, seed),
+        SleepLook.Shred => new Shredding(picture, width, height, scale, seed),
+        SleepLook.Zip => new Zipping(picture, width, height, scale),
+        SleepLook.Fall => new Falling(picture, width, height, scale),
+        SleepLook.Close => new Closing(picture, width, height, scale),
         _ => new Nightfall(picture, width, height, scale, seed),
     };
 
@@ -199,13 +220,15 @@ sealed unsafe class DarkFlash : IFading
     }
 }
 
-/// <summary>One of them in small, again and again, on a desktop that is made up. It only runs while it is seen.</summary>
+/// <summary>One of them in small, again and again, on a desktop that is made up, or one after the other for Random. It only runs while it is seen.</summary>
 sealed unsafe class FadingPreview : Border
 {
     const int Wide = 320, High = 200;
     const double Scale = 0.36, Before = 0.7, Dark = 0.6;
     static int[]? desktop;
-    readonly IFading fading;
+    readonly SleepLook look;
+    IFading fading;
+    int turn;
     readonly WriteableBitmap image = new(Wide, High, 96, 96, PixelFormats.Bgr32, null);
     TimeSpan? began;
 
@@ -213,7 +236,8 @@ sealed unsafe class FadingPreview : Border
     {
         (Width, Height, CornerRadius) = (144, 90, new(8));
         desktop ??= Desktop();
-        fading = Fading.Make(look, desktop, Wide, High, Scale, 7);
+        this.look = look;
+        fading = Make();
         image.WritePixels(new(0, 0, Wide, High), desktop, Wide * 4, 0);
         Background = new ImageBrush(image) { Stretch = Stretch.Fill };
         if (Motion.Off) { Draw(fading.Length * 0.45); return; }
@@ -224,9 +248,16 @@ sealed unsafe class FadingPreview : Border
     void Move(TimeSpan now)
     {
         if (!IsSeen()) return;
-        double at = (now - (began ??= now)).TotalSeconds % (Before + fading.Length + Dark) - Before;
+        double at = (now - (began ??= now)).TotalSeconds - Before;
+        if (at > fading.Length + Dark)
+        {
+            (began, at, turn) = (now, 0, turn + 1);
+            if (look == SleepLook.Random) fading = Make();
+        }
         Draw(Math.Clamp(at, 0, fading.Length));
     }
+
+    IFading Make() => Fading.Make(look == SleepLook.Random ? Fading.ForRandom[turn % Fading.ForRandom.Count] : look, desktop!, Wide, High, Scale, 7);
 
     /// <summary>Not scrolled away.</summary>
     bool IsSeen()

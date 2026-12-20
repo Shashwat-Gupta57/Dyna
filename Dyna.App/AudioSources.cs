@@ -49,13 +49,19 @@ sealed class AudioSources
     /// <summary>Most apps can't loop, but jump to a position. For those, Dyna jumps back to the start just before the end.</summary>
     static void Loop(Item item)
     {
-        if (item.Media is not { Loop: null, Seek: not null, Length.TotalSeconds: > 5 }) return;
+        if (item.Media.Loop is { } itself)
+        {
+            if (item.Loops) itself(true); // the browser's extension has come, which does it better
+            item.Loops = false;
+            return;
+        }
+        if (item.Media is not { Seek: not null, Length.TotalSeconds: > 5 }) return;
         item.Media = item.Media with
         {
             Looping = item.Loops,
             Loop = on =>
             {
-                item.Loops = on;
+                item.Loops = item.Waiting = on;
                 item.Media = item.Media with { Looping = on };
             },
         };
@@ -64,15 +70,16 @@ sealed class AudioSources
     /// <summary>Jumps back where something that Dyna loops is about to end.</summary>
     public void Rewind(DateTimeOffset now)
     {
-        foreach (var item in items.Where(i => i.Loops && i.Exists && i.Media is { Playing: true, Seek: not null }))
+        foreach (var item in items.Where(i => i.Loops && i.Exists && i.Media.Seek is not null))
         {
             var left = item.Media.Length - item.Media.PositionNow(now);
-            if (left.TotalSeconds > 3) item.Waiting = true;
+            if (left.TotalSeconds > 3) item.Waiting = item.Media.Playing || item.Waiting;
             // Once only, or an app that tells a wrong position would never get on.
             else if (item.Waiting && left.TotalSeconds < 0.6)
             {
                 item.Waiting = false;
                 item.Media.Seek!(TimeSpan.Zero);
+                if (!item.Media.Playing) item.Media.Toggle?.Invoke(); // it was faster, and has stopped at the end
             }
         }
     }

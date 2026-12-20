@@ -9,6 +9,7 @@
   const session = navigator.mediaSession;
   let media = null; // the player that was last heard
   let last = null, lastAt = 0, queued = false;
+  let loops = false; // asked for by Dyna: also for the next player of this page, and if the page switches it off
 
   if (session) {
     const set = MediaSession.prototype.setActionHandler;
@@ -56,6 +57,7 @@
   function read() {
     if (!media || !heard(media)) media = [...document.querySelectorAll('video, audio')].find(heard) ?? media;
     if (!media || media.readyState === 0) return null;
+    if (loops) media.loop = true;
     const about = session?.metadata;
     const size = a => parseInt(a.sizes) || 0;
     return {
@@ -99,7 +101,7 @@
     else if (what === 'next') ask('nexttrack');
     else if (what === 'seek' && Number.isFinite(to)) ask('seekto', () => { media.currentTime = to; }, { seekTime: to });
     else if (what === 'loop') {
-      media.loop = to === true;
+      media.loop = loops = to === true;
       look();
     }
   });

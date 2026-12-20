@@ -18,7 +18,7 @@ public enum PanelLook { Lines, Dials, Slim }
 public sealed record NoticeSize(int Length, int Lines);
 
 public /// <summary>How the screen goes dark: see <see cref="Fading"/>.</summary>
-enum SleepLook { Letters, Dust, Blur, Ripple, Flash }
+enum SleepLook { Letters, Dust, Blur, Ripple, Flash, Shred, Zip, Fall, Close, Random }
 
 sealed class Settings
 {
@@ -51,9 +51,13 @@ sealed class Settings
     /// <summary>The screen goes dark in its own way before the PC sleeps.</summary>
     public bool SleepAnimation { get; set; } = true;
     public SleepLook SleepLook { get; set; }
+    /// <summary>Those that Random never takes.</summary>
+    public List<SleepLook> SleepLeftOut { get; set; } = [];
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;
+    /// <summary>An audio island is expanded for a moment when something new plays.</summary>
+    public bool ExpandNewAudio { get; set; }
     /// <summary>The edge opens the status island also while there are audio islands. They have a way to it themselves.</summary>
     public bool StatusWithAudio { get; set; }
     public bool ShowDevices { get; set; } = true;

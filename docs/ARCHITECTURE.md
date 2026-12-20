@@ -48,7 +48,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 - Apps report what they play to Windows (`GlobalSystemMediaTransportControlsSessionManager`), and Dyna sends the controls back the same way. For a browser this is the title the page gives, not the tab.
 - Chrome signals a new song up to 20 seconds late, or never (measured 2026-12-20), while Windows already has its name. So the names are also read twice a second, which takes about 1 ms.
 - VLC 3 reports nothing. Its window title, its sound session and the media keys are used instead, so there is no position.
-- Looping: the extension sets `loop` of the player in the page, and apps that offer repeating to Windows are asked for it. For all others that can jump to a position, Dyna jumps to the start up to 0.6 s before the end (`AudioSources.Rewind`), because at the end most of them already go on to the next one. VLC tells neither its position nor whether it repeats, so it has no loop button.
+- Looping: the extension sets `loop` of the player in the page, and apps that offer repeating to Windows are asked for it. For all others that can jump to a position, Dyna jumps to the start up to 0.6 s before the end (`AudioSources.Rewind`), because at the end most of them already go on to the next one. Pages such as YouTube Shorts repeat by themselves without using `loop`, so there the button is off and can't stop it. VLC tells neither its position nor whether it repeats, so it has no loop button.
 - Other apps that only make sound are not shown.
 - The bars follow the loudness of everything the PC plays, each in its own random way, also with several audio islands. They are not a spectrum.
 - One spring (`Openness` in `AudioView`) moves the size, the cover and the bars together.
@@ -123,12 +123,12 @@ WhatsApp and Telegram have no interface for calls.
 
 ## Going to sleep
 
-`Night` takes a picture of each monitor, covers it with a window that shows the same, and lets one of five ways draw on it (`IFading`, made by `Fading.Make`). The picture stays in memory.
+`Night` takes a picture of each monitor, covers it with a window that shows the same, and lets one of nine ways draw on it (`IFading`, made by `Fading.Make`). The picture stays in memory.
 
 - `Nightfall` has seven series of letters, half a second apart. A letter takes only its own shape out of the picture. Each series is shifted and a little bolder, and the letters of the last one grow until they touch, or gaps would stay.
 - `Nightfall.Draw` depends only on the time, so a key or click just lets the time run backwards. Only parts that change are written.
 - `Dust` cuts the picture into grains of two pixels at 100%. When each one leaves, for how long and where to is worked out once; noise makes the edge uneven and lets neighbours fly in streams. Each picture is drawn anew: first what still rests, mixed with a blurred copy just before it dissolves, then the grains in the air.
-- `Blurring` goes through four copies that are blurred more and more, `Ripple` bends the picture around a circle that grows, and `DarkFlash` takes light away around one point, then everywhere, and ends with a faint negative. To add a way, implement `IFading`: the time 0 has to give the picture itself, and `Length` black.
+- `Blurring` goes through four copies that are blurred more and more, `Ripple` bends the picture around a circle that grows, and `DarkFlash` takes light away around one point, then everywhere, and ends with a faint negative. In `Movings.cs` the picture is a thing that is moved: for each pixel of the screen they work out which one of the picture is there. `Fading.Next` picks for Random; the settings keep those that were left out, so new ones take part by themselves. To add a way, implement `IFading`: the time 0 has to give the picture itself, and `Length` black.
 - `FadingPreview` runs the same code in small on a desktop that is made up, only while it is in sight.
 - The window is cloaked until its first picture is there. Afterwards it closes itself when a key or the mouse is touched, or after 15 seconds, so that nobody is left with a black screen.
 - Black letters can't be seen on a dark screen, so those at the head have a faint light around them where the screen is darker than that.
@@ -228,7 +228,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
 | `Dyna.App/DeskHistory.cs`, `DeskView.cs`, `LaneView.cs`, `TimeMachineWindow.xaml` | The time machine: the desktop of any moment |
 | `Dyna.App/Calls.cs`, `CallView.cs`, `CallScreen.cs`, `LivePicture.cs`, `AudioOutputs.cs` | Calls of WhatsApp and others, and their island |
-| `Dyna.App/Night.cs`, `Nightfall.cs`, `Dust.cs`, `Fadings.cs` | The darkness before sleep |
+| `Dyna.App/Night.cs`, `Nightfall.cs`, `Dust.cs`, `Fadings.cs`, `Movings.cs` | The darkness before sleep |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
 

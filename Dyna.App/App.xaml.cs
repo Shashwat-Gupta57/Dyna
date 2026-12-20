@@ -378,7 +378,7 @@ public partial class App : Application
         // The audio island it was opened from has gone.
         if (place is not null && place != StatusItem.Name && !playing.Any(m => m.Source == place)) place = StatusItem.Name;
 
-        if (stay is null && details is null && island is not null && now - opened >= 700 && audio.Introduce(now) is { } another) Expand(another, announced: true, now);
+        if (Settings.Current.ExpandNewAudio && stay is null && details is null && island is not null && now - opened >= 700 && audio.Introduce(now) is { } another) Expand(another, announced: true, now);
         else if (rested && over != place && playing.Any(m => m.Source == over) && (details is null || over != expanded)) Expand(over!, announced: false, now);
         if (!playing.Any(m => m.Source == expanded) || details?.ShouldLeave(over == expanded, now) == true) (details, expanded) = (null, null);
 

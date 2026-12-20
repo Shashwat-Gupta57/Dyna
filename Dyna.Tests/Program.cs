@@ -114,8 +114,24 @@ Check(jumps == 2 && audio.All[0].Looping, "and again the next time");
 audio.Report([Long("Song", 0, 120)]);
 Until(121); audio.All[0].Loop!(false); Until(179.5);
 Check(jumps == 2 && !audio.All[0].Looping, "until it is switched off");
+audio.Report([Long("Song", 0, 180)]);
+Until(238);
+audio.All[0].Loop!(true);
+Until(239.5);
+Check(jumps == 3, "also when it is switched on just before the end");
+int toggled = 0;
+audio.Report([Long("Song", 0, 240)]);
+Until(241);
+audio.Report([Long("Song", 60, 300) with { Playing = false, Toggle = () => toggled++ }]);
+Until(300); Until(300.1);
+Check(jumps == 4 && toggled == 1, "and starts it again when it has already stopped at the end");
+var wishes = new List<bool>();
+audio.Report([Long("Song", 5, 300) with { Loop = wishes.Add }]);
+audio.Report([Long("Song", 5, 300) with { Loop = wishes.Add, Looping = true }]);
+Until(301); Until(354.8);
+Check(wishes.SequenceEqual([true]) && jumps == 4, "an app that can do it itself takes over");
 audio.Report([Plays("VLC")]);
-Check(audio.All[0].Loop is null, "no loop where no position can be set");
+Check(audio.All[^1].Loop is null, "no loop where no position can be set");
 
 var sent = new List<string>();
 Media FromTab(string json) { using var page = System.Text.Json.JsonDocument.Parse(json); return BrowserTabs.Describe(page.RootElement, sent.Add, to => sent.Add($"seek {to.TotalSeconds}"), on => sent.Add($"loop {on}")); }
@@ -348,7 +364,8 @@ bool nothing = canvas.All(p => p == 0);
 Blow(0);
 Check(nothing && canvas.SequenceEqual(bright), "until nothing is left, and all of it comes back when it is stopped");
 
-foreach (var look in Enum.GetValues<SleepLook>())
+void On(IFading way, double at) { unsafe { fixed (int* to = canvas) way.Draw(at, to, 400); } }
+foreach (var look in Fading.All)
 {
     var pattern = Enumerable.Range(0, 400 * 300).Select(i => i / 4 % 2 == 0 ? 0xF0F0F0 : 0x203040).ToArray();
     var way = Fading.Make(look, (int[])pattern.Clone(), 400, 300, 0.5, 3);
@@ -361,10 +378,28 @@ foreach (var look in Enum.GetValues<SleepLook>())
     bool black = seen.All(p => p == 0);
     for (double at = way.Length; at > 0; at -= 0.16) Show(at);
     Show(0);
-    Check(same && black && seen.SequenceEqual(pattern) && way.Length is > 2.5 and < 9, $"{look}: begins with the screen as it is, ends in the dark, and gives it back");
+    Check(same && black && seen.SequenceEqual(pattern) && way.Length is > 1.5 and < 9, $"{look}: begins with the screen as it is, ends in the dark, and gives it back");
 }
+var kept = (Settings.Current.SleepLook, Settings.Current.SleepLeftOut); // in memory only
+Settings.Current.SleepLook = SleepLook.Random;
+Settings.Current.SleepLeftOut = [.. Fading.All.Skip(3)];
+var picks = Enumerable.Range(0, 200).Select(_ => Fading.Next()).ToList();
+Check(picks.Distinct().Order().SequenceEqual(Fading.All.Take(3)) && picks.Zip(picks.Skip(1)).All(p => p.First != p.Second), "random takes only those that were chosen, and never the same twice in a row");
+Settings.Current.SleepLeftOut = [.. Fading.All.Skip(1)];
+bool onlyOne = Enumerable.Range(0, 5).All(_ => Fading.Next() == Fading.All[0]);
+Settings.Current.SleepLeftOut = [.. Fading.All];
+Check(onlyOne && Fading.ForRandom.Count == Fading.All.Count, "a single one is taken again and again, and with none left all are");
+(Settings.Current.SleepLook, Settings.Current.SleepLeftOut) = kept;
+IFading shred = Fading.Make(SleepLook.Shred, bright, 400, 300, 0.5, 1), zip = Fading.Make(SleepLook.Zip, bright, 400, 300, 0.5, 1), fall = Fading.Make(SleepLook.Fall, bright, 400, 300, 0.5, 1), close = Fading.Make(SleepLook.Close, bright, 400, 300, 0.5, 1);
+On(shred, 1.4);
+bool shredded = Patch(0, 0) == 0 && Patch(160, 60) > 150 && canvas.Skip(280 * 400).Take(400).Count(p => p == 0) > 20;
+On(zip, 1.2);
+bool zipped = canvas[285 * 400 + 25] == 0 && canvas[0] == bright[0] && canvas[60 * 400 + 340] == bright[0];
+On(fall, 2.2);
+bool fell = Patch(160, 0) == 0 && Light() > 5;
+On(close, 1.1);
+Check(shredded && zipped && fell && Patch(160, 0) == 0 && Patch(160, 235) > 20, "it is shredded from the middle down, unzipped from the bottom left, falls, and closes downwards");
 IFading ripple = Fading.Make(SleepLook.Ripple, bright, 400, 300, 0.5, 1), flash = Fading.Make(SleepLook.Flash, bright, 400, 300, 0.5, 1);
-void On(IFading way, double at) { unsafe { fixed (int* to = canvas) way.Draw(at, to, 400); } }
 On(ripple, 1.7);
 Check(Patch(160, 120) == 0 && canvas[0] == bright[0] && canvas[^1] == bright[^1], "the wave wipes from the middle outwards");
 On(flash, 1.1);

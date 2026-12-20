@@ -30,12 +30,12 @@ sealed class Night
 
         public double Length => fall.Length;
 
-        public Cover(Area place, int[] picture, double scale)
+        public Cover(Area place, int[] picture, double scale, SleepLook look)
         {
             this.place = place;
             (WindowStyle, ResizeMode, ShowInTaskbar, Topmost, WindowStartupLocation, Title) = (WindowStyle.None, ResizeMode.NoResize, false, true, WindowStartupLocation.Manual, "Dyna");
             (Background, Cursor) = (Brushes.Black, Cursors.None);
-            fall = Fading.Make(Settings.Current.SleepLook, picture, place.Width, place.Height, scale, Random.Shared.Next(1 << 20));
+            fall = Fading.Make(look, picture, place.Width, place.Height, scale, Random.Shared.Next(1 << 20));
             image = new(place.Width, place.Height, 96, 96, PixelFormats.Bgr32, null);
             image.WritePixels(new(0, 0, place.Width, place.Height), picture, place.Width * 4, 0);
             var shown = new Image { Source = image, Stretch = Stretch.Fill };
@@ -103,9 +103,10 @@ sealed class Night
     {
         this.sleep = sleep;
         waiting = screens.Count;
+        var look = Fading.Next(); // the same on all monitors
         foreach (var (place, picture) in screens)
         {
-            var cover = new Cover(place, picture, Desktop.ScaleAt(place));
+            var cover = new Cover(place, picture, Desktop.ScaleAt(place), look);
             covers.Add(cover);
             cover.ContentRendered += (_, _) => { if (--waiting == 0) Start(); };
             cover.PreviewKeyDown += (_, e) => { e.Handled = true; Cancel(); };
