@@ -21,10 +21,13 @@ public partial class TimeMachineWindow : Window
     TimeSpan? beat;
     DeskState? shown;
 
+    /// <summary>To the settings, where it was opened.</summary>
+    internal event Action? BackWanted;
+
     internal TimeMachineWindow(DateOnly day, int? at)
     {
         InitializeComponent();
-        Frameless.Apply(this, CloseButton, EarlierButton, LaterButton);
+        Frameless.Apply(this, BackButton, CloseButton, EarlierButton, LaterButton);
         WindowChrome.GetWindowChrome(this).ResizeBorderThickness = new(6);
         Motion.Appear(this);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 16);
@@ -122,5 +125,11 @@ public partial class TimeMachineWindow : Window
     void OnPlay(object sender, RoutedEventArgs e) => Play(!playing);
     void OnEarlier(object sender, RoutedEventArgs e) => Open(day.AddDays(-1), null);
     void OnLater(object sender, RoutedEventArgs e) => Open(day.AddDays(1), null);
+    void OnBack(object sender, RoutedEventArgs e)
+    {
+        Close();
+        BackWanted?.Invoke();
+    }
+
     void OnClose(object sender, RoutedEventArgs e) => Close();
 }

@@ -255,6 +255,7 @@ public partial class App : Application
                 machine?.Close(); // of another time
                 machine = new(day, second);
                 machine.Closed += (sender, _) => { if (machine == sender) machine = null; };
+                machine.BackWanted += () => OpenSettings("Screen time");
                 machine.Show();
                 machine.Activate();
             };

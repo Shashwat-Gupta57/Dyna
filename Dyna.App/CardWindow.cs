@@ -39,9 +39,9 @@ public abstract partial class CardWindow : Window
     }
 
     /// <summary>A choice that is made by looking: each value as it will be.</summary>
-    protected void Pictures<T>(string label, T current, Action<T> set, Func<T, FrameworkElement> draw, double height) where T : struct, Enum
+    protected void Pictures<T>(string label, T current, Action<T> set, Func<T, FrameworkElement> draw, double height, int columns = 0) where T : struct, Enum
     {
-        var row = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Margin = new(10, 8, 10, 10) };
+        var row = new System.Windows.Controls.Primitives.UniformGrid { Rows = columns == 0 ? 1 : 0, Columns = columns, Margin = new(10, 8, 10, 10) };
         foreach (var value in Enum.GetValues<T>())
         {
             var picture = draw(value);
@@ -55,7 +55,7 @@ public abstract partial class CardWindow : Window
                 },
             };
             KeyboardNavigation.SetTabNavigation(content, KeyboardNavigationMode.None);
-            var button = new RadioButton { Content = content, GroupName = label, IsChecked = Equals(value, current), Style = (Style)FindResource("Picture"), Margin = new(4, 0, 4, 0) };
+            var button = new RadioButton { Content = content, GroupName = label, IsChecked = Equals(value, current), Style = (Style)FindResource("Picture"), Margin = new(4, 0, 4, columns == 0 ? 0 : 8) };
             AutomationProperties.SetName(button, $"{label}: {value}");
             button.Checked += (_, e) =>
             {

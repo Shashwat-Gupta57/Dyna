@@ -115,11 +115,11 @@ public partial class SettingsWindow : CardWindow
         Row("Lightning while charging", "The battery is green then in any case.", Switch("Lightning while charging", s.ChargingBolt, v => s.ChargingBolt = v));
 
         Section("Sleep");
-        var preview = new Button { Content = "Preview", Style = (Style)FindResource("Tinted"), Margin = new(0, 0, 12, 0) };
+        var preview = new Button { Content = "Try it", Style = (Style)FindResource("Tinted"), Margin = new(0, 0, 12, 0) };
         AutomationProperties.SetName(preview, "Show the animation without sleeping");
         preview.Click += (_, _) => Night.Begin(null);
         Row("Animation", "Before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Animation before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
-        Choice("Style", [("Letters", SleepLook.Letters), ("Dust", SleepLook.Dust)], s.SleepLook, v => s.SleepLook = v, "Letters of darkness fall over the screen, or it blurs and turns to dust from the top left corner on.");
+        Pictures("Style", s.SleepLook, v => s.SleepLook = v, look => new FadingPreview(look), 94, columns: 3);
 
         Section("Status island, expanded");
         Pictures("Design", s.PanelLook, v =>

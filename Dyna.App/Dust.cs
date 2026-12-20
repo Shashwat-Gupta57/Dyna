@@ -52,7 +52,7 @@ sealed unsafe class Dust : IFading
                 double streamX = Noise(x / 120, y / 120, seed + 3) - 0.5 + 0.6 * (Noise(x / 32, y / 32, seed + 4) - 0.5);
                 double streamY = Noise(x / 120, y / 120, seed + 5) - 0.5 + 0.6 * (Noise(x / 32, y / 32, seed + 6) - 0.5);
                 grains[row * columns + column] = new((float)(edge + Scatter * a), (float)(Shortest + (Longest - Shortest) * b * b),
-                    (float)((-45 + 190 * streamX + 34 * (c - 0.5)) * scale), (float)((-80 + 190 * streamY + 34 * (a - 0.5)) * scale), (float)(edge - Soften));
+                    (float)((-45 + 190 * streamX + 34 * (c - 0.5)) * scale), (float)((-80 + 190 * streamY + 34 * (a - 0.5)) * scale), (float)Math.Max(0, edge - Soften)); // it begins with the sharp picture
             }
         });
     }
@@ -106,14 +106,14 @@ sealed unsafe class Dust : IFading
     }
 
     /// <param name="part">Of the second, up to 256.</param>
-    static int Mix(int first, int second, int part)
+    internal static int Mix(int first, int second, int part)
     {
         uint a = (uint)first, b = (uint)second, p = (uint)part, q = 256 - p;
         return (int)(((a & 0xFF00FF) * q + (b & 0xFF00FF) * p) >> 8 & 0xFF00FF | ((a & 0xFF00) * q + (b & 0xFF00) * p) >> 8 & 0xFF00);
     }
 
     /// <summary>Blurs along the lines, twice for a soft look, and gives the picture back with lines and columns swapped.</summary>
-    static int[] Blur(int[] from, int width, int height, int radius)
+    internal static int[] Blur(int[] from, int width, int height, int radius)
     {
         var to = new int[from.Length];
         Parallel.For(0, height, y =>
@@ -144,7 +144,7 @@ sealed unsafe class Dust : IFading
     }
 
     /// <summary>Random, but without jumps: from 0 to 1.</summary>
-    static double Noise(double x, double y, int seed)
+    internal static double Noise(double x, double y, int seed)
     {
         int left = (int)x, top = (int)y;
         double u = x - left, v = y - top;

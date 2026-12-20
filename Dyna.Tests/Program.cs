@@ -345,6 +345,30 @@ bool nothing = canvas.All(p => p == 0);
 Blow(0);
 Check(nothing && canvas.SequenceEqual(bright), "until nothing is left, and all of it comes back when it is stopped");
 
+foreach (var look in Enum.GetValues<SleepLook>())
+{
+    var pattern = Enumerable.Range(0, 400 * 300).Select(i => i / 4 % 2 == 0 ? 0xF0F0F0 : 0x203040).ToArray();
+    var way = Fading.Make(look, (int[])pattern.Clone(), 400, 300, 0.5, 3);
+    var seen = (int[])pattern.Clone();
+    void Show(double at) { unsafe { fixed (int* to = seen) way.Draw(at, to, 400); } }
+    Show(0);
+    bool same = seen.SequenceEqual(pattern);
+    for (double at = 0; at < way.Length; at += 0.1) Show(at);
+    Show(way.Length);
+    bool black = seen.All(p => p == 0);
+    for (double at = way.Length; at > 0; at -= 0.16) Show(at);
+    Show(0);
+    Check(same && black && seen.SequenceEqual(pattern) && way.Length is > 2.5 and < 9, $"{look}: begins with the screen as it is, ends in the dark, and gives it back");
+}
+IFading ripple = Fading.Make(SleepLook.Ripple, bright, 400, 300, 0.5, 1), flash = Fading.Make(SleepLook.Flash, bright, 400, 300, 0.5, 1);
+void On(IFading way, double at) { unsafe { fixed (int* to = canvas) way.Draw(at, to, 400); } }
+On(ripple, 1.7);
+Check(Patch(160, 120) == 0 && canvas[0] == bright[0] && canvas[^1] == bright[^1], "the wave wipes from the middle outwards");
+On(flash, 1.1);
+bool only = canvas[100 * 400 + 200] >> 8 == 0 && (canvas[299 * 400] & 255) > 190;
+On(flash, 2.11);
+Check(only && Light() < 60, "the dark light is only near the top at first, then darkens everything at once");
+
 IExtension brand = new Fake("Brand"), other = new Fake("Other"), windows = new Fake("Windows");
 Check(ExtensionList.Choose([brand, windows], null) == brand && ExtensionList.Choose([brand, other, windows], "Other") == other && ExtensionList.Choose([windows], "Brand") == windows, "modes come from the chosen extension, else the first, else Windows");
 Check(ExtensionList.Ask<string>(() => throw new InvalidOperationException()) is null, "a failing extension is like one without an answer");

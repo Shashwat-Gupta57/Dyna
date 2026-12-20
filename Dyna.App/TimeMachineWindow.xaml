@@ -15,6 +15,9 @@
             <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource Tool}" Click="OnClose" AutomationProperties.Name="Close">
                 <TextBlock Style="{StaticResource Icon}" FontSize="13" Text="&#xE711;" />
             </Button>
+            <Button x:Name="BackButton" Style="{StaticResource Tool}" Margin="-10,0,0,0" Click="OnBack" AutomationProperties.Name="Back to the settings">
+                <TextBlock Style="{StaticResource Icon}" FontSize="15" Text="&#xE72B;" />
+            </Button>
             <TextBlock Text="Time machine" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,24,0" />
             <Button x:Name="EarlierButton" Style="{StaticResource Tool}" Width="34" Height="34" Click="OnEarlier" AutomationProperties.Name="Day before">
                 <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE76B;" />

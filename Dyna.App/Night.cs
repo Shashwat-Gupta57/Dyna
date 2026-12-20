@@ -35,8 +35,7 @@ sealed class Night
             this.place = place;
             (WindowStyle, ResizeMode, ShowInTaskbar, Topmost, WindowStartupLocation, Title) = (WindowStyle.None, ResizeMode.NoResize, false, true, WindowStartupLocation.Manual, "Dyna");
             (Background, Cursor) = (Brushes.Black, Cursors.None);
-            int seed = Random.Shared.Next(1 << 20);
-            fall = Settings.Current.SleepLook == SleepLook.Dust ? new Dust(picture, place.Width, place.Height, scale, seed) : new Nightfall(picture, place.Width, place.Height, scale, seed);
+            fall = Fading.Make(Settings.Current.SleepLook, picture, place.Width, place.Height, scale, Random.Shared.Next(1 << 20));
             image = new(place.Width, place.Height, 96, 96, PixelFormats.Bgr32, null);
             image.WritePixels(new(0, 0, place.Width, place.Height), picture, place.Width * 4, 0);
             var shown = new Image { Source = image, Stretch = Stretch.Fill };
