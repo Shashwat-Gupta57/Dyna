@@ -36,8 +36,11 @@ Keep this file true: a change to a feature changes its section here, in the same
   the edge still works. While an audio island is there, the edge doesn't open the status island unless `Settings.StatusWithAudio`.
 - **Announcing**, 4 s: charger connected or disconnected, battery falls to 20% and 10%, Wi-Fi lost for more than a short moment or back
   (`Announcer`).
+- **Every so often**, 4 s: every 15 min, 30 min, 1 h or a custom number of minutes (`Settings.GlanceMinutes`, 0 = off; set in the setup,
+  where it starts at 15, and in Settings > Customisation > Status island). Only when no island is out and no game or film runs; the count starts
+  over whenever an island is out (`Glance`).
 - **Expanded** (`ControlPanel`): click the sleek one. Brightness and volume sliders (`Level`), system modes (`ModeGlyph`, from the brand's
-  extension or Windows), Wi-Fi, Bluetooth, airplane mode, and in the top row moon (sleep), snowflake (hibernate, only if `Controls.CanHibernate`, far
+  extension or Windows), Wi-Fi, Bluetooth, airplane mode, and in the top row bell (recent notifications), moon (sleep), snowflake (hibernate, only if `Controls.CanHibernate`, far
   left so it isn't hit by mistake) and gear (settings). Three designs (`PanelLook`: Lines, Dials, Slim); parts can be reordered and hidden
   (`PanelEditor`, `Settings.Order`, `Settings.Hidden`).
 - Small icons in it: devices that are connected, sensors in use (`StatusIcons`, `IslandWindow.ShowUses`), a green receiver during a call
@@ -90,6 +93,11 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - Buttons of a notification can be pressed (`Inbox.Press`). One-time passwords are shown as "OTP is: 123456 from SENDER".
 - Alarms, calls Dyna doesn't recognise, and notifications Windows keeps open until answered (after 35 s) keep Windows' box.
 - Do not disturb and apps switched off in Windows work as before.
+- **Bell** in the expanded status island: a notification island with Windows' list of notifications, newest first, up to 30 (`Inbox.Recent`,
+  `RecentView`, `RecentItem`). Click one to open it as Windows would (`NoticeOpen.Open`), which also removes it from the list. It reads the list
+  itself, so it works also when Windows shows no boxes. Stays 8 s, longer while the mouse is on it.
+- Dyna only takes a notification when Windows opens its box. If Windows' ShellExperienceHost hangs, no box opens and nothing shows: restarting
+  that process (Windows starts it again) fixes it.
 
 ## Calls
 

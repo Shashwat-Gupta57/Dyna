@@ -64,6 +64,8 @@ sealed class Settings
     public bool ExpandNewAudio { get; set; }
     /// <summary>The edge opens the status island also while there are audio islands. They have a way to it themselves.</summary>
     public bool StatusWithAudio { get; set; }
+    /// <summary>Minutes between the status island showing itself; 0 is never.</summary>
+    public int GlanceMinutes { get; set; }
     public bool ShowDevices { get; set; } = true;
     /// <summary>By the name of the Bluetooth device.</summary>
     public Dictionary<string, DeviceChoice> Devices { get; set; } = [];

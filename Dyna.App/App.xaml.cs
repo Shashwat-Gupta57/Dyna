@@ -38,11 +38,14 @@ public partial class App : Application
     List<SensorUse> used = []; // what the sensor island says
     Stay? sensed; // for the sensor island
     bool sensorsOpen;
+    Stay? recentOpen; // the bell's notification island
+    List<Notice> recent = [];
     readonly List<Live<Notice>> notices = [];
     readonly List<Live<Arrival>> arrivals = [];
     Inbox inbox = null!;
     readonly Queue<Notice> waiting = new(); // notifications there is no room for yet
     Announcer announcer = null!;
+    readonly Glance glance = new();
     Status status;
     IslandWindow? island;
     Stay? stay, details; // for the status island, and for the expanded audio island
@@ -369,6 +372,7 @@ public partial class App : Application
         }
         TickSensors(over, now);
         if (callOpen?.ShouldLeave(over == CallItem.Name, now) == true) (callOpen, callOutputs) = (null, false);
+        if (recentOpen?.ShouldLeave(over == RecentItem.Name, now) == true) recentOpen = null;
         arrivals.RemoveAll(a => a.Stay.ShouldLeave(over == a.Key, now));
         notices.RemoveAll(n => n.Stay.ShouldLeave(over == n.Key, now));
         // Next to the others, as long as there is room.
@@ -381,6 +385,7 @@ public partial class App : Application
             notices.Add(new(NoticeItem.KeyOf(notice), notice, read));
         }
 
+        if (glance.IsDue(Settings.Current.GlanceMinutes, island is null && !quiet, now)) news = true;
         // What is told by itself, such as a low battery, comes in any case.
         if (news || asked && (Settings.Current.StatusWithAudio || playing.Count == 0))
         {
@@ -419,6 +424,7 @@ public partial class App : Application
             items.AddRange(arrivals.Select(a => new ArrivalItem(a.What)));
             if (sharing.State is { } share) items.Add(new ShareItem(share));
         }
+        if (recentOpen is not null) items.Add(new RecentItem(recent));
         items.AddRange(notices.Select(n => new NoticeItem(n.What, n.Open, inbox.ButtonsOf(n.What))));
 
         if (items.Count == 0)
@@ -610,6 +616,18 @@ public partial class App : Application
             if (source is not null) Expand(source, announced: true, clicked);
         };
         window.ControlPanel.SettingsWanted += OpenSettings;
+        window.ControlPanel.NotificationsWanted += async () =>
+        {
+            recent = await Task.Run(() => Inbox.Recent());
+            long clicked = Environment.TickCount64;
+            CloseStatus();
+            (recentOpen = new(clicked, announced: false)).Announce(clicked, 8000);
+        };
+        window.RecentOpened += notice =>
+        {
+            recentOpen = null;
+            Task.Run(() => { if (NoticeOpen.Open(notice.AppId, notice.Id)) Inbox.Dismiss(notice); });
+        };
         window.ControlPanel.Done += CloseStatus;
         return window;
     }

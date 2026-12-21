@@ -27,6 +27,12 @@ Check(!stay.ShouldLeave(true, 1000) && !stay.ShouldLeave(false, 1399) && stay.Sh
 stay = new Stay(0, announced: true);
 Check(!stay.ShouldLeave(true, 100) && !stay.ShouldLeave(false, 3999) && stay.ShouldLeave(false, 4000), "an announcement stays 4 s, also when the mouse brushes it");
 
+var glance = new Glance();
+Check(!glance.IsDue(0, true, 0) && !glance.IsDue(0, true, 10_000_000), "no glance when off");
+Check(!glance.IsDue(15, true, 0) && !glance.IsDue(15, true, 899_999) && glance.IsDue(15, true, 900_000) && !glance.IsDue(15, true, 900_100), "glances every 15 minutes");
+Check(!glance.IsDue(15, false, 1_700_000) && !glance.IsDue(15, true, 1_800_000) && glance.IsDue(15, true, 2_600_000), "an island out starts the count over");
+Check(!glance.IsDue(1, true, 2_600_001) && glance.IsDue(1, true, 2_660_001), "a new period counts from the change");
+
 var normal = new Status(50, false, 4);
 var a = new Announcer(normal);
 Check(!a.IsNews(normal, 0), "nothing changed");

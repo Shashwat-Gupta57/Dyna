@@ -233,6 +233,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Triggers.cs` | When to open, leave and announce; no Windows calls, so it can be tested |
 | `Dyna.App/Place.cs` | The 12 places at the edges of the screen |
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
+| `Dyna.App/RecentView.cs` | The notification island of the bell: Windows' list of notifications |
 | `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
 | `Dyna.App/DeskHistory.cs`, `DeskView.cs`, `LaneView.cs`, `TimeMachineWindow.xaml` | The time machine: the desktop of any moment |
 | `Dyna.App/Calls.cs`, `CallView.cs`, `CallScreen.cs`, `LivePicture.cs`, `AudioOutputs.cs` | Calls of WhatsApp and others, and their island |

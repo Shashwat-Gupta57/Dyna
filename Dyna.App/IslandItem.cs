@@ -33,6 +33,12 @@ sealed record CallItem(Call Call, bool Open, bool Outputs = false) : IslandItem(
     public const string Name = "call";
 }
 
+/// <summary>The notifications in Windows' list, opened with the bell.</summary>
+sealed record RecentItem(IReadOnlyList<Notice> Notices) : IslandItem(Name)
+{
+    public const string Name = "recent";
+}
+
 /// <summary>Apps that use the microphone, the camera or the location.</summary>
 sealed record SensorItem(IReadOnlyList<SensorUse> Uses, bool Open) : IslandItem(Name)
 {

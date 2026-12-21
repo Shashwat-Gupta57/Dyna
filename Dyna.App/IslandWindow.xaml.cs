@@ -29,6 +29,7 @@ public partial class IslandWindow : Window
     internal event Action? ShareCancelled;
     internal event Action<SensorUse, SensorAct>? SensorAsked;
     internal event Action<CallAct>? CallAsked;
+    internal event Action<Notice>? RecentOpened;
     internal Func<Point, bool, bool>? FilmPressed { get; set; }
     /// <summary>Their icon in the status island was clicked.</summary>
     internal event Action? SensorsWanted, CallWanted;
@@ -235,6 +236,16 @@ public partial class IslandWindow : Window
                     Turn(slot, sensors);
                 }
                 else if (!sensors.Shows(s)) slot.Change(() => sensors.Show(s));
+                break;
+            case RecentItem r:
+                if (slot.Own is not RecentView recent)
+                {
+                    slot.Own = recent = new RecentView();
+                    recent.Opened += notice => RecentOpened?.Invoke(notice);
+                    recent.Show(r);
+                    Turn(slot, recent);
+                }
+                else if (!recent.Shows(r)) slot.Change(() => recent.Show(r));
                 break;
             case NoticeItem n:
                 if (slot.Own is not NoticeView notice)

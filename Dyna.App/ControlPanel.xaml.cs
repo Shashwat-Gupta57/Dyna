@@ -25,7 +25,7 @@ public partial class ControlPanel : StackPanel, IIslandView
 
     /// <summary>Something else takes over now, so the island can leave.</summary>
     internal event Action? Done;
-    internal event Action? MusicWanted, SettingsWanted;
+    internal event Action? MusicWanted, SettingsWanted, NotificationsWanted;
 
     /// <param name="look">Null for the one chosen in the settings.</param>
     internal ControlPanel(PanelLook? look = null)
@@ -35,6 +35,7 @@ public partial class ControlPanel : StackPanel, IIslandView
         // It switches the PC off, so it is as far from the others as it gets.
         if (Controls.CanHibernate) Act(Glyph.Snowflake, "Hibernate", () => { Done?.Invoke(); Task.Run(Controls.Hibernate); }).Margin = new(0, 0, 22, 0);
         music = Act("\uE8D6", "Show music", () => MusicWanted?.Invoke());
+        Act("\uEA8F", "Notifications", () => NotificationsWanted?.Invoke());
         Act("\uE708", "Sleep", () => { Night.Begin(Controls.Sleep); Done?.Invoke(); });
         Act("\uE713", "Dyna settings", () => { Done?.Invoke(); SettingsWanted?.Invoke(); });
 

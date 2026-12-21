@@ -300,6 +300,24 @@ sealed class Inbox(Action<Notice> arrived)
         finally { reading = 0; }
     }
 
+    /// <summary>Windows' list, newest first: what the bell shows. Also while Windows shows no boxes.</summary>
+    public static async Task<List<Notice>> Recent(int most = 30)
+    {
+        var found = new List<Notice>();
+        try
+        {
+            if (UserNotificationListener.Current.GetAccessStatus() != UserNotificationListenerAccessStatus.Allowed) return found;
+            foreach (var n in (await UserNotificationListener.Current.GetNotificationsAsync(NotificationKinds.Toast)).OrderByDescending(n => n.CreationTime).Take(most))
+            {
+                var (id, app, icon) = await ReadApp(n);
+                var texts = n.Notification.Visual?.GetBinding(KnownNotificationBindings.ToastGeneric)?.GetTextElements().Select(t => t.Text.Trim()).Where(t => t.Length > 0).ToList() ?? [];
+                found.Add(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id, AppId = id });
+            }
+        }
+        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { } // what was read so far
+        return found;
+    }
+
     static string? NameOf(UserNotification n)
     {
         try { return n.AppInfo?.DisplayInfo.DisplayName is { Length: > 0 } name ? name : null; }

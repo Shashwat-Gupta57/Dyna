@@ -31,6 +31,22 @@ sealed class Stay
     }
 }
 
+/// <summary>Shows the status island by itself every so many minutes, counted from when nothing was out.</summary>
+sealed class Glance
+{
+    long next = long.MaxValue;
+    int every;
+
+    public bool IsDue(int minutes, bool nothingOut, long now)
+    {
+        if (minutes <= 0) return false;
+        if (minutes != every || !nothingOut) (every, next) = (minutes, now + minutes * 60_000L);
+        if (now < next) return false;
+        next = now + minutes * 60_000L;
+        return true;
+    }
+}
+
 /// <summary>Music is here while it plays, and for a while after, so that it can be resumed.</summary>
 sealed class Presence
 {

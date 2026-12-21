@@ -69,6 +69,31 @@ public abstract partial class CardWindow : Window
         card.Children.Add(row);
     }
 
+    /// <summary>How often the status island shows itself: never, a preset, or any number of minutes.</summary>
+    protected void Glances(int current, Action<int> set)
+    {
+        const string label = "Every so often";
+        bool custom = current is not (0 or 15 or 30 or 60);
+        var box = new TextBox { Text = custom ? current.ToString() : "45", Width = 52, Margin = new(8, 0, 0, 0), Visibility = custom ? Visibility.Visible : Visibility.Collapsed, Style = (Style)FindResource("Field") };
+        AutomationProperties.SetName(box, "Show the status island every how many minutes");
+        void Take() { if (int.TryParse(box.Text, out var m) && m is >= 1 and <= 1440) { set(m); Changed(); } }
+        box.TextChanged += (_, _) => { if (box.IsVisible) Take(); };
+        var panel = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var (text, value) in new[] { ("Off", 0), ("15 min", 15), ("30 min", 30), ("1 h", 60), ("Custom", -1) })
+        {
+            var button = new RadioButton { Content = text, GroupName = label, IsChecked = custom ? value == -1 : value == current, Style = (Style)FindResource("Segment") };
+            AutomationProperties.SetName(button, $"Show the status island by itself: {text}");
+            button.Checked += (_, _) =>
+            {
+                box.Visibility = value == -1 ? Visibility.Visible : Visibility.Collapsed;
+                if (value == -1) Take();
+                else { set(value); Changed(); }
+            };
+            panel.Children.Add(button);
+        }
+        Row(label, "Shows the status island for a few seconds, when no other island is out. Custom is in minutes.", new Segmented { Child = panel }, box);
+    }
+
     protected CheckBox Switch(string label, bool current, Action<bool> set)
     {
         var box = new CheckBox { IsChecked = current, Style = (Style)FindResource("Switch") };

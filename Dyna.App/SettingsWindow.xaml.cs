@@ -173,6 +173,8 @@ public partial class SettingsWindow : CardWindow
         }, 34);
         Row("Percentage next to the battery", null, Switch("Percentage next to the battery", s.BatteryPercent, v => s.BatteryPercent = v));
         Row("Lightning while charging", "The battery is green then in any case.", Switch("Lightning while charging", s.ChargingBolt, v => s.ChargingBolt = v));
+        Section("Status island");
+        Glances(s.GlanceMinutes, v => s.GlanceMinutes = v);
 
         Section("Sleep");
         var preview = new Button { Content = "Try it", Style = (Style)FindResource("Tinted"), Margin = new(0, 0, 12, 0) };
