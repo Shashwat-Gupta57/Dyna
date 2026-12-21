@@ -20,6 +20,9 @@ static class PowerSetup
     /// <summary>For the power button. The same way.</summary>
     public static Task<string?> InstallButton() => Install("/install-button");
 
+    /// <summary>Both, with one question of Windows.</summary>
+    public static Task<string?> InstallBoth() => Install("/install /install-button");
+
     static async Task<string?> Install(string what)
     {
         try

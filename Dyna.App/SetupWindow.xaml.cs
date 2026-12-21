@@ -16,7 +16,9 @@ public partial class SetupWindow : CardWindow
 
     readonly CancellationTokenSource skip = new();
     readonly HashSet<string> off = [];
-    bool helper, snipper, browser = Browsers.Find().Any(b => b.Family == BrowserFamily.Chromium), desktop, autostart = true, busy, installed;
+    bool helper, snipper, button = true, desktop, autostart = true, busy, installed;
+    /// <summary>Those the extension is wanted for. Only browsers of the Chromium family take it yet.</summary>
+    readonly List<InstalledBrowser> browsers = [.. Browsers.Find().Where(b => b.Family == BrowserFamily.Chromium)];
 
     protected override StackPanel Cards => Sections;
 
@@ -50,9 +52,19 @@ public partial class SetupWindow : CardWindow
         }
         if (extensions.Count > 1)
             Choice("System modes from", [.. extensions.Select(m => (m.Name, m.Name))], extensions[0].Name, v => Settings.Current.ModesFrom = v);
-        if (browser) Row("Browser extension", "An audio island for every tab that plays something. There is one last step in the browser.", Switch("Browser extension", true, on => browser = on));
         if (SnipperSetup.IsInstalled) Row("Snipper", "Screenshots and screen recording.", new TextBlock { Text = "Already installed", Foreground = Brush("Muted") });
         else OfferSnipper();
+
+        // An audio island for every tab. Browsers let only their user add an extension, so a short guide follows the setup for each.
+        if (browsers.Count > 0)
+        {
+            Section("Browser extension");
+            foreach (var b in browsers.ToList())
+                Row(b.Name, "An audio island for every tab that plays something. After the setup, a short guide shows the last step in the browser.", Switch($"Browser extension for {b.Name}", true, on => { if (on) browsers.Add(b); else browsers.Remove(b); }));
+        }
+
+        Section("Sleep");
+        Row("Power and sleep buttons", "Your chosen animation comes before the PC sleeps, also when you press them. Windows asks you once for permission, for a small helper. Windows has the buttons back whenever Dyna isn't running.", Switch("Animation also for the power and sleep buttons", true, on => button = on));
 
         Devices.Start(); // for the phones among them
         PhoneCard();
@@ -131,7 +143,7 @@ public partial class SetupWindow : CardWindow
         var s = Settings.Current;
         s.ExtensionsOff = [.. off];
         s.ScreenTime = screenTime;
-        (s.Browser, s.BrowsersAdded, s.BrowserAdded) = (browser, [], false);
+        (s.Browser, s.BrowsersAdded, s.BrowserAdded, s.BrowsersWanted) = (browsers.Count > 0, [], false, [.. browsers.Select(b => b.Exe)]);
         try
         {
             s.Save();
@@ -146,10 +158,16 @@ public partial class SetupWindow : CardWindow
             return;
         }
         installed = true;
-        if (helper)
+        if (helper || button)
         {
             Progress.Text = "Waiting for your permission…";
-            await PowerSetup.Install(); // without it, Windows' modes are used, and the settings offer it again
+            // Without it, Windows' modes are used, the buttons go straight to sleep, and the settings offer both again.
+            await (helper && button ? PowerSetup.InstallBoth() : helper ? PowerSetup.Install() : PowerSetup.InstallButton());
+            if (button)
+            {
+                s.SleepByButton = PowerButton.IsInstalled;
+                s.Save();
+            }
         }
         string? problem = null;
         if (snipper)

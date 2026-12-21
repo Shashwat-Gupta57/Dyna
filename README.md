@@ -35,7 +35,7 @@ Download `Dyna.exe` from the [latest release](https://github.com/Shashwat-Gupta5
 
 - **Updates:** an installed Dyna looks for a newer version every hour, downloads it at once, checks it against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app is running. Not on metered connections. **Update automatically** in the settings turns it off; the button above it updates by hand.
 - **Snipper** is downloaded from its GitHub releases and checked against GitHub's checksum before it runs. It needs Snipper 2.5.0 or newer.
-- **Browser extension:** Windows hears of only one playing tab per browser. With the extension, every tab that plays something has its own audio island, with its own controls. Dyna finds all browsers of the PC and guides through the last step, because browsers let only you add an extension: in the settings under Extensions.
+- **Browser extension:** offered for each browser in the setup, which then guides through the last step in each one. Windows hears of only one playing tab per browser. With the extension, every tab that plays something has its own audio island, with its own controls. Dyna finds all browsers of the PC and guides through the last step, because browsers let only you add an extension: in the settings under Extensions.
   - **Chrome, Edge, Brave, Vivaldi, Opera** and every other browser of the Chromium family: works now. Tested with the first three.
   - **Firefox, Zen** and others of that family: the extension works there (tested with Firefox), but they take only extensions signed by Mozilla, which is still to come.
   - A player that was already running before the extension came may only appear when it is started again.

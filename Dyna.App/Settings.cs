@@ -87,6 +87,8 @@ sealed class Settings
     public bool BrowserAdded { get; set; }
     /// <summary>The programs of the browsers it has been heard from.</summary>
     public List<string> BrowsersAdded { get; set; } = [];
+    /// <summary>Chosen in the setup, by program: a guide comes for each, one after the other.</summary>
+    public List<string> BrowsersWanted { get; set; } = [];
     /// <summary>Where files go on a phone of Phone Link, by its folder: the way from there. Without one, Dyna in its downloads.</summary>
     public Dictionary<string, string> PhoneFolders { get; set; } = [];
     /// <summary>Other folders for some types of files.</summary>

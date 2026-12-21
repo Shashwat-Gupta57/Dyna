@@ -30,11 +30,18 @@ sealed class Program : ServiceBase
     {
         try
         {
+            // The setup asks for both at once, so that Windows asks only once.
+            if (args.Contains("/install-button") && args.Contains("/install"))
+            {
+                int button = InstallButton();
+                int modes = Install();
+                return modes is 0 or 3 or 4 ? button : modes;
+            }
             switch (args.FirstOrDefault())
             {
                 case "/install": return Install();
                 case "/uninstall": return Uninstall(Name, Key);
-                case "/install-button": return Register(ButtonService.Name, " button", "auto", "Dyna power button", "Lets Dyna show its animation when the power button is pressed. Windows has the button whenever Dyna isn't running.") ? 0 : 1;
+                case "/install-button": return InstallButton();
                 case "/uninstall-button":
                     ButtonService.Actions.GiveBack();
                     return Uninstall(ButtonService.Name, ButtonService.Key);
@@ -187,6 +194,8 @@ sealed class Program : ServiceBase
         key.SetValue("Modes", string.Join(",", firmware.Modes.Select(m => m.Name)));
         return 0;
     }
+
+    static int InstallButton() => Register(ButtonService.Name, " button", "auto", "Dyna power button", "Lets Dyna show its animation when the power button is pressed. Windows has the button whenever Dyna isn't running.") ? 0 : 1;
 
     static bool Register(string name, string arguments, string start, string shown, string about)
     {

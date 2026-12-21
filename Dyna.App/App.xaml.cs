@@ -229,8 +229,11 @@ public partial class App : Application
         });
         if (arguments.Contains(BrowserSetup.Argument))
         {
-            // With one browser straight to it, otherwise to the list of them.
-            if (Browsers.Find().Where(b => b.Family == BrowserFamily.Chromium).ToList() is [var only]) OpenBrowserGuide(only);
+            // Those chosen in the setup, one after the other. Without a choice, one browser straight away, otherwise the list of them.
+            var chromium = Browsers.Find().Where(b => b.Family == BrowserFamily.Chromium).ToList();
+            var wanted = chromium.Where(b => Settings.Current.BrowsersWanted.Contains(b.Exe, StringComparer.OrdinalIgnoreCase)).ToList();
+            if (wanted.Count > 0) GuideThrough(new(wanted));
+            else if (chromium is [var only]) OpenBrowserGuide(only);
             else OpenSettings("Extensions");
         }
         if (arguments.Contains(Installer.InstalledArgument)) hello = true;
@@ -267,6 +270,13 @@ public partial class App : Application
         }
         settings.Show();
         settings.Activate();
+    }
+
+    void GuideThrough(Queue<InstalledBrowser> browsers)
+    {
+        if (!browsers.TryDequeue(out var next)) return;
+        OpenBrowserGuide(next);
+        if (guide is { } open) open.Closed += (_, _) => Dispatcher.BeginInvoke(() => GuideThrough(browsers));
     }
 
     void OpenBrowserGuide(InstalledBrowser browser)
