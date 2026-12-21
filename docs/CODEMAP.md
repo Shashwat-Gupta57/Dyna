@@ -1303,6 +1303,15 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 24 InstallBoth() — Both, with one question of Windows.
   - 26 Install(what)
 
+### Dyna.App/RecentView.cs (57 lines)
+- 9 class **RecentView** — The notification island the bell opens: Windows' list of notifications, newest first.
+  - 13 event Opened
+  - 15 Parts
+  - 17 new()
+  - 19 Shows(item)
+  - 21 Show(item)
+  - 33 Row(notice)
+
 ### Dyna.App/ScreenTime.cs (528 lines)
 - 10 class **AppUse** — An app on one day.
   - 13 Program — For its icon.
@@ -1619,10 +1628,9 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 85 MeasureOverride(available)
   - 92 ArrangeOverride(size)
 
-### Dyna.App/SmoothScroll.cs (43 lines)
+### Dyna.App/SmoothScroll.cs (42 lines)
 - 6 class **SmoothScroll** — The wheel moves a page in smaller steps than usual, and it glides there.
-  - 8 const Step
-  - 10 Apply(page)
+  - 9 Apply(page, step)
 
 ### Dyna.App/SnipperSetup.cs (85 lines)
 - 10 class **SnipperSetup** — Downloads Snipper from its GitHub releases and has it install itself without windows.

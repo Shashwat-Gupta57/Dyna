@@ -25,7 +25,9 @@ sealed class RecentView : Grid, IIslandView
         var all = new StackPanel { Width = 340, Margin = new(12, 12, 12, 10) };
         all.Children.Add(new TextBlock { Text = shown.Count == 0 ? "No notifications" : "Notifications", FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new(8, 0, 0, 6) });
         foreach (var notice in shown) all.Children.Add(Row(notice));
-        Children.Add(new ScrollViewer { MaxHeight = 380, Focusable = false, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = all });
+        var scroll = new ScrollViewer { MaxHeight = 380, Focusable = false, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = all };
+        SmoothScroll.Apply(scroll, 36); // about two thirds of a row
+        Children.Add(scroll);
     }
 
     Button Row(Notice notice)

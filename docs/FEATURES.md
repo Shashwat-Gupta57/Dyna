@@ -95,7 +95,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - Do not disturb and apps switched off in Windows work as before.
 - **Bell** in the expanded status island: a notification island with Windows' list of notifications, newest first, up to 30 (`Inbox.Recent`,
   `RecentView`, `RecentItem`). Click one to open it as Windows would (`NoticeOpen.Open`), which also removes it from the list. It reads the list
-  itself, so it works also when Windows shows no boxes. Stays 8 s, longer while the mouse is on it.
+  itself, so it works also when Windows shows no boxes. Stays 8 s, longer while the mouse is on it. The wheel glides, about two thirds of a row per notch (`SmoothScroll`).
 - Dyna only takes a notification when Windows opens its box. If Windows' ShellExperienceHost hangs, no box opens and nothing shows: restarting
   that process (Windows starts it again) fixes it.
 
