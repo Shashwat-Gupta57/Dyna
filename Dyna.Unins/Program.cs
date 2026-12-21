@@ -58,6 +58,8 @@ static class Program
         if (!quiet) RemoveHelper();
         DeleteFolder(Path.Combine(Local, Name, "update"));
         DeleteFolder(Path.Combine(Local, Name, "screentime"));
+        try { File.Delete(Path.Combine(Local, Name, "recent-calls.json")); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         // Only if empty: it may hold extensions somebody added.
         try { Directory.Delete(Path.Combine(Local, Name)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }

@@ -28,7 +28,9 @@ public partial class App : Application
     readonly MutePause mute = new();
     readonly Phone.DragWatch drag = new();
     readonly Phone.Sharing sharing = new(Phone.Phones.Known, Phone.Phones.Send);
-    readonly CallWindows calls = new();
+    readonly CallWindows[] calls = [new(), new(app: CallApp.Telegram)];
+    /// <summary>Of the app whose call there is now.</summary>
+    CallWindows? Calling => calls.FirstOrDefault(c => c.Current is not null);
     Stay? callOpen; // its buttons, while talking
     bool callOutputs;
     bool callAsks;
@@ -39,6 +41,8 @@ public partial class App : Application
     Stay? sensed; // for the sensor island
     bool sensorsOpen;
     Stay? recentOpen; // the bell's notification island
+    Stay? callsOpen; // the phone's recent calls island
+    readonly CallHistory history = CallHistory.Load();
     List<Notice> recent = [];
     readonly List<Live<Notice>> notices = [];
     readonly List<Live<Arrival>> arrivals = [];
@@ -183,7 +187,13 @@ public partial class App : Application
         Status.Watch(Refresh);
         player = new(playing => Dispatcher.BeginInvoke(() => audio.Report(playing)));
         player.Start();
-        new SleepWatch(() => Dispatcher.BeginInvoke(() => Night.Begin(Controls.Sleep)), () => Settings.Current is { SleepAnimation: true, SleepEverywhere: true } && !Motion.Off).Start();
+        new SleepWatch(act => Dispatcher.BeginInvoke(() => Night.Begin(act switch
+        {
+            PowerAct.Hibernate => Controls.Hibernate,
+            PowerAct.ShutDown => () => Controls.ShutDown(updates: false),
+            PowerAct.UpdateAndShutDown => () => Controls.ShutDown(updates: true),
+            _ => Controls.Sleep,
+        })), () => Settings.Current is { SleepAnimation: true, SleepEverywhere: true } && !Motion.Off).Start();
         powerButton = new(() => Dispatcher.Invoke(() => Night.Begin(Controls.Sleep)));
         inbox = new(n => Dispatcher.BeginInvoke(() => waiting.Enqueue(n)));
         inbox.Seen += app => Dispatcher.BeginInvoke(() =>
@@ -193,7 +203,7 @@ public partial class App : Application
             Settings.Current.Save();
         });
         inbox.TurnOn(Settings.Current.TakeNotifications);
-        AppDomain.CurrentDomain.UnhandledException += (_, _) => { inbox.Stop(); calls.Stop(); };
+        AppDomain.CurrentDomain.UnhandledException += (_, _) => { inbox.Stop(); foreach (var c in calls) c.Stop(); };
         // Loads and compiles what the first opening needs.
         _ = Dispatcher.BeginInvoke(() =>
         {
@@ -351,7 +361,7 @@ public partial class App : Application
         }
         ScreenTime.Tick(now);
         powerButton.Tick(now, Settings.Current is { SleepAnimation: true, SleepByButton: true } && !Motion.Off && !Night.IsDark);
-        calls.Tick(now, Settings.Current.Calls);
+        foreach (var c in calls) c.Tick(now, Settings.Current.Calls);
         audio.Rewind(DateTimeOffset.Now);
         var playing = audio.Tick(over, now);
         inbox.Tick(now);
@@ -373,6 +383,7 @@ public partial class App : Application
         TickSensors(over, now);
         if (callOpen?.ShouldLeave(over == CallItem.Name, now) == true) (callOpen, callOutputs) = (null, false);
         if (recentOpen?.ShouldLeave(over == RecentItem.Name, now) == true) recentOpen = null;
+        if (callsOpen?.ShouldLeave(over == RecentCallsItem.Name, now) == true) callsOpen = null;
         arrivals.RemoveAll(a => a.Stay.ShouldLeave(over == a.Key, now));
         notices.RemoveAll(n => n.Stay.ShouldLeave(over == n.Key, now));
         // Next to the others, as long as there is room.
@@ -406,6 +417,7 @@ public partial class App : Application
         List<IslandItem> items = [];
         // Also over games and films: its own window would have come there too.
         var call = CurrentCall;
+        history.Track(call, DateTimeOffset.Now);
         // A question can only be read when the picture is large.
         bool asks = call is { IsVideo: true, Asks: true };
         if (asks && !callAsks) (callOpen ??= new(now, announced: false)).Announce(now, 20_000);
@@ -425,6 +437,7 @@ public partial class App : Application
             if (sharing.State is { } share) items.Add(new ShareItem(share));
         }
         if (recentOpen is not null) items.Add(new RecentItem(recent));
+        if (callsOpen is not null && call is null) items.Add(new RecentCallsItem(history.All));
         items.AddRange(notices.Select(n => new NoticeItem(n.What, n.Open, inbox.ButtonsOf(n.What))));
 
         if (items.Count == 0)
@@ -457,7 +470,7 @@ public partial class App : Application
         if (callScreen is not null) { callScreen.Close(); return; }
         callScreen = new(island?.Monitor ?? Desktop.MonitorAt(Desktop.Mouse()));
         callScreen.View.Asked += Act;
-        callScreen.View.FilmPressed = calls.PressAt;
+        callScreen.View.FilmPressed = PressAt;
         callScreen.Closed += (_, _) => callScreen = null;
         if (CurrentCall is { } call) callScreen.View.Show(call, callOutputs);
         callScreen.Show();
@@ -467,27 +480,30 @@ public partial class App : Application
     /// <summary>From the status island: WhatsApp's window goes, and the island is back, with its buttons.</summary>
     void ShowCall()
     {
-        calls.Do(CallAct.Hide);
+        Calling?.Do(CallAct.Hide);
         CloseStatus();
         (callOpen = new(Environment.TickCount64, announced: false)).Announce(Environment.TickCount64, 6000);
     }
 
     /// <summary>In a window of WhatsApp, or else in a notification for one, such as of Telegram.</summary>
-    Call? CurrentCall => !Settings.Current.Calls ? null : calls.Current ?? (inbox.Ringing is { Notice: var n } ? new(n.App, n.Title, false, CallStage.Ringing, false, null, null, false) { Photo = n.Icon } : null);
+    Call? CurrentCall => !Settings.Current.Calls ? null : Calling?.Current ?? (inbox.Ringing is { Notice: var n } ? new(n.App, n.Title, false, CallStage.Ringing, false, null, null, false) { Photo = n.Icon } : null);
+
+    bool PressAt(System.Windows.Point at, bool really) => Calling?.PressAt(at, really) == true;
 
     void Act(CallAct act)
     {
         long now = Environment.TickCount64;
+        if (act == CallAct.Decline) history.Declined();
         if (act == CallAct.Outputs)
         {
             callOutputs = !callOutputs;
             callOpen?.Announce(now, 8000);
         }
         else if (act == CallAct.Full) ToggleScreen();
-        else if (calls.Current is not null)
+        else if (Calling is { } calling)
         {
             if (act == CallAct.Show) callOpen = null;
-            calls.Do(act);
+            calling.Do(act);
         }
         else if (inbox.Ringing is { } ring && act is CallAct.Accept or CallAct.Decline) inbox.Answer(ring, act == CallAct.Accept);
     }
@@ -599,7 +615,7 @@ public partial class App : Application
         window.ShareCancelled += sharing.Cancel;
         window.SensorAsked += Act;
         window.CallAsked += Act;
-        window.FilmPressed = calls.PressAt;
+        window.FilmPressed = PressAt;
         window.CallWanted += ShowCall;
         window.SensorsWanted += () =>
         {
@@ -623,6 +639,18 @@ public partial class App : Application
             CloseStatus();
             (recentOpen = new(clicked, announced: false)).Announce(clicked, 8000);
         };
+        window.ControlPanel.CallsWanted += () =>
+        {
+            long clicked = Environment.TickCount64;
+            CloseStatus();
+            (callsOpen = new(clicked, announced: false)).Announce(clicked, 8000);
+        };
+        window.CallBack += past =>
+        {
+            callsOpen = null;
+            // shortcut: opens the app; pressing its call button for that person needs WhatsApp's and Telegram's main windows read first.
+            if (CallApp.All.FirstOrDefault(a => a.Name == past.App)?.StartId is { Length: > 0 } id) Task.Run(() => NoticeOpen.Open(id, 0));
+        };
         window.RecentOpened += notice =>
         {
             recentOpen = null;
@@ -643,7 +671,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         inbox?.Stop();
-        calls.Stop(); // its window must not stay hidden
+        foreach (var c in calls) c.Stop(); // its window must not stay hidden
         ScreenTime.Stop("Dyna closed");
         ScreenTime.Finish();
         tray?.Dispose(); // otherwise the icon lingers until hovered

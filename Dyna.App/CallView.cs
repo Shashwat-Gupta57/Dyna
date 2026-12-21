@@ -147,7 +147,7 @@ sealed class CallView : Grid, IIslandView
     /// <summary>The time in place of the app.</summary>
     StackPanel WithTime(Call call)
     {
-        var words = Words(call, call.App);
+        var words = Words(call, call.Status ?? call.App);
         if (call.Since is not null) time = (TextBlock)words.Children[0];
         return words;
     }
@@ -162,7 +162,7 @@ sealed class CallView : Grid, IIslandView
             silent.Margin = new(9, 0, 0, 0);
             row.Children.Add(silent);
         }
-        row.Children.Add(call.Since is null ? Text("Call", 13, FontWeights.Normal, null, new(12, 0, 0, 1)) : time = Text("", 13, FontWeights.Normal, null, new(12, 0, 0, 1)));
+        row.Children.Add(call.Since is null ? Text(call.Status ?? "Call", 13, FontWeights.Normal, null, new(12, 0, 0, 1)) : time = Text("", 13, FontWeights.Normal, null, new(12, 0, 0, 1)));
         ((TextBlock)row.Children[^1]).Foreground = green;
         return row;
     }

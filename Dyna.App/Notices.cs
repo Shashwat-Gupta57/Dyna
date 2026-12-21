@@ -281,6 +281,8 @@ sealed class Inbox(Action<Notice> arrived)
                         ringing = new(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id, AppId = id }, answers.Accept, answers.Decline);
                         continue;
                     }
+                    // A call Phone Link copies from the phone can't be answered there, and the phone and the app on the PC ring by themselves.
+                    if (IsCopiedCall(id, texts)) continue;
                     if (id.Contains("WindowsAlarms") || id.Contains("Calling") || OneTimeCode.Call().IsMatch(string.Join("\n", texts))) Reveal(); // ringing can't wait
                     if (!repeats.IsRepeat($"{id}\n{string.Join("\n", texts)}", Environment.TickCount64)) Arrive(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id, AppId = id });
                 }
@@ -299,6 +301,8 @@ sealed class Inbox(Action<Notice> arrived)
         catch (COMException) { } // tried again while the box is up
         finally { reading = 0; }
     }
+
+    public static bool IsCopiedCall(string app, IEnumerable<string> texts) => app.Contains("!YourPhoneNotifications_") && OneTimeCode.Call().IsMatch(string.Join("\n", texts));
 
     /// <summary>Windows' list, newest first: what the bell shows. Also while Windows shows no boxes.</summary>
     public static async Task<List<Notice>> Recent(int most = 30)

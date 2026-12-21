@@ -124,6 +124,38 @@ static class Controls
         return GetPwrCapabilities(can) != 0 && can[6] != 0 /* S4 */ && can[8] != 0 /* its file is there */;
     }
 
+    /// <summary>As Windows' own Shut down: with fast startup when that is switched on, and installing waiting updates when asked to.</summary>
+    public static void ShutDown(bool updates)
+    {
+        bool fast = Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", 0) is 1;
+        Allow("SeShutdownPrivilege");
+        uint how = 0x8 /* power off */ | (updates ? 0x40u /* install updates */ : fast ? 0x200u /* hybrid, for fast startup */ : 0);
+        if (InitiateShutdownW(null, null, 0, how, 0x80000000 /* planned */) == 0) return;
+        // Windows' own command, should it be refused.
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/s /t 0") { CreateNoWindow = true })?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
+
+    /// <summary>Every user may shut down, but a program has to switch that right on for itself first.</summary>
+    static void Allow(string privilege)
+    {
+        if (!OpenProcessToken(System.Diagnostics.Process.GetCurrentProcess().Handle, 0x20 /* adjust */ | 0x8 /* query */, out nint token)) return;
+        try
+        {
+            if (!LookupPrivilegeValueW(null, privilege, out long id)) return;
+            var wanted = new TOKEN_PRIVILEGES { Count = 1, Id = id, Attributes = 2 /* enabled */ };
+            AdjustTokenPrivileges(token, false, ref wanted, 0, 0, 0);
+        }
+        finally { CloseHandle(token); }
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 4)] struct TOKEN_PRIVILEGES { public int Count; public long Id; public int Attributes; }
+    [DllImport("advapi32", SetLastError = true)] static extern bool OpenProcessToken(nint process, int access, out nint token);
+    [DllImport("advapi32", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool LookupPrivilegeValueW(string? system, string name, out long id);
+    [DllImport("advapi32", SetLastError = true)] static extern bool AdjustTokenPrivileges(nint token, bool none, ref TOKEN_PRIVILEGES wanted, int size, nint before, nint length);
+    [DllImport("advapi32", CharSet = CharSet.Unicode)] static extern uint InitiateShutdownW(string? machine, string? message, uint wait, uint how, uint reason);
+    [DllImport("kernel32")] static extern bool CloseHandle(nint handle);
+
     /// <summary>Everything that is open is saved to the disk, and the PC goes off.</summary>
     public static void Hibernate()
     {
@@ -138,5 +170,4 @@ static class Controls
     [DllImport("user32")] static extern bool PostMessageW(nint window, int message, nint w, nint l);
     [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern nint CreateFileW(string name, uint access, uint share, nint security, uint how, uint flags, nint template);
     [DllImport("kernel32")] static extern bool DeviceIoControl(nint device, uint code, byte[]? send, int sendLength, byte[]? receive, int receiveLength, out int received, nint overlapped);
-    [DllImport("kernel32")] static extern bool CloseHandle(nint handle);
 }

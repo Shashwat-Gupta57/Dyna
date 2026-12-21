@@ -40,8 +40,8 @@ Keep this file true: a change to a feature changes its section here, in the same
   where it starts at 15, and in Settings > Customisation > Status island). Only when no island is out and no game or film runs; the count starts
   over whenever an island is out (`Glance`).
 - **Expanded** (`ControlPanel`): click the sleek one. Brightness and volume sliders (`Level`), system modes (`ModeGlyph`, from the brand's
-  extension or Windows), Wi-Fi, Bluetooth, airplane mode, and in the top row bell (recent notifications), moon (sleep), snowflake (hibernate, only if `Controls.CanHibernate`, far
-  left so it isn't hit by mistake) and gear (settings). Three designs (`PanelLook`: Lines, Dials, Slim); parts can be reordered and hidden
+  extension or Windows), Wi-Fi, Bluetooth, airplane mode, and in the top row phone (recent calls), bell (recent notifications), snowflake (hibernate, with the animation first, only if `Controls.CanHibernate`,
+  far left so it isn't hit by mistake; there is no moon since 4.3, so that the row fits) and gear (settings). Three designs (`PanelLook`: Lines, Dials, Slim); parts can be reordered and hidden
   (`PanelEditor`, `Settings.Order`, `Settings.Hidden`).
 - Small icons in it: devices that are connected, sensors in use (`StatusIcons`, `IslandWindow.ShowUses`), a green receiver during a call
   (`CallWanted`), a note when music can be brought back.
@@ -91,7 +91,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - Sleek length up to 350% and up to 3 lines, for all apps or per app (`NoticeSize`, `Settings.NoticeSizes`). Click to read all, again to put
   away, ✕ to remove it from Windows' list too. The app's logo does what a click on Windows' own notification does (`NoticeOpen`).
 - Buttons of a notification can be pressed (`Inbox.Press`). One-time passwords are shown as "OTP is: 123456 from SENDER".
-- Alarms, calls Dyna doesn't recognise, and notifications Windows keeps open until answered (after 35 s) keep Windows' box.
+- Alarms, calls Dyna doesn't recognise (those Phone Link copies from the phone are left out altogether, `Inbox.IsCopiedCall`: the phone and the app on the PC ring by themselves), and notifications Windows keeps open until answered (after 35 s) keep Windows' box.
 - Do not disturb and apps switched off in Windows work as before.
 - **Bell** in the expanded status island: a notification island with Windows' list of notifications, newest first, up to 30 (`Inbox.Recent`,
   `RecentView`, `RecentItem`). Click one to open it as Windows would (`NoticeOpen.Open`), which also removes it from the list. It reads the list
@@ -112,12 +112,29 @@ Connecting the charger shows the battery while a light runs around the edge of t
   Esc). Clicks on the large picture press what is there in WhatsApp's window (`LivePicture.InSource` → `CallWindows.PressAt`): questions, stop
   sharing, everything. A question opens the island by itself (`Call.Asks`).
 - **Name:** while ringing WhatsApp may say "Unknown number"; once talking, the window's name counts.
+- **Time:** the one the app shows (`CallLayout.Status`, `Duration`: WhatsApp's `CallStatusText` "0:05", Telegram's second label "00:05"), so it starts when
+  the call is connected, not when it was answered. While the app shows words there ("Connecting...", "Reconnecting...", "exchanging encryption keys..."),
+  the island shows them instead (`Call.Status`, `IsWaiting`). Without either, as in WhatsApp's small window, it counts from the answer.
 - **Hanging up and declining** are checked: Dyna presses, looks whether the call is over (`CallLayout.IsEnd` or the window is gone), presses again up
   to 3 more times, and otherwise shows WhatsApp's window (`CallWindows.Do`, its local `End`). The "call ended" window is closed if Dyna hung up.
 - **Small window:** when another window is clicked, WhatsApp makes the call window small without a hang-up button; Dyna keeps it large and, if a
   button is missing, gives the hidden window focus for a moment (`PressIn`), then gives focus back (`Window.Before`).
 - **Sharing:** WhatsApp's window is shown while what to share is chosen, and hidden again when a `StopSharingButton` exists.
-- **Others** (Telegram and so on): only if they send a Windows notification of the scenario `incomingCall` (`CallWords.InNotification`).
+- **Telegram Desktop** (Qt): the same as WhatsApp, with its own reader (`CallApp.Telegram`, `TelegramLayout`). Its call window is a `Qt…QWindowIcon` titled
+  with the caller's name; the main window, titled "Telegram…", is left alone. Its parts are all called by their kind (`Ui::CallButton`, `Ui::FlatLabel`), so
+  the buttons are told by their words, in English (Accept, Decline, End Call, Mute, Start Video, Screencast); answering also in `CallWords`' other
+  languages. The first label is the name, the second the status ("is calling you...", a time, "hanging up..."). The picture is the square `RpWidget`. Its hidden window stays in its place, see-through and
+  click-through, not off the screen (`CallApp.MovesAway`): Qt may stop telling what is in a window there. An app that doesn't answer within 3 s gets its
+  window back (`NoAnswer`).
+  Telegram asks what to share in a window of its own, so its call window stays hidden then (`CallApp.ShowsToShare`). Its Screencast button keeps its name while
+  sharing, but is filled with white: Dyna draws the hidden window in memory once a second and compares that button with another one (`IsFilled`,
+  `CallApp.SharingBySight`); nothing is kept. Not yet: a video from the other side.
+- **Each app** is a `CallApp` (process, window, reader, end, photo, buttons); the app keeps one `CallWindows` for each (`App.calls`, `Calling`).
+- **Recent calls:** the phone in the expanded status island opens an island with the last 50 calls Dyna has seen, newest first: the app's icon
+  (from the Start menu, `CallApp.StartId`), who, missed (red), declined, answered or made, and when, with a button to call back (`CallHistory`,
+  `PastCall`, `RecentCallsView`, `RecentCallsItem`). Kept only on this PC in `%LOCALAPPDATA%\Dyna\recent-calls.json`, removed by the uninstaller.
+  Calling back opens the app for now; pressing its call button for that person, and searching contacts in the apps, need their main windows read first.
+- **Others:** only if they send a Windows notification of the scenario `incomingCall` (`CallWords.InNotification`).
 - **Notes:** `Settings.CallNotes` writes the structure of call windows to `%LOCALAPPDATA%\Dyna\calls.txt` (names of parts, never who calls). That
   file is how new WhatsApp versions are fixed.
 - Switch: `Settings.Calls`, in Notifications.
@@ -162,7 +179,8 @@ Connecting the charger shows the battery while a light runs around the edge of t
 
 ## Sleep
 
-- **The moon** in the expanded status island: `Night.Begin(Controls.Sleep)`. Every monitor is captured into memory (never saved), covered by a
+- **Sleep from Dyna:** `Night.Begin(Controls.Sleep)`, from Windows' own Sleep (below), the buttons, or Try it in the settings. The snowflake runs
+  `Night.Begin(Controls.Hibernate)`. Every monitor is captured into memory (never saved), covered by a
   window, and one way of darkening plays on it; then the PC sleeps. A key or click runs it backwards and the PC stays awake. At most 15 s after
   sleeping it closes by itself.
 - **Real sleep:** PCs with only modern standby must not use `SetSuspendState` (Windows hibernates instead); they switch the screen off
@@ -171,9 +189,11 @@ Connecting the charger shows the battery while a light runs around the edge of t
   Blur (`Blurring`), Ripple (`Ripple`), Flash (`DarkFlash`), Shred (`Shredding`), Zip (`Zipping`), Fall (`Falling`), Close (`Closing`), Decay
   (`Decaying`), Disco (`Disco`). Made by `Fading.Make`. **Random** picks one each time, never the same twice in a row, from those not left out
   (`Fading.Next`, `Settings.SleepLeftOut`). Previews in the settings run the same code small (`FadingPreview`).
-- **Windows' own Sleep** (`SleepWatch`, `Settings.SleepEverywhere`): while the Start menu, the Win+X menu or the shutdown window of Alt+F4 is in
-  front, mouse and keyboard hooks watch for Sleep and take that click or key. The entry is found by the word Windows uses (`SleepWatch.Word`, from
-  `shutdownux.dll`); in the Start menu by asking the window under the mouse for its entries (`EntryAt`), because UI Automation's point lookup looks
+- **Windows' own Sleep, Hibernate and Shut down** (`SleepWatch`, `PowerAct`, `Settings.SleepEverywhere`): while the Start menu, the Win+X
+  menu or the shutdown window of Alt+F4 is in front, mouse and keyboard hooks watch for these and take that click or key; then the animation, then
+  `Controls.Sleep`, `Controls.Hibernate` or `Controls.ShutDown` (`InitiateShutdown`, with fast startup when `HiberbootEnabled`, installing updates
+  for "Update and shut down"; `shutdown.exe /s` if refused). Restart and sign out are left to Windows. The entries are found by the words Windows
+  uses (`SleepWatch.Words`, `ActOf`, strings 3019, 3022, 3013 and 3026 of `shutdownux.dll`); in the Start menu by asking the window under the mouse for its entries (`EntryAt`), because UI Automation's point lookup looks
   through the Start menu.
 - **Power button and sleep key** (`PowerButton` in Dyna, `ButtonService` + `ButtonActions` + `ButtonLog` in `Dyna.Power`, `Settings.SleepByButton`):
   the helper service `DynaButton`, installed with one permission, sets the buttons' sleep action to "do nothing" while Dyna is connected and reads
@@ -216,7 +236,8 @@ app is clicked (`ClickedAway`), Esc too. Cards and rows: `CardWindow`.
 
 ## Not tried yet
 
-- Telegram calls, a group call, WhatsApp versions other than 2.26.
+- Telegram calls in the installed app: built from how its window was seen in a real call (Telegram 6, Qt 6.12), but not yet hidden and pressed
+  live. A group call, WhatsApp versions other than 2.26.
 - The setup's permission question for both helpers together, and the browser guides one after another, on a fresh PC.
 - Brands other than ASUS on real hardware (Lenovo, HP and Samsung were built from other programs' sources).
 - Several monitors with sleep animations and calls.

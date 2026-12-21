@@ -4,40 +4,42 @@ Every type and member, with the line it starts on and the first sentence of its 
 
 ## Dyna.App
 
-### Dyna.App/App.xaml.cs (659 lines)
+### Dyna.App/App.xaml.cs (687 lines)
 - 12 class **App**
   - 14 const OpenEvent, QuitEvent
-  - 57 class **Live**<T> — On screen for a while, in an island of its own.
-  - 65 OnStartup(e)
-  - 116 OpenSetup(arguments)
-  - 135 Replace() — This is a newer download.
-  - 155 CloseRunning() — Asks the running copy to quit.
-  - 169 Begin(arguments)
-  - 251 OpenSettings()
-  - 253 OpenSettings(page)
-  - 278 GuideThrough(browsers)
-  - 285 OpenBrowserGuide(browser)
-  - 303 Refresh() — Reading can take a while, so it happens on another thread.
-  - 313 Tick(now)
-  - 453 InUse
-  - 455 ToggleScreen()
-  - 468 ShowCall() — From the status island: WhatsApp's window goes, and the island is back, with its buttons.
-  - 476 CurrentCall — In a window of WhatsApp, or else in a notification for one, such as of Telegram.
-  - 478 Act(act)
-  - 496 TickSensors(over, now) — It comes by itself when an app starts to use something.
-  - 508 Act(use, act)
-  - 517 Arrive(arrival, now)
-  - 524 CloseStatus()
-  - 527 OpenPanel(where) — The control panel, in the status island or in place of an audio island.
-  - 534 Expand(source, announced, now) — One audio island at a time.
-  - 541 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
-  - 548 Create(monitor, announcing, now)
-  - 635 Leave(window)
-  - 643 OnExit(e)
-  - 653 record struct **Throttling**
-  - 655 AllowSetForegroundWindow(process)
-  - 656 GetCurrentProcess()
-  - 657 SetProcessInformation(process, kind, value, size)
+  - 33 Calling — Of the app whose call there is now.
+  - 61 class **Live**<T> — On screen for a while, in an island of its own.
+  - 69 OnStartup(e)
+  - 120 OpenSetup(arguments)
+  - 139 Replace() — This is a newer download.
+  - 159 CloseRunning() — Asks the running copy to quit.
+  - 173 Begin(arguments)
+  - 261 OpenSettings()
+  - 263 OpenSettings(page)
+  - 288 GuideThrough(browsers)
+  - 295 OpenBrowserGuide(browser)
+  - 313 Refresh() — Reading can take a while, so it happens on another thread.
+  - 323 Tick(now)
+  - 466 InUse
+  - 468 ToggleScreen()
+  - 481 ShowCall() — From the status island: WhatsApp's window goes, and the island is back, with its buttons.
+  - 489 CurrentCall — In a window of WhatsApp, or else in a notification for one, such as of Telegram.
+  - 491 PressAt(at, really)
+  - 493 Act(act)
+  - 512 TickSensors(over, now) — It comes by itself when an app starts to use something.
+  - 524 Act(use, act)
+  - 533 Arrive(arrival, now)
+  - 540 CloseStatus()
+  - 543 OpenPanel(where) — The control panel, in the status island or in place of an audio island.
+  - 550 Expand(source, announced, now) — One audio island at a time.
+  - 557 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
+  - 564 Create(monitor, announcing, now)
+  - 663 Leave(window)
+  - 671 OnExit(e)
+  - 681 record struct **Throttling**
+  - 683 AllowSetForegroundWindow(process)
+  - 684 GetCurrentProcess()
+  - 685 SetProcessInformation(process, kind, value, size)
 
 ### Dyna.App/ArrivalView.xaml.cs (37 lines)
 - 10 class **ArrivalView** — A device that has connected or disconnected, or the charger.
@@ -213,7 +215,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 217 Text(text, size, weight, colour, margin)
   - 224 Frozen(r, g, b)
 
-### Dyna.App/Calls.cs (683 lines)
+### Dyna.App/Calls.cs (847 lines)
 - 11 enum **CallStage**
 - 14 enum **CallAct** — Show gives WhatsApp's window, Hide takes it away again.
 - 19 record **Call**
@@ -223,72 +225,90 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 25 Window — Where the video is.
   - 27 IsShown — WhatsApp's own window is there at the moment, so the island isn't.
   - 29 Asks — There is a question in its window.
-- 35 record struct **CallPart** — What the parts of a call window are.
-  - 38 At — In pixels, from the corner of the window.
-  - 39 CanPress
-  - 42 Under(parts, at) — What is pressed by a click there.
-- 47 record struct **CallLayout** — How to read the call window of WhatsApp.
-  - 50 MuteText — What is written on the buttons, which changes when they are switched.
-  - 51 CameraText
-  - 52 IsSharing
-  - 54 IsChoosing — What to share is being chosen.
-  - 56 Asks — It asks something, such as whether to start a video, or to share the sound too.
-  - 59 Signs
-  - 67 Read(parts) — Null when it isn't a call, or when it can't be told how to answer it or end it.
-  - 104 IsEnd(parts) — The call is over, and WhatsApp still shows with whom it was: no button of a call is left, and where the time was are words.
-  - 109 Plain(text) — Without the marks for the direction of writing, which are not seen.
-- 112 class **CallWords**
-  - 120 InNotification(description) — The numbers of the buttons that answer and decline, for the notification of a call that comes in.
-- 144 class **CallWindows** — WhatsApp has no way for other programs to answer its calls, so its call window is hidden and its buttons are pressed there.
-  - 146 const WindowClass, App
-  - 147 const Away, Look, PhotoTime, Undecided, Settled, Between, Connecting
-  - 149 class **Window**
-  - 175 record **State**
-  - 179 new(isCalling)
-  - 185 Current
-  - 190 Tick(now, isOn) — Only for the window thread.
-  - 204 Follow() — Is told at once when WhatsApp shows a window, so that it can be hidden before it is seen.
-  - 219 Unhook()
-  - 225 Came(window)
-  - 236 Hide(window, known, hide) — Off the screen too, because Windows' animation for a new window shows it even when it is see-through.
-  - 270 Read(now)
-  - 347 Open()
-  - 358 PartsOf(window)
-  - 384 PhotoIn(window, picture) — WhatsApp doesn't hand it over, so Windows draws the hidden window in memory, and only the picture is cut out.
-  - 420 Taskbar()
-  - 431 interface **ITaskbarList**
-    - 432 HrInit()
-    - 432 AddTab(window)
-    - 432 DeleteTab(window)
-  - 435 IsOn(text, first, atFirst, on, off) — A button that says what it would do: known by its words, or else by having changed.
-  - 438 Learn(known, call) — What is switched on.
-  - 450 Grow(window, known, call) — It may have become small, and a video has to be large enough for the island.
-  - 460 Do(act)
-  - 585 ShowIt(window, known)
-  - 593 PutAway(window, known)
-  - 603 PressAt(at, really) — Presses what is at this place of the window, whose live picture was clicked.
-  - 616 Press(button)
-  - 631 Stop() — Everything is given back.
-  - 641 NotesFile
-  - 642 const LongestNotes
-  - 645 Note(known, parts) — Only names of parts in the program, and what is written on buttons.
-  - 659 ClassOf(window)
-  - 666 delegate WinEvent
-  - 667 SetWinEventHook(from, to, module, call, process, thread, flags)
-  - 668 UnhookWinEvent(hook)
-  - 669 SetForegroundWindow(window)
-  - 670 GetForegroundWindow()
-  - 671 IsIconic(window)
-  - 672 PostMessageW(window, message, first, second)
-  - 673 IsWindowVisible(window)
-  - 674 PrintWindow(window, context, flags)
-  - 675 GetWindowLongW(window, index)
-  - 676 SetWindowLongW(window, index, value)
-  - 677 GetWindowRect(window, at)
-  - 678 SetWindowPos(window, after, x, y, width, height, flags)
-  - 679 GetWindowThreadProcessId(window, process)
-  - 680 GetClassNameW(window, name, length)
-  - 681 FindWindowExW(parent, after, type, title)
+  - 31 Status — What the app says in place of the time, such as "Connecting..." or "Reconnecting...".
+- 37 record struct **CallPart** — What the parts of a call window are.
+  - 40 At — In pixels, from the corner of the window.
+  - 41 CanPress
+  - 44 Under(parts, at) — What is pressed by a click there.
+- 49 record struct **CallLayout** — How to read the call window of WhatsApp.
+  - 52 MuteText — What is written on the buttons, which changes when they are switched.
+  - 53 CameraText
+  - 54 IsSharing
+  - 56 IsChoosing — What to share is being chosen.
+  - 58 Asks — It asks something, such as whether to start a video, or to share the sound too.
+  - 60 Status — Where the app shows the time of the call, or words while it connects.
+  - 62 IsWaiting — Words in place of the time: not connected (yet, or again).
+  - 65 Duration(status) — The time the app shows, such as 0:05, 00:05 or 1:02:03.
+  - 70 Signs
+  - 78 Read(parts) — Null when it isn't a call, or when it can't be told how to answer it or end it.
+  - 116 IsEnd(parts) — The call is over, and WhatsApp still shows with whom it was: no button of a call is left, and where the time was are words.
+  - 121 Plain(text) — Without the marks for the direction of writing, which are not seen.
+- 125 class **TelegramLayout** — How to read Telegram's call window (Qt).
+  - 130 const Button, Label
+  - 133 IsButton(p) — The large round buttons, without the small ones on them that choose a camera or the speakers.
+  - 135 HasSigns(parts)
+  - 138 IsRound(p) — A large round button.
+  - 141 IsPhoto(p) — The round picture of the caller.
+  - 143 Read(parts)
+  - 161 IsEnd(parts) — It says so for a moment, before its window goes.
+  - 164 ButtonFor(act, parts) — The button for mute, camera or sharing.
+- 178 record **CallApp** — An app whose call windows are taken over, and how they are read.
+  - 181 All
+- 198 class **CallWords**
+  - 206 InNotification(description) — The numbers of the buttons that answer and decline, for the notification of a call that comes in.
+- 230 class **CallWindows** — WhatsApp and Telegram have no way for other programs to answer their calls, so the call window is hidden and its buttons are pressed there.
+  - 232 const Away, Look, PhotoTime, Undecided, Settled, Between, Connecting, NoAnswer
+  - 234 class **Window**
+  - 262 record **State**
+  - 267 new(isCalling, app)
+  - 274 Current
+  - 279 Tick(now, isOn) — Only for the window thread.
+  - 293 Follow() — Is told at once when WhatsApp shows a window, so that it can be hidden before it is seen.
+  - 308 Unhook()
+  - 314 Came(window)
+  - 325 Hide(window, known, hide) — Off the screen too, because Windows' animation for a new window shows it even when it is see-through.
+  - 359 Read(now)
+  - 464 Open()
+  - 476 PartsOf(window)
+  - 502 PhotoIn(window, picture) — WhatsApp doesn't hand it over, so Windows draws the hidden window in memory, and only the picture is cut out.
+  - 542 IsFilled(window, button, usual) — Whether a round button is filled with white, as a switched-on one is in Telegram, and not only its icon: compared with another button, wh…
+  - 576 Taskbar()
+  - 587 interface **ITaskbarList**
+    - 588 HrInit()
+    - 588 AddTab(window)
+    - 588 DeleteTab(window)
+  - 591 IsOn(text, first, atFirst, on, off) — A button that says what it would do: known by its words, or else by having changed.
+  - 594 Learn(known, call) — What is switched on.
+  - 606 Grow(window, known, call) — It may have become small, and a video has to be large enough for the island.
+  - 616 Do(act)
+  - 740 ShowIt(window, known)
+  - 748 PutAway(window, known)
+  - 758 PressAt(at, really) — Presses what is at this place of the window, whose live picture was clicked.
+  - 771 Press(button)
+  - 786 Stop() — Everything is given back.
+  - 796 NotesFile
+  - 797 const LongestNotes
+  - 800 Note(known, parts) — Only names of parts in the program, and what is written on buttons.
+  - 814 TitleOf(window)
+  - 821 ClassOf(window)
+  - 828 delegate WinEvent
+  - 829 SetWinEventHook(from, to, module, call, process, thread, flags)
+  - 830 UnhookWinEvent(hook)
+  - 831 SetForegroundWindow(window)
+  - 832 GetForegroundWindow()
+  - 833 IsIconic(window)
+  - 834 PostMessageW(window, message, first, second)
+  - 835 IsWindowVisible(window)
+  - 836 PrintWindow(window, context, flags)
+  - 837 GetWindowLongW(window, index)
+  - 838 SetWindowLongW(window, index, value)
+  - 839 GetWindowRect(window, at)
+  - 840 SetWindowPos(window, after, x, y, width, height, flags)
+  - 841 GetWindowThreadProcessId(window, process)
+  - 842 GetClassNameW(window, name, length)
+  - 843 GetWindowTextW(window, title, length)
+  - 844 delegate EachWindow
+  - 845 EnumWindows(each, data)
 
 ### Dyna.App/CardWindow.cs (125 lines)
 - 10 class **CardWindow** — A window of titled cards with rows, as in Snipper's settings.
@@ -307,7 +327,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 14 SmallMode
   - 15 ModesWidth
   - 27 event Done — Something else takes over now, so the island can leave.
-  - 28 event MusicWanted, SettingsWanted, NotificationsWanted
+  - 28 event MusicWanted, SettingsWanted, NotificationsWanted, CallsWanted
   - 31 new(look)
   - 52 HasMusic
   - 54 Parts
@@ -323,7 +343,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 174 Refresh(s)
   - 184 Show(s)
 
-### Dyna.App/Controls.cs (143 lines)
+### Dyna.App/Controls.cs (174 lines)
 - 8 record struct **ControlState** — What the control panel shows.
 - 11 class **Controls** — Windows' quick settings.
   - 13 Read()
@@ -347,13 +367,20 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 109 CanHibernate — The PC can do it, and it is switched on in Windows.
   - 112 HasOldSleep — S1, S2 or S3.
   - 121 ReadCanHibernate()
-  - 128 Hibernate() — Everything that is open is saved to the disk, and the PC goes off.
-  - 136 GetPwrCapabilities(capabilities)
-  - 137 SetSuspendState(hibernate, force, noWake)
-  - 138 PostMessageW(window, message, w, l)
-  - 139 CreateFileW(name, access, share, security, how, flags, template)
-  - 140 DeviceIoControl(device, code, send, sendLength, receive, receiveLength, received, overlapped)
-  - 141 CloseHandle(handle)
+  - 128 ShutDown(updates) — As Windows' own Shut down: with fast startup when that is switched on, and installing waiting updates when asked to.
+  - 140 Allow(privilege) — Every user may shut down, but a program has to switch that right on for itself first.
+  - 152 struct **TOKEN_PRIVILEGES**
+  - 153 OpenProcessToken(process, access, token)
+  - 154 LookupPrivilegeValueW(system, name, id)
+  - 155 AdjustTokenPrivileges(token, none, wanted, size, before, length)
+  - 156 InitiateShutdownW(machine, message, wait, how, reason)
+  - 157 CloseHandle(handle)
+  - 160 Hibernate() — Everything that is open is saved to the disk, and the PC goes off.
+  - 168 GetPwrCapabilities(capabilities)
+  - 169 SetSuspendState(hibernate, force, noWake)
+  - 170 PostMessageW(window, message, w, l)
+  - 171 CreateFileW(name, access, share, security, how, flags, template)
+  - 172 DeviceIoControl(device, code, send, sendLength, receive, receiveLength, received, overlapped)
 
 ### Dyna.App/DeskHistory.cs (214 lines)
 - 4 record struct **Area** — In pixels of the whole desktop.
@@ -645,7 +672,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 16 Origin — The point at its edge, towards which it shrinks.
   - 19 new(edge) — Half circles while it is low.
 
-### Dyna.App/IslandItem.cs (55 lines)
+### Dyna.App/IslandItem.cs (61 lines)
 - 4 record **IslandItem** — An island that should be on screen.
 - 7 record **StatusItem**
   - 9 const Name
@@ -659,12 +686,14 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 33 const Name
 - 37 record **RecentItem** — The notifications in Windows' list, opened with the bell.
   - 39 const Name
-- 43 record **SensorItem** — Apps that use the microphone, the camera or the location.
+- 43 record **RecentCallsItem** — The calls Dyna has seen, opened with the phone in the expanded status island.
   - 45 const Name
-- 50 record **Arrival** — What the island says for a moment.
-  - 53 Charger
+- 49 record **SensorItem** — Apps that use the microphone, the camera or the location.
+  - 51 const Name
+- 56 record **Arrival** — What the island says for a moment.
+  - 59 Charger
 
-### Dyna.App/IslandWindow.xaml.cs (350 lines)
+### Dyna.App/IslandWindow.xaml.cs (361 lines)
 - 9 class **IslandWindow** — All islands that are on screen, next to each other.
   - 11 const Margins, NoticeWidth, NoticeHeight, Widest, Highest, WithFilm
   - 22 event Clicked, Dismissed, Opened — With the key of the island.
@@ -676,33 +705,34 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 30 event SensorAsked
   - 31 event CallAsked
   - 32 event RecentOpened
-  - 33 FilmPressed
-  - 35 event SensorsWanted, CallWanted — Their icon in the status island was clicked.
-  - 38 ControlPanel
-  - 39 Monitor
-  - 41 IsAsChosen — Where and how the settings want it.
-  - 44 new(monitor, status, announcing)
-  - 75 Handle
-  - 77 MoveToEdge()
-  - 82 KeepOnTop()
-  - 87 TakeSize()
-  - 93 Slots
-  - 96 KeyAt(mouse) — The key of the island the mouse is on, or over which it is at the edge of the screen.
-  - 98 IsOver(island, mouse)
-  - 115 Show(items) — Brings in what is new, takes away what is gone, and changes the rest.
-  - 150 Fill(slot, item)
-  - 265 Turn(slot, view, calm)
-  - 271 Fit(items) — The more there are, the less room each sleek audio island takes: first it loses its title, then its bars.
-  - 279 Room
-  - 281 Others(except)
-  - 285 LongestNotice — Also before the window has its size.
-  - 288 HasRoomFor(notice) — For one more notification, when the audio islands are as small as they get.
-  - 297 ShowUses(uses, isCalling) — As small icons in the status island.
-  - 311 Update(s)
-  - 318 Update(view)
-  - 326 Rearrange(s) — After the settings or the connected devices have changed.
-  - 339 ShowPosition()
-  - 344 Leave()
+  - 33 event CallBack
+  - 34 FilmPressed
+  - 36 event SensorsWanted, CallWanted — Their icon in the status island was clicked.
+  - 39 ControlPanel
+  - 40 Monitor
+  - 42 IsAsChosen — Where and how the settings want it.
+  - 45 new(monitor, status, announcing)
+  - 76 Handle
+  - 78 MoveToEdge()
+  - 83 KeepOnTop()
+  - 88 TakeSize()
+  - 94 Slots
+  - 97 KeyAt(mouse) — The key of the island the mouse is on, or over which it is at the edge of the screen.
+  - 99 IsOver(island, mouse)
+  - 116 Show(items) — Brings in what is new, takes away what is gone, and changes the rest.
+  - 151 Fill(slot, item)
+  - 276 Turn(slot, view, calm)
+  - 282 Fit(items) — The more there are, the less room each sleek audio island takes: first it loses its title, then its bars.
+  - 290 Room
+  - 292 Others(except)
+  - 296 LongestNotice — Also before the window has its size.
+  - 299 HasRoomFor(notice) — For one more notification, when the audio islands are as small as they get.
+  - 308 ShowUses(uses, isCalling) — As small icons in the status island.
+  - 322 Update(s)
+  - 329 Update(view)
+  - 337 Rearrange(s) — After the settings or the connected devices have changed.
+  - 350 ShowPosition()
+  - 355 Leave()
 
 ### Dyna.App/LaneView.cs (244 lines)
 - 13 class **LaneView** — 24 hours with a lane for each window: a line while it was open, a bar while it was in front.
@@ -1030,7 +1060,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 41 Shows(open, wanted)
   - 43 Show(open, wanted)
 
-### Dyna.App/Notices.cs (340 lines)
+### Dyna.App/Notices.cs (344 lines)
 - 12 record **Notice** — A notification of another app.
   - 15 Id — Windows' number for it.
   - 17 AppId — Windows' name for the app.
@@ -1067,9 +1097,10 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 246 Stop() — When Dyna ends, notifications must not be lost.
   - 253 Dismiss(notice) — Removes it from Windows' list as well.
   - 259 Read()
-  - 304 Recent(most) — Windows' list, newest first: what the bell shows.
-  - 321 NameOf(n)
-  - 327 ReadApp(n)
+  - 305 IsCopiedCall(app, texts)
+  - 308 Recent(most) — Windows' list, newest first: what the bell shows.
+  - 325 NameOf(n)
+  - 331 ReadApp(n)
 
 ### Dyna.App/Orbit.cs (107 lines)
 - 7 class **Orbit** — A small light with a tail that runs along the edge of the island for as long as the charger is announced.
@@ -1561,52 +1592,54 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 127 OnLater(sender, e)
   - 139 OnInstall(sender, e)
 
-### Dyna.App/SleepWatch.cs (235 lines)
-- 13 class **SleepWatch** — Takes over when somebody chooses Sleep in the Start menu, in the menu of Win+X, or in the window that Alt+F4 opens on the desktop.
-  - 15 enum **Place**
-  - 17 const Choice, Ok, Cancel
-  - 32 new(sleep, isOn, isExplorer)
-  - 41 Start()
-  - 47 Watch()
-  - 55 IsWatching — It is ready to catch a click.
-  - 57 Look(front)
-  - 71 PlaceOf(front)
-  - 83 Mouse(code, message, data)
-  - 99 Key(code, message, data)
-  - 120 IsSleepAt(at)
-  - 131 EntryAt(at) — The entry of a menu there.
-  - 139 IsSleepChosen(bySpace) — With the keys.
-  - 150 Ask(find) — Whether this is an entry for sleeping.
-  - 166 Take()
-  - 185 Word — What Windows calls it in its language, from where its shutdown window has it.
-  - 187 ReadWord()
-  - 194 Plain(text)
-  - 196 TextOf(control)
-  - 202 ClassOf(window)
-  - 209 struct **POINT**
-  - 210 struct **MSG**
-  - 211 struct **GUITHREADINFO**
-  - 212 delegate Hook
-  - 213 delegate WinEvent
-  - 215 SetWinEventHook(from, to, module, call, process, thread, flags)
-  - 216 SetWindowsHookExW(kind, call, module, thread)
-  - 217 UnhookWindowsHookEx(hook)
-  - 218 CallNextHookEx(hook, code, message, data)
-  - 219 GetMessageW(message, window, from, to)
-  - 220 DispatchMessageW(message)
-  - 221 GetForegroundWindow()
-  - 222 GetWindowThreadProcessId(window, process)
-  - 223 GetGUIThreadInfo(thread, info)
-  - 224 WindowFromPoint(at)
-  - 225 GetDlgItem(dialog, id)
-  - 226 GetDlgCtrlID(control)
-  - 227 PostMessageW(window, message, w, l)
-  - 228 keybd_event(key, scan, flags, extra)
-  - 229 SendMessageTimeoutW(window, message, w, l, flags, wait, result)
-  - 230 GetClassNameW(window, name, length)
-  - 231 LoadStringW(library, id, text, length)
-  - 232 LoadLibraryExW(path, file, flags)
-  - 233 GetModuleHandleW(name)
+### Dyna.App/SleepWatch.cs (246 lines)
+- 9 enum **PowerAct** — What Windows was asked to do: Dyna's animation comes first.
+- 16 class **SleepWatch** — Takes over when somebody chooses Sleep, Hibernate or Shut down in the Start menu, in the menu of Win+X, or in the window that Alt+F4 open…
+  - 18 enum **Place**
+  - 20 const Choice, Ok, Cancel
+  - 35 new(act, isOn, isExplorer)
+  - 44 Start()
+  - 50 Watch()
+  - 58 IsWatching — It is ready to catch a click.
+  - 60 Look(front)
+  - 74 PlaceOf(front)
+  - 86 Mouse(code, message, data)
+  - 102 Key(code, message, data)
+  - 124 ActAt(at) — What is chosen by a click there, or null for anything else.
+  - 135 EntryAt(at) — The entry of a menu there.
+  - 143 Chosen(bySpace) — With the keys.
+  - 154 Ask(find) — What this entry does, if it is one for sleeping, hibernating or shutting down.
+  - 170 Take(chosen)
+  - 189 Words — What Windows calls them in its language, from where its shutdown window has them.
+  - 191 ActOf(text)
+  - 193 ReadWords()
+  - 205 Plain(text)
+  - 207 TextOf(control)
+  - 213 ClassOf(window)
+  - 220 struct **POINT**
+  - 221 struct **MSG**
+  - 222 struct **GUITHREADINFO**
+  - 223 delegate Hook
+  - 224 delegate WinEvent
+  - 226 SetWinEventHook(from, to, module, call, process, thread, flags)
+  - 227 SetWindowsHookExW(kind, call, module, thread)
+  - 228 UnhookWindowsHookEx(hook)
+  - 229 CallNextHookEx(hook, code, message, data)
+  - 230 GetMessageW(message, window, from, to)
+  - 231 DispatchMessageW(message)
+  - 232 GetForegroundWindow()
+  - 233 GetWindowThreadProcessId(window, process)
+  - 234 GetGUIThreadInfo(thread, info)
+  - 235 WindowFromPoint(at)
+  - 236 GetDlgItem(dialog, id)
+  - 237 GetDlgCtrlID(control)
+  - 238 PostMessageW(window, message, w, l)
+  - 239 keybd_event(key, scan, flags, extra)
+  - 240 SendMessageTimeoutW(window, message, w, l, flags, wait, result)
+  - 241 GetClassNameW(window, name, length)
+  - 242 LoadStringW(library, id, text, length)
+  - 243 LoadLibraryExW(path, file, flags)
+  - 244 GetModuleHandleW(name)
 
 ### Dyna.App/Slot.cs (101 lines)
 - 8 interface **IIslandView** — What an island can show.
@@ -2034,232 +2067,250 @@ Every type and member, with the line it starts on and the first sentence of its 
 
 ## Dyna.Tests
 
-### Dyna.Tests/Program.cs (903 lines)
+### Dyna.Tests/Program.cs (941 lines)
 - 22 test: opens after resting at the edge
 - 23 test: passing the edge starts over
 - 26 test: leaves 400 ms after the mouse
 - 28 test: an announcement stays 4 s, also when the mouse brushes it
-- 31 test: no glance when off
-- 32 test: glances every 15 minutes
-- 33 test: an island out starts the count over
-- 34 test: a new period counts from the change
-- 38 test: nothing changed
-- 39 test: charger connected, once
-- 40 test: charger disconnected
-- 41 test: battery reaches 20%
-- 42 test: wavering around 20% is announced once
-- 43 test: battery falls past 10%
-- 46 test: announced again after charging
-- 47 test: starting with a low battery is not news
-- 51 test: a short Wi-Fi drop stays quiet
-- 52 test: lost Wi-Fi is announced once
-- 53 test: Wi-Fi is back
-- 54 test: a weaker signal is not news
-- 58 test: music paused long ago comes when asked for, and leaves again
-- 60 test: the charger coming is told from it going
-- 70 test: the light stays on the edge and never jumps
-- 71 test: no charger news without a battery
-- 74 test: a paused player is not shown by itself
-- 75 test: music stays 8 s after pausing
-- 77 test: and as long as the mouse is on it
-- 79 test: bridges the gap between songs, then leaves when the player is gone
-- 85 test: one app that plays gets one audio island, expanded once
-- 87 test: a second one comes next to it, whichever Windows prefers
-- 89 test: each is hidden on its own, and comes back when asked for
-- 91 test: a paused one leaves after 8 s, the other stays
-- 93 test: an app that closed is gone, and one paused long ago comes when asked for
-- 100 test: a song the extension takes over from Windows keeps its island, and the second tab gets one
-- 102 test: and goes on in it
-- 111 test: nothing loops by itself
-- 114 test: an app that can't loop is left alone until the end
-- 116 test: then Dyna jumps back, once
-- 119 test: and again the next time
-- 122 test: until it is switched off
-- 127 test: also when it is switched on just before the end
-- 133 test: and starts it again when it has already stopped at the end
-- 138 test: an app that can do it itself takes over
-- 140 test: no loop where no position can be set
-- 146 test: reads what a tab plays, and controls it
-- 147 test: nonsense from a page does no harm
-- 150 test: a tab loops by itself, unless its extension is an older one
-- 153 test: Chrome's number for the extension is the one Dyna lets in
-- 157 test: position counts on, up to the end
-- 158 test: but not when paused, or when the app gave no time
-- 175 test: the sender is the title, or the app when the title is the message
-- 177 test: reads what a notification opens
-- 178 test: opens addresses, but no files
-- 179 test: and nothing without an app
-- 182 test: finds the buttons of a call that comes in, by their words
-- 183 test: or by what is inside, in any language
-- 184 test: and leaves a window alone that it doesn't understand, or that isn't a call
-- 188 test: understands a real call of WhatsApp, in any language
-- 190 test: reads a real call that goes on, with its name
-- 191 test: also in the small window, which has no button to hang up
-- 192 test: knows a video, and when it asks something
-- 193 test: tells sharing from choosing what to share, and a question from a tooltip
-- 194 test: a name is without unseen marks
-- 196 test: knows when a call is over, while WhatsApp still shows it
-- 197 test: and doesn't take one for over that goes on, also in the small window
-- 199 test: a click on the video finds the button under it
-- 200 test: cuts the middle out of a video
-- 201 test: knows which speaker is used
-- 202 test: knows a call that goes on, and whether it is muted
-- 204 test: reads the notification of a call, whichever button is first
-- 205 test: and no other one
-- 207 test: Truecaller names the sender in the text
-- 209 test: the same notification within 10 s is shown once
-- 210 test: recognises a ringing call
-- 213 test: an app with its own length has it, the others have that of all
-- 216 test: the light goes around an upright island too
-- 218 test: an incomplete order of the control panel is completed
-- 221 test: believes what keyboards, mice, gamepads and phones say they are
-- 222 test: also over classic Bluetooth
-- 223 test: tells sound devices apart by their names
-- 224 test: isn't sure when neither says it
-- 225 test: several entries of one device are one
-- 228 test: a device that connects is news, one that was there before isn't
-- 229 test: one that disconnects is news after 2 s, a short interruption isn't
-- 231 test: a dial goes from the bottom left over the top to the bottom right
-- 232 test: sleek audio islands get smaller when there are many
-- 235 test: a dragged part goes to the nearest place
-- 239 test: an app that starts to listen is told once, and its camera when that comes
-- 240 test: a short pause is not told again, a longer one is
-- 241 test: a location that is asked for again and again is told once an hour
-- 242 test: every four hours when nobody knows who it was
-- 243 test: says who uses what, all in one
-- 244 test: also what is over, or stopped
-- 245 test: what comes while the island is there joins it
-- 248 test: tells who asked for the location, and not a second time without a name
-- 249 test: only that somebody did, where Windows doesn't say who
-- 250 test: services of the PC are left out, and it works without the counter
-- 251 test: offers to close apps, but nothing of Windows
-- 272 test: writes times
-- 275 test: what was before the first level is unknown
-- 277 test: shares out what the battery lost by time, also to nobody
-- 279 test: nothing while plugged in
-- 281 test: nor what was lost asleep
-- 298 test: and the day is added up from them
-- 299 test: with the battery
-- 302 test: the apps that were in front the longest come first
-- 304 test: a quick look at another app doesn't split a session
-- 307 test: a shutdown closes everything, and a cut off line does no harm
-- 322 test: a window that is dragged is written once, where it is let go
-- 325 test: the desktop of any moment comes back, from the back to the front
-- 326 test: also backwards, and it is the same as long as nothing changes
-- 327 test: nothing is made up for the time before and after
-- 328 test: each window has a lane, also the second one of an app
-- 330 test: days from before have their apps, but no places
-- 331 test: a damaged file does no harm
-- 332 test: and the sums stay the same
-- 340 test: after a power failure, the day ends when the PC was last known to run
-- 342 test: reads the battery and how long nobody was there
-- 354 test: darkness falls over the whole picture, and only gets darker
-- 356 test: a letter burns only its own shape, and between them the picture stays as it was
-- 359 test: and gives all of it back when it is stopped
-- 367 test: the screen turns to dust from the top left corner on
-- 371 test: until nothing is left, and all of it comes back when it is stopped
-- 393 test: random takes only those that were chosen, and never the same twice in a row
-- 397 test: a single one is taken again and again, and with none left all are
-- 407 test: it is shredded from the middle down, unzipped from the bottom left, falls, and closes downwards
-- 417 test: it decays in blocks of 16, and the room gets darker and the light of the mirror ball takes all of it, while the ball is still there
-- 420 test: the wave wipes from the middle outwards
-- 424 test: the dark light is only near the top at first, then darkens everything at once
-- 427 test: modes come from the chosen extension, else the first, else Windows
-- 428 test: a failing extension is like one without an answer
-- 432 test: the middle 40% of the top edge opens it, also on a second screen
-- 434 test: every place is opened at its own part of the edge
-- 435 test: the corners and the middle of the screen open nothing
-- 440 test: takes Snipper 2.5.0 and newer
-- 441 test: not an older one, which would open its windows
-- 442 test: nor one without a checksum, from elsewhere, or still being built
-- 443 test: only a newer Dyna is an update
-- 445 test: exit code 0 is success
-- 446 test: exit code 1 gives the reason
-- 447 test: exit code 2 says that it was running
-- 448 test: names the PC
-- 450 test: carries the extensions for ASUS, Lenovo, HP and Samsung
-- 464 test: the buttons are taken where they mean sleep, and other choices are left
-- 466 test: a press that Windows still answers itself is not for Dyna, nor the lid
-- 469 test: another power plan gives back the first one
-- 472 test: what was left taken is given back at the next start
-- 476 test: but not over something that was chosen meanwhile
-- 490 test: reads a press of the power button from Windows' log, and nothing else
-- 497 test: Lenovo gaming: switches, from quiet to performance over balanced
-- 499 test: its custom mode is none of them, and an unknown name does nothing
-- 500 test: no modes on a Lenovo without them
-- 513 test: HP OMEN: the values follow the version of the firmware, except where it is known to be wrong
-- 514 test: HP Victus and newer OMEN: the values of their mainboard
-- 516 test: an HP gaming laptop that isn't known is not even asked
-- 517 test: an empty or unknown answer is not taken for a version
-- 520 test: HP gaming: sends exactly what HP's own app sends, and remembers it
-- 523 test: other HP: reads and writes the profile, where the firmware has one
-- 527 test: no Lenovo power service, no modes
-- 529 test: the newer Lenovo service
-- 531 test: the older Lenovo service
-- 551 test: Samsung: asks its service, and offers the modes it names
-- 553 test: and switches through it; with the fan at its highest it is still performance
-- 555 test: a Samsung service that refuses other apps is told as such
-- 557 test: no modes without Samsung Settings
-- 558 test: extensions of other brands stay out of the way
-- 575 test: Phone Link: copies, never over another file, and waits until Windows says that the phone has it
-- 576 test: and doesn't claim that it was sent when it wasn't
-- 581 test: pictures, videos and other files each have a folder on the phone
-- 584 test: and each can be another one, but only on the phone
-- 587 test: own endings come first, however they are written
-- 589 test: an ending has only the folder it was given last
-- 592 test: without a folder that is gone, they go where the others go
-- 596 test: a folder that was chosen for everything before keeps it, with pictures in their own inside
-- 649 test: Bluetooth: several files arrive whole, in packets as long as the phone takes
-- 650 test: and it is told when the phone's user declines
-- 704 test: LocalSend: knows a device by its certificate, not by what it says
-- 707 test: sends the files, and only their names, not where they are
-- 713 test: is told when it is declined
-- 716 test: and nothing is sent to another device at the same address
-- 734 test: the share island comes with a drag, waits a moment for the drop, and goes
-- 736 test: a dropped file is being sent
-- 739 test: when a way fails, the others are offered
-- 744 test: and send the same file
-- 749 test: sending can be stopped
-- 751 test: a folder is refused
-- 753 test: dragged text can be sent like a file, and is told from one
-- 758 test: for text, other places are offered
-- 764 test: it says what was copied, and leaves nothing behind
-- 767 test: the clipboard is only for text
-- 772 test: takes pictures from a browser, as memory or as a stream, under a harmless name
-- 773 test: a picture is something to send, a link or text isn't
-- 774 test: files on the disk are sent from where they are
-- 775 test: nothing comes of a picture that isn't handed over
-- 781 test: without a phone nothing comes
-- 792 test: tells the family of a browser by its engine, whatever its name is
-- 793 test: reads the program out of a command
-- 797 test: what Windows tells of a browser is dropped only for that browser, or for the same song
-- 811 test: muting pauses the two that play, and the button lets only those go on
-- 815 test: turning the volume up lets nothing go on
-- 817 test: also when the volume follows a moment later
-- 819 test: or is at its highest already
-- 823 test: what the user has started meanwhile is left alone, and a volume changed while muted doesn't matter
-- 825 test: pressed twice quickly, before the apps have answered, everything goes on
-- 827 test: a volume drawn to nothing isn't the button, nor are other headphones
-- 828 test: reads this PC's speaker
-- 833 class **Fake**
-- 840 class **Promise**
-- 843 class **Browser**
-- 890 class **FakeButtons**
+- 30 test: a call Phone Link copies from the phone is left out
+- 31 test: but not its messages, nor the call of an app on the PC
+- 39 test: a call that only rang was missed
+- 40 test: one that was answered, with the name it got later
+- 41 test: one that never rang was made from here
+- 43 test: one declined is not missed, and each is kept once
+- 44 test: kept on disk, newest first
+- 46 test: at most the last 50
+- 49 test: knows Windows' Sleep, Hibernate and Shut down by its own words
+- 50 test: and leaves Restart and the rest to Windows
+- 53 test: no glance when off
+- 54 test: glances every 15 minutes
+- 55 test: an island out starts the count over
+- 56 test: a new period counts from the change
+- 60 test: nothing changed
+- 61 test: charger connected, once
+- 62 test: charger disconnected
+- 63 test: battery reaches 20%
+- 64 test: wavering around 20% is announced once
+- 65 test: battery falls past 10%
+- 68 test: announced again after charging
+- 69 test: starting with a low battery is not news
+- 73 test: a short Wi-Fi drop stays quiet
+- 74 test: lost Wi-Fi is announced once
+- 75 test: Wi-Fi is back
+- 76 test: a weaker signal is not news
+- 80 test: music paused long ago comes when asked for, and leaves again
+- 82 test: the charger coming is told from it going
+- 92 test: the light stays on the edge and never jumps
+- 93 test: no charger news without a battery
+- 96 test: a paused player is not shown by itself
+- 97 test: music stays 8 s after pausing
+- 99 test: and as long as the mouse is on it
+- 101 test: bridges the gap between songs, then leaves when the player is gone
+- 107 test: one app that plays gets one audio island, expanded once
+- 109 test: a second one comes next to it, whichever Windows prefers
+- 111 test: each is hidden on its own, and comes back when asked for
+- 113 test: a paused one leaves after 8 s, the other stays
+- 115 test: an app that closed is gone, and one paused long ago comes when asked for
+- 122 test: a song the extension takes over from Windows keeps its island, and the second tab gets one
+- 124 test: and goes on in it
+- 133 test: nothing loops by itself
+- 136 test: an app that can't loop is left alone until the end
+- 138 test: then Dyna jumps back, once
+- 141 test: and again the next time
+- 144 test: until it is switched off
+- 149 test: also when it is switched on just before the end
+- 155 test: and starts it again when it has already stopped at the end
+- 160 test: an app that can do it itself takes over
+- 162 test: no loop where no position can be set
+- 168 test: reads what a tab plays, and controls it
+- 169 test: nonsense from a page does no harm
+- 172 test: a tab loops by itself, unless its extension is an older one
+- 175 test: Chrome's number for the extension is the one Dyna lets in
+- 179 test: position counts on, up to the end
+- 180 test: but not when paused, or when the app gave no time
+- 197 test: the sender is the title, or the app when the title is the message
+- 199 test: reads what a notification opens
+- 200 test: opens addresses, but no files
+- 201 test: and nothing without an app
+- 204 test: finds the buttons of a call that comes in, by their words
+- 205 test: or by what is inside, in any language
+- 206 test: and leaves a window alone that it doesn't understand, or that isn't a call
+- 210 test: understands a real call of WhatsApp, in any language
+- 212 test: reads a real call that goes on, with its name
+- 213 test: also in the small window, which has no button to hang up
+- 214 test: knows a video, and when it asks something
+- 215 test: tells sharing from choosing what to share, and a question from a tooltip
+- 216 test: a name is without unseen marks
+- 218 test: knows when a call is over, while WhatsApp still shows it
+- 219 test: and doesn't take one for over that goes on, also in the small window
+- 226 test: reads Telegram's call that rings, with its picture
+- 228 test: and one that goes on, with its buttons
+- 229 test: Telegram's status: words while it connects, then the time
+- 230 test: reads the time an app shows for a call
+- 231 test: and WhatsApp's: reconnecting is no time, and its small window shows none
+- 232 test: knows when Telegram's call is over
+- 233 test: and leaves its other windows alone
+- 234 test: Telegram's main window and popups are not calls
+- 237 test: a click on the video finds the button under it
+- 238 test: cuts the middle out of a video
+- 239 test: knows which speaker is used
+- 240 test: knows a call that goes on, and whether it is muted
+- 242 test: reads the notification of a call, whichever button is first
+- 243 test: and no other one
+- 245 test: Truecaller names the sender in the text
+- 247 test: the same notification within 10 s is shown once
+- 248 test: recognises a ringing call
+- 251 test: an app with its own length has it, the others have that of all
+- 254 test: the light goes around an upright island too
+- 256 test: an incomplete order of the control panel is completed
+- 259 test: believes what keyboards, mice, gamepads and phones say they are
+- 260 test: also over classic Bluetooth
+- 261 test: tells sound devices apart by their names
+- 262 test: isn't sure when neither says it
+- 263 test: several entries of one device are one
+- 266 test: a device that connects is news, one that was there before isn't
+- 267 test: one that disconnects is news after 2 s, a short interruption isn't
+- 269 test: a dial goes from the bottom left over the top to the bottom right
+- 270 test: sleek audio islands get smaller when there are many
+- 273 test: a dragged part goes to the nearest place
+- 277 test: an app that starts to listen is told once, and its camera when that comes
+- 278 test: a short pause is not told again, a longer one is
+- 279 test: a location that is asked for again and again is told once an hour
+- 280 test: every four hours when nobody knows who it was
+- 281 test: says who uses what, all in one
+- 282 test: also what is over, or stopped
+- 283 test: what comes while the island is there joins it
+- 286 test: tells who asked for the location, and not a second time without a name
+- 287 test: only that somebody did, where Windows doesn't say who
+- 288 test: services of the PC are left out, and it works without the counter
+- 289 test: offers to close apps, but nothing of Windows
+- 310 test: writes times
+- 313 test: what was before the first level is unknown
+- 315 test: shares out what the battery lost by time, also to nobody
+- 317 test: nothing while plugged in
+- 319 test: nor what was lost asleep
+- 336 test: and the day is added up from them
+- 337 test: with the battery
+- 340 test: the apps that were in front the longest come first
+- 342 test: a quick look at another app doesn't split a session
+- 345 test: a shutdown closes everything, and a cut off line does no harm
+- 360 test: a window that is dragged is written once, where it is let go
+- 363 test: the desktop of any moment comes back, from the back to the front
+- 364 test: also backwards, and it is the same as long as nothing changes
+- 365 test: nothing is made up for the time before and after
+- 366 test: each window has a lane, also the second one of an app
+- 368 test: days from before have their apps, but no places
+- 369 test: a damaged file does no harm
+- 370 test: and the sums stay the same
+- 378 test: after a power failure, the day ends when the PC was last known to run
+- 380 test: reads the battery and how long nobody was there
+- 392 test: darkness falls over the whole picture, and only gets darker
+- 394 test: a letter burns only its own shape, and between them the picture stays as it was
+- 397 test: and gives all of it back when it is stopped
+- 405 test: the screen turns to dust from the top left corner on
+- 409 test: until nothing is left, and all of it comes back when it is stopped
+- 431 test: random takes only those that were chosen, and never the same twice in a row
+- 435 test: a single one is taken again and again, and with none left all are
+- 445 test: it is shredded from the middle down, unzipped from the bottom left, falls, and closes downwards
+- 455 test: it decays in blocks of 16, and the room gets darker and the light of the mirror ball takes all of it, while the ball is still there
+- 458 test: the wave wipes from the middle outwards
+- 462 test: the dark light is only near the top at first, then darkens everything at once
+- 465 test: modes come from the chosen extension, else the first, else Windows
+- 466 test: a failing extension is like one without an answer
+- 470 test: the middle 40% of the top edge opens it, also on a second screen
+- 472 test: every place is opened at its own part of the edge
+- 473 test: the corners and the middle of the screen open nothing
+- 478 test: takes Snipper 2.5.0 and newer
+- 479 test: not an older one, which would open its windows
+- 480 test: nor one without a checksum, from elsewhere, or still being built
+- 481 test: only a newer Dyna is an update
+- 483 test: exit code 0 is success
+- 484 test: exit code 1 gives the reason
+- 485 test: exit code 2 says that it was running
+- 486 test: names the PC
+- 488 test: carries the extensions for ASUS, Lenovo, HP and Samsung
+- 502 test: the buttons are taken where they mean sleep, and other choices are left
+- 504 test: a press that Windows still answers itself is not for Dyna, nor the lid
+- 507 test: another power plan gives back the first one
+- 510 test: what was left taken is given back at the next start
+- 514 test: but not over something that was chosen meanwhile
+- 528 test: reads a press of the power button from Windows' log, and nothing else
+- 535 test: Lenovo gaming: switches, from quiet to performance over balanced
+- 537 test: its custom mode is none of them, and an unknown name does nothing
+- 538 test: no modes on a Lenovo without them
+- 551 test: HP OMEN: the values follow the version of the firmware, except where it is known to be wrong
+- 552 test: HP Victus and newer OMEN: the values of their mainboard
+- 554 test: an HP gaming laptop that isn't known is not even asked
+- 555 test: an empty or unknown answer is not taken for a version
+- 558 test: HP gaming: sends exactly what HP's own app sends, and remembers it
+- 561 test: other HP: reads and writes the profile, where the firmware has one
+- 565 test: no Lenovo power service, no modes
+- 567 test: the newer Lenovo service
+- 569 test: the older Lenovo service
+- 589 test: Samsung: asks its service, and offers the modes it names
+- 591 test: and switches through it; with the fan at its highest it is still performance
+- 593 test: a Samsung service that refuses other apps is told as such
+- 595 test: no modes without Samsung Settings
+- 596 test: extensions of other brands stay out of the way
+- 613 test: Phone Link: copies, never over another file, and waits until Windows says that the phone has it
+- 614 test: and doesn't claim that it was sent when it wasn't
+- 619 test: pictures, videos and other files each have a folder on the phone
+- 622 test: and each can be another one, but only on the phone
+- 625 test: own endings come first, however they are written
+- 627 test: an ending has only the folder it was given last
+- 630 test: without a folder that is gone, they go where the others go
+- 634 test: a folder that was chosen for everything before keeps it, with pictures in their own inside
+- 687 test: Bluetooth: several files arrive whole, in packets as long as the phone takes
+- 688 test: and it is told when the phone's user declines
+- 742 test: LocalSend: knows a device by its certificate, not by what it says
+- 745 test: sends the files, and only their names, not where they are
+- 751 test: is told when it is declined
+- 754 test: and nothing is sent to another device at the same address
+- 772 test: the share island comes with a drag, waits a moment for the drop, and goes
+- 774 test: a dropped file is being sent
+- 777 test: when a way fails, the others are offered
+- 782 test: and send the same file
+- 787 test: sending can be stopped
+- 789 test: a folder is refused
+- 791 test: dragged text can be sent like a file, and is told from one
+- 796 test: for text, other places are offered
+- 802 test: it says what was copied, and leaves nothing behind
+- 805 test: the clipboard is only for text
+- 810 test: takes pictures from a browser, as memory or as a stream, under a harmless name
+- 811 test: a picture is something to send, a link or text isn't
+- 812 test: files on the disk are sent from where they are
+- 813 test: nothing comes of a picture that isn't handed over
+- 819 test: without a phone nothing comes
+- 830 test: tells the family of a browser by its engine, whatever its name is
+- 831 test: reads the program out of a command
+- 835 test: what Windows tells of a browser is dropped only for that browser, or for the same song
+- 849 test: muting pauses the two that play, and the button lets only those go on
+- 853 test: turning the volume up lets nothing go on
+- 855 test: also when the volume follows a moment later
+- 857 test: or is at its highest already
+- 861 test: what the user has started meanwhile is left alone, and a volume changed while muted doesn't matter
+- 863 test: pressed twice quickly, before the apps have answered, everything goes on
+- 865 test: a volume drawn to nothing isn't the button, nor are other headphones
+- 866 test: reads this PC's speaker
+- 871 class **Fake**
+- 878 class **Promise**
+- 881 class **Browser**
+- 928 class **FakeButtons**
 
 ## Dyna.Unins
 
-### Dyna.Unins/Program.cs (176 lines)
+### Dyna.Unins/Program.cs (178 lines)
 - 16 class **Program** — Removes the program and keeps everything that belongs to the user: the settings.
   - 18 const Name
   - 23 Main(args)
-  - 76 CloseDyna() — Asks, never kills: Dyna gives Windows its notifications back when it ends.
-  - 89 Running()
-  - 99 RemoveLink(folder) — A link of the same name that opens something else is left alone.
-  - 108 RemoveFromBrowsers() — The extension itself stays in the browser's list until the user removes it there.
-  - 128 RemoveHelper() — The services for system modes and the power button, where there are any.
-  - 139 RemoveAutostart()
-  - 145 DeleteFolder(path)
-  - 151 Retry(action)
-  - 161 DeleteSelf() — A running exe can't delete itself, so the command prompt does it a moment later.
-  - 168 Same(a, b)
-  - 170 Fail(quiet, message)
+  - 78 CloseDyna() — Asks, never kills: Dyna gives Windows its notifications back when it ends.
+  - 91 Running()
+  - 101 RemoveLink(folder) — A link of the same name that opens something else is left alone.
+  - 110 RemoveFromBrowsers() — The extension itself stays in the browser's list until the user removes it there.
+  - 130 RemoveHelper() — The services for system modes and the power button, where there are any.
+  - 141 RemoveAutostart()
+  - 147 DeleteFolder(path)
+  - 153 Retry(action)
+  - 163 DeleteSelf() — A running exe can't delete itself, so the command prompt does it a moment later.
+  - 170 Same(a, b)
+  - 172 Fail(quiet, message)

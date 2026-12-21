@@ -181,7 +181,7 @@ public partial class SettingsWindow : CardWindow
         AutomationProperties.SetName(preview, "Show the animation without sleeping");
         preview.Click += (_, _) => Night.Begin(null);
         Row("Animation", "Before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Animation before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
-        Row("Also for Windows' own Sleep", "When you choose Sleep in the Start menu, or in the window that Alt+F4 opens on the desktop. Closing the lid goes straight to sleep.", Switch("Animation also for Windows' own Sleep", s.SleepEverywhere, v => s.SleepEverywhere = v));
+        Row("Also for Windows' own Sleep and Shut down", "When you choose Sleep, Hibernate or Shut down in the Start menu, or in the window that Alt+F4 opens on the desktop. Restart is left alone, and closing the lid goes straight to sleep.", Switch("Animation also for Windows' own Sleep, Hibernate and Shut down", s.SleepEverywhere, v => s.SleepEverywhere = v));
         var button = new StackPanel();
         card.Children.Add(button);
         ShowButton(button);

@@ -27,6 +27,28 @@ Check(!stay.ShouldLeave(true, 1000) && !stay.ShouldLeave(false, 1399) && stay.Sh
 stay = new Stay(0, announced: true);
 Check(!stay.ShouldLeave(true, 100) && !stay.ShouldLeave(false, 3999) && stay.ShouldLeave(false, 4000), "an announcement stays 4 s, also when the mouse brushes it");
 
+Check(Inbox.IsCopiedCall("Microsoft.YourPhone_8wekyb3d8bbwe!YourPhoneNotifications_org.telegram.messenger", ["Telegram", "Someone", "Incoming call"]), "a call Phone Link copies from the phone is left out");
+Check(!Inbox.IsCopiedCall("Microsoft.YourPhone_8wekyb3d8bbwe!YourPhoneNotifications_org.telegram.messenger", ["Someone", "Missed call"]) && !Inbox.IsCopiedCall("Telegram.Desktop", ["Incoming call"]), "but not its messages, nor the call of an app on the PC");
+
+CallHistory.File = Path.Combine(Path.GetTempPath(), $"dyna-calls-{Guid.NewGuid():N}.json");
+var history = CallHistory.Load();
+var day = new DateTimeOffset(2026, 12, 21, 9, 0, 0, TimeSpan.Zero);
+Call Ringing(string name, string app = "WhatsApp") => new(app, name, false, CallStage.Ringing, false, null, null, true);
+Call Talking(string name, string app = "WhatsApp") => new(app, name, false, CallStage.Talking, true, false, 1, true);
+PastCall? Through(params Call?[] calls) { PastCall? last = null; foreach (var c in calls) last = history.Track(c, day) ?? last; return last; }
+Check(Through(Ringing("Ann"), Ringing("Ann"), null) is { How: CallEnd.Missed, Name: "Ann", App: "WhatsApp" }, "a call that only rang was missed");
+Check(Through(Ringing(""), Talking("Ann"), null) is { How: CallEnd.Answered, Name: "Ann" }, "one that was answered, with the name it got later");
+Check(Through(Talking("Bob", "Telegram"), null) is { How: CallEnd.Made, App: "Telegram" }, "one that never rang was made from here");
+history.Track(Ringing("Cy"), day); history.Declined();
+Check(history.Track(null, day) is { How: CallEnd.Declined } && history.Track(null, day) is null, "one declined is not missed, and each is kept once");
+Check(CallHistory.Load().All.Select(c => c.Name).SequenceEqual(["Cy", "Bob", "Ann", "Ann"]), "kept on disk, newest first");
+for (int i = 0; i < 60; i++) Through(Ringing($"P{i}"), null);
+Check(history.All.Count == 50 && history.All[0].Name == "P59", "at most the last 50");
+File.Delete(CallHistory.File);
+
+Check(SleepWatch.ActOf("Sleep") == PowerAct.Sleep && SleepWatch.ActOf("&Hibernate") == PowerAct.Hibernate && SleepWatch.ActOf("Sh&ut down") == PowerAct.ShutDown && SleepWatch.ActOf("Update and shut down") == PowerAct.UpdateAndShutDown, "knows Windows' Sleep, Hibernate and Shut down by its own words");
+Check(SleepWatch.ActOf("Restart") is null && SleepWatch.ActOf("Sign out") is null && SleepWatch.ActOf("Shut down or sign out") is null, "and leaves Restart and the rest to Windows");
+
 var glance = new Glance();
 Check(!glance.IsDue(0, true, 0) && !glance.IsDue(0, true, 10_000_000), "no glance when off");
 Check(!glance.IsDue(15, true, 0) && !glance.IsDue(15, true, 899_999) && glance.IsDue(15, true, 900_000) && !glance.IsDue(15, true, 900_100), "glances every 15 minutes");
@@ -195,6 +217,22 @@ Check(CallLayout.Read([Part("CallerTextBlock", text: "\u200eAnn\u200f "), Part("
 CallPart[] over = [Part("Close", "Button", "Close"), Part("WhatsAppLabel", text: "WhatsApp"), Part("CallerTextBlock", text: "Ann"), Part("CallStatusText", text: "Call ended")];
 Check(CallLayout.IsEnd(over) && CallLayout.IsEnd([Part("CalleeLabel", text: "Ann"), Part("InitialCallState", text: "Call ended")]), "knows when a call is over, while WhatsApp still shows it");
 Check(!CallLayout.IsEnd(talk) && !CallLayout.IsEnd([.. over[..3], Part("CallStatusText", text: "0:05")]) && !CallLayout.IsEnd([Part("CallerTextBlock", text: "Ann"), Part("MicMuteButton", "CheckBox", "Mute", unseen: true)]) && !CallLayout.IsEnd(Real("a", "b", "c")), "and doesn't take one for over that goes on, also in the small window");
+// Telegram 6 (Qt), as its call window was seen.
+const string tgWindow = "class Core::Sandbox.class Ui::RpWindow.class Ui::RpWidget", tgButton = tgWindow + ".class Ui::CallButton", tgFaded = tgWindow + ".class Ui::FadeWrap<class Ui::CallButton>.class Ui::CallButton";
+CallPart[] tgTop = [Part("class Core::Sandbox.class Ui::RpWindow.class Ui::Platform::TitleWidget.class Ui::RpWidget.class Ui::IconButton", "Button", "Close"), Part(tgWindow + ".class Ui::FlatLabel", text: "Ann")];
+CallPart TgStatus(string text) => Part(tgWindow + ".class Ui::FlatLabel", text: text);
+CallPart[] tgRing = [.. tgTop, TgStatus("is calling you..."), Part(tgWindow + ".class Ui::RpWidget", "Group") with { At = new(350, 127, 200, 200) }, Part(tgButton, "Button", "Accept"), Part(tgButton + ".class Ui::FlatLabel", text: "Accept"),
+    Part(tgFaded, "Button", "Decline"), Part(tgButton, "Button", "Start Video"), Part(tgButton + ".class Ui::CallButton", "Button", "Camera"), Part(tgFaded, "Button", "Mute"), Part(tgFaded + ".class Ui::CallButton", "Button", "Speakers and headphones")];
+Check(TelegramLayout.Read(tgRing) is { Stage: CallStage.Ringing, Name: "Ann", Accept: 4, Decline: 6 } && tgRing.Index().Single(p => TelegramLayout.IsPhoto(p.Item)).Index == 3, "reads Telegram's call that rings, with its picture");
+CallPart[] tgTalk = [.. tgTop, TgStatus("00:05"), Part(tgButton, "Button", "Screencast"), Part(tgButton, "Button", "End Call"), Part(tgButton, "Button", "Start Video"), Part(tgButton + ".class Ui::CallButton", "Button", "Camera"), Part(tgFaded, "Button", "Mute"), Part(tgButton, "Button", "Add People")];
+Check(TelegramLayout.Read(tgTalk) is { Stage: CallStage.Talking, Name: "Ann", End: 4, Mute: 7, Muted: null, CameraText: "Start Video" } && TelegramLayout.ButtonFor(CallAct.Mute, tgTalk) == 7 && TelegramLayout.ButtonFor(CallAct.Camera, tgTalk) == 5 && TelegramLayout.ButtonFor(CallAct.Share, tgTalk) == 3, "and one that goes on, with its buttons");
+Check(TelegramLayout.Read([.. tgTalk[..2], TgStatus("exchanging encryption keys..."), .. tgTalk[3..]]) is { Status: "exchanging encryption keys...", IsWaiting: true } && TelegramLayout.Read(tgTalk) is { Status: "00:05", IsWaiting: false }, "Telegram's status: words while it connects, then the time");
+Check(CallLayout.Duration("0:05") == TimeSpan.FromSeconds(5) && CallLayout.Duration("00:05") == TimeSpan.FromSeconds(5) && CallLayout.Duration("1:02:03") == new TimeSpan(1, 2, 3) && CallLayout.Duration("12:40") == new TimeSpan(0, 12, 40) && CallLayout.Duration("Reconnecting...") is null && CallLayout.Duration("") is null, "reads the time an app shows for a call");
+Check(CallLayout.Read([.. talk[..3], Part("CallStatusText", text: "Reconnecting..."), .. talk[4..]]) is { IsWaiting: true, Status: "Reconnecting..." } && CallLayout.Read(talk) is { IsWaiting: false, Status: "0:05" } && CallLayout.Read([Part("CallerTextBlock", text: "Ann"), Part("NewEndCallButton", "Button", "End")]) is { IsWaiting: false, Status: "" }, "and WhatsApp's: reconnecting is no time, and its small window shows none");
+Check(TelegramLayout.IsEnd([.. tgTop, TgStatus("hanging up...")]) && !TelegramLayout.IsEnd(tgTalk) && !TelegramLayout.IsEnd([.. tgTop, TgStatus("exchanging encryption keys...")]) && !TelegramLayout.IsEnd(tgRing), "knows when Telegram's call is over");
+Check(TelegramLayout.Read([.. tgTop, TgStatus("is calling you...")]) is null && !TelegramLayout.HasSigns([Part("class Core::Sandbox.class Ui::RpWindow.class Ui::FlatLabel", text: "Chats")]), "and leaves its other windows alone");
+Check(CallApp.Telegram.IsWindow("Qt6121QWindowIcon", "Ann") && !CallApp.Telegram.IsWindow("Qt6121QWindowIcon", "Telegram (88)") && !CallApp.Telegram.IsWindow("Qt6121QWindowToolSaveBits", "Ann") && CallApp.WhatsApp.IsWindow("WinUIDesktopWin32WindowClass", ""), "Telegram's main window and popups are not calls");
+
 CallPart[] placed = [Part("Below", "Button") with { At = new(0, 0, 400, 300) }, Part("", "Window") with { At = new(50, 50, 300, 200) }, Part("Share", "Button") with { At = new(100, 100, 80, 30) }, Part("Gone", "Button", unseen: true) with { At = new(110, 105, 5, 5) }];
 Check(CallPart.Under(placed, new(112, 107)) == 2 && CallPart.Under(placed, new(10, 10)) == 0 && CallPart.Under(placed, new(500, 10)) is null, "a click on the video finds the button under it");
 Check(LivePicture.Cut(1280, 840, 40, 0, 1.6) is { Left: 0, Top: 40, Right: 1280, Bottom: 840 } && LivePicture.Cut(1000, 600, 40, 60, 1) is { Left: 250, Top: 40, Right: 750, Bottom: 540 } && LivePicture.Cut(400, 1040, 40, 0, 2) is { Left: 0, Top: 440, Right: 400, Bottom: 640 }, "cuts the middle out of a video");

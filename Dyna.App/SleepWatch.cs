@@ -5,8 +5,11 @@ using System.Windows.Automation;
 
 namespace Dyna.App;
 
+/// <summary>What Windows was asked to do: Dyna's animation comes first.</summary>
+enum PowerAct { Sleep, Hibernate, ShutDown, UpdateAndShutDown }
+
 /// <summary>
-/// Takes over when somebody chooses Sleep in the Start menu, in the menu of Win+X, or in the window that Alt+F4 opens on the desktop.
+/// Takes over when somebody chooses Sleep, Hibernate or Shut down in the Start menu, in the menu of Win+X, or in the window that Alt+F4 opens on the desktop.
 /// Windows has no way to hold up a sleep that has begun, so the click or key is caught before. The mouse and the keys are only watched
 /// while one of these is open, on a thread of its own, so nothing else gets slower.
 /// </summary>
@@ -17,7 +20,7 @@ sealed class SleepWatch
     const int Choice = 2001, Ok = 1, Cancel = 2; // in the shutdown window
     static readonly string[] menus = ["StartMenuExperienceHost", "SearchHost", "ShellExperienceHost", "ShellHost"], ordinary = ["CabinetWClass", "Progman", "WorkerW", "#32770"];
 
-    readonly Action sleep;
+    readonly Action<PowerAct> act;
     readonly Func<bool> isOn;
     readonly Func<string, bool> isExplorer;
     readonly Hook onMouse, onKey;
@@ -27,11 +30,11 @@ sealed class SleepWatch
     bool swallowsButton;
     int swallowsKey;
 
-    /// <param name="sleep">Called on any thread.</param>
+    /// <param name="act">Called on any thread.</param>
     /// <param name="isExplorer">Given the name of a program. Another one in tests.</param>
-    public SleepWatch(Action sleep, Func<bool> isOn, Func<string, bool>? isExplorer = null)
+    public SleepWatch(Action<PowerAct> act, Func<bool> isOn, Func<string, bool>? isExplorer = null)
     {
-        (this.sleep, this.isOn, this.isExplorer) = (sleep, isOn, isExplorer ?? (name => name.Equals("explorer", StringComparison.OrdinalIgnoreCase)));
+        (this.act, this.isOn, this.isExplorer) = (act, isOn, isExplorer ?? (name => name.Equals("explorer", StringComparison.OrdinalIgnoreCase)));
         (onMouse, onKey, onFront) = (Mouse, Key, (_, _, front, _, _, _, _) => Look(front));
     }
 
@@ -82,10 +85,10 @@ sealed class SleepWatch
 
     nint Mouse(int code, nint message, nint data)
     {
-        if (code >= 0 && message is 0x0201 /* down */ && IsSleepAt(Marshal.PtrToStructure<POINT>(data)))
+        if (code >= 0 && message is 0x0201 /* down */ && ActAt(Marshal.PtrToStructure<POINT>(data)) is { } chosen)
         {
             swallowsButton = true;
-            Take();
+            Take(chosen);
             return 1;
         }
         if (code >= 0 && message is 0x0202 /* up */ && swallowsButton)
@@ -102,10 +105,10 @@ sealed class SleepWatch
         if (key is 0x0D or 0x20 && message is 0x0100 or 0x0104 /* down */)
         {
             if (swallowsKey == key) return 1; // held down
-            if (IsSleepChosen(key == 0x20))
+            if (Chosen(key == 0x20) is { } chosen)
             {
                 swallowsKey = key;
-                Take();
+                Take(chosen);
                 return 1;
             }
         }
@@ -117,11 +120,12 @@ sealed class SleepWatch
         return CallNextHookEx(0, code, message, data);
     }
 
-    internal bool IsSleepAt(POINT at) => place switch
+    /// <summary>What is chosen by a click there, or null for anything else.</summary>
+    internal PowerAct? ActAt(POINT at) => place switch
     {
-        Place.ShutdownWindow => WindowFromPoint(at) == GetDlgItem(window, Ok) && TextOf(GetDlgItem(window, Choice)) == Word,
+        Place.ShutdownWindow => WindowFromPoint(at) == GetDlgItem(window, Ok) ? ActOf(TextOf(GetDlgItem(window, Choice))) : null,
         Place.Menu => Ask(() => EntryAt(at)),
-        _ => false,
+        _ => null,
     };
 
     /// <summary>
@@ -136,18 +140,18 @@ sealed class SleepWatch
     }
 
     /// <summary>With the keys.</summary>
-    bool IsSleepChosen(bool bySpace)
+    PowerAct? Chosen(bool bySpace)
     {
         if (place == Place.Menu) return Ask(() => AutomationElement.FocusedElement);
-        if (place != Place.ShutdownWindow || TextOf(GetDlgItem(window, Choice)) != Word) return false;
+        if (place != Place.ShutdownWindow || ActOf(TextOf(GetDlgItem(window, Choice))) is not { } chosen) return null;
         var info = new GUITHREADINFO { Size = Marshal.SizeOf<GUITHREADINFO>() };
         GetGUIThreadInfo(GetWindowThreadProcessId(window, out _), ref info);
         int focus = info.Focus == 0 ? 0 : GetDlgCtrlID(info.Focus);
-        return bySpace ? focus == Ok : focus is Ok or Choice;
+        return (bySpace ? focus == Ok : focus is Ok or Choice) ? chosen : null;
     }
 
-    /// <summary>Whether this is an entry for sleeping. Windows doesn't let a hook ask itself, and waits only a moment for it.</summary>
-    static bool Ask(Func<AutomationElement?> find)
+    /// <summary>What this entry does, if it is one for sleeping, hibernating or shutting down. Windows doesn't let a hook ask itself, and waits only a moment for it.</summary>
+    static PowerAct? Ask(Func<AutomationElement?> find)
     {
         var answer = Task.Run(() =>
         {
@@ -155,15 +159,15 @@ sealed class SleepWatch
             {
                 var at = find();
                 for (int i = 0; i < 3 && at is not null; i++, at = TreeWalker.ControlViewWalker.GetParent(at))
-                    if (at.Current.ControlType == ControlType.MenuItem) return Plain(at.Current.Name) == Word;
+                    if (at.Current.ControlType == ControlType.MenuItem) return ActOf(at.Current.Name);
             }
             catch (Exception e) when (e is ElementNotAvailableException or COMException or InvalidOperationException or ArgumentException) { } // it has just closed
-            return false;
+            return null;
         });
-        return answer.Wait(250) && answer.Result;
+        return answer.Wait(250) ? answer.Result : null;
     }
 
-    void Take()
+    void Take(PowerAct chosen)
     {
         var (from, at) = (window, place);
         Task.Run(async () =>
@@ -177,18 +181,25 @@ sealed class SleepWatch
                     await Task.Delay(60);
                 }
             await Task.Delay(280); // it must not be in the picture
-            sleep();
+            act(chosen);
         });
     }
 
-    /// <summary>What Windows calls it in its language, from where its shutdown window has it.</summary>
-    internal static string Word { get; } = ReadWord();
+    /// <summary>What Windows calls them in its language, from where its shutdown window has them. Restart and the others are left to Windows.</summary>
+    internal static IReadOnlyDictionary<string, PowerAct> Words { get; } = ReadWords();
 
-    static string ReadWord()
+    internal static PowerAct? ActOf(string text) => Words.TryGetValue(Plain(text), out var chosen) ? chosen : null;
+
+    static Dictionary<string, PowerAct> ReadWords()
     {
-        var text = new StringBuilder(80);
+        var words = new Dictionary<string, PowerAct>(StringComparer.CurrentCultureIgnoreCase);
         nint library = LoadLibraryExW(Path.Combine(Environment.SystemDirectory, "shutdownux.dll"), 0, 0x22 /* only its texts */);
-        return library != 0 && LoadStringW(library, 3019, text, text.Capacity) > 0 ? Plain(text.ToString()) : "Sleep";
+        foreach (var (id, chosen, english) in new[] { (3019u, PowerAct.Sleep, "Sleep"), (3022u, PowerAct.Hibernate, "Hibernate"), (3013u, PowerAct.ShutDown, "Shut down"), (3026u, PowerAct.UpdateAndShutDown, "Update and shut down") })
+        {
+            var text = new StringBuilder(80);
+            words[library != 0 && LoadStringW(library, id, text, text.Capacity) > 0 ? Plain(text.ToString()) : english] = chosen;
+        }
+        return words;
     }
 
     static string Plain(string text) => text.Replace("&", "").Trim();

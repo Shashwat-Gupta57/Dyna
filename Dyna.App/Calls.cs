@@ -27,6 +27,8 @@ sealed record Call(string App, string Name, bool IsVideo, CallStage Stage, bool 
     public bool IsShown { get; init; }
     /// <summary>There is a question in its window.</summary>
     public bool Asks { get; init; }
+    /// <summary>What the app says in place of the time, such as "Connecting..." or "Reconnecting...". Null while the time runs.</summary>
+    public string? Status { get; init; }
 }
 
 /// <summary>What the parts of a call window are. They are told by their names in the program, which are the same in every language.</summary>
@@ -54,6 +56,15 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
     public bool IsChoosing { get; init; }
     /// <summary>It asks something, such as whether to start a video, or to share the sound too.</summary>
     public bool Asks { get; init; }
+    /// <summary>Where the app shows the time of the call, or words while it connects. Empty when its window doesn't show it.</summary>
+    public string Status { get; init; } = "";
+    /// <summary>Words in place of the time: not connected (yet, or again).</summary>
+    public bool IsWaiting => Status.Length > 0 && !Status.Any(char.IsDigit);
+
+    /// <summary>The time the app shows, such as 0:05, 00:05 or 1:02:03.</summary>
+    public static TimeSpan? Duration(string status) =>
+        Regex.Match(status.Trim(), @"^(?:(\d+):)?(\d{1,2}):(\d{2})$") is { Success: true } m
+            ? new TimeSpan(m.Groups[1].Success ? int.Parse(m.Groups[1].Value) : 0, int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value)) : null;
 
     static readonly string[] signs = ["ConvoName", "CallType", "CallerTextBlock", "NewEndCallButton", "IncomingCallText", "PeerName", "CalleeName", "ParticipantNameLabel", "CompactMuteButton"];
     public static IReadOnlyList<string> Signs => signs;
@@ -80,6 +91,7 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
             {
                 MuteText = mute is { } t ? parts[t].Text : "", CameraText = parts.FirstOrDefault(p => p.Id == "NewVideoMuteButton").Text ?? "",
                 // Its button is switched on as soon as one is asked what to share. Only then is there another one to stop.
+                Status = Plain(parts.FirstOrDefault(p => p.Id == "CallStatusText").Text ?? ""),
                 IsSharing = parts.Any(p => p.Id == "StopSharingButton"), IsChoosing = parts.Any(p => p.Id == "NewScreenShareButton" && p.Checked == true) && !parts.Any(p => p.Id == "StopSharingButton"),
                 Asks = parts.Any(p => !p.Offscreen && (p.Id == "RequestText" || p.Type == "Window")),
             };
@@ -107,6 +119,80 @@ readonly record struct CallLayout(string Name, CallStage Stage, bool IsVideo, in
 
     /// <summary>Without the marks for the direction of writing, which are not seen.</summary>
     static string Plain(string text) => string.Concat(text.Where(c => char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format)).Trim();
+}
+
+/// <summary>How to read Telegram's call window (Qt). Its parts have only their kind as a name, the same for every button, so their words tell them apart.</summary>
+static class TelegramLayout
+{
+    // shortcut: the words of Telegram in English (answering also in CallWords' other languages); add others when someone uses Telegram in one.
+    static readonly Regex end = new(@"^(end call|hang ?up|cancel)$", RegexOptions.IgnoreCase), video = new("video", RegexOptions.IgnoreCase),
+        share = new("screencast|share screen", RegexOptions.IgnoreCase), over = new(@"^(hanging up|call ended|declined|busy|call failed)", RegexOptions.IgnoreCase);
+    const string Button = "Ui::CallButton", Label = "Ui::RpWindow.class Ui::RpWidget.class Ui::FlatLabel";
+
+    /// <summary>The large round buttons, without the small ones on them that choose a camera or the speakers.</summary>
+    static bool IsButton(CallPart p) => p is { Type: "Button", Offscreen: false } && p.Id.EndsWith(Button) && !p.Id.EndsWith($"{Button}.class {Button}");
+
+    public static bool HasSigns(IReadOnlyList<CallPart> parts) => parts.Any(p => p.Id.EndsWith(Button));
+
+    /// <summary>A large round button.</summary>
+    public static bool IsRound(CallPart p) => IsButton(p);
+
+    /// <summary>The round picture of the caller.</summary>
+    public static bool IsPhoto(CallPart p) => p.Type == "Group" && p.Id.EndsWith("Ui::RpWindow.class Ui::RpWidget.class Ui::RpWidget") && p.At.Width >= 100 && Math.Abs(p.At.Width - p.At.Height) < 2;
+
+    public static CallLayout? Read(IReadOnlyList<CallPart> parts)
+    {
+        // The first is who calls, the second how far the call is, or its time.
+        var name = parts.FirstOrDefault(p => p.Type == "Text" && p.Id.EndsWith(Label)).Text?.Trim() ?? "";
+        var buttons = parts.Index().Where(p => IsButton(p.Item)).ToList();
+        int? Find(Regex words) => buttons.Where(b => words.IsMatch(b.Item.Text)).Select(b => (int?)b.Index).FirstOrDefault();
+        int? accept = Find(CallWords.Accept), decline = Find(CallWords.Decline), stop = Find(end), mute = Find(CallWords.Unmute) ?? Find(CallWords.Mute);
+        if (accept is not null && decline is not null) return new(name, CallStage.Ringing, false, accept, decline, null, null, null);
+        if (stop is null) return null;
+        // shortcut: a video of the other side isn't recognised yet, only one's own camera; find its part in the window when someone makes a video call.
+        return new(name, CallStage.Talking, false, null, null, stop, mute, mute is { } m && CallWords.Unmute.IsMatch(parts[m].Text) ? true : null)
+        {
+            MuteText = mute is { } t ? parts[t].Text : "", CameraText = Find(video) is { } c ? parts[c].Text : "",
+            Status = parts.Where(p => p.Type == "Text" && p.Id.EndsWith(Label)).Skip(1).FirstOrDefault().Text?.Trim() ?? "",
+        };
+    }
+
+    /// <summary>It says so for a moment, before its window goes.</summary>
+    public static bool IsEnd(IReadOnlyList<CallPart> parts) => parts.Any(p => p.Type == "Text" && p.Id.EndsWith(Label) && over.IsMatch(p.Text.Trim()));
+
+    /// <summary>The button for mute, camera or sharing.</summary>
+    public static int? ButtonFor(CallAct act, IReadOnlyList<CallPart> parts)
+    {
+        var words = act switch { CallAct.Mute => new Regex("mute", RegexOptions.IgnoreCase), CallAct.Camera => video, _ => share };
+        return parts.Index().Where(p => IsButton(p.Item) && words.IsMatch(p.Item.Text)).Select(p => (int?)p.Index).FirstOrDefault();
+    }
+}
+
+/// <summary>An app whose call windows are taken over, and how they are read.</summary>
+/// <param name="IsWindow">By its class and title: one that may be of a call.</param>
+/// <param name="ButtonFor">The button for mute, camera or sharing.</param>
+/// <param name="ShowsToShare">Its call window has to be there while what to share is chosen. Telegram asks in a window of its own.</param>
+/// <param name="SharingBySight">Whether it shares is seen only on its button, which is filled while it does (Telegram's keeps its name).</param>
+/// <param name="StartId">Its id in the Start menu: for its icon, and to open it.</param>
+/// <param name="MovesAway">Its hidden window is also moved off the screen. Qt stops telling what is in a window there, so Telegram's stays in its place, see-through.</param>
+sealed record CallApp(string Name, string Process, Func<string, bool> IsProgram, Func<string, string, bool> IsWindow, Func<IReadOnlyList<CallPart>, CallLayout?> Read,
+    Func<IReadOnlyList<CallPart>, bool> IsEnd, Func<IReadOnlyList<CallPart>, bool> HasSigns, Func<CallPart, bool> IsPhoto, Func<CallAct, IReadOnlyList<CallPart>, int?> ButtonFor, bool MovesAway = true, bool ShowsToShare = true, bool SharingBySight = false, string StartId = "")
+{
+    public static IReadOnlyList<CallApp> All => [WhatsApp, Telegram];
+
+    public static readonly CallApp WhatsApp = new("WhatsApp", "WhatsApp.Root", p => p.Contains(@"\5319275A.WhatsAppDesktop_", StringComparison.OrdinalIgnoreCase),
+        (type, _) => type == "WinUIDesktopWin32WindowClass", CallLayout.Read, CallLayout.IsEnd, parts => parts.Any(p => CallLayout.Signs.Contains(p.Id)), p => p.Id == "AvatarPicture",
+        (act, parts) =>
+        {
+            // The first while it is seen, or else the second.
+            var (first, second) = act switch { CallAct.Mute => ("NewMicMuteButton", "MicMuteButton"), CallAct.Camera => ("NewVideoMuteButton", ""), _ => ("StopSharingButton", "NewScreenShareButton") };
+            int? Seek(Func<CallPart, bool> wanted) => parts.Index().Where(p => wanted(p.Item)).Select(p => (int?)p.Index).FirstOrDefault();
+            return Seek(p => p.Id == first && !p.Offscreen) ?? (second.Length > 0 ? Seek(p => p.Id == second) : null);
+        }, StartId: "5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App");
+
+    /// <summary>Telegram Desktop. Its call window is titled with the caller's name, its main window with "Telegram".</summary>
+    public static readonly CallApp Telegram = new("Telegram", "Telegram", p => Path.GetFileName(p).Equals("Telegram.exe", StringComparison.OrdinalIgnoreCase),
+        (type, title) => type.StartsWith("Qt") && type.EndsWith("QWindowIcon") && !title.StartsWith("Telegram"), TelegramLayout.Read, TelegramLayout.IsEnd, TelegramLayout.HasSigns, TelegramLayout.IsPhoto, TelegramLayout.ButtonFor, MovesAway: false, ShowsToShare: false, SharingBySight: true, StartId: "Telegram.TelegramDesktop");
 }
 
 static class CallWords
@@ -138,13 +224,12 @@ static class CallWords
 }
 
 /// <summary>
-/// WhatsApp has no way for other programs to answer its calls, so its call window is hidden and its buttons are pressed there.
+/// WhatsApp and Telegram have no way for other programs to answer their calls, so the call window is hidden and its buttons are pressed there.
 /// It is hidden only while there are buttons that Dyna has found. Whatever isn't understood stays, or comes back, as WhatsApp made it.
 /// </summary>
 sealed class CallWindows
 {
-    const string WindowClass = "WinUIDesktopWin32WindowClass", App = "WhatsApp";
-    const int Away = -20_000, Look = 250, PhotoTime = 4000, Undecided = 1500, Settled = 500, Between = 1500, Connecting = 4000 /* there are no buttons for a moment after answering */;
+    const int Away = -20_000, Look = 250, PhotoTime = 4000, Undecided = 1500, Settled = 500, Between = 1500, Connecting = 4000 /* there are no buttons for a moment after answering */, NoAnswer = 3000;
 
     sealed class Window(nint window, long since)
     {
@@ -155,7 +240,8 @@ sealed class CallWindows
         public (int X, int Y)? Place; // where WhatsApp had put it
         public (int Width, int Height) Full; // the size of its large form
         public string? MuteText, CameraText; // while both were still as at the beginning
-        public bool IsVideo, IsOver /* hung up from here */, HasTalked, IsEnding, AsksToShare, WasChoosing, Asked, HasCamera, IsSharing;
+        public bool IsVideo, IsOver /* hung up from here */, HasTalked, IsEnding, AsksToShare, WasChoosing, Asked, HasCamera, IsSharing, SharesBySight;
+        public long NextSight;
         public bool? Muted;
         public nint Before; // what was in front when it was shown
         public string Notes = "";
@@ -164,6 +250,7 @@ sealed class CallWindows
     readonly Dictionary<nint, Window> windows = [];
     readonly WinEvent onShow;
     readonly Func<string, bool> isCalling;
+    readonly CallApp app;
     nint[] hooks = [];
     int process;
     long nextProcess, nextLook, answered;
@@ -176,15 +263,17 @@ sealed class CallWindows
     string caller = ""; // of the call that rang, as its window may call them something else later
 
     /// <param name="isCalling">Whether a program is one whose calls are taken over. Another one in tests.</param>
-    public CallWindows(Func<string, bool>? isCalling = null)
+    /// <param name="app">WhatsApp, unless another is given.</param>
+    public CallWindows(Func<string, bool>? isCalling = null, CallApp? app = null)
     {
-        this.isCalling = isCalling ?? (p => p.Contains(@"\5319275A.WhatsAppDesktop_", StringComparison.OrdinalIgnoreCase));
+        this.app = app ?? CallApp.WhatsApp;
+        this.isCalling = isCalling ?? this.app.IsProgram;
         onShow = (_, _, window, what, child, _, _) => { if (what == 0 && child == 0) Came(window); };
     }
 
     public Call? Current => state is not { } s ? null
-        : new(App, s.Layout.Name, s.Layout.IsVideo, s.Layout.Stage, s.Layout.Mute is not null, s.Layout.Muted, s.Layout.Stage == CallStage.Talking && answered > 0 ? answered : null, true)
-        { Photo = photo.Name == s.Layout.Name ? photo.Picture : null, HasCamera = s.HasCamera, IsSharing = s.Layout.IsSharing, Asks = s.Layout.Asks, Window = s.Window, IsShown = windows.TryGetValue(s.Window, out var known) && known.IsWanted };
+        : new(app.Name, s.Layout.Name, s.Layout.IsVideo, s.Layout.Stage, s.Layout.Mute is not null, s.Layout.Muted, s.Layout.Stage == CallStage.Talking && answered > 0 && !s.Layout.IsWaiting ? answered : null, true)
+        { Photo = photo.Name == s.Layout.Name ? photo.Picture : null, HasCamera = s.HasCamera, IsSharing = s.Layout.IsSharing, Asks = s.Layout.Asks, Status = s.Layout is { Stage: CallStage.Talking, IsWaiting: true, Status: var words } ? char.ToUpper(words[0]) + words[1..] : null, Window = s.Window, IsShown = windows.TryGetValue(s.Window, out var known) && known.IsWanted };
 
     /// <summary>Only for the window thread.</summary>
     public void Tick(long now, bool isOn)
@@ -204,7 +293,7 @@ sealed class CallWindows
     void Follow()
     {
         int found = 0;
-        foreach (var p in Process.GetProcessesByName("WhatsApp.Root"))
+        foreach (var p in Process.GetProcessesByName(app.Process))
             using (p)
                 if (Desktop.ProgramOf(p.Id) is { } program && isCalling(program)) found = p.Id;
         if (found == process) return;
@@ -224,7 +313,7 @@ sealed class CallWindows
 
     void Came(nint window)
     {
-        if (ClassOf(window) != WindowClass) return;
+        if (!app.IsWindow(ClassOf(window), TitleOf(window))) return;
         long now = Environment.TickCount64;
         if (!windows.TryGetValue(window, out var known)) windows[window] = known = new(window, now);
         if (known.IsOther || known.IsWanted) return;
@@ -232,18 +321,18 @@ sealed class CallWindows
         nextLook = 0;
     }
 
-    /// <summary>Off the screen too, because Windows' animation for a new window shows it even when it is see-through.</summary>
+    /// <summary>Off the screen too, because Windows' animation for a new window shows it even when it is see-through. Not for every app: see <see cref="CallApp.MovesAway"/>.</summary>
     void Hide(nint window, Window known, bool hide)
     {
         GetWindowRect(window, out var now);
         bool isAway = now.Left <= Away / 2;
-        if (known.IsHidden == hide && isAway == hide) return;
+        if (known.IsHidden == hide && isAway == (hide && app.MovesAway)) return;
         known.IsHidden = hide;
         if (hide)
         {
             Desktop.HideBox(window, true);
             Unlist(true);
-            if (isAway) return;
+            if (isAway || !app.MovesAway) return;
             known.Place = (now.Left, now.Top); // it may have been put somewhere else since
             Move(Away, now.Top);
         }
@@ -279,16 +368,24 @@ sealed class CallWindows
             {
                 if (!windows.TryGetValue(window, out var known)) windows[window] = known = new(window, now);
                 if (known.IsOther) continue;
-                var (parts, elements) = await Task.Run(() => PartsOf(window));
+                var reading = Task.Run(() => PartsOf(window));
+                // An app that doesn't answer gets its window back: nothing may stay hidden that Dyna doesn't understand.
+                if (await Task.WhenAny(reading, Task.Delay(NoAnswer)) != reading)
+                {
+                    if (windows.ContainsKey(window)) Hide(window, known, false);
+                    known.IsOther = true;
+                    continue;
+                }
+                var (parts, elements) = reading.Result;
                 if (!windows.ContainsKey(window)) continue; // closed or switched off meanwhile
                 Note(known, parts);
                 // It stays as it is until WhatsApp takes it away. If it was a mistake, the next look finds the call again.
-                if (known.HasTalked && CallLayout.IsEnd(parts))
+                if (known.HasTalked && app.IsEnd(parts))
                 {
                     if (known.IsOver) PostMessageW(window, 0x0010 /* close */, 0, 0);
                     continue;
                 }
-                var layout = CallLayout.Read(parts);
+                var layout = app.Read(parts);
                 if (known.IsOver && layout is not { Stage: CallStage.Ringing }) continue;
                 known.IsOver = false; // the next call, in the same window
                 long age = Environment.TickCount64 - known.Since;
@@ -306,6 +403,16 @@ sealed class CallWindows
                     if (call.Stage == CallStage.Talking)
                     {
                         known.HasTalked |= call.End is not null;
+                        if (app.SharingBySight)
+                        {
+                            if (Environment.TickCount64 >= known.NextSight && app.ButtonFor(CallAct.Share, parts) is { } share)
+                            {
+                                known.NextSight = Environment.TickCount64 + 1000;
+                                var other = parts.Index().Where(p => p.Index != share && p.Index != call.End && p.Item.At.Width > 60 && TelegramLayout.IsRound(p.Item)).Select(p => (int?)p.Index).LastOrDefault();
+                                if (await Task.Run(() => IsFilled(window, parts[share].At, other is { } o ? parts[o].At : null)) is { } filled) known.SharesBySight = filled;
+                            }
+                            call = call with { IsSharing = known.SharesBySight };
+                        }
                         Learn(known, call);
                         call = call with { Muted = known.Muted, IsSharing = known.IsSharing, IsVideo = call.IsVideo || known.IsVideo || known.HasCamera };
                     }
@@ -319,7 +426,7 @@ sealed class CallWindows
                     // It may load a moment after the window has come.
                     if (call.Stage == CallStage.Ringing && age < PhotoTime || photo.Name != call.Name)
                     {
-                        int picture = call.Stage == CallStage.Ringing ? parts.FindIndex(p => p.Id == "AvatarPicture") : -1;
+                        int picture = call.Stage == CallStage.Ringing ? parts.FindIndex(p => app.IsPhoto(p)) : -1;
                         var (seen, sum) = picture < 0 ? default : await Task.Run(() => PhotoIn(window, elements[picture]));
                         if (photo.Name != call.Name || seen is not null && sum != photo.Sum) photo = (call.Name, seen, sum);
                     }
@@ -330,7 +437,7 @@ sealed class CallWindows
                 {
                     if (Environment.TickCount64 - before < Between && state?.Window == window) found ??= state;
                 }
-                else if (known.CallAt is null && parts.Count > 3 && age > Settled && !parts.Any(p => CallLayout.Signs.Contains(p.Id)))
+                else if (known.CallAt is null && parts.Count > 3 && age > Settled && !app.HasSigns(parts))
                 {
                     known.IsOther = true;
                     Hide(window, known, false);
@@ -338,7 +445,17 @@ sealed class CallWindows
                 else if (age > Undecided) Hide(window, known, false);
             }
             if (found is null) (answered, caller) = (0, "");
-            else if (found.Layout.Stage == CallStage.Talking && state?.Layout.Stage == CallStage.Ringing) answered = Environment.TickCount64;
+            else if (found.Layout.Stage == CallStage.Talking)
+            {
+                // The app's own time: it starts once the call is connected, not when it was answered.
+                long at = Environment.TickCount64;
+                if (CallLayout.Duration(found.Layout.Status) is { } shown)
+                {
+                    long since = at - (long)shown.TotalMilliseconds;
+                    if (answered == 0 || Math.Abs(since - answered) > 1500) answered = since; // it shows whole seconds
+                }
+                else if (found.Layout.Status.Length == 0 && answered == 0 && state?.Layout.Stage == CallStage.Ringing) answered = at;
+            }
             state = found;
         }
         finally { looking = false; }
@@ -347,11 +464,12 @@ sealed class CallWindows
     List<nint> Open()
     {
         var open = new List<nint>();
-        for (nint window = 0; (window = FindWindowExW(0, window, WindowClass, null)) != 0;)
+        EnumWindows((window, _) =>
         {
             GetWindowThreadProcessId(window, out int id);
-            if (id == process && IsWindowVisible(window)) open.Add(window);
-        }
+            if (id == process && IsWindowVisible(window) && app.IsWindow(ClassOf(window), TitleOf(window))) open.Add(window);
+            return true;
+        }, 0);
         return open;
     }
 
@@ -417,6 +535,44 @@ sealed class CallWindows
         catch (Exception e) when (e is ElementNotAvailableException or COMException or InvalidOperationException or ArgumentException or ExternalException) { return default; }
     }
 
+    /// <summary>
+    /// Whether a round button is filled with white, as a switched-on one is in Telegram, and not only its icon: compared with another button, which is not,
+    /// because a video may be behind them. The window is drawn in memory for it, and nothing is kept. Null when it can't be drawn.
+    /// </summary>
+    static bool? IsFilled(nint window, System.Windows.Rect button, System.Windows.Rect? usual)
+    {
+        try
+        {
+            GetWindowRect(window, out var place);
+            using var all = new System.Drawing.Bitmap(place.Right - place.Left, place.Bottom - place.Top, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+            using (var to = System.Drawing.Graphics.FromImage(all))
+            {
+                nint context = to.GetHdc();
+                bool drawn = PrintWindow(window, context, 2 /* also what the graphics card has drawn */);
+                to.ReleaseHdc(context);
+                if (!drawn) return null;
+            }
+            double? Light(System.Windows.Rect at)
+            {
+                // The circle, without the words under it.
+                int light = 0, seen = 0;
+                for (double y = at.Top; y < at.Top + at.Height * 0.78; y += 2)
+                    for (double x = at.Left; x < at.Right; x += 2)
+                        if (x >= 0 && y >= 0 && x < all.Width && y < all.Height)
+                        {
+                            var c = all.GetPixel((int)x, (int)y);
+                            seen++;
+                            if (c.R + c.G + c.B > 3 * 200) light++;
+                        }
+                return seen < 50 ? null : (double)light / seen;
+            }
+            if (Light(button) is not { } share) return null;
+            var other = usual is { } u ? Light(u) : null;
+            return share > (other ?? 0.08) + 0.15;
+        }
+        catch (Exception e) when (e is ArgumentException or ExternalException or InvalidOperationException) { return null; }
+    }
+
     static ITaskbarList? Taskbar()
     {
         try
@@ -473,16 +629,16 @@ sealed class CallWindows
                 if (now.Layout.Accept is { } answer) _ = Finish(now.Elements[answer]);
                 break;
             case CallAct.Decline or CallAct.End: End(); break;
-            case CallAct.Mute: PressIn("NewMicMuteButton", "MicMuteButton"); break;
-            case CallAct.Camera: PressIn("NewVideoMuteButton"); break;
+            case CallAct.Mute or CallAct.Camera: PressIn(act); break;
             case CallAct.Share:
-                if (!now.Layout.IsSharing)
+                if (!now.Layout.IsSharing && app.ShowsToShare)
                 {
                     // What to share is asked by WhatsApp or Windows, so its window has to be there until it is decided.
                     known.AsksToShare = true;
                     Do(CallAct.Show);
                 }
-                PressIn("StopSharingButton", "NewScreenShareButton");
+                PressIn(act);
+                known.NextSight = 0; // to be seen soon whether it shares now
                 break;
         }
 
@@ -522,18 +678,18 @@ sealed class CallWindows
             async Task<AutomationElement?> Find()
             {
                 var (parts, elements) = await Task.Run(() => PartsOf(now.Window));
-                return CallLayout.Read(parts) is { } call && (call.End ?? call.Decline) is { } index ? elements[index] : null;
+                return app.Read(parts) is { } call && (call.End ?? call.Decline) is { } index ? elements[index] : null;
             }
 
             async Task<bool> IsOver()
             {
                 if (!IsWindowVisible(now.Window)) return true;
                 var (parts, _) = await Task.Run(() => PartsOf(now.Window));
-                return parts.Count > 0 && (CallLayout.IsEnd(parts) || CallLayout.Read(parts) is null);
+                return parts.Count > 0 && (app.IsEnd(parts) || app.Read(parts) is null);
             }
         }
 
-        async void PressIn(params string[] ids)
+        async void PressIn(CallAct which)
         {
             var button = ButtonIn(now.Parts, now.Elements);
             if (button is null)
@@ -550,13 +706,13 @@ sealed class CallWindows
                 if (button is null) Failed();
                 else
                 {
-                    var asItWas = CallLayout.Read((await Task.Run(() => PartsOf(now.Window))).Parts);
+                    var asItWas = app.Read((await Task.Run(() => PartsOf(now.Window))).Parts);
                     if (asItWas is { } first) Learn(known, first);
                     await Finish(button);
                     // What came of it has to be seen before it is small again.
                     for (int i = 0; i < 15; i++)
                     {
-                        if (CallLayout.Read((await Task.Run(() => PartsOf(now.Window))).Parts) is { End: not null } then && (then.CameraText, then.MuteText, then.IsSharing) != (asItWas?.CameraText, asItWas?.MuteText, asItWas?.IsSharing))
+                        if (app.Read((await Task.Run(() => PartsOf(now.Window))).Parts) is { End: not null } then && (then.CameraText, then.MuteText, then.IsSharing) != (asItWas?.CameraText, asItWas?.MuteText, asItWas?.IsSharing))
                         {
                             Learn(known, then);
                             break;
@@ -568,8 +724,7 @@ sealed class CallWindows
             }
             else await Finish(button);
 
-            AutomationElement? ButtonIn(List<CallPart> parts, List<AutomationElement> elements) =>
-                parts.FindIndex(p => p.Id == ids[0] && !p.Offscreen) is >= 0 and var seen ? elements[seen] : ids.Length > 1 && parts.FindIndex(p => p.Id == ids[1]) is >= 0 and var other ? elements[other] : null;
+            AutomationElement? ButtonIn(List<CallPart> parts, List<AutomationElement> elements) => app.ButtonFor(which, parts) is { } index ? elements[index] : null;
         }
 
         async Task Finish(AutomationElement button)
@@ -642,7 +797,7 @@ sealed class CallWindows
     const int LongestNotes = 300_000;
 
     /// <summary>Only names of parts in the program, and what is written on buttons. Never who is calling.</summary>
-    static void Note(Window known, List<CallPart> parts)
+    void Note(Window known, List<CallPart> parts)
     {
         if (!Settings.Current.CallNotes || parts.Count == 0) return;
         var text = string.Join("\r\n", parts.Select(p => $"  {p.Type} {p.Id}{(p.Type is "Button" or "CheckBox" ? $" \"{p.Text}\" [{string.Join(' ', p.Inside)}]" : p.Text.Length > 0 ? $" ({p.Text.Length} letters)" : "")}{(p.Offscreen ? " unseen" : "")}{(p.Checked is { } on ? on ? " on" : " off" : "")}"));
@@ -651,9 +806,16 @@ sealed class CallWindows
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(NotesFile)!);
-            if (!File.Exists(NotesFile) || new FileInfo(NotesFile).Length < LongestNotes) File.AppendAllText(NotesFile, $"{DateTime.Now:HH:mm:ss.f} {(CallLayout.Read(parts) is { } l ? $"{l.Stage}, accept {l.Accept}, decline {l.Decline}, end {l.End}, mute {l.Mute}" : "not understood")}\r\n{text}\r\n\r\n");
+            if (!File.Exists(NotesFile) || new FileInfo(NotesFile).Length < LongestNotes) File.AppendAllText(NotesFile, $"{DateTime.Now:HH:mm:ss.f} {(app.Read(parts) is { } l ? $"{l.Stage}, accept {l.Accept}, decline {l.Decline}, end {l.End}, mute {l.Mute}" : "not understood")}\r\n{text}\r\n\r\n");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    static string TitleOf(nint window)
+    {
+        var title = new StringBuilder(128);
+        GetWindowTextW(window, title, title.Capacity);
+        return title.ToString();
     }
 
     static string ClassOf(nint window)
@@ -678,5 +840,7 @@ sealed class CallWindows
     [DllImport("user32")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
     [DllImport("user32")] static extern int GetWindowThreadProcessId(nint window, out int process);
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetClassNameW(nint window, StringBuilder name, int length);
-    [DllImport("user32", CharSet = CharSet.Unicode)] static extern nint FindWindowExW(nint parent, nint after, string type, string? title);
+    [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(nint window, StringBuilder title, int length);
+    delegate bool EachWindow(nint window, nint data);
+    [DllImport("user32")] static extern bool EnumWindows(EachWindow each, nint data);
 }

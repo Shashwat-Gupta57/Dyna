@@ -39,6 +39,12 @@ sealed record RecentItem(IReadOnlyList<Notice> Notices) : IslandItem(Name)
     public const string Name = "recent";
 }
 
+/// <summary>The calls Dyna has seen, opened with the phone in the expanded status island.</summary>
+sealed record RecentCallsItem(IReadOnlyList<PastCall> Calls) : IslandItem(Name)
+{
+    public const string Name = "recent calls";
+}
+
 /// <summary>Apps that use the microphone, the camera or the location.</summary>
 sealed record SensorItem(IReadOnlyList<SensorUse> Uses, bool Open) : IslandItem(Name)
 {

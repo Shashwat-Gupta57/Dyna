@@ -25,7 +25,7 @@ public partial class ControlPanel : StackPanel, IIslandView
 
     /// <summary>Something else takes over now, so the island can leave.</summary>
     internal event Action? Done;
-    internal event Action? MusicWanted, SettingsWanted, NotificationsWanted;
+    internal event Action? MusicWanted, SettingsWanted, NotificationsWanted, CallsWanted;
 
     /// <param name="look">Null for the one chosen in the settings.</param>
     internal ControlPanel(PanelLook? look = null)
@@ -33,10 +33,10 @@ public partial class ControlPanel : StackPanel, IIslandView
         this.look = look;
         InitializeComponent();
         // It switches the PC off, so it is as far from the others as it gets.
-        if (Controls.CanHibernate) Act(Glyph.Snowflake, "Hibernate", () => { Done?.Invoke(); Task.Run(Controls.Hibernate); }).Margin = new(0, 0, 22, 0);
+        if (Controls.CanHibernate) Act(Glyph.Snowflake, "Hibernate", () => { Night.Begin(Controls.Hibernate); Done?.Invoke(); }).Margin = new(0, 0, 22, 0);
         music = Act("\uE8D6", "Show music", () => MusicWanted?.Invoke());
+        Act("\uE717", "Recent calls", () => CallsWanted?.Invoke());
         Act("\uEA8F", "Notifications", () => NotificationsWanted?.Invoke());
-        Act("\uE708", "Sleep", () => { Night.Begin(Controls.Sleep); Done?.Invoke(); });
         Act("\uE713", "Dyna settings", () => { Done?.Invoke(); SettingsWanted?.Invoke(); });
 
         wifi = Key("\uE701", "Wi-Fi", "Sky", on => Change(state with { Wifi = on }, () => Controls.SetRadio(RadioKind.WiFi, on)));
