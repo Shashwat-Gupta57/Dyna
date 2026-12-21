@@ -1,5 +1,7 @@
 # Architecture
 
+Why Dyna is built the way it is. What each feature does, in detail: [FEATURES.md](FEATURES.md); where each class and function is: [CODEMAP.md](CODEMAP.md).
+
 C# on .NET 10 with WPF. One package: NAudio.Wasapi, for the loudness and for VLC. The motion is Snipper's, with the same values. The colours are those of Dyna's icon: black, white and one green (`Accent` in `App.xaml`). Others only where they say something: system modes, a low battery, energy saver.
 
 ## Why this framework
@@ -237,6 +239,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Night.cs`, `Nightfall.cs`, `Dust.cs`, `Fadings.cs`, `Movings.cs`, `Spreadings.cs`, `SleepWatch.cs`, `PowerButton.cs` | The darkness before sleep |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
+| `tools/CodeMap.cs` | Writes `docs/CODEMAP.md`, the index of every type, member and test with its line: `dotnet run tools/CodeMap.cs` |
 
 ## Later
 

@@ -1,0 +1,2245 @@
+# Code map
+
+Every type and member, with the line it starts on and the first sentence of its summary. Made by `dotnet run tools/CodeMap.cs`; run it again after a change, and don't edit this file by hand. What each feature is and which of these it uses: [FEATURES.md](FEATURES.md).
+
+## Dyna.App
+
+### Dyna.App/App.xaml.cs (641 lines)
+- 12 class **App**
+  - 14 const OpenEvent, QuitEvent
+  - 54 class **Live**<T> — On screen for a while, in an island of its own.
+  - 62 OnStartup(e)
+  - 113 OpenSetup(arguments)
+  - 132 Replace() — This is a newer download.
+  - 152 CloseRunning() — Asks the running copy to quit.
+  - 166 Begin(arguments)
+  - 248 OpenSettings()
+  - 250 OpenSettings(page)
+  - 275 GuideThrough(browsers)
+  - 282 OpenBrowserGuide(browser)
+  - 300 Refresh() — Reading can take a while, so it happens on another thread.
+  - 310 Tick(now)
+  - 447 InUse
+  - 449 ToggleScreen()
+  - 462 ShowCall() — From the status island: WhatsApp's window goes, and the island is back, with its buttons.
+  - 470 CurrentCall — In a window of WhatsApp, or else in a notification for one, such as of Telegram.
+  - 472 Act(act)
+  - 490 TickSensors(over, now) — It comes by itself when an app starts to use something.
+  - 502 Act(use, act)
+  - 511 Arrive(arrival, now)
+  - 518 CloseStatus()
+  - 521 OpenPanel(where) — The control panel, in the status island or in place of an audio island.
+  - 528 Expand(source, announced, now) — One audio island at a time.
+  - 535 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
+  - 542 Create(monitor, announcing, now)
+  - 617 Leave(window)
+  - 625 OnExit(e)
+  - 635 record struct **Throttling**
+  - 637 AllowSetForegroundWindow(process)
+  - 638 GetCurrentProcess()
+  - 639 SetProcessInformation(process, kind, value, size)
+
+### Dyna.App/ArrivalView.xaml.cs (37 lines)
+- 10 class **ArrivalView** — A device that has connected or disconnected, or the charger.
+  - 12 Arrival
+  - 14 new()
+  - 16 Parts
+  - 18 Update(s)
+  - 20 Show(arrival)
+
+### Dyna.App/AudioOutputs.cs (43 lines)
+- 7 class **AudioOutputs** — The speakers and headphones of this PC, and which one is used.
+  - 9 All()
+  - 25 Use(id) — For everything the PC plays, as in Windows' settings.
+  - 36 interface **IPolicyConfig** — Only the last one is used.
+    - 39 GetMixFormat()
+    - 39 GetDeviceFormat()
+    - 39 ResetDeviceFormat()
+    - 39 SetDeviceFormat()
+    - 39 GetProcessingPeriod()
+    - 39 SetProcessingPeriod()
+    - 39 GetShareMode()
+    - 39 SetShareMode()
+    - 39 GetPropertyValue()
+    - 39 SetPropertyValue()
+    - 40 SetDefaultEndpoint(id, role)
+
+### Dyna.App/AudioSources.cs (129 lines)
+- 4 class **AudioSources** — Which audio islands there are: one for each app that plays, in the order they came.
+  - 6 class **Item**
+  - 21 Any — There is something to play, even if it is paused or hidden.
+  - 24 All — Also those whose island is hidden, or has left.
+  - 27 Resume(source, now) — It goes on by itself after a pause, so its island comes back without expanding.
+  - 35 Report(now)
+  - 50 Loop(item) — Most apps can't loop, but jump to a position.
+  - 71 Rewind(now) — Jumps back where something that Dyna loops is about to end.
+  - 89 Tick(mouseOn, now) — The ones to show.
+  - 103 Introduce(now) — One that has not been shown expanded yet, a moment after it came.
+  - 112 Hide(source) — Until it stops, or is asked for.
+  - 118 Bring(now) — Brings back what is hidden, or else what was paused long ago.
+
+### Dyna.App/AudioView.xaml.cs (132 lines)
+- 10 class **AudioView** — What one app plays: the content of an audio island, sleek or expanded.
+  - 13 const WithTitle, WithBars, ShortestTitle — Sleek: with the title, with only the cover and the bars, and with only the cover.
+  - 14 const Smallest
+  - 17 event HideClicked, StatusClicked
+  - 18 Source
+  - 19 IsOpen
+  - 20 Parts
+  - 22 new()
+  - 31 Update(s)
+  - 33 Update(m)
+  - 57 ShowPosition()
+  - 66 Format(t)
+  - 68 SetOpen(open, animate)
+  - 77 Refit() — Takes the size that fits its content and the settings.
+  - 79 Usual
+  - 82 SleekFor(room) — How wide a sleek one is when it gets this much room.
+  - 84 SetSleek(width, animate)
+  - 99 Openness
+  - 102 SetOpenness(openness) — One spring moves everything, so that it stays together and can turn back at any moment.
+  - 124 OnPrevious(sender, e)
+  - 125 OnToggle(sender, e)
+  - 126 OnNext(sender, e)
+  - 127 OnLoop(sender, e)
+  - 129 OnSeek(sender, e)
+
+### Dyna.App/Bars.cs (84 lines)
+- 10 class **Pulse** — The beat for what moves as long as music plays: in step with the screen, but at most 60 times a second.
+  - 15 event Beat
+  - 30 OnFrame(sender, e)
+- 40 class **Bars** — Bars that move with the sound, and rest as dots when it is paused.
+  - 42 const Thickness, Gap
+  - 47 Playing
+  - 48 Fill
+  - 50 new()
+  - 60 Move(time)
+  - 75 OnRender(dc)
+
+### Dyna.App/BatteryChart.cs (110 lines)
+- 10 class **BatteryChart** — The battery over one day.
+  - 12 const Left, Right, Top, Below, Day
+  - 17 new(points)
+  - 23 Time(minute)
+  - 25 X(minute)
+  - 26 Y(percent)
+  - 28 OnMouseMove(e)
+  - 35 OnMouseLeave(e)
+  - 42 Stretches(points) — The stretches in which the PC was on.
+  - 51 OnRender(dc)
+  - 92 At(point)
+  - 94 Along(stretch, closed)
+  - 107 Words(text, size, colour)
+
+### Dyna.App/BrowserSetup.cs (64 lines)
+- 12 class **BrowserSetup** — Puts the extension next to Dyna and tells the browsers which program it may talk to.
+  - 14 const Argument, ExtensionId, FirefoxId
+  - 15 const Host
+  - 24 Register() — Done again at every start, so that everything is right after an update.
+  - 39 Tell(file, browsers, manifest)
+  - 50 Write(from, resource, path)
+
+### Dyna.App/BrowserTabs.cs (148 lines)
+- 14 class **BrowserTabs** — What the tabs of browsers play, told by the Dyna extension (Dyna.Browser).
+  - 16 const Longest
+  - 19 class **Link** — One browser that is connected.
+    - 26 Send(message)
+  - 40 event Found — The extension is in this browser, given by its program.
+  - 42 PipeName
+  - 44 Start()
+  - 60 Read() — The names of the browsers whose tabs are known, and everything they play.
+  - 67 Covers(told, fromWindows) — Whether what Windows tells of is among the tabs: it is of such a browser, or, where its name isn't known, the same song.
+  - 70 Serve(pipe)
+  - 90 ReadMessage(pipe)
+  - 102 Take(link, number, message) — Returns whether what plays has changed.
+  - 126 Describe(m, send, seek, loop) — What comes from a page may be anything.
+
+### Dyna.App/BrowserWindow.xaml.cs (74 lines)
+- 11 class **BrowserWindow** — Guides through adding the extension to a browser of the Chromium family, and notices when that is done.
+  - 13 const Address
+  - 16 Cards
+  - 18 new(browser)
+  - 40 Do(text, click)
+  - 49 OpenBrowser() — Browsers open none of their own pages for other programs, so the address has to be pasted.
+  - 56 ShowFolder()
+  - 58 Open(program, arguments)
+  - 64 OnFound(exe)
+  - 72 OnClose(sender, e)
+
+### Dyna.App/Browsers.cs (69 lines)
+- 7 enum **BrowserFamily** — Browsers that share an engine take the same extension.
+- 9 record **InstalledBrowser**
+  - 12 IsAdded — The extension has been heard from there.
+  - 16 WindowsName(exe) — How its entry in Windows' media controls begins, where that is known.
+- 26 class **Browsers** — Finds the browsers of this PC, also those nobody has heard of yet: every one enters itself in a list of Windows.
+  - 28 Find()
+  - 49 ProgramIn(command)
+  - 58 FamilyOf(exe) — By the engine's own files, next to the program or in the folder of its version.
+
+### Dyna.App/CallScreen.cs (26 lines)
+- 9 class **CallScreen** — A video call over the whole screen.
+  - 11 View
+  - 13 new(monitor)
+
+### Dyna.App/CallView.cs (231 lines)
+- 9 class **CallView** — The call island.
+  - 11 const Microphone, Silent, ItsWindow, Screen, Speaker, Whole, Back
+  - 12 const Header, Controls
+  - 17 event Asked
+  - 19 FilmPressed — A large picture was clicked, or the mouse is on it: see LivePicture.Press.
+  - 22 IsFull — Over the whole screen.
+  - 24 new()
+  - 26 Parts
+  - 29 Shows(next) — Whether only the time goes on.
+  - 31 ShowsApartFromPhoto(next)
+  - 34 Show(call, outputs) — For the whole screen, as often as one likes.
+  - 41 Show(next)
+  - 51 ShowTime()
+  - 58 Ringing(call)
+  - 65 Talking(now)
+  - 73 SmallFilm(call) — A little picture on the left, as long as nobody asks for more.
+  - 80 Film(now)
+  - 94 WholeScreen(now)
+  - 107 Picture(call, width, height, margin)
+  - 120 Buttons(call, size, isLarge) — Those that are needed most, or all.
+  - 134 Outputs() — The speakers and headphones, with the one that is used.
+  - 148 WithTime(call) — The time in place of the app.
+  - 156 Line(call) — The slimmest one.
+  - 170 NameOf(call)
+  - 172 Row(parts)
+  - 180 Face(call, size) — The picture of who it is, or a person.
+  - 198 Words(call, above)
+  - 206 Round(glyph, name, colour, act, size, margin) — Colour and icon say it all.
+  - 217 Text(text, size, weight, colour, margin)
+  - 224 Frozen(r, g, b)
+
+### Dyna.App/Calls.cs (683 lines)
+- 11 enum **CallStage**
+- 14 enum **CallAct** — Show gives WhatsApp's window, Hide takes it away again.
+- 19 record **Call**
+  - 21 Photo
+  - 22 HasCamera
+  - 23 IsSharing
+  - 25 Window — Where the video is.
+  - 27 IsShown — WhatsApp's own window is there at the moment, so the island isn't.
+  - 29 Asks — There is a question in its window.
+- 35 record struct **CallPart** — What the parts of a call window are.
+  - 38 At — In pixels, from the corner of the window.
+  - 39 CanPress
+  - 42 Under(parts, at) — What is pressed by a click there.
+- 47 record struct **CallLayout** — How to read the call window of WhatsApp.
+  - 50 MuteText — What is written on the buttons, which changes when they are switched.
+  - 51 CameraText
+  - 52 IsSharing
+  - 54 IsChoosing — What to share is being chosen.
+  - 56 Asks — It asks something, such as whether to start a video, or to share the sound too.
+  - 59 Signs
+  - 67 Read(parts) — Null when it isn't a call, or when it can't be told how to answer it or end it.
+  - 104 IsEnd(parts) — The call is over, and WhatsApp still shows with whom it was: no button of a call is left, and where the time was are words.
+  - 109 Plain(text) — Without the marks for the direction of writing, which are not seen.
+- 112 class **CallWords**
+  - 120 InNotification(description) — The numbers of the buttons that answer and decline, for the notification of a call that comes in.
+- 144 class **CallWindows** — WhatsApp has no way for other programs to answer its calls, so its call window is hidden and its buttons are pressed there.
+  - 146 const WindowClass, App
+  - 147 const Away, Look, PhotoTime, Undecided, Settled, Between, Connecting
+  - 149 class **Window**
+  - 175 record **State**
+  - 179 new(isCalling)
+  - 185 Current
+  - 190 Tick(now, isOn) — Only for the window thread.
+  - 204 Follow() — Is told at once when WhatsApp shows a window, so that it can be hidden before it is seen.
+  - 219 Unhook()
+  - 225 Came(window)
+  - 236 Hide(window, known, hide) — Off the screen too, because Windows' animation for a new window shows it even when it is see-through.
+  - 270 Read(now)
+  - 347 Open()
+  - 358 PartsOf(window)
+  - 384 PhotoIn(window, picture) — WhatsApp doesn't hand it over, so Windows draws the hidden window in memory, and only the picture is cut out.
+  - 420 Taskbar()
+  - 431 interface **ITaskbarList**
+    - 432 HrInit()
+    - 432 AddTab(window)
+    - 432 DeleteTab(window)
+  - 435 IsOn(text, first, atFirst, on, off) — A button that says what it would do: known by its words, or else by having changed.
+  - 438 Learn(known, call) — What is switched on.
+  - 450 Grow(window, known, call) — It may have become small, and a video has to be large enough for the island.
+  - 460 Do(act)
+  - 585 ShowIt(window, known)
+  - 593 PutAway(window, known)
+  - 603 PressAt(at, really) — Presses what is at this place of the window, whose live picture was clicked.
+  - 616 Press(button)
+  - 631 Stop() — Everything is given back.
+  - 641 NotesFile
+  - 642 const LongestNotes
+  - 645 Note(known, parts) — Only names of parts in the program, and what is written on buttons.
+  - 659 ClassOf(window)
+  - 666 delegate WinEvent
+  - 667 SetWinEventHook(from, to, module, call, process, thread, flags)
+  - 668 UnhookWinEvent(hook)
+  - 669 SetForegroundWindow(window)
+  - 670 GetForegroundWindow()
+  - 671 IsIconic(window)
+  - 672 PostMessageW(window, message, first, second)
+  - 673 IsWindowVisible(window)
+  - 674 PrintWindow(window, context, flags)
+  - 675 GetWindowLongW(window, index)
+  - 676 SetWindowLongW(window, index, value)
+  - 677 GetWindowRect(window, at)
+  - 678 SetWindowPos(window, after, x, y, width, height, flags)
+  - 679 GetWindowThreadProcessId(window, process)
+  - 680 GetClassNameW(window, name, length)
+  - 681 FindWindowExW(parent, after, type, title)
+
+### Dyna.App/CardWindow.cs (100 lines)
+- 10 class **CardWindow** — A window of titled cards with rows, as in Snipper's settings.
+  - 15 Cards
+  - 18 Changed() — After a switch or choice was changed.
+  - 20 Section(title)
+  - 27 Choice(label, options, current, set, note, of)
+  - 42 Pictures(label, current, set, draw, height, columns) — A choice that is made by looking: each value as it will be.
+  - 72 Switch(label, current, set)
+  - 83 Brush(key)
+  - 85 Row(label, note, controls)
+
+### Dyna.App/ControlPanel.xaml.cs (201 lines)
+- 12 class **ControlPanel** — Quick settings: the system mode, switches, brightness and volume.
+  - 14 SmallMode
+  - 15 ModesWidth
+  - 27 event Done — Something else takes over now, so the island can leave.
+  - 28 event MusicWanted, SettingsWanted
+  - 31 new(look)
+  - 51 HasMusic
+  - 53 Parts
+  - 56 Arrange() — As chosen in the settings.
+  - 85 Act(icon, name, click)
+  - 94 Key(icon, name, colour, change)
+  - 110 Mode(mode)
+  - 139 FitModes() — The chosen one takes the room the others leave.
+  - 147 Icon(glyph, size)
+  - 149 Describe(button, name)
+  - 157 ShowCaption()
+  - 165 Change(wanted, apply) — Shown at once.
+  - 173 Refresh(s)
+  - 183 Show(s)
+
+### Dyna.App/Controls.cs (143 lines)
+- 8 record struct **ControlState** — What the control panel shows.
+- 11 class **Controls** — Windows' quick settings.
+  - 13 Read()
+  - 20 Radios()
+  - 26 SetRadio(kind, on)
+  - 37 interface **IRadioManager**
+    - 40 IsRMSupported(state)
+    - 41 GetUIRadioInstances(instances)
+    - 42 GetSystemRadioState(enabled, unknown, reason)
+    - 43 SetSystemRadioState(enabled)
+  - 46 RadioManager()
+  - 52 ReadAirplane()
+  - 54 SetAirplane(on)
+  - 57 ReadBrightness() — Only for the built-in screen.
+  - 63 SetBrightness(value)
+  - 69 Lcd(code, send, receive)
+  - 78 ReadVolume()
+  - 85 SetVolume(value)
+  - 91 WithSpeaker(use)
+  - 102 Sleep()
+  - 109 CanHibernate — The PC can do it, and it is switched on in Windows.
+  - 112 HasOldSleep — S1, S2 or S3.
+  - 121 ReadCanHibernate()
+  - 128 Hibernate() — Everything that is open is saved to the disk, and the PC goes off.
+  - 136 GetPwrCapabilities(capabilities)
+  - 137 SetSuspendState(hibernate, force, noWake)
+  - 138 PostMessageW(window, message, w, l)
+  - 139 CreateFileW(name, access, share, security, how, flags, template)
+  - 140 DeviceIoControl(device, code, send, sendLength, receive, receiveLength, received, overlapped)
+  - 141 CloseHandle(handle)
+
+### Dyna.App/DeskHistory.cs (214 lines)
+- 4 record struct **Area** — In pixels of the whole desktop.
+  - 6 ToString()
+  - 8 Read(text)
+- 15 record struct **WindowSeen** — A window as it is at the moment.
+- 18 record **DeskWindow** — A window on the desktop as it was.
+- 21 class **DeskState** — What the desktop looked like at one moment.
+- 42 class **DeskLane** — One window in the timeline.
+  - 44 App
+  - 45 Number
+  - 46 Name
+  - 47 Open
+  - 48 Front
+  - 49 InFront
+- 53 class **DeskHistory** — Reads the journal of a day as a history of the desktop, and tells how it was at any second.
+  - 58 Lanes
+  - 59 Programs
+  - 61 On — When the PC was on.
+  - 62 IsEmpty
+  - 63 First
+  - 64 Last
+  - 67 new(journal, until)
+  - 82 FindLanes()
+  - 158 At(second) — The same object as long as nothing has changed.
+  - 183 Clear()
+  - 190 Take(parts)
+
+### Dyna.App/DeskView.cs (125 lines)
+- 8 class **DeskView** — The desktop as it was, drawn from places and sizes: a plain box with the icon for each window.
+  - 15 new()
+  - 21 IconOf
+  - 23 State
+  - 34 Of(key)
+  - 35 Frozen(r, g, b)
+  - 41 Line(brush, thickness)
+  - 48 OnRender(dc)
+  - 73 Draw(dc, window, box)
+  - 99 Say(dc, box) — Why there is nothing to see, with the apps that were open where that is known.
+  - 114 Pill(dc, text, box)
+  - 122 Words(text, size, colour, most)
+
+### Dyna.App/Desktop.cs (398 lines)
+- 13 class **Desktop** — Monitors, the mouse and window order.
+  - 15 struct **RECT**
+  - 18 record struct **Monitor**
+  - 20 Mouse()
+  - 26 MouseButtonDown
+  - 28 VolumeUpPressed
+  - 30 MonitorAt(point)
+  - 42 DoNotDisturb — A full-screen app, game or presentation is in front, or the screen is locked.
+  - 44 IsSnipper(window)
+  - 52 NeverActivate(window) — Clicking the island leaves the keyboard where it is.
+  - 56 PlaceAt(window, monitor, edge) — At this edge, but not over the taskbar.
+  - 64 GiveFocus(window) — Windows lets a program do this only in some moments.
+  - 74 Cover(window, place) — All of this place, above everything.
+  - 76 IsTopmost(window)
+  - 79 IsBuried(window) — A normal window is above it.
+  - 86 KeepOnTop(window)
+  - 92 LowestOfSnipper() — Snipper stays above Dyna, so that it can capture it.
+  - 109 FindNotificationBox() — By its owner and shape, because its title is translated.
+  - 125 IsBoxShown(box) — Windows keeps the box around and only cloaks it.
+  - 127 const Hidden
+  - 129 IsBoxHidden(box)
+  - 132 HideBox(box, hide) — See-through and letting clicks through.
+  - 142 FindVlc() — Also when it is hidden in the notification area.
+  - 160 ProgramOf(window)
+  - 166 ProgramOf(process)
+  - 169 Front() — The window people work in, and its title.
+  - 179 Windows(isKnown) — Those people know as open windows.
+  - 191 PlaceOf(window) — As it is seen, without its shadow.
+  - 196 OwnerWindow(window) — The window a dialog belongs to, or itself.
+  - 199 Screens() — All monitors.
+  - 211 IsFolder(window) — Of the Explorer, and not its desktop or taskbar.
+  - 219 ProgramInFront(window) — Apps from the Store are shown in a window of Windows, with their own inside.
+  - 229 LastInput — When a key or the mouse was touched, in a time of Windows' own.
+  - 239 ScaleAt(screen) — Of the monitor there, 1 for 100%.
+  - 243 IdleFor — In milliseconds, since a key or the mouse was touched.
+  - 253 IsScreenKeptOn — An app has asked for it, as players do during a film.
+  - 256 Battery() — More exact than Windows' percentage.
+  - 261 OwnerOf(process) — The app a process belongs to.
+  - 272 Look(id)
+  - 286 StarterOf(pipe) — The program that started the one at the other end.
+  - 300 IconOf(app) — As in the Start menu.
+  - 315 Trim(logo) — Without the empty room around it, which takes most of the logo of some apps.
+  - 333 interface **IShellItemImageFactory**
+    - 336 GetImage(size, flags, bitmap)
+  - 341 SendMediaKey(window, key)
+  - 343 struct **POINT**
+  - 346 struct **MONITORINFO**
+  - 349 struct **LASTINPUT**
+  - 352 struct **BATTERY**
+  - 355 delegate WindowProc
+  - 356 delegate MonitorProc
+  - 358 GetLastInputInfo(last)
+  - 359 GetDpiForMonitor(monitor, kind, x, y)
+  - 360 CallNtPowerInformation(what, input, inputSize, value, size)
+  - 361 CallNtPowerInformation(what, input, inputSize, value, size)
+  - 362 GetCursorPos(p)
+  - 363 GetAsyncKeyState(key)
+  - 364 MonitorFromPoint(p, otherwise)
+  - 365 GetMonitorInfoW(monitor, info)
+  - 366 SHCreateItemFromParsingName(name, context, kind, item)
+  - 367 DeleteObject(item)
+  - 368 SHQueryUserNotificationState(state)
+  - 369 GetForegroundWindow()
+  - 370 SetForegroundWindow(window)
+  - 371 AttachThreadInput(thread, to, attach)
+  - 372 GetCurrentThreadId()
+  - 373 EnumWindows(proc, data)
+  - 374 IsWindowVisible(window)
+  - 375 GetWindow(window, which)
+  - 376 GetAncestor(window, which)
+  - 377 IsIconic(window)
+  - 378 EnumDisplayMonitors(context, clip, proc, data)
+  - 379 DwmGetWindowAttribute(window, attribute, value, size)
+  - 380 GetWindowTextLengthW(window)
+  - 381 GetWindowLongW(window, index)
+  - 382 SetWindowLongW(window, index, value)
+  - 383 GetWindowTextW(window, s, max)
+  - 384 FindWindowExW(parent, after, type, title)
+  - 385 DwmGetWindowAttribute(window, attribute, value, size)
+  - 386 SetLayeredWindowAttributes(window, key, alpha, flags)
+  - 387 GetClassNameW(window, s, max)
+  - 388 GetWindowThreadProcessId(window, process)
+  - 389 SendNotifyMessageW(window, message, w, l)
+  - 390 OpenProcess(access, inherit, process)
+  - 391 QueryFullProcessImageNameW(process, flags, path, length)
+  - 392 GetNamedPipeClientProcessId(pipe, process)
+  - 393 NtQueryInformationProcess(process, what, info, size, used)
+  - 394 CloseHandle(handle)
+  - 395 GetWindowRect(window, r)
+  - 396 SetWindowPos(window, after, x, y, w, h, flags)
+
+### Dyna.App/Devices.cs (172 lines)
+- 8 enum **DeviceKind** — In the order the island shows them.
+- 11 record **DeviceChoice** — What the user said about a device.
+- 14 record **Device**
+  - 31 Choice
+  - 32 IsChosen
+  - 33 NeedsAnswer
+  - 34 Kind
+  - 35 Icon
+  - 36 Glyph
+  - 38 GlyphOf(kind)
+  - 45 Identify(name, major, minor, appearance) — Earbuds, headphones, headsets and wireless microphones mostly all call themselves a headset, so for sound the name comes first.
+  - 96 Buds()
+  - 97 Microphones()
+  - 98 Speakers()
+  - 99 Phones()
+  - 100 Headsets()
+  - 101 Keyboards()
+  - 102 Mice()
+  - 103 Gamepads()
+  - 104 Watches()
+- 111 class **Devices** — The paired Bluetooth devices.
+  - 113 const IsConnected, Major, Minor, Appearance
+  - 115 const Paired — Without the last part, Windows would search the air for new devices all the time.
+  - 122 All
+  - 123 event Changed
+  - 126 News(now) — What has connected or disconnected since it was last asked.
+  - 134 Shown — What the island shows.
+  - 136 Start()
+  - 155 Refresh()
+  - 169 Merge(entries)
+
+### Dyna.App/Dust.cs (157 lines)
+- 6 interface **IFading** — A way for the screen to go dark.
+  - 9 Length — In seconds, until everything is dark.
+  - 11 Draw(time, target, stride)
+- 18 class **Dust** — The picture turns to dust from the top left corner on.
+  - 20 const Sweep, Ragged, Scatter
+  - 21 const Soften, Shortest, Longest
+  - 24 record struct **Grain** — When a grain leaves, for how long it flies, and where to, in pixels after a second.
+  - 30 Length
+  - 34 new(picture, width, height, scale, seed)
+  - 60 Draw(time, target, stride)
+  - 69 Rest(time, row, target, stride) — What hasn't dissolved yet, sharp or blurring, and darkness where the grains have left.
+  - 87 Fly(time, row, target, stride)
+  - 109 Mix(first, second, part)
+  - 116 Blur(from, width, height, radius) — Blurs along the lines, twice for a soft look, and gives the picture back with lines and columns swapped.
+  - 139 Hash(x, y, seed)
+  - 147 Noise(x, y, seed) — Random, but without jumps: from 0 to 1.
+
+### Dyna.App/Extensions.cs (95 lines)
+- 9 record **Extension**
+  - 11 IsOn
+- 15 class **ExtensionList** — Finds and loads extensions, and keeps their failures to themselves.
+  - 27 All — Without Windows' own modes.
+  - 30 ModeSources — Those that can provide the system modes.
+  - 33 ModeSource — The chosen one, or else the first: an extension made for this PC knows it better than Windows.
+  - 35 Choose(sources, wanted)
+  - 38 Load() — One in a folder comes before the one of the same name that Dyna carries: it may be newer.
+  - 42 Recheck() — After something has changed that decides whether they work.
+  - 44 LoadCarried()
+  - 54 LoadFolder(folder)
+  - 58 Inspect(name, load)
+  - 77 class **Own** — Extensions may bring their own libraries, but share Dyna's side of the contract.
+    - 81 Load(name)
+  - 89 Ask(question) — Calls into an extension.
+
+### Dyna.App/Fadings.cs (304 lines)
+- 9 class **Fading**
+  - 12 All — All but Random.
+  - 15 ForRandom — Those Random chooses from.
+  - 20 Next() — The chosen one, or a random one, which isn't the same twice in a row.
+  - 30 Make(look, picture, width, height, scale, seed)
+  - 46 Smooth(at) — From 0 to 1, without a jolt at either end.
+- 54 class **Blurring** — The picture gets out of focus, and darkness closes in from the edges.
+  - 56 const Unfocus, Dim, Centre, EdgesEarlier
+  - 61 Length
+  - 63 new(picture, width, height, scale)
+  - 75 Draw(time, target, stride)
+  - 83 Line(time, y, sharp, soft, part, to)
+- 98 class **Ripple** — A wave spreads from the middle as on water.
+  - 100 const Time
+  - 101 const Ahead, Tail, Between, Bend
+  - 106 Length
+  - 108 new(picture, width, height, scale)
+  - 114 Draw(time, target, stride)
+  - 120 Line(passed, y, to)
+- 151 class **DarkFlash** — A light that shines darkness comes down from the top, gathers, and flashes once.
+  - 153 const Down, Flash, Spread, Gone
+  - 154 const Deep, Core, Corona, Reach
+  - 160 Length
+  - 162 new(picture, width, height, scale, seed)
+  - 180 Draw(time, target, stride)
+  - 186 Line(time, y, to)
+- 226 class **FadingPreview** — One of them in small, again and again, on a desktop that is made up, or one after the other for Random.
+  - 228 const Wide, High
+  - 229 const Scale, Before, Dark
+  - 237 new(look)
+  - 250 Move(now)
+  - 262 Make()
+  - 265 IsSeen() — Not scrolled away.
+  - 272 Draw(time)
+  - 280 Desktop()
+
+### Dyna.App/Frameless.cs (45 lines)
+- 9 class **ClickedAway** — Settings don't stay behind other apps.
+  - 12 Watch(window, away) — Calls back when another app comes to the front, but not before this window has been there.
+- 26 class **Frameless** — Takes away Windows' title bar.
+  - 28 Apply(window, buttonsInTop)
+  - 43 DwmSetWindowAttribute(hwnd, attribute, value, size)
+
+### Dyna.App/GitHub.cs (76 lines)
+- 10 record **Release** — Sha256 is what GitHub computed when the file was uploaded.
+- 13 class **GitHub** — Finds and downloads the programs released by Dyna's developer.
+  - 17 NewClient()
+  - 25 Latest(program, stop) — The newest release of "Dyna" or "Snipper", or null when there is none with a file that can be checked.
+  - 34 IsUnreachable(e) — GitHub didn't answer, or not with a release.
+  - 36 Read(json, program)
+  - 52 Download(release, path, percent, stop)
+
+### Dyna.App/Glyph.cs (57 lines)
+- 11 class **Glyph** — An icon: a character of Windows' icon font, or one that is drawn here.
+  - 13 const Earbuds, Pin, Snowflake
+  - 15 const Answer, HangUp, Camera, Person — Solid ones for calls, in a field of 24.
+  - 18 Solid()
+  - 43 Make(glyph, size)
+
+### Dyna.App/Installer.cs (130 lines)
+- 12 class **Installer** — Installs for the current user, without administrator rights: the program folder, the Start menu and desktop links, and the entry in Windo…
+  - 14 const AfterArgument, InstalledArgument, FailedArgument
+  - 17 const Entry
+  - 24 Enabled — False in debug builds, which run where they are and leave the installed copy alone.
+  - 27 Current
+  - 29 Three(v)
+  - 31 InFolder
+  - 32 IsInstalledCopy
+  - 33 NeedsInstall
+  - 36 InstalledVersion — Version of the installed copy, or null.
+  - 40 Copy() — Takes a moment.
+  - 48 Finish(firstTime, desktop, autostart) — Links are only made the first time, so deleted ones stay deleted.
+  - 60 Register() — Writes unins.exe and the installed apps entry.
+  - 80 StartInstalled(arguments) — Starts the installed copy, which waits until this process has gone.
+  - 83 WaitForExit(process)
+  - 94 Replace(source, target) — Copies an exe over another, and puts the old one back if that fails.
+  - 108 Retry(action)
+- 118 class **Shortcuts**
+  - 120 Shell()
+  - 122 Create(folder, target)
+
+### Dyna.App/Island.cs (26 lines)
+- 7 class **Island** — The black island at an edge of the screen.
+  - 10 const Gap — Between the island and the edge of the screen.
+  - 12 Edge
+  - 14 IsUpright — Sleek and upright, so it opens downwards and not sideways.
+  - 16 Origin — The point at its edge, towards which it shrinks.
+  - 19 new(edge) — Half circles while it is low.
+
+### Dyna.App/IslandItem.cs (49 lines)
+- 4 record **IslandItem** — An island that should be on screen.
+- 7 record **StatusItem**
+  - 9 const Name
+- 13 record **AudioItem**
+- 15 record **ArrivalItem**
+- 17 record **NoticeItem**
+  - 19 KeyOf(notice)
+- 23 record **ShareItem** — Files for the phone: where to drop them, and how far they are.
+  - 25 const Name
+- 31 record **CallItem** — A call of WhatsApp, or of another app that tells Windows about it.
+  - 33 const Name
+- 37 record **SensorItem** — Apps that use the microphone, the camera or the location.
+  - 39 const Name
+- 44 record **Arrival** — What the island says for a moment.
+  - 47 Charger
+
+### Dyna.App/IslandWindow.xaml.cs (339 lines)
+- 9 class **IslandWindow** — All islands that are on screen, next to each other.
+  - 11 const Margins, NoticeWidth, NoticeHeight, Widest, Highest, WithFilm
+  - 22 event Clicked, Dismissed, Opened — With the key of the island.
+  - 23 event Pressed
+  - 25 event HideClicked, StatusWanted — With the source of the audio island.
+  - 27 event Dropped — Files were dropped on the share island, for this phone; another way was chosen; it was closed.
+  - 28 event Retried
+  - 29 event ShareCancelled
+  - 30 event SensorAsked
+  - 31 event CallAsked
+  - 32 FilmPressed
+  - 34 event SensorsWanted, CallWanted — Their icon in the status island was clicked.
+  - 37 ControlPanel
+  - 38 Monitor
+  - 40 IsAsChosen — Where and how the settings want it.
+  - 43 new(monitor, status, announcing)
+  - 74 Handle
+  - 76 MoveToEdge()
+  - 81 KeepOnTop()
+  - 86 TakeSize()
+  - 92 Slots
+  - 95 KeyAt(mouse) — The key of the island the mouse is on, or over which it is at the edge of the screen.
+  - 97 IsOver(island, mouse)
+  - 114 Show(items) — Brings in what is new, takes away what is gone, and changes the rest.
+  - 149 Fill(slot, item)
+  - 254 Turn(slot, view, calm)
+  - 260 Fit(items) — The more there are, the less room each sleek audio island takes: first it loses its title, then its bars.
+  - 268 Room
+  - 270 Others(except)
+  - 274 LongestNotice — Also before the window has its size.
+  - 277 HasRoomFor(notice) — For one more notification, when the audio islands are as small as they get.
+  - 286 ShowUses(uses, isCalling) — As small icons in the status island.
+  - 300 Update(s)
+  - 307 Update(view)
+  - 315 Rearrange(s) — After the settings or the connected devices have changed.
+  - 328 ShowPosition()
+  - 333 Leave()
+
+### Dyna.App/LaneView.cs (244 lines)
+- 13 class **LaneView** — 24 hours with a lane for each window: a line while it was open, a bar while it was in front.
+  - 15 const Names, Right, Ruler, Lane, Map, MapGap
+  - 16 const Day
+  - 25 History
+  - 26 IconOf
+  - 28 event Moved — Somebody has chosen another second.
+  - 30 new()
+  - 39 VisualChildrenCount
+  - 40 GetVisualChild(index)
+  - 42 Show(history, now)
+  - 50 Now — The second of the day.
+  - 61 Room
+  - 62 Span
+  - 63 Bottom
+  - 64 Visible
+  - 65 X(second)
+  - 66 MapX(second)
+  - 68 Scroll(to)
+  - 75 Follow() — While it plays.
+  - 80 OnMouseLeftButtonDown(e)
+  - 90 OnMouseMove(e)
+  - 95 OnMouseLeftButtonUp(e)
+  - 97 Drag(at)
+  - 110 Move(to)
+  - 116 OnMouseWheel(e)
+  - 134 OnKeyDown(e)
+  - 151 Lit() — Which lanes are seen as open and in front.
+  - 153 IsIn(spans)
+  - 159 OnRender(dc)
+  - 215 DrawHand() — The time itself, above the lanes and in the strip.
+  - 229 Of(key)
+  - 230 Frozen(r, g, b)
+  - 237 Words(text, size, colour, most)
+
+### Dyna.App/Level.cs (168 lines)
+- 9 class **Level** — Sets a value by dragging.
+  - 12 const Lines, Marks
+  - 13 const First, Sweep
+  - 14 const Left, Right, Thickness
+  - 18 Lit(line, at)
+  - 24 Icon
+  - 26 Look
+  - 38 Apply — Called on another thread, with the newest value only, as often as it can keep up.
+  - 40 new()
+  - 49 Value — From 0 to 1.
+  - 60 Shown
+  - 63 OnMouseLeftButtonDown(e)
+  - 70 OnMouseMove(e)
+  - 75 OnMouseLeftButtonUp(e)
+  - 82 Drag(e)
+  - 99 OnDial(x, y) — The value in that direction from the middle.
+  - 105 OnRender(dc)
+  - 140 DrawDial(dc)
+  - 161 Frozen(color)
+
+### Dyna.App/LivePicture.cs (101 lines)
+- 12 class **LivePicture** — Shows another window here, as it is at the moment, also when that one is hidden.
+  - 18 Source — The window that is shown.
+  - 20 Above — What is left out at its top, at 100%.
+  - 22 Below — And at its bottom.
+  - 25 Press — Given a place in the window that is shown: whether something can be pressed there, and presses it if the second is true.
+  - 27 new()
+  - 36 OnRender(to) — Nothing is seen of it, but the mouse finds it.
+  - 38 InSource(here)
+  - 48 Release()
+  - 55 Follow(sender, e) — It isn't a part of the island, so it has to be told where that is while it moves.
+  - 83 Cut(width, height, above, below, shape) — The largest part in the middle, between what is left out, that has this shape.
+  - 91 struct **Size2**
+  - 92 struct **Properties**
+  - 94 ClientToScreen(window, point)
+  - 95 GetWindowRect(window, at)
+  - 96 DwmRegisterThumbnail(to, from, picture)
+  - 97 DwmUnregisterThumbnail(picture)
+  - 98 DwmUpdateThumbnailProperties(picture, properties)
+  - 99 DwmQueryThumbnailSourceSize(picture, size)
+
+### Dyna.App/Marquee.cs (105 lines)
+- 11 class **Marquee** — One line of text.
+  - 13 const Gap, Speed, FadeWidth, Rest
+  - 20 new()
+  - 28 Text
+  - 42 Line
+  - 46 Fits
+  - 49 Strip — The text with the gap after it, as a picture.
+  - 64 Run()
+  - 72 Move(time)
+  - 80 MeasureOverride(available)
+  - 82 OnRender(dc)
+  - 97 Fade(left, right)
+
+### Dyna.App/Media.cs (362 lines)
+- 17 record **Media** — What is playing, and how to control it.
+  - 20 Source — The app it comes from.
+  - 21 Cover
+  - 22 Tint
+  - 23 Position
+  - 24 Length
+  - 25 PositionAt
+  - 26 Rate
+  - 27 Previous
+  - 28 Toggle
+  - 29 Next
+  - 30 Seek
+  - 32 Loop — Plays the same one again and again, or no longer.
+  - 33 Looping
+  - 36 PositionNow(now) — Apps report their position only now and then; in between it is counted on.
+- 44 class **Player** — Follows what apps tell Windows they are playing.
+  - 54 Start()
+  - 65 Follow()
+  - 86 OnMedia(s, e)
+  - 87 OnPlayback(s, e)
+  - 88 OnTimeline(s, e)
+  - 91 Poll() — Looks whether VLC has changed.
+  - 111 Look() — Looks whether another song is playing.
+  - 136 Refresh()
+  - 144 Read() — Everything that can be played, also what is paused.
+  - 170 Each(read) — Asks every player on a thread of its own.
+  - 182 Read(session)
+  - 210 Do(command)
+  - 216 ReadCover(thumbnail)
+  - 229 Decode(picture)
+  - 246 TintOf(cover) — The colour that stands out in the cover, made bright enough for a black background.
+- 267 class **Loudness** — How loud the PC is playing right now.
+  - 274 Device()
+  - 286 Now() — From 0 to 1.
+  - 293 Speaker() — Whether it is muted, and how loud it is set.
+- 301 record struct **Vlc** — VLC's main window, named after what it plays.
+  - 306 Find()
+  - 313 IsHeard(process)
+  - 331 ToMedia()
+  - 345 Frozen(color)
+  - 352 ReadIcon(window)
+
+### Dyna.App/ModeGlyph.cs (188 lines)
+- 8 class **ModeGlyph** — A small drawing for each system mode, which moves the way the mode feels: a calm wave, a gauge, fire, hands on the controls.
+  - 16 Colour
+  - 18 new(look)
+  - 27 IsLive — Chosen, or under the mouse.
+  - 40 Run()
+  - 47 Move(now)
+  - 54 OnRender(dc)
+  - 95 Blaze(dc) — Fire that flickers and throws sparks over the whole button, which cuts off what is too far.
+  - 124 Flame(x, foot, width, height, sway) — A tongue of fire, from its foot to its tip.
+  - 138 At(centre, radius, degrees)
+  - 141 Arc(centre, radius, from, to)
+  - 152 Line(points)
+  - 163 Parse(colour)
+  - 165 Solid(colour)
+  - 172 Vertical(top, middle, bottom)
+  - 179 HeatFrom(colour)
+
+### Dyna.App/Motion.cs (235 lines)
+- 11 class **SpringEase** — A damped spring described the way Apple does: how long it seems to take, and how much it bounces.
+  - 15 new(seconds, bounce)
+  - 23 Length — The tail is longer than the time it seems to take.
+  - 25 EaseInCore(progress)
+  - 33 CreateInstanceCore()
+- 40 class **Motion** — The movement of the island at the edge of the screen.
+  - 42 const CapsuleLength, SmallScale
+  - 49 Off
+  - 51 Frozen(ease)
+  - 53 To(from, to, ms, ease, delay)
+  - 56 To(from, to, spring, delay)
+  - 60 BeforeDrop(island) — Puts the island out of sight beyond its edge, until Drop.
+  - 69 Drop(island, items, calm) — Comes in over its edge as a small capsule, opens to its full length, and its items pop in.
+  - 88 Retract(island) — The way it came: the items shrink away, the island closes to a capsule and slips over its edge.
+  - 106 Outside(island) — Just out of sight at its small size, so that it comes into view at once.
+  - 113 Place(island)
+  - 122 ScaleOf(element)
+  - 131 Scale(scale, from, to, spring, delay)
+  - 134 Scale(scale, from, to, ms, ease, delay)
+  - 142 Pop(items, delay, fromCentre, calm, together) — Items spring up one shortly after the other, in the direction the space for them opens.
+  - 168 Follow(island) — Lets the island take the size of its content, from whatever it was doing.
+  - 178 Morph(island, from, calm) — Glides from an earlier size to that of its content.
+  - 188 Spring(element, property, open) — Springs to 1 or back to 0, from wherever it is.
+  - 194 Slide(element, property, to, animate)
+  - 200 FadeIn(element)
+  - 205 Resize(element, size, from, to, spring, delay)
+  - 215 Fade(element, from, to, ms)
+  - 222 Appear(window) — A window's content rises gently into place.
+
+### Dyna.App/Movings.cs (273 lines)
+- 6 class **Moving** — What the ways have in common in which the picture is moved away as a thing, and black is behind it.
+  - 9 At(from, width, height, x, y) — The picture between its pixels, so that slanted lines are smooth.
+  - 19 Lit(pixel, light)
+  - 21 Copy(picture, width, height, target, stride)
+  - 26 Clear(width, height, target, stride)
+- 33 class **Shredding** — The screen is fed through a shredder: it goes in as paper and comes out in strips, which fall.
+  - 35 const Cut, Through, Late, Drop
+  - 36 const Strip, Mouth
+  - 38 record struct **Piece**
+  - 45 Length
+  - 47 new(picture, width, height, scale, seed)
+  - 55 Draw(time, target, stride)
+  - 63 Line(time, y, to)
+  - 91 Strips(time, y, below, fed, from, to)
+- 120 class **Zipping** — A zip from the bottom left to the top right is opened, and the two halves of the screen part.
+  - 122 const Begin, Open, Part
+  - 123 const Tape, Tooth, Pitch
+  - 128 Length
+  - 130 new(picture, width, height, scale)
+  - 137 Draw(time, target, stride)
+  - 145 Line(time, y, to)
+- 188 class **Falling** — One corner of the screen comes loose.
+  - 190 const Loose, Swing, Drop
+  - 195 Length
+  - 197 new(picture, width, height, scale)
+  - 203 Draw(time, target, stride)
+  - 214 Line(sin, cos, down, to)
+- 227 class **Closing** — The screen closes like the lid of a laptop: it turns around its bottom edge, towards whoever sits there.
+  - 229 const Time
+  - 230 const Distance
+  - 234 Length
+  - 236 new(picture, width, height, scale)
+  - 243 Draw(time, target, stride)
+  - 252 Line(sin, cos, y, to)
+
+### Dyna.App/MutePause.cs (65 lines)
+- 4 record struct **Speaker**
+- 10 class **MutePause** — The mute button pauses what plays, and pressed again it goes on: only what was paused this way, and only with the button.
+  - 12 const Settling, Answer
+  - 22 Tick(now, louder, all, time)
+
+### Dyna.App/Night.cs (195 lines)
+- 18 class **Night** — The way into sleep: the screen as it just was, and how it goes dark.
+  - 20 const Back, Rest, Preview
+  - 21 const ToSleep, Settled, FirstPicture
+  - 25 IsDark — The PC is about to sleep, or has just slept.
+  - 28 class **Cover** — A window over one monitor.
+    - 34 Length
+    - 36 new(place, picture, scale, look)
+    - 57 Handle
+    - 59 Cling()
+    - 64 Uncover()
+    - 66 Draw(time)
+    - 74 Set(attribute, value)
+  - 87 Begin(sleep) — Darkness falls, and then this is done.
+  - 103 Begin(screens, sleep)
+  - 105 new(screens, sleep)
+  - 123 Start()
+  - 132 Move(sender, e)
+  - 157 Darken()
+  - 164 Cancel() — The PC stays awake.
+  - 171 End()
+  - 181 Picture(screen) — What is on this monitor now.
+  - 192 DwmSetWindowAttribute(window, attribute, value, size)
+  - 193 SetWindowPos(window, after, x, y, width, height, flags)
+
+### Dyna.App/Nightfall.cs (221 lines)
+- 14 class **Nightfall** — Letters of darkness that fall over a picture, one series after the other.
+  - 16 const Letters
+  - 17 const Series
+  - 18 const Between, Appear, Restless, GlowTime, Closing
+  - 19 const Settled
+  - 20 const GlowRed, GlowGreen, GlowBlue
+  - 26 record struct **Fall** — One column of one series: when it starts and how long it falls, and how far it is shifted up.
+  - 39 record struct **Letter**
+  - 42 Length — In seconds, until everything is dark.
+  - 46 new(picture, width, height, scale, seed)
+  - 65 Draw(time, target, stride)
+  - 82 Part(time, column, row, source, target, stride, left, shine, letters)
+  - 144 Burn(letter, left, shine) — A letter takes its shape out of what is left.
+  - 169 Draw(width, height) — How much of each pixel the letter covers, the same blurred for the light around it, and blurred further for bold ones.
+  - 199 Blur(mask, width, height, radius, toEdge)
+
+### Dyna.App/NoticeOpen.cs (171 lines)
+- 16 class **NoticeOpen** — Does what a click on a notification does, when Windows' box for it has gone already: Windows keeps what each one opens, and each app has …
+  - 18 const AppsFolder
+  - 21 Open(app, id)
+  - 35 Start(what) — An address such as ms-settings:… is opened by whatever Windows opens it with, but never a file.
+  - 42 IsAddress(text)
+  - 45 Read(description) — What a notification opens, from its description.
+  - 58 Describe(id) — From the file in which Windows keeps those of its notification center.
+  - 81 CallbackOf(app) — The class an app has registered for clicks: in the registry, with its link in the Start menu, or in its package.
+  - 89 InStartMenu(app)
+  - 105 InPackage(family, app)
+  - 117 Call(callback, app, launch)
+  - 126 Activate(app, launch)
+  - 132 interface **ICallback**
+    - 135 Activate(app, launch, typed, count)
+  - 138 interface **IActivationManager**
+    - 141 ActivateApplication(app, launch, options, process)
+  - 144 struct **PropertyKey**
+  - 148 interface **IShellItem2** — Only two are used.
+    - 151 BindToHandler()
+    - 151 GetParent()
+    - 151 GetDisplayName()
+    - 151 GetAttributes()
+    - 151 Compare()
+    - 152 GetPropertyStore()
+    - 152 GetPropertyStoreWithCreateObject()
+    - 152 GetPropertyStoreForKeys()
+    - 152 GetPropertyDescriptionList()
+    - 152 Update()
+    - 152 GetProperty()
+    - 153 GetCLSID(key, value)
+    - 154 GetFileTime()
+    - 154 GetInt32()
+    - 155 GetString(key, value)
+  - 158 AllowSetForegroundWindow(process)
+  - 159 CoAllowSetForegroundWindow(to, reserved)
+  - 160 CoCreateInstance(type, outer, where, kind, created)
+  - 161 SHCreateItemFromParsingName(name, context, kind, item)
+  - 162 sqlite3_open_v2(file, database, flags, vfs)
+  - 163 sqlite3_busy_timeout(database, milliseconds)
+  - 164 sqlite3_prepare_v2(database, sql, length, query, tail)
+  - 165 sqlite3_step(query)
+  - 166 sqlite3_column_blob(query, column)
+  - 167 sqlite3_column_bytes(query, column)
+  - 168 sqlite3_finalize(query)
+  - 169 sqlite3_close(database)
+
+### Dyna.App/NoticeView.xaml.cs (101 lines)
+- 9 class **NoticeView** — A notification.
+  - 11 const Usual, MostButtons, Logos
+  - 12 const LineHeight
+  - 17 IsOpen
+  - 18 event Dismissed
+  - 20 event Opened — Its logo was clicked: as if it had been Windows' notification.
+  - 22 event Pressed — With the number of the button.
+  - 25 new(notice, longest)
+  - 39 Parts
+  - 41 Shows(open, wanted)
+  - 43 Show(open, wanted)
+
+### Dyna.App/Notices.cs (322 lines)
+- 12 record **Notice** — A notification of another app.
+  - 15 Id — Windows' number for it.
+  - 17 AppId — Windows' name for the app.
+  - 18 Code
+  - 20 Sender — Usually the title is the sender, but some put the message itself there, and Truecaller names the sender after "OTP •".
+- 24 record **Ring** — A call that comes in, told by a notification, with the numbers of its buttons.
+- 26 class **OneTimeCode**
+  - 28 Talk()
+  - 31 Offer()
+  - 35 Number()
+  - 38 Named()
+  - 41 SenderIn(text)
+  - 44 Call() — It rings, and has to be answered in Windows' own box.
+  - 47 Mentioned(text)
+  - 49 In(text)
+- 57 class **Inbox** — Takes over the notifications that Windows would show in a box at the corner of the screen, and hides that box.
+  - 60 event Seen — The name of an app that sends notifications.
+  - 63 Ringing — A call that is coming in.
+  - 83 TurnOn(on) — Off, Windows shows its own box again.
+  - 89 Start()
+  - 101 Tick(now)
+  - 126 ButtonsOf(notice) — Only for as long as Windows has its box open: the buttons are pressed there.
+  - 129 IsPending(notice) — Its buttons, if it has any, are still to come.
+  - 132 Press(notice, number) — Presses a button of the notification in Windows' own box, which is there although nobody sees it.
+  - 145 Answer(ring, accept) — Until the box is gone: an answer must not get lost.
+  - 170 WaitFor(notice) — Windows ignores clicks while the box is still moving in.
+  - 179 Open(notice) — The same as a click on Windows' own box: that one is clicked while it is there, and later Windows' list tells what it would have opened.
+  - 204 AllowSetForegroundWindow(process)
+  - 206 Invoke(button)
+  - 209 InBox(window) — What the box shows: all its text, the buttons without those that send a typed text (Windows calls them BuddyButton), and the one that put…
+  - 222 MakeWay(boxes) — When others wait behind one without buttons, it goes to Windows' notification center at once.
+  - 232 Ask(ask) — The box may close at any moment.
+  - 239 Reveal() — Gives the box back, until it closes by itself.
+  - 246 Stop() — When Dyna ends, notifications must not be lost.
+  - 253 Dismiss(notice) — Removes it from Windows' list as well.
+  - 259 Read()
+  - 303 NameOf(n)
+  - 309 ReadApp(n)
+
+### Dyna.App/Orbit.cs (107 lines)
+- 7 class **Orbit** — A small light with a tail that runs along the edge of the island for as long as the charger is announced.
+  - 10 const Round, Start, Fade, End — In seconds.
+  - 11 const Tail, Inset
+  - 12 const Pieces
+  - 18 new()
+  - 30 Pens() — From the end of the tail, in the colour of the edge, over green to the head, which is nearly white.
+  - 39 Glow(strength)
+  - 46 Move(now)
+  - 53 OnRender(dc)
+  - 78 Length(width, height, radius)
+  - 81 PointAt(distance, width, height, radius) — Clockwise from the left end of the top edge.
+
+### Dyna.App/PanelEditor.cs (193 lines)
+- 11 class **PanelEditor** — The control panel as it looks, with parts that are dragged into another order.
+  - 13 const PanelWidth, Bottom
+  - 20 new(makeSwitch)
+  - 81 Grab(part, y)
+  - 88 DragTo(y)
+  - 97 LetGo()
+  - 107 Slot(others, top) — The place among the others whose top is nearest.
+  - 119 Move(part, to)
+  - 127 Place(animate) — Puts every part in its place, except the one in the hand.
+  - 140 Save()
+  - 149 class **Part** — A handle, the part of the panel, and its switch.
+    - 156 Section
+    - 157 Title
+    - 159 new(section, title, content, width, shown)
+    - 182 ShowAs(shown)
+
+### Dyna.App/PcCheck.cs (85 lines)
+- 9 record **Feature**
+- 12 class **PcCheck** — Tells before installing what Dyna can do on this PC.
+  - 15 Model — For example "ASUS TUF Gaming F16 FX608JMR".
+  - 17 ReadModel()
+  - 24 Describe(maker, product) — Product names often repeat the maker or end with the same model number twice.
+  - 32 Run() — Call from the interface thread: Windows may have to ask about notifications.
+  - 53 ReadNotifications()
+  - 63 ReadMusic()
+  - 74 Request(features) — What to send the developer.
+
+### Dyna.App/Phone/DragWatch.cs (156 lines)
+- 12 enum **Drag** — What is dragged, as far as it can be sent.
+- 20 class **DragWatch** — Notices that files are being dragged, in whatever file manager, or a picture in a browser, or text.
+  - 22 const Dragging
+  - 23 const NewThreads, MostAsked
+  - 34 new()
+  - 37 Prepare() — Making the window takes a moment, which the first drag should not have to wait for.
+  - 39 Tick(now)
+  - 67 HideProbe()
+  - 73 Begin() — Which program the button went down in.
+  - 83 IsDragging(now)
+  - 100 HasDrag(thread)
+  - 106 ClassOf(window)
+  - 114 class **Probe** — Nearly see-through, as wholly see-through windows are not asked.
+    - 116 const Side
+    - 118 new(found)
+    - 134 ShowAtMouse()
+  - 143 struct **POINT**
+  - 144 struct **RECT**
+  - 145 struct **GUITHREADINFO**
+  - 147 GetAsyncKeyState(key)
+  - 148 GetCursorPos(at)
+  - 149 WindowFromPoint(at)
+  - 150 GetAncestor(window, which)
+  - 151 GetWindowThreadProcessId(window, process)
+  - 152 GetGUIThreadInfo(thread, info)
+  - 153 GetClassNameW(window, name, length)
+  - 154 SetWindowPos(window, after, x, y, width, height, flags)
+
+### Dyna.App/Phone/Dragged.cs (161 lines)
+- 14 class **Dragged** — The files in something that is dragged: those on the disk, or those that only exist in another program, such as a picture in a browser or…
+  - 16 const Descriptions, Contents
+  - 17 const DescriptionLength, NameAt, NameLength
+  - 18 const LongestName
+  - 19 const TextMark
+  - 21 Folder
+  - 24 record struct **Promised**
+  - 26 HasFiles(data)
+  - 29 TextOf(data) — The text, or null when there is none.
+  - 36 TextIn(files) — The text these files were made of, or null when they are ordinary ones.
+  - 40 Forget(files) — Text may be something private, so it isn't left behind.
+  - 48 Take(data) — Their paths.
+  - 75 Read(data) — Links are dragged as a file too, which is of no use on a phone.
+  - 98 NameOf(text) — It may come from a website, so it can't be trusted to be only a name.
+  - 108 Save(data, file, path) — Windows Presentation Foundation can't ask for one of several, so this does it itself.
+  - 148 Clean() — Those of earlier drops, which have long been sent.
+  - 156 GlobalLock(memory)
+  - 157 GlobalUnlock(memory)
+  - 158 GlobalSize(memory)
+  - 159 ReleaseStgMedium(medium)
+
+### Dyna.App/Phone/LocalSend.cs (143 lines)
+- 14 record **LocalSendDevice**
+- 20 class **LocalSend** — Sends files to the LocalSend app, whose way of talking is public (github.com/localsend/protocol, version 2).
+  - 22 const Port
+  - 25 Search(stop) — Asks every address of the local network.
+  - 41 Ask(address, stop) — Who answers at this address, or null.
+  - 63 const LongestMessage
+  - 66 Send(to, files, sent, stop, message)
+  - 110 Root(address, secure)
+  - 113 Client(accept, patience)
+  - 121 class **Counted** — Tells how far it is.
+    - 123 SerializeToStreamAsync(to, context)
+    - 125 SerializeToStreamAsync(to, context, stop)
+    - 136 TryComputeLength(length)
+
+### Dyna.App/Phone/ObexPush.cs (67 lines)
+- 11 class **ObexPush** — Sends files the way phones have received them over Bluetooth since before apps: OBEX Object Push.
+  - 13 const Connect, Put, Disconnect, Final
+  - 14 const Continue, Ok
+  - 15 const NameHeader, LengthHeader, BodyHeader, LastBodyHeader
+  - 18 Send(phone, files, sent, stop)
+  - 54 Length(value)
+  - 56 Ask(phone, code, body, stop)
+
+### Dyna.App/Phone/PhoneRows.cs (171 lines)
+- 11 class **CardWindow**
+  - 14 PhoneCard() — The ways to the phone: which are ready, and how the others are set up.
+
+### Dyna.App/Phone/Phones.cs (288 lines)
+- 13 enum **PhoneWay** — In the order they are offered: the first that is there is the one Dyna suggests.
+- 16 record **PhoneTarget**
+  - 18 WayName
+- 24 record **PhoneRule** — A folder on a phone of Phone Link for one type of files.
+  - 26 const Images, Videos, Others
+  - 28 Endings
+  - 31 Read(text) — However somebody writes them: "pdf, .DOCX; *.zip".
+- 36 class **Phones** — The phones files can be sent to, and the sending.
+  - 39 Known() — Those that were set up.
+  - 47 Known(text) — Those for text.
+  - 56 PassesClipboard — Windows hands its clipboard on: over the Microsoft account, which SwiftKey on a phone gets, or with Phone Link, which can do it with some…
+  - 68 Copy(text) — Into the clipboard of this PC, from where Windows sends it on.
+  - 82 AnyKnown — For asking often: looks only every few seconds.
+  - 93 Send(to, files, progress, stop)
+  - 113 LinkedFolders() — Windows keeps a list of folders that are filled by somebody else.
+  - 127 DownloadsIn(phone)
+  - 135 EndingOf(file)
+  - 137 KindOf(file)
+  - 140 FolderFor(phone, what) — The chosen folder for this type, as long as it is there.
+  - 145 Chosen(phone, what)
+  - 149 FolderOn(phone, file) — Where this file goes, made if it isn't there yet.
+  - 159 Choose(phone, what, folder) — Remembers where files of this type go on that phone.
+  - 175 Forget(phone, what)
+  - 182 const InSync, Error — System.StorageProviderState of a file.
+  - 184 StateOf(path)
+  - 196 Link(phone, files, progress, stateOf, stop, patience) — Copying is done in a moment.
+  - 225 Free(folder, name)
+  - 235 ByLocalSend(to, files, sent, stop)
+  - 251 ByBluetooth(name, files, sent, stop)
+  - 271 class **Duplex** — One stream for both directions.
+    - 273 CanRead
+    - 274 CanWrite
+    - 275 CanSeek
+    - 276 Length
+    - 277 Position
+    - 278 Read(buffer, offset, count)
+    - 279 ReadAsync(buffer, stop)
+    - 280 Write(buffer, offset, count)
+    - 281 WriteAsync(buffer, stop)
+    - 282 Flush()
+    - 283 FlushAsync(stop)
+    - 284 Seek(offset, origin)
+    - 285 SetLength(value)
+
+### Dyna.App/Phone/ShareView.cs (174 lines)
+- 11 class **ShareView** — The share island: places to drop on, then how far it is, then how it ended.
+  - 13 const PhoneGlyph, DoneGlyph, ProblemGlyph, CloseGlyph
+  - 14 const BarWidth
+  - 20 event Dropped — Files were dropped on one of the places.
+  - 21 event Retried
+  - 22 event Cancelled
+  - 24 new()
+  - 30 Parts
+  - 33 IsSameAs(next) — Whether only the progress is another one, which needs no movement of the island.
+  - 35 Show(next)
+  - 67 Places()
+  - 111 Line()
+  - 135 Problem()
+  - 153 Close(name)
+  - 161 Coloured(icon, colour)
+  - 167 Text(text, size, weight, colour)
+
+### Dyna.App/Phone/Sharing.cs (111 lines)
+- 6 enum **ShareStage**
+- 11 record **ShareState**
+  - 14 IsText — Text is dragged, not files.
+  - 16 Done — What to say when it is done.
+- 23 class **Sharing** — The share island: it comes while files or text are dragged, sends what is dropped on it, and offers the other ways when one fails.
+  - 25 const BeforeOffer, AfterDrag, Done, Problem
+  - 32 State
+  - 35 Tick(dragging, mouseOn, now, isText)
+  - 54 Send(dropped, to)
+  - 88 Retry(to) — Another way, for the same files.
+  - 91 Cancel() — Stops sending, or puts the island away.
+  - 98 Start(text) — The first words.
+  - 104 End(stage, title, others, done)
+
+### Dyna.App/Place.cs (41 lines)
+- 3 enum **Edge**
+- 6 enum **Spot** — Along the edge, from the left or from the top.
+- 9 record struct **Place** — Where on the screen the islands are.
+  - 11 Chosen
+  - 12 All
+  - 15 IsColumn — At the sides, the islands stand below each other.
+  - 17 Name
+  - 20 Free — Kept free in the corners at the top, for the buttons of a window that fills the screen.
+  - 28 IsAsked(screen, mouse) — The outermost row of pixels, at this part of it.
+
+### Dyna.App/PowerButton.cs (114 lines)
+- 15 class **PowerButton** — Hears of the power button and the sleep button from Dyna's helper service (Dyna.Power/ButtonService.cs).
+  - 17 const Service, Pipe
+  - 18 const AfterWaking, Again, KeyId
+  - 28 new(pressed)
+  - 56 IsInstalled — The service is there.
+  - 66 Tick(now, isWanted) — Has to be asked regularly, on the thread it was made on.
+  - 87 Listen(pipe)
+  - 106 Release() — Windows has its button back.
+  - 108 delegate Told
+  - 109 struct **Callback**
+  - 110 RegisterHotKey(window, id, modifiers, key)
+  - 111 UnregisterHotKey(window, id)
+  - 112 PowerSettingRegisterNotification(setting, kind, how, registration)
+
+### Dyna.App/PowerSetup.cs (53 lines)
+- 10 class **PowerSetup** — Installs Dyna's helper services: for brands that let only administrators switch the system mode, and for the power button.
+  - 15 IsWanted(e) — An extension for this PC is waiting for it.
+  - 18 Install() — Windows asks the user.
+  - 21 InstallButton() — For the power button.
+  - 24 InstallBoth() — Both, with one question of Windows.
+  - 26 Install(what)
+
+### Dyna.App/ScreenTime.cs (528 lines)
+- 10 class **AppUse** — An app on one day.
+  - 13 Program — For its icon.
+  - 14 Seconds
+  - 16 Battery — Percent of a full battery, while it was in front.
+  - 18 Windows — Seconds by the name of the window or tab.
+- 23 record **BatteryPoint**
+- 26 record **Span** — An app was open, or in front with this window, from one second of the day to another.
+- 29 class **DayUse** — One day, added up.
+  - 32 Apps — By name, because the folder of some apps changes with each update.
+  - 33 Battery
+  - 36 Front — In the order they came.
+  - 37 Open
+  - 39 Total
+  - 41 App(name)
+  - 49 Add(journal, until) — Adds what a journal tells.
+- 120 class **Sessions** — From when to when an app was used, as a person would tell it: a quick look at something else in between doesn't count.
+  - 122 const Short
+  - 125 Of(front, from, to) — With the title that was there the longest.
+  - 133 Join(runs, gap) — Those of the same app that follow each other.
+- 148 class **Journal** — Turns what is seen every second into lines, one for each change: an app opened or closed, another window or tab in front, the battery.
+  - 150 const Started, Startup, Awake, NewDay, Hidden
+  - 151 const Settled
+  - 161 Mark(what)
+  - 162 IsMark(kind)
+  - 163 IsBegin(mark)
+  - 164 TimeOf(second)
+  - 165 SecondOf(time)
+  - 169 Break(at, what) — The PC or Dyna starts or stops, with it everything begins anew: all apps count as closed.
+  - 183 Look(at, app, title, apps, power, window, windows, monitors)
+  - 216 Arrange(at, windows, monitors) — Where the windows are, and which is before which.
+- 249 class **Drain** — Shares out what the battery loses among the apps that were in front meanwhile.
+  - 255 Use(app, seconds)
+  - 257 Look(now, pluggedIn)
+  - 270 Forget() — The PC was asleep.
+- 281 class **ScreenTime** — Which app, window and tab is in front, which are open, and where: names, times and places that Windows tells, never pictures of the screen.
+  - 283 const PrivateWindow
+  - 284 const Desk
+  - 285 const Away
+  - 286 const KeptDays
+  - 298 Folder — The uninstaller knows this folder too.
+  - 300 Second
+  - 302 Tick(now)
+  - 340 Stop(why) — All apps count as closed from here on.
+  - 348 Finish() — Waits until everything is in the file.
+  - 350 Begin(day, how)
+  - 369 Open() — The apps with a window.
+  - 390 Known(window)
+  - 398 IsLocked(program)
+  - 400 IsBrowser(program)
+  - 403 NameOf(title, app, isBrowser) — The title without the name of the app, and without counters and signs that change all the time.
+  - 421 Signs()
+  - 425 EdgeExtras() — Its profile, and how many other tabs there are.
+  - 429 Text(seconds) — 1 h 5 min.
+  - 440 FileOf(day, type)
+  - 441 DayOf(file)
+  - 444 Write(day, text) — On another thread, because a disk may have to wake up.
+  - 466 Repair() — Without an end, the power failed or Dyna was killed.
+  - 481 Of(day) — Null when nothing was counted.
+  - 490 History(day) — For looking at any moment of it.
+  - 498 Size() — On the disk, and for how many days.
+  - 510 ReadOld(day) — Dyna 2.3.0 kept only sums.
+  - 521 Delete() — Counting begins anew with the next look.
+
+### Dyna.App/ScreenTimePage.cs (259 lines)
+- 13 class **SettingsWindow**
+  - 15 const FirstApps, MostWindows
+  - 17 ScreenTimePage()
+  - 245 IconOf(program)
+
+### Dyna.App/Segmented.cs (56 lines)
+- 9 class **Segmented** — A row of choices on one track, with a highlight that slides to the chosen one.
+  - 11 const Inset
+  - 19 ThumbLeft
+  - 20 ThumbWidth
+  - 22 new()
+  - 33 Frozen(color)
+  - 40 MoveThumb(slide)
+  - 48 OnRender(dc)
+
+### Dyna.App/SensorView.cs (127 lines)
+- 10 enum **SensorAct** — What can be done about it.
+- 13 class **SensorView** — The sensor island.
+  - 18 event Asked
+  - 20 Parts
+  - 22 new()
+  - 24 GlyphOf(sensor)
+  - 26 Shows(item)
+  - 28 Show(item)
+  - 35 Sleek()
+  - 52 Expanded()
+  - 80 CloseButton(use) — The only way that surely ends everything, and not one to press by accident.
+  - 95 Docked(element)
+  - 102 Do(text, name, click)
+  - 110 Sign(sensor, size, glyph, lit, margin)
+  - 120 Text(text, size, weight, colour)
+
+### Dyna.App/Sensors.cs (296 lines)
+- 11 enum **Sensor**
+- 17 record **SensorUse** — An app uses one of them.
+  - 20 CanClose — A program that can be closed, and not one of Windows itself.
+  - 23 Say(uses) — All of it in one sentence: who, and what they do.
+  - 31 And(names)
+  - 38 Join(before, now) — What was told before stays there, and what is new joins it.
+  - 41 IsSameAs(other)
+- 45 class **SensorLog** — What is worth telling: an app that starts to use something, but not each time it stops for a moment.
+  - 47 const Pause, Places, Unnamed
+  - 50 IsNews(uses, now)
+- 67 class **SensorWatch** — Which apps use the microphone, the camera or the location.
+  - 69 const PlaceShown
+  - 78 Current
+  - 80 Tick(now)
+  - 101 Stop(app, stop) — The app gets silence from now on, also after it was started again: Windows remembers it.
+  - 109 Close(app) — All of its processes.
+  - 117 Microphones(wanted)
+  - 142 Cameras()
+  - 146 Places(now)
+  - 153 AppOf(process) — The services of Windows itself are left out, such as the one that signs in by face.
+  - 155 NameOf(app)
+- 172 class **LocationWatch** — Who asks for the location.
+  - 174 const Store
+  - 175 const Settle
+  - 183 News(now) — The apps that have asked since the last time.
+  - 189 News(now, count, entries) — Windows 11 writes who it was into the registry.
+  - 206 Read()
+  - 223 SignalName()
+  - 230 Count()
+  - 237 NtQueryWnfStateData(name, type, scope, count, data, size)
+- 241 class **CameraWatch** — Windows tells which processes have a camera open, whenever that changes.
+  - 246 Processes
+  - 248 new()
+  - 258 OnActivitiesReport(reports) — All cameras in use, each time.
+  - 272 MFStartup(version, flags)
+  - 273 MFCreateSensorActivityMonitor(callback, monitor)
+  - 275 interface **ICallback**
+    - 276 OnActivitiesReport(reports)
+  - 278 interface **IMonitor**
+    - 279 Start()
+    - 279 Stop()
+  - 281 interface **IReports**
+    - 282 GetCount(count)
+    - 282 GetActivityReport(index, camera)
+  - 284 interface **ICamera**
+    - 287 GetFriendlyName(text, size, written)
+    - 288 GetSymbolicLink(text, size, written)
+    - 289 GetProcessCount(count)
+    - 290 GetProcessActivity(index, process)
+  - 293 interface **IProcess**
+    - 294 GetProcessId(id)
+    - 294 GetStreamingState(streaming)
+
+### Dyna.App/Settings.cs (162 lines)
+- 9 enum **Section** — The parts of the control panel.
+- 11 enum **BatteryLook**
+- 14 enum **PanelLook** — The designs of the expanded status island.
+- 18 record **NoticeSize** — How much of a notification its sleek island shows.
+- 20 enum **SleepLook**
+- 23 class **Settings**
+  - 28 Current
+  - 29 event Changed
+  - 31 TakeNotifications
+  - 32 NoticeSize
+  - 34 NoticeSizes — For apps that have their own, by name.
+  - 36 NoticeApps — The names of those that have sent one.
+  - 37 SizeFor(app)
+  - 38 AutoUpdate
+  - 39 BatteryPercent
+  - 40 BatteryLook
+  - 41 PanelLook
+  - 42 Edge
+  - 43 Spot
+  - 45 Orientation — Of the sleek islands that have no sentences.
+  - 46 Upright
+  - 48 Calls — Calls come in the island, and the window of WhatsApp for them is hidden.
+  - 50 CallNotes — Notes how a call window is built, to find out why one isn't understood.
+  - 52 SleepAnimation — The screen goes dark in its own way before the PC sleeps.
+  - 53 SleepLook
+  - 55 SleepEverywhere — Also when Sleep is chosen in the Start menu or in the window of Alt+F4.
+  - 57 SleepByButton — Also when the power button is pressed.
+  - 59 SleepLeftOut — Those that Random never takes.
+  - 60 ChargingBolt
+  - 62 SongName — In the small island.
+  - 64 ExpandNewAudio — An audio island is expanded for a moment when something new plays.
+  - 66 StatusWithAudio — The edge opens the status island also while there are audio islands.
+  - 67 ShowDevices
+  - 69 Devices — By the name of the Bluetooth device.
+  - 70 Order
+  - 71 Hidden
+  - 73 MutePauses — The mute button pauses what plays.
+  - 75 ScreenTime — Off until somebody has chosen it, in the setup or the settings: an update must not start to count.
+  - 76 WindowNames
+  - 78 ShowSensors — Say when an app uses the microphone, the camera or the location.
+  - 80 Microphones — By program: true for apps that may not hear, false for those that may again, until they have been told.
+  - 81 SendToPhone
+  - 83 LocalSend — Devices with the LocalSend app that were chosen.
+  - 85 Browser — The extension for browsers is wanted, so what it needs is kept up to date.
+  - 87 BrowserAdded — Until 0.16, when only Chrome could have it.
+  - 89 BrowsersAdded — The programs of the browsers it has been heard from.
+  - 91 BrowsersWanted — Chosen in the setup, by program: a guide comes for each, one after the other.
+  - 93 PhoneFolders — Where files go on a phone of Phone Link, by its folder: the way from there.
+  - 95 PhoneRules — Other folders for some types of files.
+  - 97 ExtensionsOff — By name.
+  - 99 ModesFrom — The name of the extension whose system modes are shown.
+  - 101 Load()
+  - 124 Complete(order) — The file may come from another version, or have been edited.
+  - 126 Save()
+- 134 class **Autostart**
+  - 136 const RunKey, Name
+  - 137 const Argument
+  - 139 Enabled
+  - 149 Set(enabled, exe)
+  - 157 Refresh() — Follows the exe when it has been moved.
+
+### Dyna.App/SettingsWindow.xaml.cs (534 lines)
+- 12 class **SettingsWindow** — The settings, in pages like those of a phone.
+  - 21 Cards
+  - 22 Changed()
+  - 24 event QuitClicked
+  - 25 event BrowserClicked
+  - 26 event PlaceChosen
+  - 28 event TimeMachineWanted — For this day, and a second of it.
+  - 31 new(open)
+  - 70 Open(name, build)
+  - 85 General()
+  - 98 ShowButton(place) — The power button: the question for permission, and after that a switch.
+  - 129 RandomMix() — Which animations Random chooses from.
+  - 157 Customisation()
+  - 218 Places() — A small screen with the places at its edges.
+  - 250 AudioPage()
+  - 261 Notifications()
+  - 333 Bluetooth()
+  - 393 Extensions()
+  - 498 Updates()
+  - 532 OnBack(sender, e)
+
+### Dyna.App/SetupWindow.xaml.cs (192 lines)
+- 13 class **SetupWindow** — Checks the PC, asks what to install, and installs it.
+  - 15 const Issues
+  - 23 Cards
+  - 26 Installed — How it ended: installed, or running from where it is.
+  - 28 RunHere
+  - 30 new()
+  - 80 OfferSnipper()
+  - 94 ShowFeatures(pc, features)
+  - 117 Ask(request)
+  - 125 OnLater(sender, e)
+  - 137 OnInstall(sender, e)
+
+### Dyna.App/SleepWatch.cs (235 lines)
+- 13 class **SleepWatch** — Takes over when somebody chooses Sleep in the Start menu, in the menu of Win+X, or in the window that Alt+F4 opens on the desktop.
+  - 15 enum **Place**
+  - 17 const Choice, Ok, Cancel
+  - 32 new(sleep, isOn, isExplorer)
+  - 41 Start()
+  - 47 Watch()
+  - 55 IsWatching — It is ready to catch a click.
+  - 57 Look(front)
+  - 71 PlaceOf(front)
+  - 83 Mouse(code, message, data)
+  - 99 Key(code, message, data)
+  - 120 IsSleepAt(at)
+  - 131 EntryAt(at) — The entry of a menu there.
+  - 139 IsSleepChosen(bySpace) — With the keys.
+  - 150 Ask(find) — Whether this is an entry for sleeping.
+  - 166 Take()
+  - 185 Word — What Windows calls it in its language, from where its shutdown window has it.
+  - 187 ReadWord()
+  - 194 Plain(text)
+  - 196 TextOf(control)
+  - 202 ClassOf(window)
+  - 209 struct **POINT**
+  - 210 struct **MSG**
+  - 211 struct **GUITHREADINFO**
+  - 212 delegate Hook
+  - 213 delegate WinEvent
+  - 215 SetWinEventHook(from, to, module, call, process, thread, flags)
+  - 216 SetWindowsHookExW(kind, call, module, thread)
+  - 217 UnhookWindowsHookEx(hook)
+  - 218 CallNextHookEx(hook, code, message, data)
+  - 219 GetMessageW(message, window, from, to)
+  - 220 DispatchMessageW(message)
+  - 221 GetForegroundWindow()
+  - 222 GetWindowThreadProcessId(window, process)
+  - 223 GetGUIThreadInfo(thread, info)
+  - 224 WindowFromPoint(at)
+  - 225 GetDlgItem(dialog, id)
+  - 226 GetDlgCtrlID(control)
+  - 227 PostMessageW(window, message, w, l)
+  - 228 keybd_event(key, scan, flags, extra)
+  - 229 SendMessageTimeoutW(window, message, w, l, flags, wait, result)
+  - 230 GetClassNameW(window, name, length)
+  - 231 LoadStringW(library, id, text, length)
+  - 232 LoadLibraryExW(path, file, flags)
+  - 233 GetModuleHandleW(name)
+
+### Dyna.App/Slot.cs (101 lines)
+- 8 interface **IIslandView** — What an island can show.
+  - 11 Parts — What comes in one after the other.
+- 15 class **Slot** — Room for one island next to the others.
+  - 17 const Gap
+  - 21 Key
+  - 22 Island
+  - 24 Own — What it shows when the control panel isn't open in its place.
+  - 25 View
+  - 26 IsLeaving
+  - 27 event Gone
+  - 29 new(key, style, place)
+  - 39 Enter() — Comes in next to islands that are there already, or makes room for them.
+  - 45 Show(shown)
+  - 52 Swap(view, calm) — Puts something else into the island, which glides to its size.
+  - 60 Change(change, calm) — Glides from the old content to the new.
+  - 83 Room
+  - 85 MeasureOverride(available)
+  - 92 ArrangeOverride(size)
+
+### Dyna.App/SmoothScroll.cs (43 lines)
+- 6 class **SmoothScroll** — The wheel moves a page in smaller steps than usual, and it glides there.
+  - 8 const Step
+  - 10 Apply(page)
+
+### Dyna.App/SnipperSetup.cs (85 lines)
+- 10 class **SnipperSetup** — Downloads Snipper from its GitHub releases and has it install itself without windows.
+  - 18 IsInstalled
+  - 21 Find(stop) — The release to install, or why there is none.
+  - 33 Choose(newest)
+  - 36 Install(progress, desktop, autostart, stop) — Returns what went wrong, or null.
+  - 66 Run(exe, arguments) — It is never stopped halfway: that could leave a half-replaced program.
+  - 76 Explain(result)
+
+### Dyna.App/Spreadings.cs (277 lines)
+- 6 class **Decaying** — The screen falls ill: from a few places on, block after block turns into one colour, fades and is gone, and infects those beside it.
+  - 8 const Spread, Ill, Clean
+  - 9 const Block, Places
+  - 14 Length
+  - 16 new(picture, width, height, scale, seed)
+  - 49 Average(x0, y0)
+  - 61 Draw(time, target, stride)
+  - 67 Row(time, row, target, stride)
+- 94 class **Disco** — The room gets darker, a mirror ball comes down and turns.
+  - 96 const Down, Work, Wait, Up
+  - 97 const Turn, Row, LastOn, Melt
+  - 98 const Reach, Spot, Uneven
+  - 99 const Mirrors, RowsAbove, Rows, Beams
+  - 100 const Between, Radius, Deep
+  - 106 Length
+  - 108 new(picture, width, height, scale, seed)
+  - 131 Turned(since) — How far it has turned, so long after it began.
+  - 134 When(turned) — The other way round.
+  - 137 Prepare(row) — In which direction each place is, seen from the ball, and when the first spot gets there.
+  - 171 Soften(from, width, height, radius) — Along the lines, and gives them back as columns.
+  - 187 Draw(time, target, stride)
+  - 201 Wall(time, row, target, stride)
+  - 238 Beam(at)
+  - 245 Ball(time, y, middle, swing, to)
+
+### Dyna.App/Status.cs (40 lines)
+- 10 record struct **Status**
+  - 12 Read()
+  - 19 ReadWifi() — Not the internet connection: that may be a VPN on top of the Wi-Fi.
+  - 31 Watch(changed) — Calls back on any thread when something may have changed.
+
+### Dyna.App/StatusIcons.xaml.cs (106 lines)
+- 9 class **StatusIcons** — Microphone, camera and location in use, connected Bluetooth devices, Wi-Fi and battery.
+  - 11 event SensorsWanted, CallWanted
+  - 13 new()
+  - 22 const MostDevices
+  - 26 Gap — Between the parts.
+  - 29 StandUp(gap) — All of it below each other.
+  - 39 Beside(others, gap)
+  - 41 HasDevices
+  - 44 Look — Null for the one chosen in the settings.
+  - 47 BatteryOnly — The battery alone, always with its percentage.
+  - 49 Parts
+  - 52 Show(sensors, isCalling)
+  - 67 ShowDevices()
+  - 84 Update(s)
+
+### Dyna.App/StatusView.xaml.cs (41 lines)
+- 9 class **StatusView** — The sleek status island: the time, the day, connected devices, Wi-Fi and battery.
+  - 13 new()
+  - 28 Parts
+  - 30 Update(s)
+
+### Dyna.App/TimeMachineWindow.xaml.cs (136 lines)
+- 13 class **TimeMachineWindow** — Goes back to any moment of a day: which windows were where, and which was in front.
+  - 15 const BasicSpeed
+  - 25 event BackWanted — To the settings, where it was opened.
+  - 27 new(day, at)
+  - 55 Open(which, at)
+  - 70 Go(second) — Everything in the window is as it was at that second.
+  - 95 Play(play)
+  - 108 Move(time)
+  - 125 OnPlay(sender, e)
+  - 126 OnEarlier(sender, e)
+  - 127 OnLater(sender, e)
+  - 128 OnBack(sender, e)
+  - 134 OnClose(sender, e)
+
+### Dyna.App/TimelineChart.cs (122 lines)
+- 10 class **TimelineChart** — A lane for each app: a line while it is open, a bar while it is in front.
+  - 12 const Left, Right, Top, Lane, Below
+  - 13 const MostLanes
+  - 22 event Clicked — With the second of the day.
+  - 24 new(use, from, to, iconOf)
+  - 32 Of(key)
+  - 33 Frozen(colour)
+  - 39 Time(second)
+  - 42 Lanes(use, from, to) — The apps that were in front the longest in this time.
+  - 45 X(second)
+  - 46 SecondAt(x)
+  - 48 OnMouseMove(e)
+  - 54 OnMouseLeave(e)
+  - 60 OnMouseLeftButtonUp(e)
+  - 62 OnRender(dc)
+  - 108 Bar(span, dc, brush, middle, height)
+  - 115 Words(text, size, colour, most)
+
+### Dyna.App/Triggers.cs (127 lines)
+- 6 class **EdgeTrigger** — Opens when the mouse rests against the edge, not when it only passes.
+  - 10 ShouldOpen(atEdge, now)
+- 18 class **Stay** — Stays while the mouse is on it, and a moment longer.
+  - 20 const AfterMouse, Announced
+  - 23 new(now, announced)
+  - 25 Announce(now, length)
+  - 27 ShouldLeave(mouseOn, now)
+- 35 class **Presence** — Music is here while it plays, and for a while after, so that it can be resumed.
+  - 37 const Paused, Gone
+  - 41 Bring(now) — Asked for, however long it has been paused.
+  - 43 IsHere(exists, playing, mouseOn, now)
+- 52 class **Repeats** — Phone Link sends the same notification two or three times within seconds.
+  - 54 const Window
+  - 57 IsRepeat(content, now)
+- 65 class **Arrivals** — Which devices have just connected or disconnected.
+  - 67 const Interruption
+  - 71 News(connected, now)
+- 97 class **Announcer** — Finds the changes worth showing without being asked.
+  - 105 ChargerCame — The last news was that the charger was connected.
+  - 108 Level(s) — The lowest level the battery has reached.
+  - 110 IsNews(s, now)
+
+### Dyna.App/Updater.cs (122 lines)
+- 13 class **Updater** — Updates the installed copy from GitHub.
+  - 19 Found
+  - 20 IsBusy
+  - 21 IsReady
+  - 22 Status
+  - 23 event Changed
+  - 25 IsNewer(release, current)
+  - 27 Start(automatic)
+  - 45 Look() — Asks GitHub for a newer version, and downloads it if that is wanted.
+  - 65 Next() — The button in the settings.
+  - 76 Download(release)
+  - 94 Install() — Starts the new version, which closes this one.
+  - 110 IsMetered() — The download is large, so it isn't made unasked where data costs money.
+  - 116 Show(status, busy)
+
+### Dyna.App/WindowsModes.cs (29 lines)
+- 7 class **WindowsModes** — The power mode in Windows' settings.
+  - 17 Name
+  - 18 WhyNot()
+  - 19 Modes
+  - 20 All
+  - 22 Current()
+  - 24 Set(id)
+  - 26 PowerGetActualOverlayScheme(id)
+  - 27 PowerSetActiveOverlayScheme(id)
+
+## Dyna.Asus
+
+### Dyna.Asus/AsusExtension.cs (84 lines)
+- 12 class **AsusExtension** — The modes of Armoury Crate on ASUS laptops.
+  - 14 const Key
+  - 25 Name
+  - 27 WhyNot()
+  - 29 Modes
+  - 31 All
+  - 33 Current()
+  - 35 Read(value)
+  - 42 Set(id) — Takes about 35 ms for each mode on the way.
+  - 61 OpenDriver()
+  - 63 Close(driver)
+  - 69 PressModeKey()
+  - 80 CreateFileW(name, access, share, security, how, flags, template)
+  - 81 DeviceIoControl(device, code, send, sendLength, receive, receiveLength, received, overlapped)
+  - 82 CloseHandle(handle)
+
+## Dyna.Browser
+
+### Dyna.Browser/background.js (111 lines)
+- 6 connect()
+- 29 rest()
+- 40 tell(id)
+- 60 picture(url)
+- 76 gone =>
+- 95 greet()
+
+### Dyna.Browser/page.js (111 lines)
+- 32 heard =>
+- 35 listen =>
+- 49 look(event)
+- 57 read()
+- 62 size =>
+- 78 report()
+- 95 ask =>
+
+### Dyna.Browser/relay.js (28 lines)
+- 7 send()
+
+## Dyna.Extensions
+
+### Dyna.Extensions/IExtension.cs (46 lines)
+- 7 interface **IExtension** — What an extension is to Dyna: a public class with an empty constructor, in a DLL in its own folder under "Extensions".
+  - 10 Name — For the settings, for example "ASUS Armoury Crate".
+  - 13 WhyNot() — Null when it works on this PC, otherwise why not, in a few words.
+  - 16 Modes — The system modes of this PC.
+- 19 interface **ISystemModes**
+  - 22 All — From quiet to strong.
+  - 25 Current() — The SystemMode.Id of the current one, or null when it is none of them.
+  - 28 Set(id) — Returns when it is done.
+- 32 record **SystemMode**
+- 35 enum **ModeLook** — How a mode is drawn, with its own colour and movement.
+
+### Dyna.Extensions/Pc.cs (27 lines)
+- 6 class **Pc** — What the firmware says about this PC.
+  - 8 Maker
+  - 10 Model — Everything that may name the series, for example "Legion 5 16IRX9".
+  - 12 Read(name)
+- 20 class **Reason** — Answers of IExtension.WhyNot that Dyna knows.
+  - 23 const OtherBrand — It isn't listed then.
+  - 25 const NotAllowed — It works once the user has let Dyna install its helper, which runs as administrator.
+
+### Dyna.Extensions/PowerHelper.cs (65 lines)
+- 12 class **PowerHelper** — The side of Dyna's helper service (Dyna.Power) that everyone may use.
+  - 14 const Service, Pipe, Key
+  - 17 Modes — What it found when it was installed, from quiet to strong.
+  - 26 Current()
+  - 28 Set(mode)
+  - 30 Ask(question)
+  - 50 Start(name) — Starts one of Dyna's services, which everyone may.
+  - 60 OpenSCManagerW(machine, database, access)
+  - 61 OpenServiceW(manager, name, access)
+  - 62 StartServiceW(service, count, arguments)
+  - 63 CloseServiceHandle(handle)
+
+## Dyna.Hp
+
+### Dyna.Hp/HpExtension.cs (26 lines)
+- 9 class **HpExtension** — The modes of HP laptops, through Dyna's helper: HP's firmware answers only administrators.
+  - 16 Name
+  - 18 WhyNot()
+  - 21 Modes
+  - 22 All
+  - 23 Current()
+  - 24 Set(id)
+
+## Dyna.Lenovo
+
+### Dyna.Lenovo/LenovoExtension.cs (26 lines)
+- 9 class **LenovoExtension** — The modes of Lenovo laptops.
+  - 14 Name
+  - 16 WhyNot()
+  - 20 Modes
+  - 22 All
+  - 23 Current()
+  - 24 Set(id)
+
+### Dyna.Lenovo/PowerService.cs (72 lines)
+- 13 class **PowerService** — Lenovo's "Intelligent Cooling" on laptops that are not for gaming, such as IdeaPad, ThinkBook and Yoga: what Fn+Q switches there.
+  - 15 const NewService, OldService
+  - 16 const NewKey, OldKey
+  - 18 All
+  - 20 Current()
+  - 22 Current(read)
+  - 33 IsNew(read)
+  - 36 CommandsFor(id, read) — The service, and what it has to be told.
+  - 40 Set(id)
+  - 58 Read(path, name)
+  - 64 struct **ServiceStatus**
+  - 67 OpenSCManagerW(machine, database, access)
+  - 68 OpenServiceW(manager, name, access)
+  - 69 ControlService(service, command, status)
+  - 70 CloseServiceHandle(handle)
+
+## Dyna.Link
+
+### Dyna.Link/Program.cs (76 lines)
+- 15 class **Program** — The browser starts this for the extension and talks to it over standard input and output.
+  - 17 const Longest
+  - 21 Main()
+  - 33 ListenToDyna()
+  - 58 Read(from) — One message with its length in front, or null at the end.
+  - 69 Fill(from, buffer, at)
+
+## Dyna.Power
+
+### Dyna.Power/ButtonService.cs (100 lines)
+- 16 class **ButtonService** — Tells Dyna that the power button was pressed, so that its animation comes before the sleep.
+  - 18 const Name, Key
+  - 19 const Pipe
+  - 20 const Pressed
+  - 23 Actions
+  - 25 new()
+  - 27 OnStart(args)
+  - 28 OnStop()
+  - 29 OnShutdown()
+  - 31 Serve()
+  - 53 Hold(pipe)
+  - 83 Load()
+  - 89 Save(taken)
+
+### Dyna.Power/Buttons.cs (252 lines)
+- 9 interface **IButtonPlan** — What Windows does when a button is pressed.
+  - 11 Active
+  - 12 PluggedIn
+  - 14 Read(plan, sleepButton, pluggedIn) — Null when this plan doesn't say.
+  - 15 Write(plan, sleepButton, pluggedIn, action)
+  - 17 Apply() — What was written counts from now on.
+- 24 class **ButtonActions** — Takes the power button and the sleep button from Windows, where they mean sleep, and gives them back.
+  - 26 const Power, Sleep
+  - 27 const Nothing, ToSleep
+  - 32 Take()
+  - 50 GiveBack()
+  - 64 Check() — Another power plan has buttons of its own.
+  - 71 IsOurs(buttons) — Whether Windows leaves this press to Dyna.
+- 82 class **WindowsButtons** — The real ones.
+  - 86 Active
+  - 97 PluggedIn
+  - 99 Read(plan, sleepButton, pluggedIn)
+  - 106 Write(plan, sleepButton, pluggedIn, action)
+  - 114 Apply()
+  - 120 struct **Status**
+  - 121 GetSystemPowerStatus(status)
+  - 122 LocalFree(memory)
+  - 123 PowerGetActiveScheme(root, plan)
+  - 124 PowerSetActiveScheme(root, plan)
+  - 125 PowerReadACValueIndex(root, plan, group, setting, value)
+  - 126 PowerReadDCValueIndex(root, plan, group, setting, value)
+  - 127 PowerWriteACValueIndex(root, plan, group, setting, value)
+  - 128 PowerWriteDCValueIndex(root, plan, group, setting, value)
+- 135 class **ButtonLog** — Windows tells no program that a button was pressed when it does nothing itself.
+  - 137 const Session
+  - 138 const PropertiesLength, LogfileLength, Pressed
+  - 139 const Diagnostic
+  - 142 delegate Told
+  - 149 IsOpen — It can be followed, and still is.
+  - 152 new(pressed)
+  - 176 Flush() — Windows would keep a press back for a second.
+  - 178 Dispose()
+  - 187 ButtonsIn(record) — Which buttons were pressed, if that is what the record tells.
+  - 196 Open(name, isFile, told) — Returns ulong.MaxValue when it doesn't work.
+  - 214 Process(open)
+  - 216 Control(session, what)
+  - 224 Properties() — EVENT_TRACE_PROPERTIES, with room for the name behind it.
+  - 238 Empty(length)
+  - 245 StartTraceW(session, name, properties)
+  - 246 ControlTraceW(session, name, properties, what)
+  - 247 EnableTraceEx2(session, provider, what, level, any, all, wait, more)
+  - 248 OpenTraceW(logfile)
+  - 249 ProcessTrace(open, count, from, to)
+  - 250 CloseTrace(open)
+
+### Dyna.Power/Firmware.cs (120 lines)
+- 9 class **Firmware** — The modes of one firmware.
+  - 12 Modes — From quiet to strong.
+  - 13 Current()
+  - 14 Write(value)
+  - 16 Set(name)
+  - 24 NameOf(value)
+- 31 class **LenovoGaming** — Lenovo Legion, LOQ and IdeaPad Gaming: the WMI class LENOVO_GAMEZONE_DATA.
+  - 35 new(call)
+  - 42 Current() — Null also for the custom mode, which only Lenovo's own app can set up.
+  - 44 Write(value)
+- 60 class **Hp** — HP.
+  - 63 delegate Bios — Command, type, data, and the size of the answer (0, 4 or 128).
+  - 65 const Gaming, Read, Change, SetMode, DesignData, Profile
+  - 81 new(board, model, bios, remembered, remember)
+  - 106 ReadProfile()
+  - 112 Current()
+  - 114 Write(value)
+
+### Dyna.Power/Program.cs (244 lines)
+- 22 class **Program** — Switches the system mode on laptops that let only administrators do that.
+  - 24 const Name, Pipe, Key
+  - 29 Main(args) — Exit codes of /install: 0 done, 3 another brand, 4 this firmware offers no modes, 1 anything else.
+  - 59 OnStart(args)
+  - 63 Serve()
+  - 85 Open(name) — For whoever is at the PC, but nobody over the network, and nobody may put up a pipe of the same name next to it.
+  - 94 Answer(pipe, firmware)
+  - 115 Find()
+  - 127 CallLenovo(method, data)
+  - 145 CallHp(command, type, data, size)
+  - 172 ReadLast()
+  - 179 WriteLast(mode) — Gone after a restart, like the mode itself.
+  - 187 Install()
+  - 198 InstallButton()
+  - 200 Register(name, arguments, start, shown, about)
+  - 214 Remove(name)
+  - 223 Uninstall(name, key)
+  - 235 InSystem(program)
+  - 237 Sc(arguments)
+
+## Dyna.Samsung
+
+### Dyna.Samsung/SamsungExtension.cs (95 lines)
+- 15 class **SamsungExtension** — The performance modes of Samsung Galaxy Books.
+  - 17 const Module, Engine
+  - 25 new()
+  - 27 new(pipeName, read)
+  - 29 Name
+  - 31 WhyNot()
+  - 33 Check()
+  - 40 Modes
+  - 42 All
+  - 52 Current() — 6 is performance with the fan at its highest.
+  - 54 Set(id)
+  - 63 Ask(action, key, input) — One message each way, as JSON in UTF-16.
+  - 89 Read(name)
+
+## Dyna.Tests
+
+### Dyna.Tests/Program.cs (897 lines)
+- 22 test: opens after resting at the edge
+- 23 test: passing the edge starts over
+- 26 test: leaves 400 ms after the mouse
+- 28 test: an announcement stays 4 s, also when the mouse brushes it
+- 32 test: nothing changed
+- 33 test: charger connected, once
+- 34 test: charger disconnected
+- 35 test: battery reaches 20%
+- 36 test: wavering around 20% is announced once
+- 37 test: battery falls past 10%
+- 40 test: announced again after charging
+- 41 test: starting with a low battery is not news
+- 45 test: a short Wi-Fi drop stays quiet
+- 46 test: lost Wi-Fi is announced once
+- 47 test: Wi-Fi is back
+- 48 test: a weaker signal is not news
+- 52 test: music paused long ago comes when asked for, and leaves again
+- 54 test: the charger coming is told from it going
+- 64 test: the light stays on the edge and never jumps
+- 65 test: no charger news without a battery
+- 68 test: a paused player is not shown by itself
+- 69 test: music stays 8 s after pausing
+- 71 test: and as long as the mouse is on it
+- 73 test: bridges the gap between songs, then leaves when the player is gone
+- 79 test: one app that plays gets one audio island, expanded once
+- 81 test: a second one comes next to it, whichever Windows prefers
+- 83 test: each is hidden on its own, and comes back when asked for
+- 85 test: a paused one leaves after 8 s, the other stays
+- 87 test: an app that closed is gone, and one paused long ago comes when asked for
+- 94 test: a song the extension takes over from Windows keeps its island, and the second tab gets one
+- 96 test: and goes on in it
+- 105 test: nothing loops by itself
+- 108 test: an app that can't loop is left alone until the end
+- 110 test: then Dyna jumps back, once
+- 113 test: and again the next time
+- 116 test: until it is switched off
+- 121 test: also when it is switched on just before the end
+- 127 test: and starts it again when it has already stopped at the end
+- 132 test: an app that can do it itself takes over
+- 134 test: no loop where no position can be set
+- 140 test: reads what a tab plays, and controls it
+- 141 test: nonsense from a page does no harm
+- 144 test: a tab loops by itself, unless its extension is an older one
+- 147 test: Chrome's number for the extension is the one Dyna lets in
+- 151 test: position counts on, up to the end
+- 152 test: but not when paused, or when the app gave no time
+- 169 test: the sender is the title, or the app when the title is the message
+- 171 test: reads what a notification opens
+- 172 test: opens addresses, but no files
+- 173 test: and nothing without an app
+- 176 test: finds the buttons of a call that comes in, by their words
+- 177 test: or by what is inside, in any language
+- 178 test: and leaves a window alone that it doesn't understand, or that isn't a call
+- 182 test: understands a real call of WhatsApp, in any language
+- 184 test: reads a real call that goes on, with its name
+- 185 test: also in the small window, which has no button to hang up
+- 186 test: knows a video, and when it asks something
+- 187 test: tells sharing from choosing what to share, and a question from a tooltip
+- 188 test: a name is without unseen marks
+- 190 test: knows when a call is over, while WhatsApp still shows it
+- 191 test: and doesn't take one for over that goes on, also in the small window
+- 193 test: a click on the video finds the button under it
+- 194 test: cuts the middle out of a video
+- 195 test: knows which speaker is used
+- 196 test: knows a call that goes on, and whether it is muted
+- 198 test: reads the notification of a call, whichever button is first
+- 199 test: and no other one
+- 201 test: Truecaller names the sender in the text
+- 203 test: the same notification within 10 s is shown once
+- 204 test: recognises a ringing call
+- 207 test: an app with its own length has it, the others have that of all
+- 210 test: the light goes around an upright island too
+- 212 test: an incomplete order of the control panel is completed
+- 215 test: believes what keyboards, mice, gamepads and phones say they are
+- 216 test: also over classic Bluetooth
+- 217 test: tells sound devices apart by their names
+- 218 test: isn't sure when neither says it
+- 219 test: several entries of one device are one
+- 222 test: a device that connects is news, one that was there before isn't
+- 223 test: one that disconnects is news after 2 s, a short interruption isn't
+- 225 test: a dial goes from the bottom left over the top to the bottom right
+- 226 test: sleek audio islands get smaller when there are many
+- 229 test: a dragged part goes to the nearest place
+- 233 test: an app that starts to listen is told once, and its camera when that comes
+- 234 test: a short pause is not told again, a longer one is
+- 235 test: a location that is asked for again and again is told once an hour
+- 236 test: every four hours when nobody knows who it was
+- 237 test: says who uses what, all in one
+- 238 test: also what is over, or stopped
+- 239 test: what comes while the island is there joins it
+- 242 test: tells who asked for the location, and not a second time without a name
+- 243 test: only that somebody did, where Windows doesn't say who
+- 244 test: services of the PC are left out, and it works without the counter
+- 245 test: offers to close apps, but nothing of Windows
+- 266 test: writes times
+- 269 test: what was before the first level is unknown
+- 271 test: shares out what the battery lost by time, also to nobody
+- 273 test: nothing while plugged in
+- 275 test: nor what was lost asleep
+- 292 test: and the day is added up from them
+- 293 test: with the battery
+- 296 test: the apps that were in front the longest come first
+- 298 test: a quick look at another app doesn't split a session
+- 301 test: a shutdown closes everything, and a cut off line does no harm
+- 316 test: a window that is dragged is written once, where it is let go
+- 319 test: the desktop of any moment comes back, from the back to the front
+- 320 test: also backwards, and it is the same as long as nothing changes
+- 321 test: nothing is made up for the time before and after
+- 322 test: each window has a lane, also the second one of an app
+- 324 test: days from before have their apps, but no places
+- 325 test: a damaged file does no harm
+- 326 test: and the sums stay the same
+- 334 test: after a power failure, the day ends when the PC was last known to run
+- 336 test: reads the battery and how long nobody was there
+- 348 test: darkness falls over the whole picture, and only gets darker
+- 350 test: a letter burns only its own shape, and between them the picture stays as it was
+- 353 test: and gives all of it back when it is stopped
+- 361 test: the screen turns to dust from the top left corner on
+- 365 test: until nothing is left, and all of it comes back when it is stopped
+- 387 test: random takes only those that were chosen, and never the same twice in a row
+- 391 test: a single one is taken again and again, and with none left all are
+- 401 test: it is shredded from the middle down, unzipped from the bottom left, falls, and closes downwards
+- 411 test: it decays in blocks of 16, and the room gets darker and the light of the mirror ball takes all of it, while the ball is still there
+- 414 test: the wave wipes from the middle outwards
+- 418 test: the dark light is only near the top at first, then darkens everything at once
+- 421 test: modes come from the chosen extension, else the first, else Windows
+- 422 test: a failing extension is like one without an answer
+- 426 test: the middle 40% of the top edge opens it, also on a second screen
+- 428 test: every place is opened at its own part of the edge
+- 429 test: the corners and the middle of the screen open nothing
+- 434 test: takes Snipper 2.5.0 and newer
+- 435 test: not an older one, which would open its windows
+- 436 test: nor one without a checksum, from elsewhere, or still being built
+- 437 test: only a newer Dyna is an update
+- 439 test: exit code 0 is success
+- 440 test: exit code 1 gives the reason
+- 441 test: exit code 2 says that it was running
+- 442 test: names the PC
+- 444 test: carries the extensions for ASUS, Lenovo, HP and Samsung
+- 458 test: the buttons are taken where they mean sleep, and other choices are left
+- 460 test: a press that Windows still answers itself is not for Dyna, nor the lid
+- 463 test: another power plan gives back the first one
+- 466 test: what was left taken is given back at the next start
+- 470 test: but not over something that was chosen meanwhile
+- 484 test: reads a press of the power button from Windows' log, and nothing else
+- 491 test: Lenovo gaming: switches, from quiet to performance over balanced
+- 493 test: its custom mode is none of them, and an unknown name does nothing
+- 494 test: no modes on a Lenovo without them
+- 507 test: HP OMEN: the values follow the version of the firmware, except where it is known to be wrong
+- 508 test: HP Victus and newer OMEN: the values of their mainboard
+- 510 test: an HP gaming laptop that isn't known is not even asked
+- 511 test: an empty or unknown answer is not taken for a version
+- 514 test: HP gaming: sends exactly what HP's own app sends, and remembers it
+- 517 test: other HP: reads and writes the profile, where the firmware has one
+- 521 test: no Lenovo power service, no modes
+- 523 test: the newer Lenovo service
+- 525 test: the older Lenovo service
+- 545 test: Samsung: asks its service, and offers the modes it names
+- 547 test: and switches through it; with the fan at its highest it is still performance
+- 549 test: a Samsung service that refuses other apps is told as such
+- 551 test: no modes without Samsung Settings
+- 552 test: extensions of other brands stay out of the way
+- 569 test: Phone Link: copies, never over another file, and waits until Windows says that the phone has it
+- 570 test: and doesn't claim that it was sent when it wasn't
+- 575 test: pictures, videos and other files each have a folder on the phone
+- 578 test: and each can be another one, but only on the phone
+- 581 test: own endings come first, however they are written
+- 583 test: an ending has only the folder it was given last
+- 586 test: without a folder that is gone, they go where the others go
+- 590 test: a folder that was chosen for everything before keeps it, with pictures in their own inside
+- 643 test: Bluetooth: several files arrive whole, in packets as long as the phone takes
+- 644 test: and it is told when the phone's user declines
+- 698 test: LocalSend: knows a device by its certificate, not by what it says
+- 701 test: sends the files, and only their names, not where they are
+- 707 test: is told when it is declined
+- 710 test: and nothing is sent to another device at the same address
+- 728 test: the share island comes with a drag, waits a moment for the drop, and goes
+- 730 test: a dropped file is being sent
+- 733 test: when a way fails, the others are offered
+- 738 test: and send the same file
+- 743 test: sending can be stopped
+- 745 test: a folder is refused
+- 747 test: dragged text can be sent like a file, and is told from one
+- 752 test: for text, other places are offered
+- 758 test: it says what was copied, and leaves nothing behind
+- 761 test: the clipboard is only for text
+- 766 test: takes pictures from a browser, as memory or as a stream, under a harmless name
+- 767 test: a picture is something to send, a link or text isn't
+- 768 test: files on the disk are sent from where they are
+- 769 test: nothing comes of a picture that isn't handed over
+- 775 test: without a phone nothing comes
+- 786 test: tells the family of a browser by its engine, whatever its name is
+- 787 test: reads the program out of a command
+- 791 test: what Windows tells of a browser is dropped only for that browser, or for the same song
+- 805 test: muting pauses the two that play, and the button lets only those go on
+- 809 test: turning the volume up lets nothing go on
+- 811 test: also when the volume follows a moment later
+- 813 test: or is at its highest already
+- 817 test: what the user has started meanwhile is left alone, and a volume changed while muted doesn't matter
+- 819 test: pressed twice quickly, before the apps have answered, everything goes on
+- 821 test: a volume drawn to nothing isn't the button, nor are other headphones
+- 822 test: reads this PC's speaker
+- 827 class **Fake**
+- 834 class **Promise**
+- 837 class **Browser**
+- 884 class **FakeButtons**
+
+## Dyna.Unins
+
+### Dyna.Unins/Program.cs (176 lines)
+- 16 class **Program** — Removes the program and keeps everything that belongs to the user: the settings.
+  - 18 const Name
+  - 23 Main(args)
+  - 76 CloseDyna() — Asks, never kills: Dyna gives Windows its notifications back when it ends.
+  - 89 Running()
+  - 99 RemoveLink(folder) — A link of the same name that opens something else is left alone.
+  - 108 RemoveFromBrowsers() — The extension itself stays in the browser's list until the user removes it there.
+  - 128 RemoveHelper() — The services for system modes and the power button, where there are any.
+  - 139 RemoveAutostart()
+  - 145 DeleteFolder(path)
+  - 151 Retry(action)
+  - 161 DeleteSelf() — A running exe can't delete itself, so the command prompt does it a moment later.
+  - 168 Same(a, b)
+  - 170 Fail(quiet, message)

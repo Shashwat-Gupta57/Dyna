@@ -2,6 +2,62 @@
 
 A dynamic island for Windows 11. It comes from the edge of the screen, at the top centre or at one of 11 other places, and shows what is playing, notifications, and the time, Wi-Fi and battery.
 
+**[Download Dyna](https://github.com/Shashwat-Gupta57/Dyna/releases/latest)** · [Install guide](#install) · [What it does](#what-it-does) · [Privacy](#notifications-and-privacy)
+
+## Install
+
+You need Windows 11, 64-bit. Nothing else: .NET and everything Dyna needs is inside the one file.
+
+1. **Download** `Dyna.exe` from the [latest release](https://github.com/Shashwat-Gupta57/Dyna/releases/latest), under Assets.
+2. **Open it.** The file isn't signed, so Windows may say *Windows protected your PC*. Click **More info**, then **Run anyway**. Your browser may also
+   ask whether to keep the file; choose **Keep**.
+3. **The setup** opens. It first checks what works on your PC (a green tick for each feature). Then choose what you want; everything is switched on
+   except the desktop shortcut:
+   - **Extensions:** the one made for your laptop's brand, for its system modes, and **Snipper** for screenshots and screen recording.
+   - **Browser extension:** one switch for each browser it found. It gives every tab that plays something its own audio island.
+   - **Sleep:** the animation also for the **power and sleep buttons**.
+   - **Your phone:** the ways to send files to it (Phone Link, LocalSend, Bluetooth, the clipboard for text).
+   - **Options:** start with Windows, screen time, desktop shortcut.
+4. **Click Install.** Dyna installs for you only, without administrator rights, to `%LOCALAPPDATA%\Programs\Dyna`. If you chose the power
+   and sleep buttons, or your laptop's brand needs it for its modes, **Windows asks once for permission** for a small helper. If you say no, the
+   rest works, and the settings offer it again.
+   **Run without installing** uses Dyna from where the file is, without changing anything.
+5. **The browser guide** follows, once for each browser you chose, because browsers let only you add an extension:
+   1. Click **Open**: the address of the browser's extensions page is copied, paste it at the top of the browser.
+   2. Switch on **Developer mode** on that page.
+   3. Click **Show folder** and drag the folder called *Browser* onto that page.
+   The guide notices when it's done. You can do it later in Dyna's settings, under Extensions.
+6. **Done.** Dyna shows itself once at the top of the screen. From now on:
+   - **Open it** by pushing the mouse against the middle of the top edge and resting it there for a moment.
+   - **Settings:** click Dyna's icon in the notification area at the bottom right (behind the arrow if it's hidden), or open Dyna again from the Start
+     menu. **Quit:** right-click that icon, then Exit.
+
+### After installing
+
+- **Updates:** an installed Dyna looks for a newer version every hour, downloads it at once, checks it against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app is running. Not on metered connections. **Update automatically** in the settings turns it off; the button above it updates by hand.
+- **Snipper** is downloaded from its GitHub releases and checked against GitHub's checksum before it runs. It needs Snipper 2.5.0 or newer.
+- **Browser extension:** offered for each browser in the setup, which then guides through the last step in each one. Windows hears of only one playing tab per browser. With the extension, every tab that plays something has its own audio island, with its own controls. Dyna finds all browsers of the PC and guides through the last step, because browsers let only you add an extension: in the settings under Extensions.
+  - **Chrome, Edge, Brave, Vivaldi, Opera** and every other browser of the Chromium family: works now. Tested with the first three.
+  - **Firefox, Zen** and others of that family: the extension works there (tested with Firefox), but they take only extensions signed by Mozilla, which is still to come.
+  - A player that was already running before the extension came may only appear when it is started again.
+- **Lenovo gaming and HP laptops** let only administrators switch the system mode. Dyna installs a small helper for that if you allow it; Windows asks once. The extensions for Lenovo, HP and Samsung are new and have not been tried on many models: [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
+- **Uninstall** in Windows settings, Apps, Installed apps. Your settings are kept in `%APPDATA%\Dyna`; the history of your screen time is deleted. Remove the extension in the browser itself.
+- The exe is not signed, so Windows may warn you the first time.
+
+
+### If something doesn't work
+
+- **The island doesn't open:** it stays away over full-screen apps, games and presentations, and while music plays unless you allow it in the
+  settings under Audio. Check the place in the settings under Customisation; between two monitors there is no edge to push against.
+- **The power button or sleep key goes straight to sleep:** in the settings under Customisation, Sleep, click **Allow** next to *Also for the power
+  and sleep buttons*, and confirm Windows' question.
+- **Notifications still come in Windows' box:** in the settings under Notifications, switch on *Show notifications in Dyna*.
+- **A browser tab has no island of its own:** the extension isn't added yet, or the browser was open during the update; restart it once.
+- **Anything else:** [open an issue](https://github.com/Shashwat-Gupta57/Dyna/issues/new) with your PC's model. The setup's **Ask the developer**
+  fills that in for you.
+
+## What it does
+
 - **Open it:** push the mouse against the edge where it is; at first that is the middle of the top edge. While an audio island is there, it stays away unless you switch it on in the settings under Audio. It leaves when the mouse does. The battery is green while charging, orange with energy saver on, and red at 20% or less.
 - **Status island, expanded:** click the island then. It has brightness, volume, the system modes (those of ASUS, Lenovo, HP and Samsung laptops, elsewhere Windows' own), Wi-Fi, Bluetooth, airplane mode, sleep, hibernate and settings. Hibernating saves everything that is open and switches the PC off; the snowflake is only there if Windows allows it (`powercfg /hibernate on` as administrator).
 - **Place:** top, bottom, left or right edge, and three places along each, in the settings under Customisation. At the sides the islands stand below each other. At the bottom they stay above the taskbar. At the top right they leave the window buttons free. **Orientation** stands the sleek status, audio and charging islands upright; those with sentences stay horizontal.
@@ -29,20 +85,6 @@ A dynamic island for Windows 11. It comes from the edge of the screen, at the to
 - **Not** over full-screen apps, games or presentations.
 - **Quit:** right-click its icon in the notification area, then Exit.
 
-## Install
-
-Download `Dyna.exe` from the [latest release](https://github.com/Shashwat-Gupta57/Dyna/releases/latest). It is its own setup. It checks what works on your PC, offers the extension for its brand and Snipper, and installs for you only, without administrator rights, to `%LOCALAPPDATA%\Programs\Dyna`. Opening a newer `Dyna.exe` replaces the installed one and keeps the settings. **Run without installing** uses it from where it is.
-
-- **Updates:** an installed Dyna looks for a newer version every hour, downloads it at once, checks it against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app is running. Not on metered connections. **Update automatically** in the settings turns it off; the button above it updates by hand.
-- **Snipper** is downloaded from its GitHub releases and checked against GitHub's checksum before it runs. It needs Snipper 2.5.0 or newer.
-- **Browser extension:** offered for each browser in the setup, which then guides through the last step in each one. Windows hears of only one playing tab per browser. With the extension, every tab that plays something has its own audio island, with its own controls. Dyna finds all browsers of the PC and guides through the last step, because browsers let only you add an extension: in the settings under Extensions.
-  - **Chrome, Edge, Brave, Vivaldi, Opera** and every other browser of the Chromium family: works now. Tested with the first three.
-  - **Firefox, Zen** and others of that family: the extension works there (tested with Firefox), but they take only extensions signed by Mozilla, which is still to come.
-  - A player that was already running before the extension came may only appear when it is started again.
-- **Lenovo gaming and HP laptops** let only administrators switch the system mode. Dyna installs a small helper for that if you allow it; Windows asks once. The extensions for Lenovo, HP and Samsung are new and have not been tried on many models: [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
-- **Uninstall** in Windows settings, Apps, Installed apps. Your settings are kept in `%APPDATA%\Dyna`; the history of your screen time is deleted. Remove the extension in the browser itself.
-- The exe is not signed, so Windows may warn you the first time.
-
 ## Notifications and privacy
 
 For the sensor island, Dyna asks Windows which apps use the microphone, the camera and the location. It never opens any of them itself. Screen time is names, times and places of windows only: Dyna asks Windows which windows are open, where they are and which is in front, and reads its title. It never takes screenshots and never records the screen. It counts only if you switch it on, in the setup or the settings. It is kept for 30 days in `%LOCALAPPDATA%\Dyna\screentime`, never leaves the PC, can be deleted in the settings, and is deleted when you uninstall Dyna. Tabs are known by the title of the window; private browser windows are only counted, not named. Dyna reads notifications only to show them. It stores nothing and sends nothing anywhere. It goes online only to GitHub: for its own updates, which you can turn off, and for Snipper, in the setup or when you ask for it in the settings. Files for your phone go straight to it over your own Wi-Fi or Bluetooth, or through Microsoft's Phone Link. Dyna looks for LocalSend in your network only when you ask for it, or when a phone you chose has moved to another address. The browser extension looks at what plays in web pages, passes title, artist, cover and position to Dyna on this PC, and sends nothing anywhere else. It isn't active in incognito windows unless you allow it there. **Ask the developer** opens a page with your PC's model and what is missing; nothing is sent unless you send it.
@@ -60,7 +102,7 @@ dotnet publish Dyna.App -c Release -o dist
 dotnet run --project Dyna.Tests
 ```
 
-How it works and what is planned: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Support for other brands: [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
+Every feature in detail: [docs/FEATURES.md](docs/FEATURES.md). Every class and function with its line: [docs/CODEMAP.md](docs/CODEMAP.md), made by `dotnet run tools/CodeMap.cs`. Why it is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Support for other brands: [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
 
 ## Licence
 
