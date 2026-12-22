@@ -17,6 +17,17 @@ static class StanexSetup
 
     public static bool IsInstalled => File.Exists(Exe);
 
+    /// <summary>The version installed, or null.</summary>
+    public static Version? InstalledVersion => IsInstalled && Version.TryParse(FileVersionInfo.GetVersionInfo(Exe).FileVersion, out var version) ? version : null;
+
+    /// <summary>With Dyna's own updates, once an hour: a newer Stanex replaces the installed one, quietly. Not where data costs money (it is large).</summary>
+    public static async Task Update()
+    {
+        if (InstalledVersion is not { } have || Updater.IsMetered()) return;
+        var (release, _) = await Find(CancellationToken.None);
+        if (release?.Version > have) await Install(new Progress<string>(), CancellationToken.None); // a playing Stanex can't be replaced: next hour
+    }
+
     /// <summary>The release to install, or why there is none.</summary>
     public static async Task<(Release? Release, string? Problem)> Find(CancellationToken stop)
     {

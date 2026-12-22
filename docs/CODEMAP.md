@@ -1758,14 +1758,16 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 238 Beam(at)
   - 245 Ball(time, y, middle, swing, to)
 
-### Dyna.App/StanexSetup.cs (83 lines)
+### Dyna.App/StanexSetup.cs (94 lines)
 - 13 class **StanexSetup** — Stanex, the startup animations executor (github.com/Shashwat-Gupta57/Stanex): after a power-on, your desktop builds itself.
   - 18 IsInstalled
-  - 21 Find(stop) — The release to install, or why there is none.
-  - 28 Install(progress, stop) — Returns what went wrong, or null.
-  - 52 IsCovering — Stanex's black is over the screen (it sets this event once it is, and it goes when Stanex ends).
-  - 62 Try() — Plays it now.
-  - 72 StartedSince(utc) — Whether Windows started anew since then: from shutdown, or waking from hibernation (Kernel-Boot event 27, which waking from sleep doesn't…
+  - 21 InstalledVersion — The version installed, or null.
+  - 24 Update() — With Dyna's own updates, once an hour: a newer Stanex replaces the installed one, quietly.
+  - 32 Find(stop) — The release to install, or why there is none.
+  - 39 Install(progress, stop) — Returns what went wrong, or null.
+  - 63 IsCovering — Stanex's black is over the screen (it sets this event once it is, and it goes when Stanex ends).
+  - 73 Try() — Plays it now.
+  - 83 StartedSince(utc) — Whether Windows started anew since then: from shutdown, or waking from hibernation (Kernel-Boot event 27, which waking from sleep doesn't…
 
 ### Dyna.App/Status.cs (40 lines)
 - 10 record struct **Status**
@@ -1854,7 +1856,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 124 Level(s) — The lowest level the battery has reached.
   - 126 IsNews(s, now)
 
-### Dyna.App/Updater.cs (122 lines)
+### Dyna.App/Updater.cs (126 lines)
 - 13 class **Updater** — Updates the installed copy from GitHub.
   - 19 Found
   - 20 IsBusy
@@ -1863,12 +1865,12 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 23 event Changed
   - 25 IsNewer(release, current)
   - 27 Start(automatic)
-  - 45 Look() — Asks GitHub for a newer version, and downloads it if that is wanted.
-  - 65 Next() — The button in the settings.
-  - 76 Download(release)
-  - 94 Install() — Starts the new version, which closes this one.
-  - 110 IsMetered() — The download is large, so it isn't made unasked where data costs money.
-  - 116 Show(status, busy)
+  - 49 Look() — Asks GitHub for a newer version, and downloads it if that is wanted.
+  - 69 Next() — The button in the settings.
+  - 80 Download(release)
+  - 98 Install() — Starts the new version, which closes this one.
+  - 114 IsMetered() — The download is large, so it isn't made unasked where data costs money.
+  - 120 Show(status, busy)
 
 ### Dyna.App/WebCalls.cs (162 lines)
 - 8 interface **ICalls** — Where calls come from: the call windows of an app, or a call in a web page.

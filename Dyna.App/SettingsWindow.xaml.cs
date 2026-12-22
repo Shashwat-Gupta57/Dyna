@@ -490,7 +490,7 @@ public partial class SettingsWindow : CardWindow
                 var play = new Button { Content = "Try it", Style = (Style)FindResource("Tinted") };
                 AutomationProperties.SetName(play, "Play Stanex now");
                 play.Click += (_, _) => { Close(); StanexSetup.Try(); }; // over the desktop, not over the settings
-                Row("Stanex", what + " Remove it in Windows' Apps.", play);
+                Row($"Stanex {StanexSetup.InstalledVersion?.ToString(3)}", what + " Updated with Dyna. Remove it in Windows' Apps.", play);
                 return;
             }
             var status = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 240, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };

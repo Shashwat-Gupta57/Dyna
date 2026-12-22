@@ -38,7 +38,11 @@ static class Updater
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // next start
         }
         for (; automatic; await Task.Delay(TimeSpan.FromHours(1)))
-            if (Settings.Current.AutoUpdate) Look();
+            if (Settings.Current.AutoUpdate)
+            {
+                Look();
+                await StanexSetup.Update();
+            }
     }
 
     /// <summary>Asks GitHub for a newer version, and downloads it if that is wanted.</summary>
@@ -107,7 +111,7 @@ static class Updater
     }
 
     /// <summary>The download is large, so it isn't made unasked where data costs money.</summary>
-    static bool IsMetered()
+    internal static bool IsMetered()
     {
         try { return NetworkInformation.GetInternetConnectionProfile()?.GetConnectionCost().NetworkCostType is NetworkCostType.Fixed or NetworkCostType.Variable; }
         catch (Exception) { return false; } // Windows can't tell
