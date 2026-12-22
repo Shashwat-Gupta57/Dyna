@@ -1,6 +1,8 @@
 // Collects what the tabs play and passes it to Dyna on this PC, through the small program Dyna installed for that.
 // Nothing is sent anywhere else. Only the covers are loaded, from where the page has them.
 const pages = new Map(); // id -> { port, state, tab, frame, art: the cover Dyna has }
+const calls = new Map(); // tab id -> { port, call, photo }: WhatsApp Web's calls
+let dialing = null; // { name, video }: to be called once a WhatsApp Web tab is there
 let dyna = null, waiting = null;
 
 function connect() {
@@ -16,7 +18,24 @@ function connect() {
         page.art = undefined;
         tell(id);
       }
+      for (const [tab, known] of calls) tellCall(tab, known);
     } else if (m.type === 'do') pages.get(m.id)?.port.postMessage({ what: m.what, to: m.to });
+    else if (m.type === 'webdial') {
+      const known = calls.values().next().value;
+      if (known) known.port.postMessage({ dial: m.name, video: m.video });
+      else {
+        // In the background: WhatsApp Web asks for nothing to call someone.
+        dialing = { name: m.name, video: m.video };
+        chrome.tabs.create({ url: 'https://web.whatsapp.com/', active: false });
+      }
+    }
+    else if (m.type === 'calldo') {
+      const known = calls.get(Number(m.id));
+      if (!known) return;
+      known.port.postMessage({ what: m.what });
+      // Its window and tab come to the front, for whatever can only be done there.
+      if (m.what === 'show') chrome.tabs.update(known.tab, { active: true }).then(tab => chrome.windows.update(tab.windowId, { focused: true })).catch(() => { });
+    }
   });
   dyna.onDisconnect.addListener(() => {
     void chrome.runtime.lastError; // Dyna isn't installed, or was removed
@@ -27,7 +46,7 @@ function connect() {
 
 /** Without anything to play, nothing has to run. */
 function rest() {
-  if (pages.size > 0) return;
+  if (pages.size > 0 || calls.size > 0) return; // with WhatsApp Web open, Dyna may want to call someone
   clearTimeout(waiting);
   waiting = setTimeout(() => {
     waiting = null;
@@ -56,6 +75,16 @@ async function tell(id) {
   if (pages.get(id) === page && page.art === art) dyna?.postMessage({ type: 'cover', id, data: cover });
 }
 
+/** The call of a WhatsApp Web tab, and the caller's picture once it is known. */
+async function tellCall(tab, known) {
+  if (!dyna) return;
+  dyna.postMessage({ type: 'webcall', id: String(tab), call: known.call });
+  if (!known.call || known.photo === known.shown) return;
+  known.shown = known.photo;
+  const data = await picture(known.photo);
+  if (calls.get(tab) === known && known.shown === known.photo) dyna?.postMessage({ type: 'webcallphoto', id: String(tab), data });
+}
+
 /** Small, and drawn anew, so that Dyna never gets a file from a website. */
 async function picture(url) {
   if (!url || !/^(https:|data:image\/)/.test(url)) return null;
@@ -72,6 +101,35 @@ async function picture(url) {
 }
 
 chrome.runtime.onConnect.addListener(port => {
+  // WhatsApp Web: its calls, and its call parts for Dyna's call notes.
+  if (port.name === 'call') {
+    const tab = port.sender.tab.id, known = { port, tab, call: null, photo: null, shown: undefined };
+    calls.set(tab, known);
+    if (dialing) {
+      port.postMessage({ dial: dialing.name, video: dialing.video });
+      dialing = null;
+    }
+    port.onMessage.addListener(m => {
+      connect();
+      if (typeof m?.frame === 'string') return dyna?.postMessage({ type: 'webcallframe', id: String(tab), data: m.frame.slice(0, 400000) });
+      if (typeof m?.notes === 'string') dyna?.postMessage({ type: 'callnotes', text: m.notes.slice(0, 20000) });
+      // It couldn't be done there, so the tab is shown, with the search as far as it got.
+      if (m.dialed === false) chrome.tabs.update(tab, { active: true }).then(t => chrome.windows.update(t.windowId, { focused: true })).catch(() => { });
+      if ('call' in m) {
+        known.call = m.call;
+        known.photo = m.photo;
+        tellCall(tab, known);
+      }
+      rest();
+    });
+    port.onDisconnect.addListener(() => {
+      if (calls.get(tab)?.port !== port) return;
+      calls.delete(tab);
+      if (known.call) dyna?.postMessage({ type: 'webcall', id: String(tab), call: null });
+      rest();
+    });
+    return;
+  }
   const id = `${port.sender.tab.id}.${port.sender.frameId}`;
   const gone = () => {
     if (pages.get(id)?.port !== port) return;

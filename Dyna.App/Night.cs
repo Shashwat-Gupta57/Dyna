@@ -13,29 +13,51 @@ namespace Dyna.App;
 
 /// <summary>
 /// The way into sleep: the screen as it just was, and how it goes dark. A key or click brings it back, and the PC stays awake.
-/// Whatever goes wrong, the screen is given back and the PC still goes to sleep.
+/// Whatever goes wrong, the screen is given back and the PC still goes to sleep. Once dark, nothing is drawn, so that a sleeping PC isn't kept
+/// busy. When the screen comes on again, the animation runs backwards over a fresh picture of it (<see cref="Settings.WakeAnimation"/>).
 /// </summary>
 sealed class Night
 {
-    const double Back = 3.2 /* times as fast */, Rest = 0.35, Preview = 0.8;
+    const double Back = 3.2 /* times as fast */, Waking = 1.4, Rest = 0.35, Preview = 0.8;
     const int ToSleep = 15_000 /* at most, then something has kept it awake */, Settled = 2500 /* the hand may still be on the mouse */, FirstPicture = 2000;
     static Night? current;
 
     /// <summary>The PC is about to sleep, or has just slept.</summary>
     public static bool IsDark => current?.dark == true;
 
+    /// <summary>A picture of a monitor without Dyna's covers, which are left out of every picture. Another one in tests.</summary>
+    internal static Func<Area, int[]> Capture { get; set; } = Picture;
+    static bool locked, wakeWhenUnlocked;
+    /// <summary>Its first cover gets the keyboard. Not in tests.</summary>
+    internal static bool TakesKeys { get; set; } = true;
+    internal static bool IsGoing => current is not null;
+
+    static Night() => Microsoft.Win32.SystemEvents.SessionSwitch += (_, e) => Application.Current?.Dispatcher.BeginInvoke(() =>
+    {
+        if (e.Reason is Microsoft.Win32.SessionSwitchReason.SessionLock) locked = true;
+        else if (e.Reason is Microsoft.Win32.SessionSwitchReason.SessionUnlock)
+        {
+            locked = false;
+            // The sign-in screen can't be pictured, so waking waits until it has gone.
+            if (wakeWhenUnlocked && current is { asleep: true } night) night.Wake();
+            wakeWhenUnlocked = false;
+        }
+    });
+
     /// <summary>A window over one monitor.</summary>
     sealed class Cover : Window
     {
-        readonly IFading fall;
+        IFading fall;
         readonly WriteableBitmap image;
         readonly Area place;
+        readonly double scale;
 
         public double Length => fall.Length;
+        public Area Place => place;
 
         public Cover(Area place, int[] picture, double scale, SleepLook look)
         {
-            this.place = place;
+            (this.place, this.scale) = (place, scale);
             (WindowStyle, ResizeMode, ShowInTaskbar, Topmost, WindowStartupLocation, Title) = (WindowStyle.None, ResizeMode.NoResize, false, true, WindowStartupLocation.Manual, "Dyna");
             (Background, Cursor) = (Brushes.Black, Cursors.None);
             fall = Fading.Make(look, picture, place.Width, place.Height, scale, Random.Shared.Next(1 << 20));
@@ -49,6 +71,7 @@ sealed class Night
                 // Not seen before its first picture is there, or it would flash.
                 Set(13 /* cloak */, 1);
                 Set(3 /* no transitions */, 1);
+                SetWindowDisplayAffinity(Handle, 0x11 /* left out of pictures of the screen, so that waking can picture what is under it */);
                 Cling();
             };
             DpiChanged += (_, _) => Dispatcher.BeginInvoke(Cling);
@@ -62,6 +85,14 @@ sealed class Night
         }
 
         public void Uncover() => Set(13, 0);
+
+        /// <summary>A fresh picture and a new animation, dark at first: for waking up, backwards.</summary>
+        public void Renew(int[] picture, SleepLook look)
+        {
+            fall = Fading.Make(look, picture, place.Width, place.Height, scale, Random.Shared.Next(1 << 20));
+            image.WritePixels(new(0, 0, place.Width, place.Height), picture, place.Width * 4, 0);
+            Draw(fall.Length);
+        }
 
         public unsafe void Draw(double time)
         {
@@ -77,9 +108,11 @@ sealed class Night
     readonly List<Cover> covers = [];
     readonly Action? sleep;
     readonly Stopwatch clock = Stopwatch.StartNew();
-    double time, before;
+    double time, before, speed = Back;
     int waiting; // for the first pictures
-    bool started, dark, back;
+    bool started, dark, back, asleep, blackOnly;
+    DateTime asleepAt; // when the screen went off
+    readonly System.Windows.Threading.DispatcherTimer watch = new() { Interval = TimeSpan.FromMilliseconds(250) };
     long darkAt;
     uint inputThen;
 
@@ -92,7 +125,7 @@ sealed class Night
             Task.Run(sleep);
             return;
         }
-        try { Begin([.. Desktop.Screens().Select(s => (s, Picture(s)))], sleep); }
+        try { Begin([.. Desktop.Screens().Select(s => (s, Capture(s)))], sleep); }
         catch (Exception e) when (e is ExternalException or ArgumentException or OutOfMemoryException or InvalidOperationException)
         {
             current?.End();
@@ -100,11 +133,33 @@ sealed class Night
         }
     }
 
-    internal static Night Begin(IReadOnlyList<(Area Place, int[] Picture)> screens, Action? sleep) => current = new(screens, sleep);
+    internal static Night Begin(IReadOnlyList<(Area Place, int[] Picture)> screens, Action? sleep, bool blackOnly = false) => current = new(screens, sleep, blackOnly);
 
-    Night(IReadOnlyList<(Area Place, int[] Picture)> screens, Action? sleep)
+    /// <summary>The screen has gone off: by Dyna's sleep, or by the lid or the timeout. Then black covers wait, to bring the screen back with the animation.</summary>
+    public static void ScreenOff()
     {
-        this.sleep = sleep;
+        if (current is { } night)
+        {
+            if (night.dark) (night.asleep, night.asleepAt) = (true, DateTime.UtcNow);
+            return;
+        }
+        if (!Settings.Current.WakeAnimation || !Settings.Current.SleepAnimation || Motion.Off) return;
+        try { Begin([.. Desktop.Screens().Select(s => (s, new int[s.Width * s.Height]))], null, blackOnly: true); }
+        catch (Exception e) when (e is ExternalException or ArgumentException or OutOfMemoryException or InvalidOperationException) { current?.End(); }
+    }
+
+    /// <summary>The screen is on again.</summary>
+    public static void ScreenOn()
+    {
+        if (current is not { asleep: true } night) return;
+        if (locked) wakeWhenUnlocked = true;
+        else night.Wake();
+    }
+
+    Night(IReadOnlyList<(Area Place, int[] Picture)> screens, Action? sleep, bool blackOnly)
+    {
+        (this.sleep, this.blackOnly) = (sleep, blackOnly);
+        watch.Tick += (_, _) => Watch();
         waiting = screens.Count;
         var look = Fading.Next(); // the same on all monitors
         foreach (var (place, picture) in screens)
@@ -117,7 +172,13 @@ sealed class Night
             cover.Closing += (_, e) => e.Cancel = !ended; // such as Alt+F4
             cover.Show();
         }
-        CompositionTarget.Rendering += Move;
+        // Put up as the screen went off: asleep from the start, so that the screen coming on always takes them away.
+        if (blackOnly)
+        {
+            (dark, asleep, darkAt, inputThen, asleepAt) = (true, true, Environment.TickCount64, Desktop.LastInput, DateTime.UtcNow);
+            watch.Start();
+        }
+        else CompositionTarget.Rendering += Move;
     }
 
     void Start()
@@ -125,8 +186,9 @@ sealed class Night
         if (started || ended) return;
         started = true;
         foreach (var cover in covers) cover.Uncover();
-        covers[0].Activate(); // for the keys, which otherwise go to the app below
+        if (TakesKeys) covers[0].Activate(); // for the keys, which otherwise go to the app below
         clock.Restart();
+        if (blackOnly) time = covers.Max(c => c.Length);
     }
 
     void Move(object? sender, EventArgs e)
@@ -140,15 +202,8 @@ sealed class Night
         }
         double now = clock.Elapsed.TotalSeconds, passed = Math.Min(0.05, now - before); // it waits for a slow picture, rather than to jump
         before = now;
-        if (dark)
-        {
-            long since = Environment.TickCount64 - darkAt;
-            // Awake again, or nothing came of it.
-            if (since > (sleep is null ? Preview * 1000 : ToSleep) || since > Settled && Desktop.LastInput != inputThen) (dark, back) = (false, true);
-            return;
-        }
         double length = covers.Max(c => c.Length);
-        time = back ? time - passed * Back : time + passed;
+        time = back ? time - passed * speed : time + passed;
         foreach (var cover in covers) cover.Draw(Math.Clamp(time, 0, length));
         if (back && time <= 0) End();
         else if (!back && time >= length + Rest) Darken();
@@ -157,13 +212,62 @@ sealed class Night
     void Darken()
     {
         (dark, time, darkAt, inputThen) = (true, covers.Max(c => c.Length), Environment.TickCount64, Desktop.LastInput);
+        // Nothing more is drawn while dark: a sleeping PC must not be kept busy.
+        CompositionTarget.Rendering -= Move;
+        watch.Start();
         if (sleep is not null) Task.Run(sleep);
     }
 
-    /// <summary>The PC stays awake. When it is dark already, it is asked to sleep already too.</summary>
+    /// <summary>While dark, four times a second: whether the PC has stayed awake after all.</summary>
+    void Watch()
+    {
+        long since = Environment.TickCount64 - darkAt;
+        // It comes back with the screen; and with a key or the mouse, should Windows not have told that the screen came on.
+        if (asleep)
+        {
+            if (since > Settled && Desktop.LastInput != inputThen) Wake();
+            return;
+        }
+        // Nothing came of it, or a key or the mouse is used.
+        if (since > (sleep is null ? Preview * 1000 : ToSleep) || since > Settled && Desktop.LastInput != inputThen) Return(Back);
+    }
+
+    /// <summary>The animation backwards, until the screen is there again.</summary>
+    void Return(double faster)
+    {
+        watch.Stop();
+        (dark, back, speed, before) = (false, true, faster, clock.Elapsed.TotalSeconds);
+        CompositionTarget.Rendering -= Move;
+        CompositionTarget.Rendering += Move;
+    }
+
+    /// <summary>After sleep: a fresh picture of the screen comes back, with the animation backwards; or at once, if that is switched off.</summary>
+    void Wake()
+    {
+        asleep = false;
+        // Woken from hibernation, Windows started anew: Stanex builds the desktop then, so this one steps aside.
+        if (StanexSetup.IsInstalled && StanexSetup.StartedSince(asleepAt)) { End(); return; }
+        if (!started || !Settings.Current.WakeAnimation || Motion.Off) // never shown, with the screen off; or not wanted
+        {
+            End();
+            return;
+        }
+        try
+        {
+            var look = Fading.Next();
+            foreach (var cover in covers) cover.Renew(Capture(cover.Place), look);
+            time = covers.Max(c => c.Length);
+            Return(Waking);
+        }
+        catch (Exception e) when (e is ExternalException or ArgumentException or OutOfMemoryException or InvalidOperationException) { End(); }
+    }
+
+    /// <summary>The PC stays awake. When it is dark already, it is asked to sleep already too. Once asleep, the screen coming on brings it back.</summary>
     void Cancel()
     {
-        if (started) (dark, back) = (false, true);
+        if (!started || asleep) return;
+        if (dark) Return(Back);
+        else back = true;
     }
 
     bool ended;
@@ -173,6 +277,7 @@ sealed class Night
         if (ended) return;
         ended = true;
         CompositionTarget.Rendering -= Move;
+        watch.Stop();
         foreach (var cover in covers) cover.Close();
         if (current == this) current = null;
     }
@@ -189,6 +294,7 @@ sealed class Night
         return pixels;
     }
 
+    [DllImport("user32")] static extern bool SetWindowDisplayAffinity(nint window, uint affinity);
     [DllImport("dwmapi")] static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
     [DllImport("user32")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 }

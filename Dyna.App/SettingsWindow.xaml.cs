@@ -47,7 +47,9 @@ public partial class SettingsWindow : CardWindow
             ("Notifications", "\uEA8F", Notifications),
             ("Phone", "\uE8EA", PhoneCard),
             ("Bluetooth", "\uE702", Bluetooth),
+            ("WhatsApp", "\uE8BD", WhatsAppPage),
             ("Extensions", "\uEA86", Extensions),
+            ("Performance", "\uE9D9", PerformancePage),
             ("Updates", "\uE777", Updates),
         })
         {
@@ -181,6 +183,7 @@ public partial class SettingsWindow : CardWindow
         AutomationProperties.SetName(preview, "Show the animation without sleeping");
         preview.Click += (_, _) => Night.Begin(null);
         Row("Animation", "Before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Animation before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
+        Row("Animation when waking up", "The screen comes back the way it went: the animation backwards, over what is on it now. Also after closing the lid. After signing in, if the PC was locked.", Switch("Animation when waking up", s.WakeAnimation, v => s.WakeAnimation = v));
         Row("Also for Windows' own Sleep and Shut down", "When you choose Sleep, Hibernate or Shut down in the Start menu, or in the window that Alt+F4 opens on the desktop. Restart is left alone, and closing the lid goes straight to sleep.", Switch("Animation also for Windows' own Sleep, Hibernate and Shut down", s.SleepEverywhere, v => s.SleepEverywhere = v));
         var button = new StackPanel();
         card.Children.Add(button);
@@ -405,6 +408,9 @@ public partial class SettingsWindow : CardWindow
         Section("Snipper");
         var snipper = card;
         ShowSnipper(snipper);
+        Section("Stanex");
+        var stanex = card;
+        ShowStanex(stanex);
 
         void Found(string exe) => Dispatcher.BeginInvoke(() => ShowBrowsers(browsers)); // it has been saved by then
 
@@ -474,6 +480,33 @@ public partial class SettingsWindow : CardWindow
             if (card.Children.Count == 0) Row("No browser was found", null);
         }
 
+        void ShowStanex(StackPanel stanex)
+        {
+            card = stanex;
+            card.Children.Clear();
+            const string what = "After each power-on, from shutdown or hibernation, your desktop builds itself: eight cursors drag, wipe and type it together.";
+            if (StanexSetup.IsInstalled)
+            {
+                var play = new Button { Content = "Try it", Style = (Style)FindResource("Tinted") };
+                AutomationProperties.SetName(play, "Play Stanex now");
+                play.Click += (_, _) => { Close(); StanexSetup.Try(); }; // over the desktop, not over the settings
+                Row("Stanex", what + " Remove it in Windows' Apps.", play);
+                return;
+            }
+            var status = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 240, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };
+            AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+            var get = new Button { Content = "Install", Style = (Style)FindResource("Tinted"), Margin = new(10, 0, 0, 0) };
+            AutomationProperties.SetName(get, "Install Stanex");
+            get.Click += async (_, _) =>
+            {
+                get.IsEnabled = false;
+                var problem = await StanexSetup.Install(new Progress<string>(p => status.Text = p), CancellationToken.None);
+                if (problem is null) ShowStanex(stanex);
+                else (status.Text, get.IsEnabled) = (problem, true);
+            };
+            Row("Stanex", what, status, get);
+        }
+
         void ShowSnipper(StackPanel snipper)
         {
             card = snipper;
@@ -495,6 +528,80 @@ public partial class SettingsWindow : CardWindow
                 Row("Snipper", "Screenshots and screen recording.", status, get);
             }
         }
+    }
+
+    void WhatsAppPage()
+    {
+        Section("In the background");
+        Row("Keep WhatsApp Web running", WebWhatsApp.Explanation, Switch("Keep WhatsApp Web running in the background", s.WhatsAppBackground, v => (s.WhatsAppBackground, s.WhatsAppAsked) = (v, true)));
+        TextBlock state = Reading(), usage = Reading();
+        Row("State", null, state);
+        Row("Memory and processor", "Its browser and the browser's helpers (Edge WebView2).", usage);
+        var show = new Button { Style = (Style)FindResource("Tinted"), Content = "Show" };
+        AutomationProperties.SetName(show, "Show the window of WhatsApp Web");
+        show.Click += (_, _) => WebWhatsApp.Instance.Show();
+        Row("Its window", "To sign in again with the QR code, or to look at WhatsApp Web there.", show);
+        Section("Good to know");
+        Row("The WhatsApp app for Windows", "Dyna can only receive its calls. Calling back from the recent calls needs WhatsApp Web: here, or in a browser with Dyna's extension.");
+        Row("Signing in", "Once, with WhatsApp on your phone: Linked devices, then Link a device. It stays signed in when switched off, and counts as one of your linked devices.");
+        var meter = new Meter(() => WebWhatsApp.Instance.Usage());
+        Live(() =>
+        {
+            state.Text = WebWhatsApp.Instance.Now switch
+            {
+                WebWhatsApp.State.Off => "Off",
+                WebWhatsApp.State.Starting => "Starting…",
+                WebWhatsApp.State.SignIn => "Waiting for you to sign in: scan the code with your phone",
+                WebWhatsApp.State.Ready => "Signed in, calls and notifications come",
+                _ => "Couldn't start. Edge WebView2 may be missing.",
+            };
+            usage.Text = meter.Read();
+            show.IsEnabled = WebWhatsApp.Instance.Now != WebWhatsApp.State.Off;
+        });
+    }
+
+    void PerformancePage()
+    {
+        Section("Right now");
+        TextBlock self = Reading(), link = Reading(), whatsApp = Reading(), together = Reading();
+        Row("Dyna", "The islands, screen time, calls and all else Dyna does.", self);
+        Row("Browser link", "DynaLink, which each browser with Dyna's extension starts.", link);
+        Row("WhatsApp in the background", "Only while it is switched on, under WhatsApp.", whatsApp);
+        Row("Together", "Memory is what they keep for themselves; processor is the share of all its cores.", together);
+        static (long, TimeSpan) Own()
+        {
+            using var dyna = System.Diagnostics.Process.GetCurrentProcess();
+            return (dyna.PrivateMemorySize64, dyna.TotalProcessorTime);
+        }
+        static (long, TimeSpan) Links()
+        {
+            long bytes = 0;
+            var time = TimeSpan.Zero;
+            foreach (var one in System.Diagnostics.Process.GetProcessesByName("DynaLink"))
+                using (one)
+                    try { (bytes, time) = (bytes + one.PrivateMemorySize64, time + one.TotalProcessorTime); }
+                    catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { } // just gone
+            return (bytes, time);
+        }
+        var meters = new (TextBlock Shows, Meter Meter)[]
+        {
+            (self, new(Own)), (link, new(Links)), (whatsApp, new(() => WebWhatsApp.Instance.Usage())),
+            (together, new(() => { var (a, b, c) = (Own(), Links(), WebWhatsApp.Instance.Usage()); return (a.Item1 + b.Item1 + c.Bytes, a.Item2 + b.Item2 + c.Processor); })),
+        };
+        Live(() => { foreach (var (shows, meter) in meters) shows.Text = meter.Read(); });
+    }
+
+    TextBlock Reading() => new() { Foreground = Brush("Muted"), MinWidth = 170, TextAlignment = TextAlignment.Right };
+
+    /// <summary>Kept up to date once a second while its page is the one shown.</summary>
+    void Live(Action update)
+    {
+        var mine = page;
+        update();
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) => { if (Page.Content == mine) update(); };
+        timer.Start();
+        Closed += (_, _) => timer.Stop();
     }
 
     void Updates()
@@ -532,4 +639,20 @@ public partial class SettingsWindow : CardWindow
     }
 
     void OnBack(object sender, RoutedEventArgs e) => Close();
+}
+
+/// <summary>Memory and the share of the processor since the last reading, for the settings.</summary>
+sealed class Meter(Func<(long Bytes, TimeSpan Processor)> read)
+{
+    TimeSpan lastTime;
+    long lastAt;
+
+    public string Read() => Read(read(), Environment.TickCount64, Environment.ProcessorCount);
+
+    internal string Read((long Bytes, TimeSpan Processor) now, long at, int cores)
+    {
+        double share = lastAt == 0 || at <= lastAt ? 0 : (now.Processor - lastTime).TotalMilliseconds / (at - lastAt) / cores * 100;
+        (lastTime, lastAt) = (now.Processor, at);
+        return now.Bytes == 0 ? "Not running" : $"{now.Bytes / 1048576.0:0} MB · processor {Math.Max(0, share):0.0}%";
+    }
 }

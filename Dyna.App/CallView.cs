@@ -8,7 +8,7 @@ namespace Dyna.App;
 /// <summary>The call island. While it rings: who it is, red to decline and green to answer. While talking: a slim line, and its buttons when it is clicked.</summary>
 sealed class CallView : Grid, IIslandView
 {
-    const string Microphone = "\uE720", Silent = "\uEC54", ItsWindow = "\uE8A7", Screen = "\uE7F4", Speaker = "\uE767", Whole = "\uE740", Back = "\uE73F";
+    const string ToStatus = "\uE72B", Microphone = "\uE720", Silent = "\uEC54", ItsWindow = "\uE8A7", Screen = "\uE7F4", Speaker = "\uE767", Whole = "\uE740", Back = "\uE73F";
     const double Header = 40, Controls = 72; // of WhatsApp's window, above and below the video
     static readonly Brush green = Frozen(0x32, 0xD1, 0x58), red = Frozen(0xFF, 0x3B, 0x30), grey = Frozen(0x2E, 0x2E, 0x31), nobody = Frozen(0x5B, 0x64, 0x72);
     CallItem? item;
@@ -104,8 +104,17 @@ sealed class CallView : Grid, IIslandView
         return all;
     }
 
-    LivePicture Picture(Call call, double width, double height, Thickness margin)
+    FrameworkElement Picture(Call call, double width, double height, Thickness margin)
     {
+        if (call.Film is { } pictures)
+        {
+            // Kept while the buttons around it change, as the live picture is.
+            if (frames?.Tag != pictures) (frames = new Image { Tag = pictures, Stretch = Stretch.Uniform }).Loaded += (_, _) => pictures.Show(frames);
+            if (frames.Parent is Panel before) before.Children.Remove(frames);
+            (frames.Width, frames.Height, frames.Margin) = (width, height, margin);
+            AutomationProperties.SetName(frames, $"Video of {NameOf(call)}");
+            return frames;
+        }
         // Kept while the buttons around it change, or it would flicker.
         if (film is null || film.Source != call.Window) film = new() { Source = call.Window, Above = Header, Below = Controls };
         if (film.Parent is Panel old) old.Children.Remove(film);
@@ -115,6 +124,7 @@ sealed class CallView : Grid, IIslandView
         return film;
     }
     LivePicture? film;
+    Image? frames;
 
     /// <summary>Those that are needed most, or all.</summary>
     IEnumerable<Button> Buttons(Call call, double size, bool isLarge)
@@ -123,9 +133,10 @@ sealed class CallView : Grid, IIslandView
         bool silent = call.Muted == true;
         yield return Round(silent ? Silent : Microphone, silent ? "Unmute" : "Mute", silent ? Brushes.White : grey, CallAct.Mute, size, new(isLarge ? 20 : between, 0, 0, 0));
         if (call.HasWindow) yield return Round(Glyph.Camera, call.HasCamera ? "Turn off the camera" : "Turn on the camera", call.HasCamera ? Brushes.White : grey, CallAct.Camera, size, new(between, 0, 0, 0));
-        if (isLarge && call.HasWindow) yield return Round(Screen, call.IsSharing ? "Stop sharing the screen" : "Share the screen", call.IsSharing ? Brushes.White : grey, CallAct.Share, size, new(between, 0, 0, 0));
+        if (isLarge && call.HasWindow && call.CanShare) yield return Round(Screen, call.IsSharing ? "Stop sharing the screen" : "Share the screen", call.IsSharing ? Brushes.White : grey, CallAct.Share, size, new(between, 0, 0, 0));
         if (isLarge) yield return Round(Speaker, "Speakers and headphones", item?.Outputs == true ? Brushes.White : grey, CallAct.Outputs, size, new(between, 0, 0, 0));
         if (isLarge && call.IsVideo) yield return Round(IsFull ? Back : Whole, IsFull ? "Back to the island" : "Full screen", grey, CallAct.Full, size, new(between, 0, 0, 0));
+        if (isLarge && !IsFull) yield return Round(ToStatus, "Back to the status island", grey, CallAct.Status, size, new(between, 0, 0, 0));
         if (isLarge && call.HasWindow) yield return Round(ItsWindow, $"Show the window of {call.App}", grey, CallAct.Show, size, new(between, 0, 0, 0));
         yield return Round(Glyph.HangUp, "Hang up", red, CallAct.End, size, new(between, 0, 0, 0));
     }

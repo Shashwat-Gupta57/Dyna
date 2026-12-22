@@ -283,7 +283,8 @@ sealed class Inbox(Action<Notice> arrived)
                     }
                     // A call Phone Link copies from the phone can't be answered there, and the phone and the app on the PC ring by themselves.
                     if (IsCopiedCall(id, texts)) continue;
-                    if (id.Contains("WindowsAlarms") || id.Contains("Calling") || OneTimeCode.Call().IsMatch(string.Join("\n", texts))) Reveal(); // ringing can't wait
+                    // A browser's is of a web page, such as WhatsApp Web's, whose call is in the island by the extension, or else its buttons are in the notification island.
+                    if (id.Contains("WindowsAlarms") || id.Contains("Calling") || OneTimeCode.Call().IsMatch(string.Join("\n", texts)) && !IsBrowser(app)) Reveal(); // ringing can't wait
                     if (!repeats.IsRepeat($"{id}\n{string.Join("\n", texts)}", Environment.TickCount64)) Arrive(new(app, icon, n.CreationTime, texts.FirstOrDefault() ?? app, string.Join("\n", texts.Skip(1))) { Id = n.Id, AppId = id });
                 }
                 catch (COMException) { known?.Remove(n.Id); } // read again the next time, or it would be lost
@@ -301,6 +302,8 @@ sealed class Inbox(Action<Notice> arrived)
         catch (COMException) { } // tried again while the box is up
         finally { reading = 0; }
     }
+
+    static bool IsBrowser(string app) => System.Text.RegularExpressions.Regex.IsMatch(app, "chrome|edge|brave|firefox|opera|vivaldi|zen", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     public static bool IsCopiedCall(string app, IEnumerable<string> texts) => app.Contains("!YourPhoneNotifications_") && OneTimeCode.Call().IsMatch(string.Join("\n", texts));
 

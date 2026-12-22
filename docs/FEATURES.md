@@ -76,6 +76,27 @@ Connecting the charger shows the battery while a light runs around the edge of t
   cover, position, previous/next and `loop`, and does what Dyna asks (toggle, previous, next, seek, loop). `relay.js` passes messages between page
   and extension. `background.js` keeps the tabs and talks to Dyna through `DynaLink.exe` (native messaging), which connects to the pipe of
   `BrowserTabs`.
+- `calls.js` (1.8.1) runs only on web.whatsapp.com. It finds a call by its buttons (`callIn`): ringing = Accept + Decline (in a
+  `role=toolbar`, card `voip-container-audio-call`), talking = a hang-up button; mute = `data-testid=mic-mute`; camera and sharing by their words;
+  name (`voip-call-participant-info-name`), status (`voip-call-participant-info-call-state-text`, holding `voip-call-timer` or words) and picture
+  (`[data-testid^=voip-container] img`), camera `camera-turn-on`/`camera-turn-off`, video `voip-container-video-call` (seen 2026-12-22), with words
+  as a fallback. It tells Dyna as `webcall`
+  (and `webcallphoto`) and presses the button Dyna asks for (`calldo`: accept, decline, end, mute, camera, share; show brings the tab forward).
+  English words only for now. Dyna keeps these calls in `WebCalls` (an `ICalls`, next to the two `CallWindows`); while one is there, the
+  browser's own notification of it is dropped, and a browser's incoming-call notification never gets Windows' box. A video call rings as one; while it goes
+  on, the extension draws the largest playing `<video>` that isn't one's own
+  (`isOwn`: mirrored, or a track with a device id and a label in words, as a camera has; a call's track has an id as label) into a 480 px JPEG about 12 times a second (`film`, `webcallframe`), and
+  the island shows them in place of the live picture (`WebFilm`, `Call.Film`), only in memory; without pictures for 3 s it is a voice call again.
+  WhatsApp Web has no screen sharing in its calls, so the island leaves that button out (`Call.CanShare`). The photo is sent again when its
+  address comes later than the call. **Calling back** (`WebCalls.Dial`, `webdial`): the extension types the name into
+  WhatsApp Web's search, opens the chat whose title is exactly that name, presses its Voice call (and the menu item, if one comes), and clears the
+  search; with no WhatsApp tab it opens one in the background first, and with no browser
+  that has the extension running, Dyna opens `web.whatsapp.com/#dyna-call=<name>` in the default browser and the extension there calls. The
+  extension keeps its connection to Dyna while a WhatsApp Web tab is open. If a step fails, the tab comes to the front. Steps go to the notes without the name. It also notes how the call parts are built: each shown button whose label
+  has a call word, with six levels of what it sits in (tags, roles, data attributes), dialogs and videos, also in the Document Picture-in-Picture window
+  WhatsApp moves a call into when another tab is chosen (watched from the page: extension scripts don't run there); at most once a second, when it changed.
+  Words outside a fixed list of call words (such as names) become …. (WhatsApp Web has no `data-icon`s any more, seen on 2026-12-22.) `background.js` passes it on as `callnotes`, which `CallWindows.NoteWeb` appends to calls.txt if call notes are on (a full file is moved to calls.old.txt, `AppendNotes`). It is the first
+  step to calls through WhatsApp Web, whose page the desktop app keeps closed to other programs.
 - Dyna writes the extension's files and the native messaging registration at every start (`BrowserSetup.Register`); browsers take new files at
   their next start.
 - Adding it is left to the user (browsers allow no setup to do it): the guide `BrowserWindow` opens the extensions page, says to switch on developer
@@ -83,6 +104,12 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - The setup has one switch per browser of the Chromium family; afterwards the guides come one after another (`App.GuideThrough`,
   `Settings.BrowsersWanted`). The settings page Extensions lists every browser with Add / Added.
 - Firefox and Zen take only signed extensions; the code works there but it isn't signed yet. Manifest version: `Dyna.Browser/manifest.json`.
+
+## Stanex
+
+- `StanexSetup`: downloads `Stanex.exe` from its GitHub releases (`GitHub.Latest("Stanex")`) and runs it with `--quiet-install` (it installs
+  itself for the user, with a Task Scheduler task and an Apps entry). Offered in the setup (off unless chosen) and under Settings > Extensions
+  (Install, or Try it, which closes the settings and runs `--try`). Removed in Windows' Apps.
 
 ## Notifications
 
@@ -115,6 +142,8 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - **Time:** the one the app shows (`CallLayout.Status`, `Duration`: WhatsApp's `CallStatusText` "0:05", Telegram's second label "00:05"), so it starts when
   the call is connected, not when it was answered. While the app shows words there ("Connecting...", "Reconnecting...", "exchanging encryption keys..."),
   the island shows them instead (`Call.Status`, `IsWaiting`). Without either, as in WhatsApp's small window, it counts from the answer.
+- **Back to the status island:** the large call island has a back arrow (`CallAct.Status`): the call becomes its slim line and the status
+  island comes next to it.
 - **Hanging up and declining** are checked: Dyna presses, looks whether the call is over (`CallLayout.IsEnd` or the window is gone), presses again up
   to 3 more times, and otherwise shows WhatsApp's window (`CallWindows.Do`, its local `End`). The "call ended" window is closed if Dyna hung up.
 - **Small window:** when another window is clicked, WhatsApp makes the call window small without a hang-up button; Dyna keeps it large and, if a
@@ -134,6 +163,16 @@ Connecting the charger shows the battery while a light runs around the edge of t
   (from the Start menu, `CallApp.StartId`), who, missed (red), declined, answered or made, and when, with a button to call back (`CallHistory`,
   `PastCall`, `RecentCallsView`, `RecentCallsItem`). Kept only on this PC in `%LOCALAPPDATA%\Dyna\recent-calls.json`, removed by the uninstaller.
   Calling back opens the app for now; pressing its call button for that person, and searching contacts in the apps, need their main windows read first.
+- **WhatsApp Web in the background** (`WebWhatsApp`, `Settings.WhatsAppBackground`, off unless chosen): Dyna runs web.whatsapp.com in Edge
+  WebView2 in a window far off the screen (not in the taskbar or Alt+Tab), with Chromium's background throttling and occlusion switched off so
+  calls ring at once, and sound allowed without a click (`--autoplay-policy=no-user-gesture-required`): nobody clicks in that page, Dyna's Accept
+  is a script's click, and a call stayed in Connecting without it. Signed in once with the QR code (the window comes up while WhatsApp asks for it), kept in `%LOCALAPPDATA%\Dyna\whatsapp`
+  (deleted by the uninstaller). Microphone, camera and notifications are allowed only for web.whatsapp.com; its notifications come to the
+  notification island as WhatsApp (a click shows its window); links open in the default browser. It runs the extension's `calls.js`, which talks
+  to Dyna through `dynaHost` (`chrome.webview`), so calls, video, calling back all work as with the extension (key `wv.` in `WebCalls`). The
+  script reports `state`: loading, sign in (a large square canvas, the QR code) or ready (the search box). About 380 MB (measured). Asked in the
+  setup; those who update get the question once (`WhatsAppAsk`, `Settings.WhatsAppAsked`). Settings > WhatsApp shows its state, memory and
+  processor, a switch and Show.
 - **Others:** only if they send a Windows notification of the scenario `incomingCall` (`CallWords.InNotification`).
 - **Notes:** `Settings.CallNotes` writes the structure of call windows to `%LOCALAPPDATA%\Dyna\calls.txt` (names of parts, never who calls). That
   file is how new WhatsApp versions are fixed.
@@ -185,6 +224,17 @@ Connecting the charger shows the battery while a light runs around the edge of t
   sleeping it closes by itself.
 - **Real sleep:** PCs with only modern standby must not use `SetSuspendState` (Windows hibernates instead); they switch the screen off
   (`Controls.Sleep`, `Controls.HasOldSleep`).
+- **While dark** nothing is drawn: the frame loop stops at darkness (`Darken`) and a timer looks four times a second whether the PC stayed awake
+  (`Watch`: 15 s without sleep, or a key or the mouse 2.5 s after, brings the screen back fast). Before 4.8 it drew 60 times a second for up to
+  15 s with the screen off, and Windows logged "Austerity Battery Drain Budget Exceeded" during such a standby (seen on 2026-12-22).
+- **Waking up** (`Settings.WakeAnimation`, on; Customisation > Sleep): when the screen goes off (`PowerButton.ScreenChanged`, from
+  GUID_CONSOLE_DISPLAY_STATE) the covers stay; after the lid or the timeout Dyna puts black ones up (`Night.ScreenOff`, `blackOnly`). When it comes on
+  (`ScreenOn`), each cover takes a fresh picture of what is under it (covers are left out of screen pictures, `SetWindowDisplayAffinity`), and a
+  new animation runs backwards at 1.4 times its speed (`Wake`, `Cover.Renew`). A locked PC waits for the sign-in. A key or the mouse after sleep
+  also wakes it, should Windows not tell. Covers that were never shown, with the screen off, just go.
+- **Stanex** (github.com/Shashwat-Gupta57/Stanex, its own app): after a power-on your desktop builds itself. When the screen comes on and
+  Windows started anew meanwhile (Kernel-Boot event 27 newer than the screen going off: waking from hibernation), Dyna's wake animation steps
+  aside for it (`StanexSetup.StartedSince`).
 - **Eleven ways**, each an `IFading` whose picture depends only on the time (so it can run backwards): Letters (`Nightfall`), Dust (`Dust`),
   Blur (`Blurring`), Ripple (`Ripple`), Flash (`DarkFlash`), Shred (`Shredding`), Zip (`Zipping`), Fall (`Falling`), Close (`Closing`), Decay
   (`Decaying`), Disco (`Disco`). Made by `Fading.Make`. **Random** picks one each time, never the same twice in a row, from those not left out
@@ -226,6 +276,12 @@ Connecting the charger shows the battery while a light runs around the edge of t
 Pages (`SettingsWindow`): General, Customisation (place, orientation, battery, sleep and its animations, status island design and order),
 Screen time, Audio, Notifications (with calls and sensors), Phone, Bluetooth, Extensions (brands, browsers, Snipper), Updates. Closes when another
 app is clicked (`ClickedAway`), Esc too. Cards and rows: `CardWindow`.
+
+## Performance
+
+- Settings > Performance shows, once a second while the page is open, the memory (private bytes) and processor share of Dyna, of DynaLink (one
+  per browser with the extension), of WhatsApp in the background (its WebView2 browser and all it started, `Desktop.UsageOfTree`), and together
+  (`Meter`). The processor share is of all cores, since the last reading.
 
 ## Testing
 

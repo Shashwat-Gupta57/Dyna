@@ -45,12 +45,16 @@ sealed class PowerButton
             isOff = Marshal.ReadInt32(setting, 20) == 0; // after the number of the setting and the length
             if (isOff) Release();
             else litSince = Environment.TickCount64;
+            ScreenChanged?.Invoke(!isOff);
             return 0;
         };
         var display = new Guid("6fe69556-704a-47a0-8f24-c28d936fda47");
         var how = new Callback { Call = Marshal.GetFunctionPointerForDelegate(told) };
         _ = PowerSettingRegisterNotification(ref display, 2 /* a callback */, ref how, out _);
     }
+
+    /// <summary>The screen went off (false) or came on (true), for whatever reason. Raised on any thread.</summary>
+    public static event Action<bool>? ScreenChanged;
 
     /// <summary>The service is there.</summary>
     public static bool IsInstalled

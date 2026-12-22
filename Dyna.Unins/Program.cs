@@ -58,6 +58,7 @@ static class Program
         if (!quiet) RemoveHelper();
         DeleteFolder(Path.Combine(Local, Name, "update"));
         DeleteFolder(Path.Combine(Local, Name, "screentime"));
+        DeleteFolder(Path.Combine(Local, Name, "whatsapp")); // the sign-in of WhatsApp Web in the background
         try { File.Delete(Path.Combine(Local, Name, "recent-calls.json")); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         // Only if empty: it may hold extensions somebody added.

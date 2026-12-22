@@ -1,0 +1,186 @@
+using System.Diagnostics;
+using System.IO;
+using System.Net.Http;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Interop;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+
+namespace Dyna.App;
+
+/// <summary>
+/// WhatsApp Web, kept running by Dyna in a window nobody sees, so that calls ring and notifications come without a browser. Only when switched on
+/// (<see cref="Settings.WhatsAppBackground"/>), because it takes a few hundred MB. It uses Edge's WebView2, signs in once with the phone, and runs
+/// the browser extension's <c>calls.js</c>, which here talks to Dyna through <c>dynaHost</c>.
+/// </summary>
+sealed class WebWhatsApp
+{
+    public enum State { Off, Starting, SignIn, Ready, Failed }
+
+    const string Key = "wv.", Address = "https://web.whatsapp.com/";
+    /// <summary>For its notifications in Dyna, which have no app in Windows.</summary>
+    public const string AppId = "dyna.whatsapp";
+    /// <summary>Where it stays signed in. Another one in tests.</summary>
+    internal static string Folder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Dyna", "whatsapp");
+    static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(10) };
+
+    /// <summary>The same words in the setup, the question after an update, and the settings.</summary>
+    public const string Explanation = "Dyna can keep WhatsApp Web running in the background, in a window you never see, so that WhatsApp calls ring in the island and its notifications come, even when your browser is closed. You can also make calls from Dyna with it.";
+
+    public static WebWhatsApp Instance { get; } = new();
+    Window? window;
+    WebView2? view;
+    bool shown;
+
+    public State Now { get; private set; }
+    /// <summary>Its window comes up when the code has to be scanned. Not in tests.</summary>
+    internal bool ShowsToSignIn { get; set; } = true;
+    /// <summary>On the window thread.</summary>
+    public event Action? Changed;
+    /// <summary>A notification of WhatsApp Web, with its title and text. On the window thread.</summary>
+    public event Action<string, string>? Notified;
+
+    /// <summary>Its browser and the browser's helpers, for the memory and processor they use.</summary>
+    public int BrowserProcess { get; private set; }
+
+    public async void Start()
+    {
+        if (Now is not (State.Off or State.Failed)) return;
+        Set(State.Starting);
+        try
+        {
+            // Far off the screen, never in front, nowhere in the taskbar or Alt+Tab; shown only to sign in.
+            window = new Window { Title = "WhatsApp in Dyna", Width = 1000, Height = 760, Left = -32000, Top = 0, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.ToolWindow, ResizeMode = ResizeMode.CanResize };
+            window.Closing += (_, e) => { if (Now != State.Off) { e.Cancel = true; Hide(); } }; // closing it only puts it away
+            window.Content = view = new WebView2();
+            window.Show();
+            // So that a call rings at once, also while the window is out of sight; and its sound may start, as nobody ever clicks in this page
+            // (Dyna's Accept is a script's click, which doesn't count, and a call stayed in Connecting without it, seen on 2026-12-22).
+            var options = new CoreWebView2EnvironmentOptions("--disable-features=CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --autoplay-policy=no-user-gesture-required");
+            var environment = await CoreWebView2Environment.CreateAsync(null, Folder, options);
+            await view.EnsureCoreWebView2Async(environment);
+            var core = view.CoreWebView2;
+            BrowserProcess = (int)core.BrowserProcessId;
+            core.PermissionRequested += (_, e) =>
+            {
+                bool whatsApp = Uri.TryCreate(e.Uri, UriKind.Absolute, out var from) && from.Host == "web.whatsapp.com";
+                if (whatsApp && e.PermissionKind is CoreWebView2PermissionKind.Microphone or CoreWebView2PermissionKind.Camera or CoreWebView2PermissionKind.Notifications) e.State = CoreWebView2PermissionState.Allow;
+            };
+            core.NotificationReceived += (_, e) =>
+            {
+                e.Handled = true; // Dyna shows it, not Windows
+                Notified?.Invoke(e.Notification.Title, e.Notification.Body);
+            };
+            core.NewWindowRequested += (_, e) =>
+            {
+                // Links open in the default browser, not in here.
+                e.Handled = true;
+                if (e.Uri.StartsWith("https://")) Process.Start(new ProcessStartInfo(e.Uri) { UseShellExecute = true })?.Dispose();
+            };
+            core.WebMessageReceived += (_, e) => Take(e.WebMessageAsJson);
+            core.ProcessFailed += (_, _) => Set(State.Failed);
+            await core.AddScriptToExecuteOnDocumentCreatedAsync("globalThis.dynaHost = { post: m => chrome.webview.postMessage(m), listen: f => chrome.webview.addEventListener('message', e => f(e.data)) };\n" + Script());
+            WebCalls.Instance.Browser(Key, message => Post(JsonSerializer.Serialize(message)));
+            core.Navigate(Address);
+        }
+        catch (Exception e) when (e is WebView2RuntimeNotFoundException or COMException or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            Set(State.Failed);
+        }
+    }
+
+    /// <summary>Everything ends: its window, its browser and its calls. It stays signed in for the next time.</summary>
+    public void Stop()
+    {
+        if (Now == State.Off) return;
+        Set(State.Off);
+        WebCalls.Instance.Gone(Key);
+        view?.Dispose();
+        window?.Close();
+        (window, view, BrowserProcess) = (null, null, 0);
+    }
+
+    /// <summary>To sign in, or to look at it.</summary>
+    public void Show()
+    {
+        if (window is null) return;
+        shown = true;
+        var area = SystemParameters.WorkArea;
+        (window.Left, window.Top) = (area.Left + (area.Width - window.Width) / 2, area.Top + (area.Height - window.Height) / 2);
+        window.ShowInTaskbar = true;
+        window.Activate();
+    }
+
+    void Hide()
+    {
+        if (window is null) return;
+        shown = false;
+        (window.Left, window.ShowInTaskbar) = (-32000, false);
+    }
+
+    void Set(State state)
+    {
+        Now = state;
+        Changed?.Invoke();
+    }
+
+    void Post(string json)
+    {
+        if (view?.CoreWebView2 is { } core) view.Dispatcher.BeginInvoke(() => core.PostWebMessageAsJson(json));
+    }
+
+    /// <summary>What the page tells: the same as the extension's messages.</summary>
+    void Take(string json)
+    {
+        try
+        {
+            using var message = JsonDocument.Parse(json);
+            var m = message.RootElement;
+            if (m.ValueKind != JsonValueKind.Object) return;
+            if (m.TryGetProperty("state", out var state))
+            {
+                Set(state.GetString() switch { "ready" => State.Ready, "sign in" => State.SignIn, _ => Now == State.Ready ? State.Ready : State.Starting });
+                if (Now == State.SignIn && !shown && ShowsToSignIn) Show(); // the code has to be scanned with the phone
+                if (Now == State.Ready)
+                {
+                    WebCalls.Instance.HasWhatsApp(Key);
+                    if (shown) Hide();
+                }
+            }
+            if (m.TryGetProperty("frame", out var frame) && frame.GetString() is { Length: < 400_000 } data) WebCalls.Instance.Frame(Key, Convert.FromBase64String(data));
+            if (m.TryGetProperty("notes", out var notes) && notes.GetString() is { Length: < 20_001 } text) CallWindows.NoteWeb(text);
+            if (m.TryGetProperty("dialed", out var dialed) && dialed.ValueKind == JsonValueKind.False) Show(); // to be finished by hand
+            if (m.TryGetProperty("call", out var call))
+            {
+                WebCalls.Instance.Update(Key, call, what => Post(JsonSerializer.Serialize(new { what })));
+                if (m.TryGetProperty("photo", out var photo) && photo.GetString() is { } address) Load(address);
+            }
+        }
+        catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException) { } // not what the script sends
+    }
+
+    string? photoAddress;
+
+    /// <summary>The caller's picture, from WhatsApp's own servers, only into memory.</summary>
+    async void Load(string address)
+    {
+        if (address == photoAddress || !address.StartsWith("https://")) return;
+        photoAddress = address;
+        try { WebCalls.Instance.Photo(Key, Player.Decode(await web.GetByteArrayAsync(address))); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { photoAddress = null; }
+    }
+
+    static string Script()
+    {
+        using var stream = typeof(WebWhatsApp).Assembly.GetManifestResourceStream("Browser/calls.js")!;
+        return new StreamReader(stream).ReadToEnd();
+    }
+
+    /// <summary>Runs a script in its page and returns its answer as JSON, for tests.</summary>
+    internal async Task<string> Ask(string script) => view?.CoreWebView2 is { } core ? await core.ExecuteScriptAsync(script) : "null";
+
+    /// <summary>The memory and processor time of its browser and every helper the browser started.</summary>
+    public (long Bytes, TimeSpan Processor) Usage() => BrowserProcess == 0 ? default : Desktop.UsageOfTree(BrowserProcess);
+}

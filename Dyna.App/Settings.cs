@@ -50,6 +50,8 @@ sealed class Settings
     public bool CallNotes { get; set; }
     /// <summary>The screen goes dark in its own way before the PC sleeps.</summary>
     public bool SleepAnimation { get; set; } = true;
+    /// <summary>After sleep, the screen comes back with the animation backwards.</summary>
+    public bool WakeAnimation { get; set; } = true;
     public SleepLook SleepLook { get; set; }
     /// <summary>Also when Sleep is chosen in the Start menu or in the window of Alt+F4.</summary>
     public bool SleepEverywhere { get; set; } = true;
@@ -64,6 +66,10 @@ sealed class Settings
     public bool ExpandNewAudio { get; set; }
     /// <summary>The edge opens the status island also while there are audio islands. They have a way to it themselves.</summary>
     public bool StatusWithAudio { get; set; }
+    /// <summary>Dyna keeps WhatsApp Web running in the background (<see cref="WebWhatsApp"/>), for calls and notifications without a browser.</summary>
+    public bool WhatsAppBackground { get; set; }
+    /// <summary>The user has been asked about it, in the setup or once after updating.</summary>
+    public bool WhatsAppAsked { get; set; }
     /// <summary>Minutes between the status island showing itself; 0 is never.</summary>
     public int GlanceMinutes { get; set; }
     public bool ShowDevices { get; set; } = true;

@@ -390,6 +390,41 @@ static class Desktop
     [DllImport("kernel32")] static extern nint OpenProcess(int access, bool inherit, int process);
     [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageNameW(nint process, int flags, StringBuilder path, ref int length);
     [DllImport("kernel32")] static extern bool GetNamedPipeClientProcessId(Microsoft.Win32.SafeHandles.SafePipeHandle pipe, out int process);
+    /// <summary>The memory (private bytes) and processor time of a process and of all it started, and what they started. Those that are gone are left out.</summary>
+    public static (long Bytes, TimeSpan Processor) UsageOfTree(int root)
+    {
+        var parents = new Dictionary<int, int>();
+        nint snapshot = CreateToolhelp32Snapshot(2 /* processes */, 0);
+        if (snapshot == -1) return default;
+        try
+        {
+            var entry = new PROCESSENTRY32 { Size = Marshal.SizeOf<PROCESSENTRY32>() };
+            for (bool more = Process32FirstW(snapshot, ref entry); more; more = Process32NextW(snapshot, ref entry)) parents[entry.Process] = entry.Parent;
+        }
+        finally { CloseHandle(snapshot); }
+        var tree = new HashSet<int> { root };
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            foreach (var (child, parent) in parents) if (tree.Contains(parent) && tree.Add(child)) grew = true;
+        }
+        long bytes = 0;
+        var time = TimeSpan.Zero;
+        foreach (int id in tree)
+            try
+            {
+                using var process = System.Diagnostics.Process.GetProcessById(id);
+                (bytes, time) = (bytes + process.PrivateMemorySize64, time + process.TotalProcessorTime);
+            }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { } // gone, or not ours to look at
+        return (bytes, time);
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct PROCESSENTRY32 { public int Size, Usage, Process; public nint Heap; public int Module, Threads, Parent, Priority, Flags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string File; }
+    [DllImport("kernel32", SetLastError = true)] static extern nint CreateToolhelp32Snapshot(uint flags, int process);
+    [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool Process32FirstW(nint snapshot, ref PROCESSENTRY32 entry);
+    [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool Process32NextW(nint snapshot, ref PROCESSENTRY32 entry);
     [DllImport("ntdll")] static extern int NtQueryInformationProcess(nint process, int what, nint[] info, int size, out int used);
     [DllImport("kernel32")] static extern bool CloseHandle(nint handle);
     [DllImport("user32")] static extern bool GetWindowRect(nint window, out RECT r);

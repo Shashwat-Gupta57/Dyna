@@ -28,9 +28,9 @@ public partial class App : Application
     readonly MutePause mute = new();
     readonly Phone.DragWatch drag = new();
     readonly Phone.Sharing sharing = new(Phone.Phones.Known, Phone.Phones.Send);
-    readonly CallWindows[] calls = [new(), new(app: CallApp.Telegram)];
+    readonly ICalls[] calls = [new CallWindows(), new CallWindows(app: CallApp.Telegram), WebCalls.Instance];
     /// <summary>Of the app whose call there is now.</summary>
-    CallWindows? Calling => calls.FirstOrDefault(c => c.Current is not null);
+    ICalls? Calling => calls.FirstOrDefault(c => c.Current is not null);
     Stay? callOpen; // its buttons, while talking
     bool callOutputs;
     bool callAsks;
@@ -195,6 +195,8 @@ public partial class App : Application
             _ => Controls.Sleep,
         })), () => Settings.Current is { SleepAnimation: true, SleepEverywhere: true } && !Motion.Off).Start();
         powerButton = new(() => Dispatcher.Invoke(() => Night.Begin(Controls.Sleep)));
+        // Covers wait while the screen is off, and it comes back with the animation backwards.
+        PowerButton.ScreenChanged += on => Dispatcher.BeginInvoke(() => { if (on) Night.ScreenOn(); else Night.ScreenOff(); });
         inbox = new(n => Dispatcher.BeginInvoke(() => waiting.Enqueue(n)));
         inbox.Seen += app => Dispatcher.BeginInvoke(() =>
         {
@@ -218,8 +220,12 @@ public partial class App : Application
         Devices.Start();
         SessionEnding += (_, e) => ScreenTime.Stop(e.ReasonSessionEnding == ReasonSessionEnding.Shutdown ? "shutdown" : "signed out");
         Autostart.Refresh();
+        WebWhatsApp.Instance.Notified += (title, body) => waiting.Enqueue(new("WhatsApp", RecentCallsView.LogoOf("WhatsApp"), DateTimeOffset.Now, title, body) { AppId = WebWhatsApp.AppId });
+        if (Settings.Current.WhatsAppBackground) WebWhatsApp.Instance.Start();
         Settings.Changed += () =>
         {
+            if (Settings.Current.WhatsAppBackground) WebWhatsApp.Instance.Start();
+            else WebWhatsApp.Instance.Stop();
             inbox.TurnOn(Settings.Current.TakeNotifications);
             if (!leaving) island?.Rearrange(status);
         };
@@ -233,6 +239,8 @@ public partial class App : Application
             }
             catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } // tried again at the next start
             Updater.Start(automatic: !arguments.Contains(Installer.FailedArgument));
+            // Those who had Dyna before it could: asked once whether they want it, as it takes memory all the time.
+            if (!Settings.Current.WhatsAppAsked) _ = Dispatcher.BeginInvoke(() => new WhatsAppAsk().Show(), DispatcherPriority.ApplicationIdle);
         }
         BrowserTabs.Found += exe => Dispatcher.BeginInvoke(() =>
         {
@@ -418,6 +426,8 @@ public partial class App : Application
         // Also over games and films: its own window would have come there too.
         var call = CurrentCall;
         history.Track(call, DateTimeOffset.Now);
+        // The browser's notification of a WhatsApp Web call, which the island has already.
+        if (WebCalls.Instance.Current is not null) notices.RemoveAll(n => OneTimeCode.Call().IsMatch($"{n.What.Title}\n{n.What.Body}"));
         // A question can only be read when the picture is large.
         bool asks = call is { IsVideo: true, Asks: true };
         if (asks && !callAsks) (callOpen ??= new(now, announced: false)).Announce(now, 20_000);
@@ -500,6 +510,13 @@ public partial class App : Application
             callOpen?.Announce(now, 8000);
         }
         else if (act == CallAct.Full) ToggleScreen();
+        // The call becomes its slim line, and the status island is there next to it.
+        else if (act == CallAct.Status)
+        {
+            (callOpen, callOutputs) = (null, false);
+            stay ??= new(now, announced: false);
+            place ??= StatusItem.Name;
+        }
         else if (Calling is { } calling)
         {
             if (act == CallAct.Show) callOpen = null;
@@ -590,7 +607,8 @@ public partial class App : Application
         {
             if (notices.Find(n => n.Key == key) is not { } notice) return;
             notices.Remove(notice);
-            inbox.Open(notice.What);
+            if (notice.What.AppId == WebWhatsApp.AppId) WebWhatsApp.Instance.Show();
+            else inbox.Open(notice.What);
         };
         window.Pressed += (key, number) =>
         {
@@ -648,7 +666,9 @@ public partial class App : Application
         window.CallBack += past =>
         {
             callsOpen = null;
-            // shortcut: opens the app; pressing its call button for that person needs WhatsApp's and Telegram's main windows read first.
+            // WhatsApp through WhatsApp Web, whose page the extension can use; the desktop app lets no program in.
+            if (past.App == "WhatsApp" && WebCalls.Instance.Dial(past.Name, video: false)) return;
+            // shortcut: opens the app; for Telegram, pressing its call button needs its chat's top bar read first.
             if (CallApp.All.FirstOrDefault(a => a.Name == past.App)?.StartId is { Length: > 0 } id) Task.Run(() => NoticeOpen.Open(id, 0));
         };
         window.RecentOpened += notice =>
@@ -672,6 +692,7 @@ public partial class App : Application
     {
         inbox?.Stop();
         foreach (var c in calls) c.Stop(); // its window must not stay hidden
+        WebWhatsApp.Instance.Stop();
         ScreenTime.Stop("Dyna closed");
         ScreenTime.Finish();
         tray?.Dispose(); // otherwise the icon lingers until hovered

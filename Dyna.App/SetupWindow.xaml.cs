@@ -16,6 +16,7 @@ public partial class SetupWindow : CardWindow
 
     readonly CancellationTokenSource skip = new();
     readonly HashSet<string> off = [];
+    bool stanex; // only if wanted: it plays at every power-on
     bool helper, snipper, button = true, desktop, autostart = true, busy, installed;
     /// <summary>Those the extension is wanted for. Only browsers of the Chromium family take it yet.</summary>
     readonly List<InstalledBrowser> browsers = [.. Browsers.Find().Where(b => b.Family == BrowserFamily.Chromium)];
@@ -26,6 +27,7 @@ public partial class SetupWindow : CardWindow
     public bool Installed => installed;
     bool screenTime = true;
     int glance = 15;
+    bool whatsApp; // only if wanted: it takes memory all the time
     public bool RunHere { get; private set; }
 
     internal SetupWindow()
@@ -55,6 +57,8 @@ public partial class SetupWindow : CardWindow
             Choice("System modes from", [.. extensions.Select(m => (m.Name, m.Name))], extensions[0].Name, v => Settings.Current.ModesFrom = v);
         if (SnipperSetup.IsInstalled) Row("Snipper", "Screenshots and screen recording.", new TextBlock { Text = "Already installed", Foreground = Brush("Muted") });
         else OfferSnipper();
+        if (StanexSetup.IsInstalled) Row("Stanex", "Your desktop builds itself after a power-on.", new TextBlock { Text = "Already installed", Foreground = Brush("Muted") });
+        else Row("Also install Stanex", "After each power-on, from shutdown or hibernation, your desktop builds itself: eight cursors drag, wipe and type it together. From its GitHub page.", Switch("Also install Stanex", false, on => stanex = on));
 
         // An audio island for every tab. Browsers let only their user add an extension, so a short guide follows the setup for each.
         if (browsers.Count > 0)
@@ -66,6 +70,9 @@ public partial class SetupWindow : CardWindow
 
         Section("Sleep");
         Row("Power and sleep buttons", "Your chosen animation comes before the PC sleeps, also when you press them. Windows asks you once for permission, for a small helper. Windows has the buttons back whenever Dyna isn't running.", Switch("Animation also for the power and sleep buttons", true, on => button = on));
+
+        Section("WhatsApp");
+        Row("Keep WhatsApp Web running", WebWhatsApp.Explanation + " It takes about 400 MB all the time. The WhatsApp app for Windows can only receive calls in Dyna; making calls needs WhatsApp Web.", Switch("Keep WhatsApp Web running in the background", false, on => whatsApp = on));
 
         Devices.Start(); // for the phones among them
         PhoneCard();
@@ -146,6 +153,7 @@ public partial class SetupWindow : CardWindow
         s.ExtensionsOff = [.. off];
         s.ScreenTime = screenTime;
         s.GlanceMinutes = glance;
+        (s.WhatsAppBackground, s.WhatsAppAsked) = (whatsApp, true);
         (s.Browser, s.BrowsersAdded, s.BrowserAdded, s.BrowsersWanted) = (browsers.Count > 0, [], false, [.. browsers.Select(b => b.Exe)]);
         try
         {
@@ -184,9 +192,14 @@ public partial class SetupWindow : CardWindow
             });
             problem = await SnipperSetup.Install(progress, desktop, autostart, skip.Token);
         }
+        if (stanex && !skip.IsCancellationRequested && problem is null)
+        {
+            var progress = new Progress<string>(p => Progress.Text = $"Stanex: {p}");
+            if (await StanexSetup.Install(progress, skip.Token) is { } missed) problem = $"Stanex: {missed}";
+        }
         busy = false;
         if (problem is null || skip.IsCancellationRequested) { Close(); return; }
-        Progress.Text = $"Dyna is installed, but Snipper is not. {problem} You can try again in Dyna's settings.";
+        Progress.Text = problem.StartsWith("Stanex") ? $"Dyna is installed, but not Stanex. {problem[8..]} You can try again in Dyna's settings." : $"Dyna is installed, but Snipper is not. {problem} You can try again in Dyna's settings.";
         LaterButton.Visibility = Visibility.Collapsed;
         (InstallButton.Content, InstallButton.IsEnabled) = ("Finish", true);
         AutomationProperties.SetName(InstallButton, "Finish");

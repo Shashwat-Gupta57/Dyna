@@ -72,6 +72,7 @@ sealed class BrowserTabs(Action changed)
         int number = Interlocked.Increment(ref links);
         // Found out here and not told by DynaLink: after an update, a browser keeps running the old one.
         var link = connected[number] = new(pipe) { Program = Desktop.StarterOf(pipe) };
+        WebCalls.Instance.Browser($"{number}.", link.Send);
         if (link.Program is { } browser) Found?.Invoke(browser);
         try
         {
@@ -84,6 +85,7 @@ sealed class BrowserTabs(Action changed)
         }
         catch (Exception e) when (e is IOException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { } // closed, or not what the extension sends
         connected.TryRemove(number, out _);
+        WebCalls.Instance.Gone($"{number}.");
         changed();
     }
 
@@ -104,12 +106,23 @@ sealed class BrowserTabs(Action changed)
         using var json = JsonDocument.Parse(message);
         var m = json.RootElement;
         var type = m.GetProperty("type").GetString();
+        if (type is "callnotes" or "webcall") WebCalls.Instance.HasWhatsApp($"{number}.");
+        if (type == "callnotes" && m.GetProperty("text").GetString() is { Length: < 20_001 } notes) CallWindows.NoteWeb(notes);
         if (!m.TryGetProperty("id", out var tab)) return false; // only says that it is there
         var id = tab.GetString()!;
         link.Tabs.TryGetValue(id, out var before);
         switch (type)
         {
             case "gone": return link.Tabs.TryRemove(id, out _);
+            case "webcall":
+                WebCalls.Instance.Update($"{number}.{id}", m.GetProperty("call"), what => link.Send(new { type = "calldo", id, what }));
+                return false;
+            case "webcallframe":
+                WebCalls.Instance.Frame($"{number}.{id}", Convert.FromBase64String(m.GetProperty("data").GetString()!));
+                return false;
+            case "webcallphoto":
+                WebCalls.Instance.Photo($"{number}.{id}", m.GetProperty("data").GetString() is { } photo ? Player.Decode(Convert.FromBase64String(photo)) : null);
+                return false;
             case "cover" when before is not null:
                 var cover = m.GetProperty("data").GetString() is { } data ? Player.Decode(Convert.FromBase64String(data)) : null;
                 link.Tabs[id] = before with { Cover = cover, Tint = cover is null ? Brushes.White : Player.TintOf(cover) };

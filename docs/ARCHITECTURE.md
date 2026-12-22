@@ -234,6 +234,9 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Place.cs` | The 12 places at the edges of the screen |
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
 | `Dyna.App/CallHistory.cs`, `RecentCallsView.cs` | The calls Dyna has seen, and the island of the phone that lists them |
+| `Dyna.App/StanexSetup.cs` | Installs Stanex (the startup animation, its own repository) and tells Dyna's wake animation when to step aside |
+| `Dyna.App/WebWhatsApp.cs`, `WhatsAppAsk.xaml(.cs)` | WhatsApp Web kept running in Edge WebView2 when chosen, and the question about it after updating |
+| `Dyna.App/WebCalls.cs`, `Dyna.Browser/calls.js` | WhatsApp Web calls: the extension reads and presses the page, Dyna shows them (`ICalls`) |
 | `Dyna.App/RecentView.cs` | The notification island of the bell: Windows' list of notifications |
 | `Dyna.App/ScreenTime.cs`, `ScreenTimePage.cs`, `BatteryChart.cs`, `TimelineChart.cs` | Counting, page and charts of the screen time |
 | `Dyna.App/DeskHistory.cs`, `DeskView.cs`, `LaneView.cs`, `TimeMachineWindow.xaml` | The time machine: the desktop of any moment |

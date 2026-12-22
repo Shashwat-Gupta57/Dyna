@@ -49,6 +49,53 @@ File.Delete(CallHistory.File);
 Check(SleepWatch.ActOf("Sleep") == PowerAct.Sleep && SleepWatch.ActOf("&Hibernate") == PowerAct.Hibernate && SleepWatch.ActOf("Sh&ut down") == PowerAct.ShutDown && SleepWatch.ActOf("Update and shut down") == PowerAct.UpdateAndShutDown, "knows Windows' Sleep, Hibernate and Shut down by its own words");
 Check(SleepWatch.ActOf("Restart") is null && SleepWatch.ActOf("Sign out") is null && SleepWatch.ActOf("Shut down or sign out") is null, "and leaves Restart and the rest to Windows");
 
+var notesBefore = CallWindows.NotesFile;
+CallWindows.NotesFile = Path.Combine(Path.GetTempPath(), $"dyna-notes-{Guid.NewGuid():N}", "calls.txt");
+CallWindows.AppendNotes(new string('x', 300_000));
+CallWindows.AppendNotes("newest");
+Check(File.ReadAllText(CallWindows.NotesFile) == "newest" && new FileInfo(Path.ChangeExtension(CallWindows.NotesFile, ".old.txt")).Length == 300_000, "full call notes are moved aside, and the newest are kept");
+Directory.Delete(Path.GetDirectoryName(CallWindows.NotesFile)!, true);
+CallWindows.NotesFile = notesBefore;
+
+var web = WebCalls.Instance;
+var webAsked = new List<string>();
+System.Text.Json.JsonElement Web(string json) => System.Text.Json.JsonDocument.Parse(json).RootElement;
+web.Update("1.7", Web("""{"stage":"ringing","name":"Ann","status":"","canMute":true,"muted":false}"""), webAsked.Add);
+Check(web.Current is { App: "WhatsApp", Name: "Ann", Stage: CallStage.Ringing, Since: null }, "a WhatsApp Web call rings in the island");
+web.Do(CallAct.Accept); web.Do(CallAct.Decline);
+Check(webAsked.SequenceEqual(["accept", "decline"]), "and its buttons are pressed in the page");
+web.Update("1.7", Web("""{"stage":"talking","name":"Ann","status":"Connecting...","canMute":true,"muted":true}"""), webAsked.Add);
+Check(web.Current is { Stage: CallStage.Talking, Since: null, Status: "Connecting...", Muted: true }, "while it connects, the page's words in place of a time");
+web.Update("1.7", Web("""{"stage":"talking","name":"Ann","status":"0:05","canMute":true}"""), webAsked.Add);
+Check(web.Current is { Since: { } since, Status: null } && Math.Abs(Environment.TickCount64 - since - 5000) < 1000, "then the time the page shows");
+web.Gone("1.");
+Check(web.Current is null, "and nothing once its browser has gone");
+web.Update("1.8", Web("""{"stage":"ringing","name":"Bo","video":true}"""), _ => { });
+var ringingVideo = web.Current;
+web.Update("1.8", Web("""{"stage":"talking","name":"Bo","video":true,"status":"0:01"}"""), _ => { });
+Check(ringingVideo is { IsVideo: true, Name: "Bo" } && web.Current is { IsVideo: false, Stage: CallStage.Talking }, "a video call rings as one, and is a voice call until pictures of its video come");
+var frameEncoder = new System.Windows.Media.Imaging.JpegBitmapEncoder();
+frameEncoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(System.Windows.Media.Imaging.BitmapSource.Create(16, 9, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null, new int[16 * 9], 64)));
+var jpeg = new MemoryStream(); frameEncoder.Save(jpeg);
+web.Frame("1.8", jpeg.ToArray());
+Check(web.Current is { IsVideo: true, Film.IsComing: true } && WebFilm.Decode([1, 2, 3]) is null, "then its video is in the island, and a broken picture is left out");
+web.Gone("1.");
+var opened = new List<string>();
+web.Open = address => { opened.Add(address); return true; }; // never a real browser in a test
+Check(web.Dial("Ann B", false) && opened is ["https://web.whatsapp.com/#dyna-call=Ann%20B"] && !web.Dial("", false), "without a browser that has the extension running, WhatsApp Web is opened to call");
+var toPlain = new List<string>(); var toWhatsApp = new List<string>();
+web.Browser("2.", m => toPlain.Add(System.Text.Json.JsonSerializer.Serialize(m)));
+web.Browser("3.", m => toWhatsApp.Add(System.Text.Json.JsonSerializer.Serialize(m)));
+web.HasWhatsApp("3.");
+Check(web.Dial("Ann B", false) && toWhatsApp is ["{\"type\":\"webdial\",\"name\":\"Ann B\",\"video\":false}"] && toPlain.Count == 0, "calling back goes to the browser where WhatsApp Web is open");
+web.Gone("2."); web.Gone("3.");
+
+var meter = new Meter(() => default);
+var firstReading = meter.Read((100L << 20, TimeSpan.Zero), 1000, 4);
+Check(firstReading == "100 MB · processor 0.0%" && meter.Read((100L << 20, TimeSpan.FromMilliseconds(400)), 2000, 4) == "100 MB · processor 10.0%" && meter.Read((0, TimeSpan.Zero), 3000, 4) == "Not running", "the settings show memory, and the share of all cores since the last second");
+
+Check(StanexSetup.StartedSince(DateTime.UtcNow.AddDays(-30)) && !StanexSetup.StartedSince(DateTime.UtcNow.AddMinutes(1)), "knows from Windows' log whether it started anew since, as after hibernation");
+
 var glance = new Glance();
 Check(!glance.IsDue(0, true, 0) && !glance.IsDue(0, true, 10_000_000), "no glance when off");
 Check(!glance.IsDue(15, true, 0) && !glance.IsDue(15, true, 899_999) && glance.IsDue(15, true, 900_000) && !glance.IsDue(15, true, 900_100), "glances every 15 minutes");

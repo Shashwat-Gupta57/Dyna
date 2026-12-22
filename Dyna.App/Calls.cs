@@ -10,8 +10,8 @@ namespace Dyna.App;
 
 enum CallStage { Ringing, Talking }
 
-/// <summary>Show gives WhatsApp's window, Hide takes it away again. Outputs and Full are for the island itself.</summary>
-enum CallAct { Accept, Decline, Mute, Camera, Share, Outputs, Show, Hide, Full, End }
+/// <summary>Show gives WhatsApp's window, Hide takes it away again. Outputs, Full and Status are for the island itself.</summary>
+enum CallAct { Accept, Decline, Mute, Camera, Share, Outputs, Show, Hide, Full, End, Status }
 
 /// <param name="Muted">Null when the app doesn't say.</param>
 /// <param name="Since">When it was answered, in the time of <see cref="Environment.TickCount64"/>. Null when that isn't known, such as for a call made from here.</param>
@@ -29,6 +29,10 @@ sealed record Call(string App, string Name, bool IsVideo, CallStage Stage, bool 
     public bool Asks { get; init; }
     /// <summary>What the app says in place of the time, such as "Connecting..." or "Reconnecting...". Null while the time runs.</summary>
     public string? Status { get; init; }
+    /// <summary>The video as pictures, for a call without a window of its own, such as WhatsApp Web's.</summary>
+    public WebFilm? Film { get; init; }
+    /// <summary>It has a way to share the screen.</summary>
+    public bool CanShare { get; init; } = true;
 }
 
 /// <summary>What the parts of a call window are. They are told by their names in the program, which are the same in every language.</summary>
@@ -227,7 +231,7 @@ static class CallWords
 /// WhatsApp and Telegram have no way for other programs to answer their calls, so the call window is hidden and its buttons are pressed there.
 /// It is hidden only while there are buttons that Dyna has found. Whatever isn't understood stays, or comes back, as WhatsApp made it.
 /// </summary>
-sealed class CallWindows
+sealed class CallWindows : ICalls
 {
     const int Away = -20_000, Look = 250, PhotoTime = 4000, Undecided = 1500, Settled = 500, Between = 1500, Connecting = 4000 /* there are no buttons for a moment after answering */, NoAnswer = 3000;
 
@@ -805,8 +809,26 @@ sealed class CallWindows
         known.Notes = text;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(NotesFile)!);
-            if (!File.Exists(NotesFile) || new FileInfo(NotesFile).Length < LongestNotes) File.AppendAllText(NotesFile, $"{DateTime.Now:HH:mm:ss.f} {(app.Read(parts) is { } l ? $"{l.Stage}, accept {l.Accept}, decline {l.Decline}, end {l.End}, mute {l.Mute}" : "not understood")}\r\n{text}\r\n\r\n");
+            AppendNotes($"{DateTime.Now:HH:mm:ss.f} {(app.Read(parts) is { } l ? $"{l.Stage}, accept {l.Accept}, decline {l.Decline}, end {l.End}, mute {l.Mute}" : "not understood")}\r\n{text}\r\n\r\n");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>A full file is moved to calls.old.txt and a new one begun, so that the newest notes are always kept.</summary>
+    internal static void AppendNotes(string entry)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(NotesFile)!);
+        if (File.Exists(NotesFile) && new FileInfo(NotesFile).Length >= LongestNotes) File.Move(NotesFile, Path.ChangeExtension(NotesFile, ".old.txt"), overwrite: true);
+        File.AppendAllText(NotesFile, entry);
+    }
+
+    /// <summary>What WhatsApp Web's page has of a call, told by the extension: names of icons and kinds of parts only.</summary>
+    internal static void NoteWeb(string text)
+    {
+        if (!Settings.Current.CallNotes) return;
+        try
+        {
+            AppendNotes($"{DateTime.Now:HH:mm:ss.f} {text.ReplaceLineEndings("\r\n")}\r\n\r\n");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
