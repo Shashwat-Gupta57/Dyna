@@ -143,7 +143,8 @@ sealed class Night
             if (night.dark) (night.asleep, night.asleepAt) = (true, DateTime.UtcNow);
             return;
         }
-        if (!Settings.Current.WakeAnimation || !Settings.Current.SleepAnimation || Motion.Off) return;
+        // Also for Stanex: should this be hibernation, the screen stays black until Stanex's own black is up.
+        if (!(Settings.Current.WakeAnimation && Settings.Current.SleepAnimation || StanexSetup.IsInstalled) || Motion.Off) return;
         try { Begin([.. Desktop.Screens().Select(s => (s, new int[s.Width * s.Height]))], null, blackOnly: true); }
         catch (Exception e) when (e is ExternalException or ArgumentException or OutOfMemoryException or InvalidOperationException) { current?.End(); }
     }
@@ -246,7 +247,7 @@ sealed class Night
     {
         asleep = false;
         // Woken from hibernation, Windows started anew: Stanex builds the desktop then, so this one steps aside.
-        if (StanexSetup.IsInstalled && StanexSetup.StartedSince(asleepAt)) { End(); return; }
+        if (StanexSetup.IsInstalled && StanexSetup.StartedSince(asleepAt)) { HandOver(); return; }
         if (!started || !Settings.Current.WakeAnimation || Motion.Off) // never shown, with the screen off; or not wanted
         {
             End();
@@ -260,6 +261,14 @@ sealed class Night
             Return(Waking);
         }
         catch (Exception e) when (e is ExternalException or ArgumentException or OutOfMemoryException or InvalidOperationException) { End(); }
+    }
+
+    /// <summary>Stays black until Stanex's black is up over it, so the desktop isn't seen in between; at most 8 s, should Stanex not play.</summary>
+    async void HandOver()
+    {
+        var until = Environment.TickCount64 + 8000;
+        while (Environment.TickCount64 < until && !StanexSetup.IsCovering) await Task.Delay(100);
+        End();
     }
 
     /// <summary>The PC stays awake. When it is dark already, it is asked to sleep already too. Once asleep, the screen coming on brings it back.</summary>

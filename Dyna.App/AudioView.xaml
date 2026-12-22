@@ -5,9 +5,13 @@
     <!-- The cover and the bars travel between their places in the sleek and the expanded island: see SetOpenness. -->
     <Grid x:Name="Details" Width="360" HorizontalAlignment="Center" VerticalAlignment="Top">
         <Button x:Name="StatusButton" Style="{StaticResource Tool}" Focusable="False" Cursor="Hand" Width="Auto" Height="26" Margin="0,6,16,0" HorizontalAlignment="Right" VerticalAlignment="Top" AutomationProperties.Name="Open the status">
-            <local:StatusIcons x:Name="SmallIcons" Gap="9" HasDevices="False" Margin="13,0">
-                <local:StatusIcons.LayoutTransform><ScaleTransform ScaleX="0.85" ScaleY="0.85" /></local:StatusIcons.LayoutTransform>
-            </local:StatusIcons>
+            <StackPanel Orientation="Horizontal" Margin="13,0">
+                <!-- The time, small, so it needn't be looked up in the status island. -->
+                <TextBlock x:Name="SmallClock" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,9,0" />
+                <local:StatusIcons x:Name="SmallIcons" Gap="9" HasDevices="False">
+                    <local:StatusIcons.LayoutTransform><ScaleTransform ScaleX="0.85" ScaleY="0.85" /></local:StatusIcons.LayoutTransform>
+                </local:StatusIcons>
+            </StackPanel>
         </Button>
         <StackPanel VerticalAlignment="Top" Margin="90,30,60,0">
             <local:Marquee x:Name="Song" TextElement.FontSize="15" TextElement.FontWeight="SemiBold" HorizontalAlignment="Left" />

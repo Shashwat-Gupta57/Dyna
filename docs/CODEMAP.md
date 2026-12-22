@@ -80,7 +80,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 112 Hide(source) — Until it stops, or is asked for.
   - 118 Bring(now) — Brings back what is hidden, or else what was paused long ago.
 
-### Dyna.App/AudioView.xaml.cs (132 lines)
+### Dyna.App/AudioView.xaml.cs (136 lines)
 - 10 class **AudioView** — What one app plays: the content of an audio island, sleek or expanded.
   - 13 const WithTitle, WithBars, ShortestTitle — Sleek: with the title, with only the cover and the bars, and with only the cover.
   - 14 const Smallest
@@ -90,21 +90,21 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 20 Parts
   - 22 new()
   - 31 Update(s)
-  - 33 Update(m)
-  - 57 ShowPosition()
-  - 66 Format(t)
-  - 68 SetOpen(open, animate)
-  - 77 Refit() — Takes the size that fits its content and the settings.
-  - 79 Usual
-  - 82 SleekFor(room) — How wide a sleek one is when it gets this much room.
-  - 84 SetSleek(width, animate)
-  - 99 Openness
-  - 102 SetOpenness(openness) — One spring moves everything, so that it stays together and can turn back at any moment.
-  - 124 OnPrevious(sender, e)
-  - 125 OnToggle(sender, e)
-  - 126 OnNext(sender, e)
-  - 127 OnLoop(sender, e)
-  - 129 OnSeek(sender, e)
+  - 37 Update(m)
+  - 61 ShowPosition()
+  - 70 Format(t)
+  - 72 SetOpen(open, animate)
+  - 81 Refit() — Takes the size that fits its content and the settings.
+  - 83 Usual
+  - 86 SleekFor(room) — How wide a sleek one is when it gets this much room.
+  - 88 SetSleek(width, animate)
+  - 103 Openness
+  - 106 SetOpenness(openness) — One spring moves everything, so that it stays together and can turn back at any moment.
+  - 128 OnPrevious(sender, e)
+  - 129 OnToggle(sender, e)
+  - 130 OnNext(sender, e)
+  - 131 OnLoop(sender, e)
+  - 133 OnSeek(sender, e)
 
 ### Dyna.App/Bars.cs (84 lines)
 - 10 class **Pulse** — The beat for what moves as long as music plays: in step with the screen, but at most 60 times a second.
@@ -980,7 +980,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 12 const Settling, Answer
   - 22 Tick(now, louder, all, time)
 
-### Dyna.App/Night.cs (301 lines)
+### Dyna.App/Night.cs (310 lines)
 - 19 class **Night** — The way into sleep: the screen as it just was, and how it goes dark.
   - 21 const Back, Waking, Rest, Preview
   - 22 const ToSleep, Settled, FirstPicture
@@ -1002,20 +1002,21 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 120 Begin(sleep) — Darkness falls, and then this is done.
   - 136 Begin(screens, sleep, blackOnly)
   - 139 ScreenOff() — The screen has gone off: by Dyna's sleep, or by the lid or the timeout.
-  - 152 ScreenOn() — The screen is on again.
-  - 159 new(screens, sleep, blackOnly)
-  - 184 Start()
-  - 194 Move(sender, e)
-  - 212 Darken()
-  - 222 Watch() — While dark, four times a second: whether the PC has stayed awake after all.
-  - 236 Return(faster) — The animation backwards, until the screen is there again.
-  - 245 Wake() — After sleep: a fresh picture of the screen comes back, with the animation backwards; or at once, if that is switched off.
-  - 266 Cancel() — The PC stays awake.
-  - 275 End()
-  - 286 Picture(screen) — What is on this monitor now.
-  - 297 SetWindowDisplayAffinity(window, affinity)
-  - 298 DwmSetWindowAttribute(window, attribute, value, size)
-  - 299 SetWindowPos(window, after, x, y, width, height, flags)
+  - 153 ScreenOn() — The screen is on again.
+  - 160 new(screens, sleep, blackOnly)
+  - 185 Start()
+  - 195 Move(sender, e)
+  - 213 Darken()
+  - 223 Watch() — While dark, four times a second: whether the PC has stayed awake after all.
+  - 237 Return(faster) — The animation backwards, until the screen is there again.
+  - 246 Wake() — After sleep: a fresh picture of the screen comes back, with the animation backwards; or at once, if that is switched off.
+  - 267 HandOver() — Stays black until Stanex's black is up over it, so the desktop isn't seen in between; at most 8 s, should Stanex not play.
+  - 275 Cancel() — The PC stays awake.
+  - 284 End()
+  - 295 Picture(screen) — What is on this monitor now.
+  - 306 SetWindowDisplayAffinity(window, affinity)
+  - 307 DwmSetWindowAttribute(window, attribute, value, size)
+  - 308 SetWindowPos(window, after, x, y, width, height, flags)
 
 ### Dyna.App/Nightfall.cs (221 lines)
 - 14 class **Nightfall** — Letters of darkness that fall over a picture, one series after the other.
@@ -1757,6 +1758,15 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 238 Beam(at)
   - 245 Ball(time, y, middle, swing, to)
 
+### Dyna.App/StanexSetup.cs (83 lines)
+- 13 class **StanexSetup** — Stanex, the startup animations executor (github.com/Shashwat-Gupta57/Stanex): after a power-on, your desktop builds itself.
+  - 18 IsInstalled
+  - 21 Find(stop) — The release to install, or why there is none.
+  - 28 Install(progress, stop) — Returns what went wrong, or null.
+  - 52 IsCovering — Stanex's black is over the screen (it sets this event once it is, and it goes when Stanex ends).
+  - 62 Try() — Plays it now.
+  - 72 StartedSince(utc) — Whether Windows started anew since then: from shutdown, or waking from hibernation (Kernel-Boot event 27, which waking from sleep doesn't…
+
 ### Dyna.App/Status.cs (40 lines)
 - 10 record struct **Status**
   - 12 Read()
@@ -1860,6 +1870,72 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 110 IsMetered() — The download is large, so it isn't made unasked where data costs money.
   - 116 Show(status, busy)
 
+### Dyna.App/WebCalls.cs (162 lines)
+- 8 interface **ICalls** — Where calls come from: the call windows of an app, or a call in a web page.
+  - 10 Current
+  - 11 Do(act)
+  - 13 PressAt(at, really) — Presses what is at this place of its live picture.
+  - 14 Tick(now, isOn)
+  - 15 Stop()
+- 22 class **WebCalls** — WhatsApp Web's calls, told by the browser extension (<c>calls.js</c>), which also presses the page's buttons.
+  - 25 record **Known**
+    - 27 Photo
+    - 28 Film
+  - 31 Instance
+  - 38 Update(key, call, send) — Told by the extension, on any thread.
+  - 62 Frame(key, jpeg) — A picture of the other side's video, decoded here, on the thread of the browser's pipe.
+  - 67 Photo(key, photo)
+  - 72 Browser(browser, send)
+  - 74 HasWhatsApp(browser)
+  - 80 Dial(name, video) — Calls someone by the name they have in WhatsApp, through WhatsApp Web.
+  - 90 Open — Opens an address in the default browser.
+  - 97 Gone(browser) — The browser has gone, with its tabs.
+  - 103 Now
+  - 106 Current — A video call shows its video while pictures of it come; before, and when the other side's camera is off, it is a voice call.
+  - 114 IsWaiting(c) — Words in place of the time, such as "Connecting...".
+  - 116 Do(act)
+  - 122 PressAt(at, really)
+  - 124 Tick(now, isOn)
+  - 126 Stop()
+- 130 class **WebFilm** — Pictures of a call's video, shown in the island's image as they come.
+  - 136 IsComing — Pictures came within the last 3 seconds.
+  - 138 Show(image)
+  - 140 Take(frame)
+  - 147 Decode(jpeg)
+
+### Dyna.App/WebWhatsApp.cs (187 lines)
+- 18 class **WebWhatsApp** — WhatsApp Web, kept running by Dyna in a window nobody sees, so that calls ring and notifications come without a browser.
+  - 20 enum **State**
+  - 22 const Key, Address
+  - 24 const AppId — For its notifications in Dyna, which have no app in Windows.
+  - 26 Folder — Where it stays signed in.
+  - 30 const Explanation — The same words in the setup, the question after an update, and the settings.
+  - 32 Instance
+  - 37 Now
+  - 39 ShowsToSignIn — Its window comes up when the code has to be scanned.
+  - 41 event Changed — On the window thread.
+  - 43 event Notified — A notification of WhatsApp Web, with its title and text.
+  - 46 BrowserProcess — Its browser and the browser's helpers, for the memory and processor they use.
+  - 48 Start()
+  - 95 Stop() — Everything ends: its window, its browser and its calls.
+  - 106 Show() — To sign in, or to look at it.
+  - 116 Hide()
+  - 123 Set(state)
+  - 129 Post(json)
+  - 135 Take(json) — What the page tells: the same as the extension's messages.
+  - 167 Load(address) — The caller's picture, from WhatsApp's own servers, only into memory.
+  - 175 Script()
+  - 182 Ask(script) — Runs a script in its page and returns its answer as JSON, for tests.
+  - 185 Usage() — The memory and processor time of its browser and every helper the browser started.
+
+### Dyna.App/WhatsAppAsk.xaml.cs (34 lines)
+- 7 class **WhatsAppAsk** — Asks once, after the update that brought it, whether Dyna should keep WhatsApp Web running.
+  - 9 Cards
+  - 11 new()
+  - 23 OnYes(sender, e)
+  - 25 OnNo(sender, e)
+  - 27 Answer(keep)
+
 ### Dyna.App/WindowsModes.cs (29 lines)
 - 7 class **WindowsModes** — The power mode in Windows' settings.
   - 17 Name
@@ -1900,6 +1976,37 @@ Every type and member, with the line it starts on and the first sentence of its 
 - 89 picture(url)
 - 134 gone =>
 - 153 greet()
+
+### Dyna.Browser/calls.js (285 lines)
+- 10 words =>
+- 13 told =>
+- 16 kind(el)
+- 23 labelOf(video)
+- 29 isOwn(video)
+- 35 outline(el, depth, lines)
+- 44 partsOf(document, lines)
+- 77 snapshot()
+- 92 shown =>
+- 97 callIn(doc)
+- 99 find =>
+- 102 byId =>
+- 113 label =>
+- 125 call()
+- 134 film(on)
+- 142 area =>
+- 158 act(what)
+- 167 pause =>
+- 168 until(find, ms)
+- 178 press(el)
+- 183 type(box, text)
+- 195 searchBox()
+- 199 dial(name, video)
+- 200 step =>
+- 201 fail =>
+- 221 send(message)
+- 241 sign()
+- 247 look()
+- 267 watch =>
 
 ### Dyna.Browser/page.js (111 lines)
 - 32 heard =>

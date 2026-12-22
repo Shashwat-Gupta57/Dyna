@@ -28,7 +28,11 @@ public partial class AudioView : Grid, IIslandView
         Refit();
     }
 
-    internal void Update(Status s) => SmallIcons.Update(s);
+    internal void Update(Status s)
+    {
+        SmallClock.Text = DateTime.Now.ToString("t");
+        SmallIcons.Update(s);
+    }
 
     internal void Update(Media m)
     {

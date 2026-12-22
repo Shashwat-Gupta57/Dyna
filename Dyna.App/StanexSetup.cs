@@ -48,6 +48,16 @@ static class StanexSetup
         }
     }
 
+    /// <summary>Stanex's black is over the screen (it sets this event once it is, and it goes when Stanex ends).</summary>
+    public static bool IsCovering
+    {
+        get
+        {
+            if (!EventWaitHandle.TryOpenExisting(@"Local\Stanex.Covering", out var covering)) return false;
+            using (covering) return covering.WaitOne(0);
+        }
+    }
+
     /// <summary>Plays it now.</summary>
     public static void Try()
     {

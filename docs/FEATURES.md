@@ -56,8 +56,8 @@ Connecting the charger shows the battery while a light runs around the edge of t
 
 - One for every app that plays, and with the browser extension one for every tab (`AudioSources`). Sleek: cover, title (optional,
   `Settings.SongName`) and bars. The more there are, the smaller they get (`AudioView.SleekFor`): first the title goes, then the bars.
-- **Expanded** when the mouse rests on it: title, artist, timeline (click to jump), previous, play or pause, next, loop, hide, and the status icons
-  that open the expanded status island in its place. One spring moves size, cover and bars together (`AudioView.SetOpenness`).
+- **Expanded** when the mouse rests on it: title, artist, timeline (click to jump), previous, play or pause, next, loop, hide, and the time (small,
+  `SmallClock`) with the status icons, which open the expanded status island in its place. One spring moves size, cover and bars together (`AudioView.SetOpenness`).
 - **Something new** stays sleek (`Settings.ExpandNewAudio` off); on, it expands for a few seconds (`AudioSources.Introduce`).
 - **Leaving:** 8 s after pausing (`Presence`), a gap between songs is bridged. The arrow hides one until it stops (`AudioSources.Hide`).
 - **Sources** (`Player` in `Media.cs`): Windows' media sessions; names are also read twice a second because Chrome signals new songs late
@@ -234,7 +234,9 @@ Connecting the charger shows the battery while a light runs around the edge of t
   also wakes it, should Windows not tell. Covers that were never shown, with the screen off, just go.
 - **Stanex** (github.com/Shashwat-Gupta57/Stanex, its own app): after a power-on your desktop builds itself. When the screen comes on and
   Windows started anew meanwhile (Kernel-Boot event 27 newer than the screen going off: waking from hibernation), Dyna's wake animation steps
-  aside for it (`StanexSetup.StartedSince`).
+  aside for it (`StanexSetup.StartedSince`), but its black covers stay until Stanex's own black is up (`HandOver`, the event
+  `Local\Stanex.Covering`, `StanexSetup.IsCovering`; at most 8 s), so the desktop isn't seen before Stanex builds it. With Stanex
+  installed, the black covers go up whenever the screen goes off, also with the wake animation off.
 - **Eleven ways**, each an `IFading` whose picture depends only on the time (so it can run backwards): Letters (`Nightfall`), Dust (`Dust`),
   Blur (`Blurring`), Ripple (`Ripple`), Flash (`DarkFlash`), Shred (`Shredding`), Zip (`Zipping`), Fall (`Falling`), Close (`Closing`), Decay
   (`Decaying`), Disco (`Disco`). Made by `Fading.Make`. **Random** picks one each time, never the same twice in a row, from those not left out
