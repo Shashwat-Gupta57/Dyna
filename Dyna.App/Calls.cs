@@ -257,6 +257,7 @@ sealed class CallWindows : ICalls
     readonly CallApp app;
     nint[] hooks = [];
     int process;
+    public int AppProcess => process;
     long nextProcess, nextLook, answered;
     volatile bool looking;
     volatile State? state;

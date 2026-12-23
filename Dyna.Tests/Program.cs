@@ -920,6 +920,8 @@ Check(ClockTimers.Remaining("19 minutes 59 seconds, Remaining Of, 20 minutes 0 s
 Check(running!.LeftAt(3500) == TimeSpan.FromSeconds(55.5) && running.LeftAt(100_000) == TimeSpan.Zero && pausedTimer!.LeftAt(99_999) == TimeSpan.FromSeconds(57) && Math.Abs(running.Done(1000) - 2 / 60.0) < 1e-9, "between reads it counts down by itself, never below nothing, and not while pausedTimer");
 Check(TimerView.Format(TimeSpan.FromSeconds(75)) == "1:15" && TimerView.Format(TimeSpan.FromSeconds(3725)) == "1:02:05", "the time is written as the Clock app does");
 
+Check(Theme.Darkened(System.Windows.Media.Color.FromRgb(200, 100, 50), 0x30) == System.Windows.Media.Color.FromRgb(48, 24, 12) && Theme.Darkened(System.Windows.Media.Colors.Black, 0x30) == System.Windows.Media.Colors.Black, "a wallpaper's colour is darkened keeping its hue, so that white reads on it");
+Check(Theme.AccentOf("Blue") == System.Windows.Media.Color.FromRgb(0x0A, 0x84, 0xFF) && Theme.AccentOf("Nothing") == Theme.AccentOf("Dyna"), "an accent by its name, and Dyna's green for one that isn't known");
 if (args.Contains("clock")) ClockCheck.Run(Check);
 
 Console.WriteLine(failures == 0 ? "All passed" : $"{failures} failed");

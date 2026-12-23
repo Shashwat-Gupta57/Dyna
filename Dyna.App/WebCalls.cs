@@ -13,6 +13,8 @@ interface ICalls
     bool PressAt(System.Windows.Point at, bool really);
     void Tick(long now, bool isOn);
     void Stop();
+    /// <summary>The calling app's process, whose own ring a ringtone mutes; 0 for a browser, which also plays other tabs.</summary>
+    int AppProcess => 0;
 }
 
 /// <summary>

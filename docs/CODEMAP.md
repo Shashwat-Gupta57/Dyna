@@ -4,43 +4,43 @@ Every type and member, with the line it starts on and the first sentence of its 
 
 ## Dyna.App
 
-### Dyna.App/App.xaml.cs (765 lines)
+### Dyna.App/App.xaml.cs (769 lines)
 - 12 class **App**
   - 14 const OpenEvent, QuitEvent
   - 33 Calling — Of the app whose call there is now.
-  - 65 class **Live**<T> — On screen for a while, in an island of its own.
-  - 73 OnStartup(e)
-  - 124 OpenSetup(arguments)
-  - 143 Replace() — This is a newer download.
-  - 163 CloseRunning() — Asks the running copy to quit.
-  - 177 Begin(arguments)
-  - 274 OpenSettings()
-  - 276 OpenSettings(page)
-  - 301 GuideThrough(browsers)
-  - 308 OpenBrowserGuide(browser)
-  - 326 Refresh() — Reading can take a while, so it happens on another thread.
-  - 336 Tick(now)
-  - 486 InUse
-  - 488 ToggleScreen()
-  - 501 ShowCall() — From the status island: WhatsApp's window goes, and the island is back, with its buttons.
-  - 509 CurrentCall — In a window of WhatsApp, or else in a notification for one, such as of Telegram.
-  - 511 PressAt(at, really)
-  - 513 Act(act)
-  - 539 TickSensors(over, now) — It comes by itself when an app starts to use something.
-  - 552 TickTimers(now, over, asked) — The Clock app's focus session and timers; one that has just run out says so for a moment.
-  - 569 Act(use, act)
-  - 578 Arrive(arrival, now)
-  - 585 CloseStatus()
-  - 588 OpenPanel(where) — The control panel, in the status island or in place of an audio island.
-  - 595 Expand(source, announced, now) — One audio island at a time.
-  - 602 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
-  - 609 Create(monitor, announcing, now)
-  - 739 Leave(window)
-  - 747 OnExit(e)
-  - 759 record struct **Throttling**
-  - 761 AllowSetForegroundWindow(process)
-  - 762 GetCurrentProcess()
-  - 763 SetProcessInformation(process, kind, value, size)
+  - 66 class **Live**<T> — On screen for a while, in an island of its own.
+  - 74 OnStartup(e)
+  - 126 OpenSetup(arguments)
+  - 145 Replace() — This is a newer download.
+  - 165 CloseRunning() — Asks the running copy to quit.
+  - 179 Begin(arguments)
+  - 276 OpenSettings()
+  - 278 OpenSettings(page)
+  - 303 GuideThrough(browsers)
+  - 310 OpenBrowserGuide(browser)
+  - 328 Refresh() — Reading can take a while, so it happens on another thread.
+  - 338 Tick(now)
+  - 489 InUse
+  - 491 ToggleScreen()
+  - 504 ShowCall() — From the status island: WhatsApp's window goes, and the island is back, with its buttons.
+  - 512 CurrentCall — In a window of WhatsApp, or else in a notification for one, such as of Telegram.
+  - 514 PressAt(at, really)
+  - 516 Act(act)
+  - 542 TickSensors(over, now) — It comes by itself when an app starts to use something.
+  - 555 TickTimers(now, over, asked) — The Clock app's focus session and timers; one that has just run out says so for a moment.
+  - 572 Act(use, act)
+  - 581 Arrive(arrival, now)
+  - 588 CloseStatus()
+  - 591 OpenPanel(where) — The control panel, in the status island or in place of an audio island.
+  - 598 Expand(source, announced, now) — One audio island at a time.
+  - 605 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
+  - 612 Create(monitor, announcing, now)
+  - 742 Leave(window)
+  - 750 OnExit(e)
+  - 763 record struct **Throttling**
+  - 765 AllowSetForegroundWindow(process)
+  - 766 GetCurrentProcess()
+  - 767 SetProcessInformation(process, kind, value, size)
 
 ### Dyna.App/ArrivalView.xaml.cs (37 lines)
 - 10 class **ArrivalView** — A device that has connected or disconnected, or the charger.
@@ -229,7 +229,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 228 Text(text, size, weight, colour, margin)
   - 235 Frozen(r, g, b)
 
-### Dyna.App/Calls.cs (869 lines)
+### Dyna.App/Calls.cs (870 lines)
 - 11 enum **CallStage**
 - 14 enum **CallAct** — Show gives WhatsApp's window, Hide takes it away again.
 - 19 record **Call**
@@ -275,58 +275,59 @@ Every type and member, with the line it starts on and the first sentence of its 
 - 234 class **CallWindows** — WhatsApp and Telegram have no way for other programs to answer their calls, so the call window is hidden and its buttons are pressed there.
   - 236 const Away, Look, PhotoTime, Undecided, Settled, Between, Connecting, NoAnswer
   - 238 class **Window**
-  - 266 record **State**
-  - 271 new(isCalling, app)
-  - 278 Current
-  - 283 Tick(now, isOn) — Only for the window thread.
-  - 297 Follow() — Is told at once when WhatsApp shows a window, so that it can be hidden before it is seen.
-  - 312 Unhook()
-  - 318 Came(window)
-  - 329 Hide(window, known, hide) — Off the screen too, because Windows' animation for a new window shows it even when it is see-through.
-  - 363 Read(now)
-  - 468 Open()
-  - 480 PartsOf(window)
-  - 506 PhotoIn(window, picture) — WhatsApp doesn't hand it over, so Windows draws the hidden window in memory, and only the picture is cut out.
-  - 546 IsFilled(window, button, usual) — Whether a round button is filled with white, as a switched-on one is in Telegram, and not only its icon: compared with another button, wh…
-  - 580 Taskbar()
-  - 591 interface **ITaskbarList**
-    - 592 HrInit()
-    - 592 AddTab(window)
-    - 592 DeleteTab(window)
-  - 595 IsOn(text, first, atFirst, on, off) — A button that says what it would do: known by its words, or else by having changed.
-  - 598 Learn(known, call) — What is switched on.
-  - 610 Grow(window, known, call) — It may have become small, and a video has to be large enough for the island.
-  - 620 Do(act)
-  - 744 ShowIt(window, known)
-  - 752 PutAway(window, known)
-  - 762 PressAt(at, really) — Presses what is at this place of the window, whose live picture was clicked.
-  - 775 Press(button)
-  - 790 Stop() — Everything is given back.
-  - 800 NotesFile
-  - 801 const LongestNotes
-  - 804 Note(known, parts) — Only names of parts in the program, and what is written on buttons.
-  - 818 AppendNotes(entry) — A full file is moved to calls.old.txt and a new one begun, so that the newest notes are always kept.
-  - 826 NoteWeb(text) — What WhatsApp Web's page has of a call, told by the extension: names of icons and kinds of parts only.
-  - 836 TitleOf(window)
-  - 843 ClassOf(window)
-  - 850 delegate WinEvent
-  - 851 SetWinEventHook(from, to, module, call, process, thread, flags)
-  - 852 UnhookWinEvent(hook)
-  - 853 SetForegroundWindow(window)
-  - 854 GetForegroundWindow()
-  - 855 IsIconic(window)
-  - 856 PostMessageW(window, message, first, second)
-  - 857 IsWindowVisible(window)
-  - 858 PrintWindow(window, context, flags)
-  - 859 GetWindowLongW(window, index)
-  - 860 SetWindowLongW(window, index, value)
-  - 861 GetWindowRect(window, at)
-  - 862 SetWindowPos(window, after, x, y, width, height, flags)
-  - 863 GetWindowThreadProcessId(window, process)
-  - 864 GetClassNameW(window, name, length)
-  - 865 GetWindowTextW(window, title, length)
-  - 866 delegate EachWindow
-  - 867 EnumWindows(each, data)
+  - 260 AppProcess
+  - 267 record **State**
+  - 272 new(isCalling, app)
+  - 279 Current
+  - 284 Tick(now, isOn) — Only for the window thread.
+  - 298 Follow() — Is told at once when WhatsApp shows a window, so that it can be hidden before it is seen.
+  - 313 Unhook()
+  - 319 Came(window)
+  - 330 Hide(window, known, hide) — Off the screen too, because Windows' animation for a new window shows it even when it is see-through.
+  - 364 Read(now)
+  - 469 Open()
+  - 481 PartsOf(window)
+  - 507 PhotoIn(window, picture) — WhatsApp doesn't hand it over, so Windows draws the hidden window in memory, and only the picture is cut out.
+  - 547 IsFilled(window, button, usual) — Whether a round button is filled with white, as a switched-on one is in Telegram, and not only its icon: compared with another button, wh…
+  - 581 Taskbar()
+  - 592 interface **ITaskbarList**
+    - 593 HrInit()
+    - 593 AddTab(window)
+    - 593 DeleteTab(window)
+  - 596 IsOn(text, first, atFirst, on, off) — A button that says what it would do: known by its words, or else by having changed.
+  - 599 Learn(known, call) — What is switched on.
+  - 611 Grow(window, known, call) — It may have become small, and a video has to be large enough for the island.
+  - 621 Do(act)
+  - 745 ShowIt(window, known)
+  - 753 PutAway(window, known)
+  - 763 PressAt(at, really) — Presses what is at this place of the window, whose live picture was clicked.
+  - 776 Press(button)
+  - 791 Stop() — Everything is given back.
+  - 801 NotesFile
+  - 802 const LongestNotes
+  - 805 Note(known, parts) — Only names of parts in the program, and what is written on buttons.
+  - 819 AppendNotes(entry) — A full file is moved to calls.old.txt and a new one begun, so that the newest notes are always kept.
+  - 827 NoteWeb(text) — What WhatsApp Web's page has of a call, told by the extension: names of icons and kinds of parts only.
+  - 837 TitleOf(window)
+  - 844 ClassOf(window)
+  - 851 delegate WinEvent
+  - 852 SetWinEventHook(from, to, module, call, process, thread, flags)
+  - 853 UnhookWinEvent(hook)
+  - 854 SetForegroundWindow(window)
+  - 855 GetForegroundWindow()
+  - 856 IsIconic(window)
+  - 857 PostMessageW(window, message, first, second)
+  - 858 IsWindowVisible(window)
+  - 859 PrintWindow(window, context, flags)
+  - 860 GetWindowLongW(window, index)
+  - 861 SetWindowLongW(window, index, value)
+  - 862 GetWindowRect(window, at)
+  - 863 SetWindowPos(window, after, x, y, width, height, flags)
+  - 864 GetWindowThreadProcessId(window, process)
+  - 865 GetClassNameW(window, name, length)
+  - 866 GetWindowTextW(window, title, length)
+  - 867 delegate EachWindow
+  - 868 EnumWindows(each, data)
 
 ### Dyna.App/CardWindow.cs (125 lines)
 - 10 class **CardWindow** — A window of titled cards with rows, as in Snipper's settings.
@@ -1578,7 +1579,7 @@ Every type and member, with the line it starts on and the first sentence of its 
     - 294 GetProcessId(id)
     - 294 GetStreamingState(streaming)
 
-### Dyna.App/Settings.cs (184 lines)
+### Dyna.App/Settings.cs (189 lines)
 - 9 enum **Section** — The parts of the control panel.
 - 11 enum **BatteryLook**
 - 14 enum **PanelLook** — The designs of the expanded status island.
@@ -1596,63 +1597,66 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 40 Focus — Focus, from the expanded status island: notifications only show a bell for a moment, audio islands only the bars, sensors only their signs.
   - 42 FocusNow — Dyna's Focus, or a Windows focus session, which it follows.
   - 44 ClockInDyna — Focus sessions and timers of the Clock app in an island, instead of its small floating timer.
-  - 46 PinTimer — The timer island stays on the screen.
-  - 48 MutedNotices — Notifications never shown again, as "app\ntitle" (the mute button of an open notification).
-  - 49 MuteKey(n)
-  - 50 IsMuted(n)
-  - 52 StanexAutoUpdate — Stanex too, from its GitHub releases (StanexSetup.Update).
-  - 53 BatteryPercent
-  - 54 BatteryLook
-  - 55 PanelLook
-  - 56 Edge
-  - 57 Spot
-  - 59 Orientation — Of the sleek islands that have no sentences.
-  - 60 Upright
-  - 62 Calls — Calls come in the island, and the window of WhatsApp for them is hidden.
-  - 64 CallNotes — Notes how a call window is built, to find out why one isn't understood.
-  - 66 SleepAnimation — The screen goes dark in its own way before the PC sleeps.
-  - 68 WakeAnimation — After sleep, the screen comes back with the animation backwards.
-  - 69 SleepLook
-  - 71 SleepEverywhere — Also when Sleep is chosen in the Start menu or in the window of Alt+F4.
-  - 73 SleepByButton — Also when the power button is pressed.
-  - 75 SleepLeftOut — Those that Random never takes.
-  - 76 ChargingBolt
-  - 78 SongName — In the small island.
-  - 80 ExpandNewAudio — An audio island is expanded for a moment when something new plays.
-  - 82 StatusWithAudio — The edge opens the status island also while there are audio islands.
-  - 84 WhatsAppBackground — Dyna keeps WhatsApp Web running in the background (WebWhatsApp), for calls and notifications without a browser.
-  - 86 WhatsAppAsked — The user has been asked about it, in the setup or once after updating.
-  - 88 GlanceMinutes — Minutes between the status island showing itself; 0 is never.
-  - 89 ShowDevices
-  - 91 Devices — By the name of the Bluetooth device.
-  - 92 Order
-  - 93 Hidden
-  - 95 MutePauses — The mute button pauses what plays.
-  - 97 ScreenTime — Off until somebody has chosen it, in the setup or the settings: an update must not start to count.
-  - 98 WindowNames
-  - 100 ShowSensors — Say when an app uses the microphone, the camera or the location.
-  - 102 Microphones — By program: true for apps that may not hear, false for those that may again, until they have been told.
-  - 103 SendToPhone
-  - 105 LocalSend — Devices with the LocalSend app that were chosen.
-  - 107 Browser — The extension for browsers is wanted, so what it needs is kept up to date.
-  - 109 BrowserAdded — Until 0.16, when only Chrome could have it.
-  - 111 BrowsersAdded — The programs of the browsers it has been heard from.
-  - 113 BrowsersWanted — Chosen in the setup, by program: a guide comes for each, one after the other.
-  - 115 PhoneFolders — Where files go on a phone of Phone Link, by its folder: the way from there.
-  - 117 PhoneRules — Other folders for some types of files.
-  - 119 ExtensionsOff — By name.
-  - 121 ModesFrom — The name of the extension whose system modes are shown.
-  - 123 Load()
-  - 146 Complete(order) — The file may come from another version, or have been edited.
-  - 148 Save()
-- 156 class **Autostart**
-  - 158 const RunKey, Name
-  - 159 const Argument
-  - 161 Enabled
-  - 171 Set(enabled, exe)
-  - 179 Refresh() — Follows the exe when it has been moved.
+  - 46 Ringtone — A sound file played while a call rings in Dyna, instead of the app's own ring (Dyna.App.Ringtone).
+  - 48 PinTimer — The timer island stays on the screen.
+  - 50 MutedNotices — Notifications never shown again, as "app\ntitle" (the mute button of an open notification).
+  - 51 MuteKey(n)
+  - 52 IsMuted(n)
+  - 54 StanexAutoUpdate — Stanex too, from its GitHub releases (StanexSetup.Update).
+  - 55 BatteryPercent
+  - 56 BatteryLook
+  - 57 PanelLook
+  - 59 Accent — A name of Theme.Accents.
+  - 60 IslandLook
+  - 61 Edge
+  - 62 Spot
+  - 64 Orientation — Of the sleek islands that have no sentences.
+  - 65 Upright
+  - 67 Calls — Calls come in the island, and the window of WhatsApp for them is hidden.
+  - 69 CallNotes — Notes how a call window is built, to find out why one isn't understood.
+  - 71 SleepAnimation — The screen goes dark in its own way before the PC sleeps.
+  - 73 WakeAnimation — After sleep, the screen comes back with the animation backwards.
+  - 74 SleepLook
+  - 76 SleepEverywhere — Also when Sleep is chosen in the Start menu or in the window of Alt+F4.
+  - 78 SleepByButton — Also when the power button is pressed.
+  - 80 SleepLeftOut — Those that Random never takes.
+  - 81 ChargingBolt
+  - 83 SongName — In the small island.
+  - 85 ExpandNewAudio — An audio island is expanded for a moment when something new plays.
+  - 87 StatusWithAudio — The edge opens the status island also while there are audio islands.
+  - 89 WhatsAppBackground — Dyna keeps WhatsApp Web running in the background (WebWhatsApp), for calls and notifications without a browser.
+  - 91 WhatsAppAsked — The user has been asked about it, in the setup or once after updating.
+  - 93 GlanceMinutes — Minutes between the status island showing itself; 0 is never.
+  - 94 ShowDevices
+  - 96 Devices — By the name of the Bluetooth device.
+  - 97 Order
+  - 98 Hidden
+  - 100 MutePauses — The mute button pauses what plays.
+  - 102 ScreenTime — Off until somebody has chosen it, in the setup or the settings: an update must not start to count.
+  - 103 WindowNames
+  - 105 ShowSensors — Say when an app uses the microphone, the camera or the location.
+  - 107 Microphones — By program: true for apps that may not hear, false for those that may again, until they have been told.
+  - 108 SendToPhone
+  - 110 LocalSend — Devices with the LocalSend app that were chosen.
+  - 112 Browser — The extension for browsers is wanted, so what it needs is kept up to date.
+  - 114 BrowserAdded — Until 0.16, when only Chrome could have it.
+  - 116 BrowsersAdded — The programs of the browsers it has been heard from.
+  - 118 BrowsersWanted — Chosen in the setup, by program: a guide comes for each, one after the other.
+  - 120 PhoneFolders — Where files go on a phone of Phone Link, by its folder: the way from there.
+  - 122 PhoneRules — Other folders for some types of files.
+  - 124 ExtensionsOff — By name.
+  - 126 ModesFrom — The name of the extension whose system modes are shown.
+  - 128 Load()
+  - 151 Complete(order) — The file may come from another version, or have been edited.
+  - 153 Save()
+- 161 class **Autostart**
+  - 163 const RunKey, Name
+  - 164 const Argument
+  - 166 Enabled
+  - 176 Set(enabled, exe)
+  - 184 Refresh() — Follows the exe when it has been moved.
 
-### Dyna.App/SettingsWindow.xaml.cs (691 lines)
+### Dyna.App/SettingsWindow.xaml.cs (733 lines)
 - 12 class **SettingsWindow** — The settings, in pages like those of a phone.
   - 21 Cards
   - 22 Changed()
@@ -1666,20 +1670,20 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 100 ShowButton(place) — The power button: the question for permission, and after that a switch.
   - 131 RandomMix() — Which animations Random chooses from.
   - 159 Customisation()
-  - 223 Places() — A small screen with the places at its edges.
-  - 255 AudioPage()
-  - 266 Notifications()
-  - 357 Bluetooth()
-  - 417 Extensions()
-  - 565 WhatsAppPage()
-  - 595 PerformancePage()
-  - 626 Reading()
-  - 629 Live(update) — Kept up to date once a second while its page is the one shown.
-  - 639 Updates()
-  - 673 OnBack(sender, e)
-- 677 class **Meter** — Memory and the share of the processor since the last reading, for the settings.
-  - 682 Read()
-  - 684 Read(now, at, cores)
+  - 227 Places() — A small screen with the places at its edges.
+  - 259 AudioPage()
+  - 270 Notifications()
+  - 399 Bluetooth()
+  - 459 Extensions()
+  - 607 WhatsAppPage()
+  - 637 PerformancePage()
+  - 668 Reading()
+  - 671 Live(update) — Kept up to date once a second while its page is the one shown.
+  - 681 Updates()
+  - 715 OnBack(sender, e)
+- 719 class **Meter** — Memory and the share of the processor since the last reading, for the settings.
+  - 724 Read()
+  - 726 Read(now, at, cores)
 
 ### Dyna.App/SetupWindow.xaml.cs (208 lines)
 - 13 class **SetupWindow** — Checks the PC, asks what to install, and installs it.
@@ -1937,38 +1941,39 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 113 IsMetered() — The download is large, so it isn't made unasked where data costs money.
   - 119 Show(status, busy)
 
-### Dyna.App/WebCalls.cs (162 lines)
+### Dyna.App/WebCalls.cs (164 lines)
 - 8 interface **ICalls** — Where calls come from: the call windows of an app, or a call in a web page.
   - 10 Current
   - 11 Do(act)
   - 13 PressAt(at, really) — Presses what is at this place of its live picture.
   - 14 Tick(now, isOn)
   - 15 Stop()
-- 22 class **WebCalls** — WhatsApp Web's calls, told by the browser extension (<c>calls.js</c>), which also presses the page's buttons.
-  - 25 record **Known**
-    - 27 Photo
-    - 28 Film
-  - 31 Instance
-  - 38 Update(key, call, send) — Told by the extension, on any thread.
-  - 62 Frame(key, jpeg) — A picture of the other side's video, decoded here, on the thread of the browser's pipe.
-  - 67 Photo(key, photo)
-  - 72 Browser(browser, send)
-  - 74 HasWhatsApp(browser)
-  - 80 Dial(name, video) — Calls someone by the name they have in WhatsApp, through WhatsApp Web.
-  - 90 Open — Opens an address in the default browser.
-  - 97 Gone(browser) — The browser has gone, with its tabs.
-  - 103 Now
-  - 106 Current — A video call shows its video while pictures of it come; before, and when the other side's camera is off, it is a voice call.
-  - 114 IsWaiting(c) — Words in place of the time, such as "Connecting...".
-  - 116 Do(act)
-  - 122 PressAt(at, really)
-  - 124 Tick(now, isOn)
-  - 126 Stop()
-- 130 class **WebFilm** — Pictures of a call's video, shown in the island's image as they come.
-  - 136 IsComing — Pictures came within the last 3 seconds.
-  - 138 Show(image)
-  - 140 Take(frame)
-  - 147 Decode(jpeg)
+  - 17 AppProcess — The calling app's process, whose own ring a ringtone mutes; 0 for a browser, which also plays other tabs.
+- 24 class **WebCalls** — WhatsApp Web's calls, told by the browser extension (<c>calls.js</c>), which also presses the page's buttons.
+  - 27 record **Known**
+    - 29 Photo
+    - 30 Film
+  - 33 Instance
+  - 40 Update(key, call, send) — Told by the extension, on any thread.
+  - 64 Frame(key, jpeg) — A picture of the other side's video, decoded here, on the thread of the browser's pipe.
+  - 69 Photo(key, photo)
+  - 74 Browser(browser, send)
+  - 76 HasWhatsApp(browser)
+  - 82 Dial(name, video) — Calls someone by the name they have in WhatsApp, through WhatsApp Web.
+  - 92 Open — Opens an address in the default browser.
+  - 99 Gone(browser) — The browser has gone, with its tabs.
+  - 105 Now
+  - 108 Current — A video call shows its video while pictures of it come; before, and when the other side's camera is off, it is a voice call.
+  - 116 IsWaiting(c) — Words in place of the time, such as "Connecting...".
+  - 118 Do(act)
+  - 124 PressAt(at, really)
+  - 126 Tick(now, isOn)
+  - 128 Stop()
+- 132 class **WebFilm** — Pictures of a call's video, shown in the island's image as they come.
+  - 138 IsComing — Pictures came within the last 3 seconds.
+  - 140 Show(image)
+  - 142 Take(frame)
+  - 149 Decode(jpeg)
 
 ### Dyna.App/WebWhatsApp.cs (187 lines)
 - 18 class **WebWhatsApp** — WhatsApp Web, kept running by Dyna in a window nobody sees, so that calls ring and notifications come without a browser.
@@ -2299,7 +2304,7 @@ Every type and member, with the line it starts on and the first sentence of its 
 
 ## Dyna.Tests
 
-### Dyna.Tests/Program.cs (1073 lines)
+### Dyna.Tests/Program.cs (1075 lines)
 - 22 test: opens after resting at the edge, at the next look
 - 23 test: passing the edge starts over
 - 26 test: leaves 400 ms after the mouse
@@ -2540,11 +2545,13 @@ Every type and member, with the line it starts on and the first sentence of its 
 - 919 test: a focus session's time left and its length
 - 920 test: between reads it counts down by itself, never below nothing, and not while pausedTimer
 - 921 test: the time is written as the Clock app does
-- 928 class **Fake**
-- 935 class **Promise**
-- 938 class **Browser**
-- 985 class **FakeButtons**
-- 1001 class **ClockCheck**
+- 923 test: a wallpaper's colour is darkened keeping its hue, so that white reads on it
+- 924 test: an accent by its name, and Dyna's green for one that isn't known
+- 930 class **Fake**
+- 937 class **Promise**
+- 940 class **Browser**
+- 987 class **FakeButtons**
+- 1003 class **ClockCheck**
 
 ## Dyna.Unins
 

@@ -28,6 +28,14 @@ Keep this file true: a change to a feature changes its section here, in the same
 - Settings: `Settings` in `%APPDATA%\Dyna\settings.json`, saved on every change. Everything else Dyna keeps is in `%LOCALAPPDATA%\Dyna`.
 - Never over full-screen apps, games or presentations (`Desktop.DoNotDisturb`), except calls and notifications that Windows itself shows there.
 
+## Theme
+
+- Settings > Customisation > Theme (`Theme`, `Settings.Accent`, `Settings.IslandLook`): the accent (Dyna's green, Windows' own accent, blue,
+  purple, pink, orange, red, teal) for switches, chosen buttons and what is in use; and the islands: black, graphite, see-through glass, or a
+  dark tint of the wallpaper's average colour (`Theme.Darkened`, from Windows' `TranscodedWallpaper`). The styles look up `Accent`,
+  `IslandBack` and `IslandEdge` as they change (DynamicResource), so islands that are out change at once. No light mode yet: many views
+  have their own light text.
+
 ## Status island
 
 - **Sleek:** time, Wi-Fi with its strength, battery with percent. Green while charging, orange with energy saver, red at 20% and below.
@@ -138,6 +146,10 @@ Connecting the charger shows the battery while a light runs around the edge of t
   that process (Windows starts it again) fixes it.
 
 ## Calls
+
+- **Ringtone** (`Ringtone`, `Settings.Ringtone`; Settings > Calls: Choose…, Try, App's own): any sound file plays over and over while a call
+  rings in Dyna (WPF `MediaPlayer`: mp3, wav, m4a, aac, wma, flac). The calling app's own ring is muted meanwhile (its audio sessions, by
+  `ICalls.AppProcess`) and given back as it stops ringing, so the call itself is heard; not a browser's, which also plays other tabs.
 
 - **WhatsApp** (2.26, WinUI 3): `CallWindows` is told by Windows when WhatsApp shows a window, hides it at once (see-through and at -20000, out of
   taskbar and Alt+Tab) and reads it with UI Automation. Parts are known by their automation ids, which are the same in every language:

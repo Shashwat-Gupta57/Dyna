@@ -42,6 +42,8 @@ sealed class Settings
     internal static bool FocusNow => Current.Focus || ClockTimers.WindowsFocus;
     /// <summary>Focus sessions and timers of the Clock app in an island, instead of its small floating timer.</summary>
     public bool ClockInDyna { get; set; } = true;
+    /// <summary>A sound file played while a call rings in Dyna, instead of the app's own ring (<see cref="Dyna.App.Ringtone"/>). Null: the app's own.</summary>
+    public string? Ringtone { get; set; }
     /// <summary>The timer island stays on the screen. Otherwise it shows for a moment as it starts, and then with the status island.</summary>
     public bool PinTimer { get; set; }
     /// <summary>Notifications never shown again, as "app\ntitle" (the mute button of an open notification).</summary>
@@ -53,6 +55,9 @@ sealed class Settings
     public bool BatteryPercent { get; set; }
     public BatteryLook BatteryLook { get; set; }
     public PanelLook PanelLook { get; set; }
+    /// <summary>A name of <see cref="Theme.Accents"/>.</summary>
+    public string Accent { get; set; } = "Dyna";
+    public IslandLook IslandLook { get; set; }
     public Edge Edge { get; set; }
     public Spot Spot { get; set; } = Spot.Middle;
     /// <summary>Of the sleek islands that have no sentences.</summary>

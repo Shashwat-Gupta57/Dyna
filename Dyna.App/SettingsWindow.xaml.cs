@@ -165,6 +165,10 @@ public partial class SettingsWindow : CardWindow
             s.Orientation = v;
             PlaceChosen?.Invoke();
         }, "Vertical stands the sleek status, audio and charging islands upright. Those with sentences, such as notifications, stay horizontal.");
+        Section("Theme");
+        Choice("Accent", [.. Theme.Accents.Select(a => (a.Name, a.Name))], s.Accent, v => { s.Accent = v; Theme.Apply(); }, "For switches, chosen buttons and what is in use. Windows: the accent colour of Windows' own settings.");
+        Choice("Islands", [("Black", IslandLook.Black), ("Graphite", IslandLook.Graphite), ("Glass", IslandLook.Glass), ("Wallpaper", IslandLook.Wallpaper)], s.IslandLook, v => { s.IslandLook = v; Theme.Apply(); },
+            "Black as Dyna's icon, a softer graphite, see-through glass, or a dark tint of your wallpaper's colour.");
         var status = Status.Read(); // once for all pictures
         Section("Battery");
         Pictures("Looks", s.BatteryLook, v => s.BatteryLook = v, look =>
@@ -288,7 +292,45 @@ public partial class SettingsWindow : CardWindow
         }
         Section("Calls");
         Row("Calls in Dyna", "Answer and hang up in the island. The call window of WhatsApp is hidden then, also for videos, which are shown in the island. Other apps work if they tell Windows about a call.", Switch("Calls in Dyna", s.Calls, v => s.Calls = v));
-        Row("Note how call windows are built", "Only if a call isn't recognised: for finding out why. Keeps names of buttons, never who calls, in calls.txt in Dyna's folder.", Switch("Note how call windows are built", s.CallNotes, v => s.CallNotes = v));
+        var ringCard = card;
+        MediaPlayer? trying = null;
+        Closed += (_, _) => trying?.Close();
+        ShowRingtone();
+        void ShowRingtone()
+        {
+            // Rebuilt in place: the row is the second of the card, after "Calls in Dyna".
+            if (ringCard.Children.Count > 2) ringCard.Children.RemoveRange(1, ringCard.Children.Count - 1);
+            card = ringCard;
+            var choose = new Button { Content = "Choose…", Style = (Style)FindResource("Tinted"), Margin = new(8, 0, 0, 0) };
+            AutomationProperties.SetName(choose, "Choose a ringtone");
+            choose.Click += (_, _) =>
+            {
+                var pick = new Microsoft.Win32.OpenFileDialog { Title = "Ringtone", Filter = "Sounds|*.mp3;*.wav;*.m4a;*.aac;*.wma;*.flac|All files|*.*" };
+                if (pick.ShowDialog(this) != true) return;
+                s.Ringtone = pick.FileName;
+                s.Save();
+                ShowRingtone();
+            };
+            var controls = new List<FrameworkElement>();
+            if (s.Ringtone is { } file)
+            {
+                var hear = new Button { Content = "Try", Style = (Style)FindResource("Tinted") };
+                AutomationProperties.SetName(hear, "Try the ringtone");
+                hear.Click += (_, _) =>
+                {
+                    if (trying is not null) { trying.Close(); (trying, hear.Content) = (null, "Try"); return; }
+                    if (!System.IO.File.Exists(file)) return;
+                    (trying, hear.Content) = (Ringtone.Play(file), "Stop");
+                };
+                var own = new Button { Content = "App's own", Style = (Style)FindResource("Tinted"), Margin = new(8, 0, 0, 0) };
+                AutomationProperties.SetName(own, "Use the app's own ring");
+                own.Click += (_, _) => { trying?.Close(); trying = null; s.Ringtone = null; s.Save(); ShowRingtone(); };
+                controls.AddRange([hear, own]);
+            }
+            controls.Add(choose);
+            Row("Ringtone", s.Ringtone is { } chosen ? $"{System.IO.Path.GetFileName(chosen)}, while a call rings in Dyna. The app's own ring is muted meanwhile (not a browser's)." : "The app's own ring. Choose any sound to ring with it instead.", [.. controls]);
+            Row("Note how call windows are built", "Only if a call isn't recognised: for finding out why. Keeps names of buttons, never who calls, in calls.txt in Dyna's folder.", Switch("Note how call windows are built", s.CallNotes, v => s.CallNotes = v));
+        }
         Section("Sleek notifications");
         Size(null);
         Section("Apps with their own length");

@@ -49,6 +49,7 @@ public partial class App : Application
     Inbox inbox = null!;
     readonly Queue<Notice> waiting = new(); // notifications there is no room for yet
     readonly ClockTimers clock = new();
+    readonly Ringtone ringtone = new();
     IReadOnlyList<Countdown> countdowns = [];
     string? timerOpen;
     Stay? timerOpenStay, timerShown; // expanded; shown although not pinned
@@ -73,6 +74,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Theme.Apply();
         int after = Array.IndexOf(e.Args, Installer.AfterArgument);
         if (after >= 0 && after + 1 < e.Args.Length) Installer.WaitForExit(int.Parse(e.Args[after + 1]));
         // Started with Windows from where it is, it has been told before not to install.
@@ -431,6 +433,7 @@ public partial class App : Application
         List<IslandItem> items = [];
         // Also over games and films: its own window would have come there too.
         var call = CurrentCall;
+        ringtone.Tick(call, Calling?.AppProcess ?? 0);
         history.Track(call, DateTimeOffset.Now);
         // The browser's notification of a WhatsApp Web call, which the island has already.
         if (WebCalls.Instance.Current is not null) notices.RemoveAll(n => OneTimeCode.Call().IsMatch($"{n.What.Title}\n{n.What.Body}"));
@@ -749,6 +752,7 @@ public partial class App : Application
         inbox?.Stop();
         foreach (var c in calls) c.Stop(); // its window must not stay hidden
         clock.Restore(); // and the Clock app's small timer
+        ringtone.Stop(); // and the calling app's own ring
         WebWhatsApp.Instance.Stop();
         ScreenTime.Stop("Dyna closed");
         ScreenTime.Finish();

@@ -15,7 +15,9 @@
         <SolidColorBrush x:Key="Good" Color="#FF30D158" />
         <SolidColorBrush x:Key="Saver" Color="#FFFF9F0A" />
         <SolidColorBrush x:Key="Sky" Color="#FF4CC2FF" /> <!-- of the expanded status island, like its usual system mode -->
-        <SolidColorBrush x:Key="Accent" Color="#FF30D158" />
+        <SolidColorBrush x:Key="Accent" Color="#FF30D158" /> <!-- these three change with the theme: see Theme -->
+        <SolidColorBrush x:Key="IslandBack" Color="#FF0B0B0C" />
+        <SolidColorBrush x:Key="IslandEdge" Color="#FF2A2A2C" />
 
         <Style x:Key="FocusRing">
             <Setter Property="Control.Template">
@@ -28,8 +30,8 @@
         </Style>
 
         <Style x:Key="Island" TargetType="Border">
-            <Setter Property="Background" Value="#FF0B0B0C" />
-            <Setter Property="BorderBrush" Value="#FF2A2A2C" />
+            <Setter Property="Background" Value="{DynamicResource IslandBack}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource IslandEdge}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="ClipToBounds" Value="True" />
             <Setter Property="HorizontalAlignment" Value="Center" />
@@ -202,7 +204,7 @@
         </Style>
         <!-- Coloured means clickable. -->
         <Style x:Key="Tinted" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
             <Setter Property="Background" Value="#2430D158" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
@@ -236,7 +238,7 @@
         </Style>
         <Style x:Key="Filled" TargetType="Button" BasedOn="{StaticResource Tinted}">
             <Setter Property="Foreground" Value="#FF0B0B0C" />
-            <Setter Property="Background" Value="{StaticResource Accent}" />
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
         </Style>
         <Style x:Key="Plain" TargetType="Button" BasedOn="{StaticResource Tinted}">
             <Setter Property="Background" Value="Transparent" />
@@ -344,7 +346,7 @@
                             <ScrollViewer x:Name="PART_ContentHost" />
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Accent}" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Accent}" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -382,7 +384,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="Background" Value="#FF7C7C82" /></Trigger>
-                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Pill" Property="Background" Value="{StaticResource Accent}" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Pill" Property="Background" Value="{DynamicResource Accent}" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -400,7 +402,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="#24FFFFFF" /></Trigger>
-                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Accent}" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Accent}" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -413,7 +415,7 @@
                     <ControlTemplate TargetType="CheckBox">
                         <Grid Width="46" Height="27" Background="Transparent">
                             <Border CornerRadius="13.5" Background="#FF48484A" />
-                            <Border x:Name="Lit" CornerRadius="13.5" Background="{StaticResource Accent}" Opacity="0" />
+                            <Border x:Name="Lit" CornerRadius="13.5" Background="{DynamicResource Accent}" Opacity="0" />
                             <Ellipse Width="23" Height="23" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0">
                                 <Ellipse.RenderTransform><TranslateTransform x:Name="Knob" /></Ellipse.RenderTransform>
                             </Ellipse>
