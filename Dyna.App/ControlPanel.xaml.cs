@@ -11,7 +11,7 @@ namespace Dyna.App;
 /// <summary>Quick settings: the system mode, switches, brightness and volume.</summary>
 public partial class ControlPanel : StackPanel, IIslandView
 {
-    double SmallMode => Width < 350 ? 46 : 54;
+    double SmallMode => Width < 380 ? 46 : 54;
     double ModesWidth => Width - 28;
     static ControlState known; // so that the next panel opens complete, instead of growing when Windows has answered
 
@@ -25,15 +25,17 @@ public partial class ControlPanel : StackPanel, IIslandView
 
     /// <summary>Something else takes over now, so the island can leave.</summary>
     internal event Action? Done;
-    internal event Action? MusicWanted, SettingsWanted, NotificationsWanted, CallsWanted;
+    internal event Action? MusicWanted, SettingsWanted, NotificationsWanted, CallsWanted, FocusChanged;
+    readonly ToggleButton focus;
 
     /// <param name="look">Null for the one chosen in the settings.</param>
     internal ControlPanel(PanelLook? look = null)
     {
         this.look = look;
         InitializeComponent();
-        // It switches the PC off, so it is as far from the others as it gets.
-        if (Controls.CanHibernate) Act(Glyph.Snowflake, "Hibernate", () => { Night.Begin(Controls.Hibernate); Done?.Invoke(); }).Margin = new(0, 0, 22, 0);
+        // Next to each other again: a click or key while the animation runs brings the PC back, so a mistake costs nothing.
+        if (Controls.CanHibernate) Act(Glyph.Snowflake, "Hibernate", () => { Night.Begin(Controls.Hibernate); Done?.Invoke(); });
+        Act("\uE708", "Sleep", () => { Night.Begin(Controls.Sleep); Done?.Invoke(); });
         music = Act("\uE8D6", "Show music", () => MusicWanted?.Invoke());
         Act("\uE717", "Recent calls", () => CallsWanted?.Invoke());
         Act("\uEA8F", "Notifications", () => NotificationsWanted?.Invoke());
@@ -42,6 +44,12 @@ public partial class ControlPanel : StackPanel, IIslandView
         wifi = Key("\uE701", "Wi-Fi", "Sky", on => Change(state with { Wifi = on }, () => Controls.SetRadio(RadioKind.WiFi, on)));
         bluetooth = Key("\uE702", "Bluetooth", "Sky", on => Change(state with { Bluetooth = on }, () => Controls.SetRadio(RadioKind.Bluetooth, on)));
         airplane = Key("\uE709", "Airplane", "Saver", on => Change(state with { Airplane = on }, () => Task.Run(() => Controls.SetAirplane(on))));
+        focus = Key("\uE7ED", "Focus", "Sky", on =>
+        {
+            Settings.Current.Focus = on;
+            Settings.Current.Save();
+            FocusChanged?.Invoke();
+        });
 
         Brightness.Apply = Controls.SetBrightness;
         Volume.Apply = Controls.SetVolume;
@@ -57,7 +65,7 @@ public partial class ControlPanel : StackPanel, IIslandView
     internal void Arrange()
     {
         var look = this.look ?? Settings.Current.PanelLook;
-        Width = look == PanelLook.Slim ? 310 : 350;
+        Width = look == PanelLook.Slim ? 330 : 380; // room for four keys
         Brightness.Look = Volume.Look = look;
         (Levels.Orientation, Levels.HorizontalAlignment) = look == PanelLook.Dials ? (Orientation.Horizontal, HorizontalAlignment.Center) : (Orientation.Vertical, HorizontalAlignment.Stretch);
         Levels.Margin = look == PanelLook.Dials ? new(0, 2, 0, 2) : new(28, 4, 28, 2);
@@ -157,7 +165,7 @@ public partial class ControlPanel : StackPanel, IIslandView
 
     void ShowCaption() => Caption.Text = described.FirstOrDefault(b => b.IsMouseOver) switch
     {
-        null => DateTime.Now.ToString(Width < 350 ? "ddd, d MMMM" : "dddd, d MMMM"),
+        null => DateTime.Now.ToString(Width < 380 ? "ddd, d MMMM" : "dddd, d MMMM"),
         ToggleButton { IsChecked: var on } b and not RadioButton => $"{AutomationProperties.GetName(b)} is {(on == true ? "on" : "off")}",
         var b => AutomationProperties.GetName(b),
     };
@@ -187,6 +195,7 @@ public partial class ControlPanel : StackPanel, IIslandView
         showing = true;
         foreach (var (button, on) in new[] { (wifi, s.Wifi), (bluetooth, s.Bluetooth), (airplane, s.Airplane) })
             (button.IsEnabled, button.IsChecked) = (on is not null, on == true);
+        focus.IsChecked = Settings.Current.Focus;
 
         foreach (var button in ModeButtons.Children.OfType<RadioButton>()) button.IsChecked = (string)button.Tag == s.Mode;
         showing = false;

@@ -36,6 +36,12 @@ sealed class Settings
     public List<string> NoticeApps { get; set; } = [];
     internal NoticeSize SizeFor(string app) => NoticeSizes.GetValueOrDefault(app) ?? NoticeSize;
     public bool AutoUpdate { get; set; } = true;
+    /// <summary>Focus, from the expanded status island: notifications only show a bell for a moment, audio islands only the bars, sensors only their signs.</summary>
+    public bool Focus { get; set; }
+    /// <summary>Notifications never shown again, as "app\ntitle" (the mute button of an open notification).</summary>
+    public List<string> MutedNotices { get; set; } = [];
+    internal static string MuteKey(Notice n) => $"{n.App}\n{n.Title}";
+    internal bool IsMuted(Notice n) => MutedNotices.Contains(MuteKey(n));
     /// <summary>Stanex too, from its GitHub releases (<see cref="StanexSetup.Update"/>).</summary>
     public bool StanexAutoUpdate { get; set; } = true;
     public bool BatteryPercent { get; set; }

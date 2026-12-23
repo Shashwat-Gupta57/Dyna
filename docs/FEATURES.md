@@ -40,8 +40,11 @@ Keep this file true: a change to a feature changes its section here, in the same
   where it starts at 15, and in Settings > Customisation > Status island). Only when no island is out and no game or film runs; the count starts
   over whenever an island is out (`Glance`).
 - **Expanded** (`ControlPanel`): click the sleek one. Brightness and volume sliders (`Level`), system modes (`ModeGlyph`, from the brand's
-  extension or Windows), Wi-Fi, Bluetooth, airplane mode, and in the top row phone (recent calls), bell (recent notifications), snowflake (hibernate, with the animation first, only if `Controls.CanHibernate`,
-  far left so it isn't hit by mistake; there is no moon since 4.3, so that the row fits) and gear (settings). Three designs (`PanelLook`: Lines, Dials, Slim); parts can be reordered and hidden
+  extension or Windows), Wi-Fi, Bluetooth, airplane mode, and in the top row phone (recent calls), bell (recent notifications), snowflake (hibernate, with the animation first, only if `Controls.CanHibernate`)
+  and moon (sleep) side by side again since 4.10 (a click or key during the animation brings the PC back), and gear (settings). 380 px wide
+  (slim 330), for four keys: Wi-Fi, Bluetooth, airplane mode and **Focus** (`Settings.Focus`, also in Settings > Notifications): while on,
+  a notification is only a bell for 1.5 s (`NoticeView` bubble; a click opens all of it), audio islands are only their bars
+  (`AudioView.SleekFor`, `SetOpenness`), the sensor island only its signs (`SensorView.Sleek`). Three designs (`PanelLook`: Lines, Dials, Slim); parts can be reordered and hidden
   (`PanelEditor`, `Settings.Order`, `Settings.Hidden`).
 - Small icons in it: devices that are connected, sensors in use (`StatusIcons`, `IslandWindow.ShowUses`), a green receiver during a call
   (`CallWanted`), a note when music can be brought back.
@@ -122,6 +125,8 @@ Connecting the charger shows the battery while a light runs around the edge of t
   invisible while Dyna runs (`Settings.TakeNotifications`) and given back when it exits.
 - Sleek length up to 350% and up to 3 lines, for all apps or per app (`NoticeSize`, `Settings.NoticeSizes`). Click to read all, again to put
   away, ✕ to remove it from Windows' list too. The app's logo does what a click on Windows' own notification does (`NoticeOpen`).
+- **Mute:** an open notification has a bell with a line through it under ✕: notifications from that app with that title aren't shown again
+  (`Settings.MutedNotices`, `MuteKey`, checked as they arrive). Listed with Unmute in Settings > Notifications > Muted notifications.
 - Buttons of a notification can be pressed (`Inbox.Press`). One-time passwords are shown as "OTP is: 123456 from SENDER".
 - Alarms, calls Dyna doesn't recognise (those Phone Link copies from the phone are left out altogether, `Inbox.IsCopiedCall`: the phone and the app on the PC ring by themselves), and notifications Windows keeps open until answered (after 35 s) keep Windows' box.
 - Do not disturb and apps switched off in Windows work as before.

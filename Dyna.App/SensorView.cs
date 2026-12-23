@@ -35,9 +35,11 @@ sealed class SensorView : Grid, IIslandView
     StackPanel Sleek()
     {
         var (who, what) = SensorUse.Say(uses);
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 34, Margin = new(5, 0, 18, 0) };
+        bool bubble = Settings.Current.Focus; // only the signs
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 34, Margin = bubble ? new(5, 0, 1, 0) : new(5, 0, 18, 0) };
         foreach (var sensor in uses.Select(u => u.Sensor).Distinct().Order())
             row.Children.Add(Sign(sensor, 24, 13, uses.Any(u => u.Sensor == sensor && !u.Stopped), new(0, 0, 4, 0)));
+        if (bubble) return row;
         var name = Text(who, 13.5, FontWeights.SemiBold);
         (name.MaxWidth, name.Margin) = (200, new(6, 0, 6, 2));
         var words = Text(what, 12, FontWeights.Normal, "Muted");

@@ -197,7 +197,7 @@ public partial class App : Application
         powerButton = new(() => Dispatcher.Invoke(() => Night.Begin(Controls.Sleep)));
         // Covers wait while the screen is off, and it comes back with the animation backwards.
         PowerButton.ScreenChanged += on => Dispatcher.BeginInvoke(() => { if (on) Night.ScreenOn(); else Night.ScreenOff(); });
-        inbox = new(n => Dispatcher.BeginInvoke(() => waiting.Enqueue(n)));
+        inbox = new(n => Dispatcher.BeginInvoke(() => { if (!Settings.Current.IsMuted(n)) waiting.Enqueue(n); }));
         inbox.Seen += app => Dispatcher.BeginInvoke(() =>
         {
             if (Settings.Current.NoticeApps.Contains(app)) return;
@@ -399,7 +399,7 @@ public partial class App : Application
         {
             var notice = waiting.Dequeue();
             var read = new Stay(now, announced: false);
-            read.Announce(now, waiting.Count > 0 ? 3000 : 6000);
+            read.Announce(now, Settings.Current.Focus ? 1500 /* a bell, and gone */ : waiting.Count > 0 ? 3000 : 6000);
             notices.RemoveAll(n => n.What.Id == notice.Id);
             notices.Add(new(NoticeItem.KeyOf(notice), notice, read));
         }
@@ -597,6 +597,14 @@ public partial class App : Application
                 notice.Stay.Announce(Environment.TickCount64, 6000);
             }
         };
+        window.Muted += key =>
+        {
+            if (notices.Find(n => n.Key == key) is not { } notice) return;
+            var mute = Settings.MuteKey(notice.What);
+            if (!Settings.Current.MutedNotices.Contains(mute)) Settings.Current.MutedNotices.Add(mute);
+            Settings.Current.Save();
+            notices.RemoveAll(n => Settings.Current.IsMuted(n.What));
+        };
         window.Dismissed += key =>
         {
             if (notices.Find(n => n.Key == key) is not { } notice) return;
@@ -650,6 +658,7 @@ public partial class App : Application
             if (source is not null) Expand(source, announced: true, clicked);
         };
         window.ControlPanel.SettingsWanted += OpenSettings;
+        window.ControlPanel.FocusChanged += () => island?.Rearrange(status);
         window.ControlPanel.NotificationsWanted += async () =>
         {
             recent = await Task.Run(() => Inbox.Recent());

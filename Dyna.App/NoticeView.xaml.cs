@@ -15,7 +15,7 @@ public partial class NoticeView : Grid, IIslandView
     IReadOnlyList<string> buttons = [];
 
     internal bool IsOpen { get; private set; }
-    internal event Action? Dismissed;
+    internal event Action? Dismissed, Muted;
     /// <summary>Its logo was clicked: as if it had been Windows' notification.</summary>
     internal event Action? Opened;
     /// <summary>With the number of the button.</summary>
@@ -31,6 +31,7 @@ public partial class NoticeView : Grid, IIslandView
         NoLogo.Visibility = notice.Icon is null ? Visibility.Visible : Visibility.Collapsed;
         Body.Text = notice.Body;
         DismissButton.Click += (_, _) => Dismissed?.Invoke();
+        MuteButton.Click += (_, _) => Muted?.Invoke();
         OpenButton.Click += (_, _) => Opened?.Invoke();
         AutomationProperties.SetName(OpenButton, $"Open in {notice.App}");
         Show(open: false, []);
@@ -73,7 +74,18 @@ public partial class NoticeView : Grid, IIslandView
         Time.Margin = new(open ? 20 : 16, open ? 18 : 0, 10, 0);
         From.Width = From.Height = open ? 26 : 20;
         OpenButton.Margin = open ? new(6, 8, -2, 0) : new(3, 0, 5, 0);
-        DismissButton.Visibility = If(open);
+        Corner.Visibility = If(open);
+        // Focus: only a bell, for a moment. A click still opens all of it.
+        bool bubble = !open && Settings.Current.Focus;
+        Time.Visibility = Message.Visibility = If(!bubble);
+        Logo.Visibility = If(!bubble);
+        NoLogo.Visibility = If(bubble || notice.Icon is null);
+        if (bubble)
+        {
+            (Beside.Visibility, Below.Visibility, OpenButton.Margin) = (Visibility.Collapsed, Visibility.Collapsed, new(4, 0, 4, 0));
+            Width = 42;
+            return;
+        }
 
         Beside.Children.Clear();
         Below.Children.Clear();

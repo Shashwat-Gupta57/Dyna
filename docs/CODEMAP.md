@@ -4,7 +4,7 @@ Every type and member, with the line it starts on and the first sentence of its 
 
 ## Dyna.App
 
-### Dyna.App/App.xaml.cs (708 lines)
+### Dyna.App/App.xaml.cs (717 lines)
 - 12 class **App**
   - 14 const OpenEvent, QuitEvent
   - 33 Calling — Of the app whose call there is now.
@@ -34,12 +34,12 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 567 Expand(source, announced, now) — One audio island at a time.
   - 574 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
   - 581 Create(monitor, announcing, now)
-  - 683 Leave(window)
-  - 691 OnExit(e)
-  - 702 record struct **Throttling**
-  - 704 AllowSetForegroundWindow(process)
-  - 705 GetCurrentProcess()
-  - 706 SetProcessInformation(process, kind, value, size)
+  - 692 Leave(window)
+  - 700 OnExit(e)
+  - 711 record struct **Throttling**
+  - 713 AllowSetForegroundWindow(process)
+  - 714 GetCurrentProcess()
+  - 715 SetProcessInformation(process, kind, value, size)
 
 ### Dyna.App/ArrivalView.xaml.cs (37 lines)
 - 10 class **ArrivalView** — A device that has connected or disconnected, or the charger.
@@ -80,7 +80,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 112 Hide(source) — Until it stops, or is asked for.
   - 118 Bring(now) — Brings back what is hidden, or else what was paused long ago.
 
-### Dyna.App/AudioView.xaml.cs (136 lines)
+### Dyna.App/AudioView.xaml.cs (139 lines)
 - 10 class **AudioView** — What one app plays: the content of an audio island, sleek or expanded.
   - 13 const WithTitle, WithBars, ShortestTitle — Sleek: with the title, with only the cover and the bars, and with only the cover.
   - 14 const Smallest
@@ -100,11 +100,11 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 88 SetSleek(width, animate)
   - 103 Openness
   - 106 SetOpenness(openness) — One spring moves everything, so that it stays together and can turn back at any moment.
-  - 128 OnPrevious(sender, e)
-  - 129 OnToggle(sender, e)
-  - 130 OnNext(sender, e)
-  - 131 OnLoop(sender, e)
-  - 133 OnSeek(sender, e)
+  - 131 OnPrevious(sender, e)
+  - 132 OnToggle(sender, e)
+  - 133 OnNext(sender, e)
+  - 134 OnLoop(sender, e)
+  - 136 OnSeek(sender, e)
 
 ### Dyna.App/Bars.cs (84 lines)
 - 10 class **Pulse** — The beat for what moves as long as music plays: in step with the screen, but at most 60 times a second.
@@ -339,26 +339,26 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 108 Brush(key)
   - 110 Row(label, note, controls)
 
-### Dyna.App/ControlPanel.xaml.cs (202 lines)
+### Dyna.App/ControlPanel.xaml.cs (211 lines)
 - 12 class **ControlPanel** — Quick settings: the system mode, switches, brightness and volume.
   - 14 SmallMode
   - 15 ModesWidth
   - 27 event Done — Something else takes over now, so the island can leave.
-  - 28 event MusicWanted, SettingsWanted, NotificationsWanted, CallsWanted
-  - 31 new(look)
-  - 52 HasMusic
-  - 54 Parts
-  - 57 Arrange() — As chosen in the settings.
-  - 86 Act(icon, name, click)
-  - 95 Key(icon, name, colour, change)
-  - 111 Mode(mode)
-  - 140 FitModes() — The chosen one takes the room the others leave.
-  - 148 Icon(glyph, size)
-  - 150 Describe(button, name)
-  - 158 ShowCaption()
-  - 166 Change(wanted, apply) — Shown at once.
-  - 174 Refresh(s)
-  - 184 Show(s)
+  - 28 event MusicWanted, SettingsWanted, NotificationsWanted, CallsWanted, FocusChanged
+  - 32 new(look)
+  - 60 HasMusic
+  - 62 Parts
+  - 65 Arrange() — As chosen in the settings.
+  - 94 Act(icon, name, click)
+  - 103 Key(icon, name, colour, change)
+  - 119 Mode(mode)
+  - 148 FitModes() — The chosen one takes the room the others leave.
+  - 156 Icon(glyph, size)
+  - 158 Describe(button, name)
+  - 166 ShowCaption()
+  - 174 Change(wanted, apply) — Shown at once.
+  - 182 Refresh(s)
+  - 192 Show(s)
 
 ### Dyna.App/Controls.cs (174 lines)
 - 8 record struct **ControlState** — What the control panel shows.
@@ -715,10 +715,10 @@ Every type and member, with the line it starts on and the first sentence of its 
 - 56 record **Arrival** — What the island says for a moment.
   - 59 Charger
 
-### Dyna.App/IslandWindow.xaml.cs (361 lines)
+### Dyna.App/IslandWindow.xaml.cs (362 lines)
 - 9 class **IslandWindow** — All islands that are on screen, next to each other.
   - 11 const Margins, NoticeWidth, NoticeHeight, Widest, Highest, WithFilm
-  - 22 event Clicked, Dismissed, Opened — With the key of the island.
+  - 22 event Clicked, Dismissed, Opened, Muted — With the key of the island.
   - 23 event Pressed
   - 25 event HideClicked, StatusWanted — With the source of the audio island.
   - 27 event Dropped — Files were dropped on the share island, for this phone; another way was chosen; it was closed.
@@ -743,18 +743,18 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 99 IsOver(island, mouse)
   - 116 Show(items) — Brings in what is new, takes away what is gone, and changes the rest.
   - 151 Fill(slot, item)
-  - 276 Turn(slot, view, calm)
-  - 282 Fit(items) — The more there are, the less room each sleek audio island takes: first it loses its title, then its bars.
-  - 290 Room
-  - 292 Others(except)
-  - 296 LongestNotice — Also before the window has its size.
-  - 299 HasRoomFor(notice) — For one more notification, when the audio islands are as small as they get.
-  - 308 ShowUses(uses, isCalling) — As small icons in the status island.
-  - 322 Update(s)
-  - 329 Update(view)
-  - 337 Rearrange(s) — After the settings or the connected devices have changed.
-  - 350 ShowPosition()
-  - 355 Leave()
+  - 277 Turn(slot, view, calm)
+  - 283 Fit(items) — The more there are, the less room each sleek audio island takes: first it loses its title, then its bars.
+  - 291 Room
+  - 293 Others(except)
+  - 297 LongestNotice — Also before the window has its size.
+  - 300 HasRoomFor(notice) — For one more notification, when the audio islands are as small as they get.
+  - 309 ShowUses(uses, isCalling) — As small icons in the status island.
+  - 323 Update(s)
+  - 330 Update(view)
+  - 338 Rearrange(s) — After the settings or the connected devices have changed.
+  - 351 ShowPosition()
+  - 356 Leave()
 
 ### Dyna.App/LaneView.cs (244 lines)
 - 13 class **LaneView** — 24 hours with a lane for each window: a line while it was open, a bar while it was in front.
@@ -1082,18 +1082,18 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 168 sqlite3_finalize(query)
   - 169 sqlite3_close(database)
 
-### Dyna.App/NoticeView.xaml.cs (101 lines)
+### Dyna.App/NoticeView.xaml.cs (113 lines)
 - 9 class **NoticeView** — A notification.
   - 11 const Usual, MostButtons, Logos
   - 12 const LineHeight
   - 17 IsOpen
-  - 18 event Dismissed
+  - 18 event Dismissed, Muted
   - 20 event Opened — Its logo was clicked: as if it had been Windows' notification.
   - 22 event Pressed — With the number of the button.
   - 25 new(notice, longest)
-  - 39 Parts
-  - 41 Shows(open, wanted)
-  - 43 Show(open, wanted)
+  - 40 Parts
+  - 42 Shows(open, wanted)
+  - 44 Show(open, wanted)
 
 ### Dyna.App/Notices.cs (347 lines)
 - 12 record **Notice** — A notification of another app.
@@ -1471,7 +1471,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 40 MoveThumb(slide)
   - 48 OnRender(dc)
 
-### Dyna.App/SensorView.cs (127 lines)
+### Dyna.App/SensorView.cs (129 lines)
 - 10 enum **SensorAct** — What can be done about it.
 - 13 class **SensorView** — The sensor island.
   - 18 event Asked
@@ -1481,12 +1481,12 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 26 Shows(item)
   - 28 Show(item)
   - 35 Sleek()
-  - 52 Expanded()
-  - 80 CloseButton(use) — The only way that surely ends everything, and not one to press by accident.
-  - 95 Docked(element)
-  - 102 Do(text, name, click)
-  - 110 Sign(sensor, size, glyph, lit, margin)
-  - 120 Text(text, size, weight, colour)
+  - 54 Expanded()
+  - 82 CloseButton(use) — The only way that surely ends everything, and not one to press by accident.
+  - 97 Docked(element)
+  - 104 Do(text, name, click)
+  - 112 Sign(sensor, size, glyph, lit, margin)
+  - 122 Text(text, size, weight, colour)
 
 ### Dyna.App/Sensors.cs (296 lines)
 - 11 enum **Sensor**
@@ -1542,7 +1542,7 @@ Every type and member, with the line it starts on and the first sentence of its 
     - 294 GetProcessId(id)
     - 294 GetStreamingState(streaming)
 
-### Dyna.App/Settings.cs (172 lines)
+### Dyna.App/Settings.cs (178 lines)
 - 9 enum **Section** — The parts of the control panel.
 - 11 enum **BatteryLook**
 - 14 enum **PanelLook** — The designs of the expanded status island.
@@ -1557,59 +1557,63 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 36 NoticeApps — The names of those that have sent one.
   - 37 SizeFor(app)
   - 38 AutoUpdate
-  - 40 StanexAutoUpdate — Stanex too, from its GitHub releases (StanexSetup.Update).
-  - 41 BatteryPercent
-  - 42 BatteryLook
-  - 43 PanelLook
-  - 44 Edge
-  - 45 Spot
-  - 47 Orientation — Of the sleek islands that have no sentences.
-  - 48 Upright
-  - 50 Calls — Calls come in the island, and the window of WhatsApp for them is hidden.
-  - 52 CallNotes — Notes how a call window is built, to find out why one isn't understood.
-  - 54 SleepAnimation — The screen goes dark in its own way before the PC sleeps.
-  - 56 WakeAnimation — After sleep, the screen comes back with the animation backwards.
-  - 57 SleepLook
-  - 59 SleepEverywhere — Also when Sleep is chosen in the Start menu or in the window of Alt+F4.
-  - 61 SleepByButton — Also when the power button is pressed.
-  - 63 SleepLeftOut — Those that Random never takes.
-  - 64 ChargingBolt
-  - 66 SongName — In the small island.
-  - 68 ExpandNewAudio — An audio island is expanded for a moment when something new plays.
-  - 70 StatusWithAudio — The edge opens the status island also while there are audio islands.
-  - 72 WhatsAppBackground — Dyna keeps WhatsApp Web running in the background (WebWhatsApp), for calls and notifications without a browser.
-  - 74 WhatsAppAsked — The user has been asked about it, in the setup or once after updating.
-  - 76 GlanceMinutes — Minutes between the status island showing itself; 0 is never.
-  - 77 ShowDevices
-  - 79 Devices — By the name of the Bluetooth device.
-  - 80 Order
-  - 81 Hidden
-  - 83 MutePauses — The mute button pauses what plays.
-  - 85 ScreenTime — Off until somebody has chosen it, in the setup or the settings: an update must not start to count.
-  - 86 WindowNames
-  - 88 ShowSensors — Say when an app uses the microphone, the camera or the location.
-  - 90 Microphones — By program: true for apps that may not hear, false for those that may again, until they have been told.
-  - 91 SendToPhone
-  - 93 LocalSend — Devices with the LocalSend app that were chosen.
-  - 95 Browser — The extension for browsers is wanted, so what it needs is kept up to date.
-  - 97 BrowserAdded — Until 0.16, when only Chrome could have it.
-  - 99 BrowsersAdded — The programs of the browsers it has been heard from.
-  - 101 BrowsersWanted — Chosen in the setup, by program: a guide comes for each, one after the other.
-  - 103 PhoneFolders — Where files go on a phone of Phone Link, by its folder: the way from there.
-  - 105 PhoneRules — Other folders for some types of files.
-  - 107 ExtensionsOff — By name.
-  - 109 ModesFrom — The name of the extension whose system modes are shown.
-  - 111 Load()
-  - 134 Complete(order) — The file may come from another version, or have been edited.
-  - 136 Save()
-- 144 class **Autostart**
-  - 146 const RunKey, Name
-  - 147 const Argument
-  - 149 Enabled
-  - 159 Set(enabled, exe)
-  - 167 Refresh() — Follows the exe when it has been moved.
+  - 40 Focus — Focus, from the expanded status island: notifications only show a bell for a moment, audio islands only the bars, sensors only their signs.
+  - 42 MutedNotices — Notifications never shown again, as "app\ntitle" (the mute button of an open notification).
+  - 43 MuteKey(n)
+  - 44 IsMuted(n)
+  - 46 StanexAutoUpdate — Stanex too, from its GitHub releases (StanexSetup.Update).
+  - 47 BatteryPercent
+  - 48 BatteryLook
+  - 49 PanelLook
+  - 50 Edge
+  - 51 Spot
+  - 53 Orientation — Of the sleek islands that have no sentences.
+  - 54 Upright
+  - 56 Calls — Calls come in the island, and the window of WhatsApp for them is hidden.
+  - 58 CallNotes — Notes how a call window is built, to find out why one isn't understood.
+  - 60 SleepAnimation — The screen goes dark in its own way before the PC sleeps.
+  - 62 WakeAnimation — After sleep, the screen comes back with the animation backwards.
+  - 63 SleepLook
+  - 65 SleepEverywhere — Also when Sleep is chosen in the Start menu or in the window of Alt+F4.
+  - 67 SleepByButton — Also when the power button is pressed.
+  - 69 SleepLeftOut — Those that Random never takes.
+  - 70 ChargingBolt
+  - 72 SongName — In the small island.
+  - 74 ExpandNewAudio — An audio island is expanded for a moment when something new plays.
+  - 76 StatusWithAudio — The edge opens the status island also while there are audio islands.
+  - 78 WhatsAppBackground — Dyna keeps WhatsApp Web running in the background (WebWhatsApp), for calls and notifications without a browser.
+  - 80 WhatsAppAsked — The user has been asked about it, in the setup or once after updating.
+  - 82 GlanceMinutes — Minutes between the status island showing itself; 0 is never.
+  - 83 ShowDevices
+  - 85 Devices — By the name of the Bluetooth device.
+  - 86 Order
+  - 87 Hidden
+  - 89 MutePauses — The mute button pauses what plays.
+  - 91 ScreenTime — Off until somebody has chosen it, in the setup or the settings: an update must not start to count.
+  - 92 WindowNames
+  - 94 ShowSensors — Say when an app uses the microphone, the camera or the location.
+  - 96 Microphones — By program: true for apps that may not hear, false for those that may again, until they have been told.
+  - 97 SendToPhone
+  - 99 LocalSend — Devices with the LocalSend app that were chosen.
+  - 101 Browser — The extension for browsers is wanted, so what it needs is kept up to date.
+  - 103 BrowserAdded — Until 0.16, when only Chrome could have it.
+  - 105 BrowsersAdded — The programs of the browsers it has been heard from.
+  - 107 BrowsersWanted — Chosen in the setup, by program: a guide comes for each, one after the other.
+  - 109 PhoneFolders — Where files go on a phone of Phone Link, by its folder: the way from there.
+  - 111 PhoneRules — Other folders for some types of files.
+  - 113 ExtensionsOff — By name.
+  - 115 ModesFrom — The name of the extension whose system modes are shown.
+  - 117 Load()
+  - 140 Complete(order) — The file may come from another version, or have been edited.
+  - 142 Save()
+- 150 class **Autostart**
+  - 152 const RunKey, Name
+  - 153 const Argument
+  - 155 Enabled
+  - 165 Set(enabled, exe)
+  - 173 Refresh() — Follows the exe when it has been moved.
 
-### Dyna.App/SettingsWindow.xaml.cs (672 lines)
+### Dyna.App/SettingsWindow.xaml.cs (690 lines)
 - 12 class **SettingsWindow** — The settings, in pages like those of a phone.
   - 21 Cards
   - 22 Changed()
@@ -1626,17 +1630,17 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 223 Places() — A small screen with the places at its edges.
   - 255 AudioPage()
   - 266 Notifications()
-  - 338 Bluetooth()
-  - 398 Extensions()
-  - 546 WhatsAppPage()
-  - 576 PerformancePage()
-  - 607 Reading()
-  - 610 Live(update) — Kept up to date once a second while its page is the one shown.
-  - 620 Updates()
-  - 654 OnBack(sender, e)
-- 658 class **Meter** — Memory and the share of the processor since the last reading, for the settings.
-  - 663 Read()
-  - 665 Read(now, at, cores)
+  - 356 Bluetooth()
+  - 416 Extensions()
+  - 564 WhatsAppPage()
+  - 594 PerformancePage()
+  - 625 Reading()
+  - 628 Live(update) — Kept up to date once a second while its page is the one shown.
+  - 638 Updates()
+  - 672 OnBack(sender, e)
+- 676 class **Meter** — Memory and the share of the processor since the last reading, for the settings.
+  - 681 Read()
+  - 683 Read(now, at, cores)
 
 ### Dyna.App/SetupWindow.xaml.cs (208 lines)
 - 13 class **SetupWindow** — Checks the PC, asks what to install, and installs it.

@@ -267,6 +267,24 @@ public partial class SettingsWindow : CardWindow
     {
         Section("Notifications");
         Row("Show notifications in Dyna", "When off, Windows shows its own boxes again.", Switch("Show notifications in Dyna", s.TakeNotifications, v => s.TakeNotifications = v));
+        Row("Focus", "Notifications only show a bell for a moment, audio islands only their bars, sensors only their signs. Also in the expanded status island.", Switch("Focus", s.Focus, v => s.Focus = v));
+        Section("Muted notifications");
+        var muted = card;
+        ShowMuted();
+        void ShowMuted()
+        {
+            card = muted;
+            card.Children.Clear();
+            if (s.MutedNotices.Count == 0) Row("None", "Open a notification and press the bell with a line through it, and those with the same title from that app aren't shown again.");
+            foreach (var key in s.MutedNotices.ToList())
+            {
+                var parts = key.Split('\n', 2);
+                var unmute = new Button { Content = "Unmute", Style = (Style)FindResource("Tinted") };
+                AutomationProperties.SetName(unmute, $"Unmute {parts[^1]}");
+                unmute.Click += (_, _) => { s.MutedNotices.Remove(key); s.Save(); ShowMuted(); };
+                Row(parts[^1], parts[0], unmute);
+            }
+        }
         Section("Calls");
         Row("Calls in Dyna", "Answer and hang up in the island. The call window of WhatsApp is hidden then, also for videos, which are shown in the island. Other apps work if they tell Windows about a call.", Switch("Calls in Dyna", s.Calls, v => s.Calls = v));
         Row("Note how call windows are built", "Only if a call isn't recognised: for finding out why. Keeps names of buttons, never who calls, in calls.txt in Dyna's folder.", Switch("Note how call windows are built", s.CallNotes, v => s.CallNotes = v));

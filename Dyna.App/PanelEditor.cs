@@ -10,7 +10,7 @@ namespace Dyna.App;
 /// <summary>The control panel as it looks, with parts that are dragged into another order. The arrow keys move the focused one.</summary>
 sealed class PanelEditor : Canvas
 {
-    const double PanelWidth = 350, Bottom = 10; // PanelWidth is the room in the middle, which the slim design doesn't fill
+    const double PanelWidth = 380, Bottom = 10; // PanelWidth is the room in the middle, which the slim design doesn't fill
     readonly List<Part> order;
     readonly Border panel = new() { CornerRadius = new(30), Background = Brushes.Black, BorderBrush = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3C)), BorderThickness = new(1) };
     Part? dragged;

@@ -26,7 +26,13 @@
             <TextBlock x:Name="NoLogo" Style="{StaticResource Icon}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xEA8F;" Foreground="{StaticResource Muted}" />
         </Grid>
     </Button>
-    <Button x:Name="DismissButton" Grid.Column="4" Style="{StaticResource Control}" Width="28" Height="28" Margin="4,10,14,0" VerticalAlignment="Top" AutomationProperties.Name="Dismiss">
-        <TextBlock Style="{StaticResource Icon}" FontSize="11" Text="&#xE711;" Foreground="{StaticResource Muted}" />
-    </Button>
+    <StackPanel x:Name="Corner" Grid.Column="4" Margin="4,10,14,0" VerticalAlignment="Top">
+        <Button x:Name="DismissButton" Style="{StaticResource Control}" Width="28" Height="28" AutomationProperties.Name="Dismiss">
+            <TextBlock Style="{StaticResource Icon}" FontSize="11" Text="&#xE711;" Foreground="{StaticResource Muted}" />
+        </Button>
+        <!-- Never again: this app's notifications with this title. Undone in Settings > Notifications. -->
+        <Button x:Name="MuteButton" Style="{StaticResource Control}" Width="28" Height="28" Margin="0,4,0,0" AutomationProperties.Name="Mute notifications like this">
+            <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE7ED;" Foreground="{StaticResource Muted}" />
+        </Button>
+    </StackPanel>
 </Grid>
