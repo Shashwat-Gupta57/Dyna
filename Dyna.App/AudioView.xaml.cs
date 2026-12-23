@@ -83,7 +83,7 @@ public partial class AudioView : Grid, IIslandView
     static double Usual => Settings.Current.SongName ? WithTitle : WithBars;
 
     /// <summary>How wide a sleek one is when it gets this much room.</summary>
-    internal static double SleekFor(double room) => Settings.Current.Focus ? Smallest : room >= Usual ? Usual : room >= ShortestTitle && Settings.Current.SongName ? Math.Floor(room) : room >= WithBars ? WithBars : Smallest;
+    internal static double SleekFor(double room) => Settings.FocusNow ? Smallest : room >= Usual ? Usual : room >= ShortestTitle && Settings.Current.SongName ? Math.Floor(room) : room >= WithBars ? WithBars : Smallest;
 
     internal void SetSleek(double width, bool animate)
     {
@@ -117,7 +117,7 @@ public partial class AudioView : Grid, IIslandView
         Sound.Margin = new(0, Between(upright ? 45 : 8, 34), Between(upright ? (small - Sound.Width) / 2 : 13, 24), 0);
         SmallSong.Margin = new(Between(40, 90), Between(8, 30), 0, 0);
         SmallSong.Width = Math.Max(0, small - 86);
-        bool focus = Settings.Current.Focus && !upright; // only the bars, in the middle
+        bool focus = Settings.FocusNow && !upright; // only the bars, in the middle
         if (focus) Sound.Margin = new(0, Between(8, 34), Between((small - Sound.Width) / 2, 24), 0);
         Cover.Opacity = focus ? Math.Clamp((openness - 0.3) / 0.4, 0, 1) : 1;
         Sound.Visibility = small < 80 && !upright && !focus && openness < 0.5 ? Visibility.Hidden : Visibility.Visible;

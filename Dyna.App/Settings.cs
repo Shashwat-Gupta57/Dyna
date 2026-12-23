@@ -38,6 +38,10 @@ sealed class Settings
     public bool AutoUpdate { get; set; } = true;
     /// <summary>Focus, from the expanded status island: notifications only show a bell for a moment, audio islands only the bars, sensors only their signs.</summary>
     public bool Focus { get; set; }
+    /// <summary>Dyna's Focus, or a Windows focus session, which it follows.</summary>
+    internal static bool FocusNow => Current.Focus || ClockTimers.WindowsFocus;
+    /// <summary>Focus sessions and timers of the Clock app in an island, instead of its small floating timer.</summary>
+    public bool ClockInDyna { get; set; } = true;
     /// <summary>Notifications never shown again, as "app\ntitle" (the mute button of an open notification).</summary>
     public List<string> MutedNotices { get; set; } = [];
     internal static string MuteKey(Notice n) => $"{n.App}\n{n.Title}";

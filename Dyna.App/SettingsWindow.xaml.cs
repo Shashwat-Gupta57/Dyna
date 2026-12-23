@@ -268,6 +268,7 @@ public partial class SettingsWindow : CardWindow
         Section("Notifications");
         Row("Show notifications in Dyna", "When off, Windows shows its own boxes again.", Switch("Show notifications in Dyna", s.TakeNotifications, v => s.TakeNotifications = v));
         Row("Focus", "Notifications only show a bell for a moment, audio islands only their bars, sensors only their signs. Also in the expanded status island.", Switch("Focus", s.Focus, v => s.Focus = v));
+        Row("Timers and focus sessions in Dyna", "The Clock app's focus session or timer shows in an island, with Pause and End, instead of its small floating timer. A Windows focus session also turns on Focus.", Switch("Timers and focus sessions in Dyna", s.ClockInDyna, v => s.ClockInDyna = v));
         Section("Muted notifications");
         var muted = card;
         ShowMuted();

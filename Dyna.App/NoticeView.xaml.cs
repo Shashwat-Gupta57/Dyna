@@ -76,7 +76,7 @@ public partial class NoticeView : Grid, IIslandView
         OpenButton.Margin = open ? new(6, 8, -2, 0) : new(3, 0, 5, 0);
         Corner.Visibility = If(open);
         // Focus: only a bell, for a moment. A click still opens all of it.
-        bool bubble = !open && Settings.Current.Focus;
+        bool bubble = !open && Settings.FocusNow;
         Time.Visibility = Message.Visibility = If(!bubble);
         Logo.Visibility = If(!bubble);
         NoLogo.Visibility = If(bubble || notice.Icon is null);

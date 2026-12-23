@@ -912,6 +912,16 @@ button.Tick(new("speaker", true, 0), false, songs, 110_000);
 Check(button.Tick(new("headphones", true, 0.5), false, songs, 111_000).Count == 0 && button.Tick(new("headphones", true, 0.5), false, songs, 111_100).Count == 0, "a volume drawn to nothing isn't the button, nor are other headphones");
 Check(Loudness.Speaker() is null or { Volume: >= 0 and <= 1 }, "reads this PC's speaker");
 
+// The Clock app's names, as read on 2026-12-23.
+var running = ClockTimers.Timer("Edit timer, 1 min, Running, 58 seconds, Remaining Of, 1 minute 0 seconds, ‎11‎:‎56‎ ‎AM", 1000);
+var pausedTimer = ClockTimers.Timer("Edit timer, 1 min, Paused, 57 seconds, Remaining Of, 1 minute 0 seconds, ", 0);
+Check(running is { Key: "timer 1 min", Name: "1 min", Focus: false, Paused: false } && running.Left == TimeSpan.FromSeconds(58) && running.Total == TimeSpan.FromMinutes(1) && pausedTimer is { Paused: true } && ClockTimers.Timer("Edit timer, 1 min, Not Started, 1 minute 0 seconds", 0) is null, "the Clock app's timers are read: running and paused, not those not started");
+Check(ClockTimers.Remaining("19 minutes 59 seconds, Remaining Of, 20 minutes 0 seconds") == (TimeSpan.FromSeconds(1199), TimeSpan.FromMinutes(20)) && ClockTimers.Duration("1 hour 2 minutes 3 seconds") == TimeSpan.FromSeconds(3723) && ClockTimers.Duration("soon") is null, "a focus session's time left and its length");
+Check(running!.LeftAt(3500) == TimeSpan.FromSeconds(55.5) && running.LeftAt(100_000) == TimeSpan.Zero && pausedTimer!.LeftAt(99_999) == TimeSpan.FromSeconds(57) && Math.Abs(running.Done(1000) - 2 / 60.0) < 1e-9, "between reads it counts down by itself, never below nothing, and not while pausedTimer");
+Check(TimerView.Format(TimeSpan.FromSeconds(75)) == "1:15" && TimerView.Format(TimeSpan.FromSeconds(3725)) == "1:02:05", "the time is written as the Clock app does");
+
+if (args.Contains("clock")) ClockCheck.Run(Check);
+
 Console.WriteLine(failures == 0 ? "All passed" : $"{failures} failed");
 return failures == 0 ? 0 : 1;
 
@@ -984,4 +994,70 @@ sealed class FakeButtons : Dyna.Power.IButtonPlan
     public uint? Read(Guid plan, bool sleepButton, bool pluggedIn) => all.TryGetValue(plan, out var actions) ? actions[At(sleepButton, pluggedIn)] : null;
     public void Write(Guid plan, bool sleepButton, bool pluggedIn, uint action) => all[plan][At(sleepButton, pluggedIn)] = action;
     public void Apply() => Applied++;
+}
+
+
+// With the Clock app open: dotnet run --project Dyna.Tests -- clock. Starts its first timer and a focus session, reads them as the island does, and ends both.
+static class ClockCheck
+{
+    public static void Run(Action<bool, string> check)
+    {
+        var frame = System.Windows.Automation.AutomationElement.RootElement.FindAll(System.Windows.Automation.TreeScope.Children, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.ClassNameProperty, "ApplicationFrameWindow")).Cast<System.Windows.Automation.AutomationElement>().First(e => e.Current.Name == "Clock");
+        System.Windows.Automation.AutomationElement Id(string id) => frame.FindFirst(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.AutomationIdProperty, id));
+        void Press(string id) => ((System.Windows.Automation.InvokePattern)Id(id).GetCurrentPattern(System.Windows.Automation.InvokePattern.Pattern)).Invoke();
+        var clock = new ClockTimers();
+        IReadOnlyList<Countdown> Read() { Thread.Sleep(1100); clock.Tick(Environment.TickCount64, true); Thread.Sleep(900); return clock.Running; }
+        ((System.Windows.Automation.SelectionItemPattern)Id("TimerButton").GetCurrentPattern(System.Windows.Automation.SelectionItemPattern.Pattern)).Select();
+        Thread.Sleep(800);
+        Press("TimerPlayPauseButton");
+        var seen = Read();
+        check(seen.Any(c => !c.Focus && !c.Paused && c.Left > TimeSpan.Zero), $"a running timer is read ({seen.Count})");
+        clock.Act(seen.First(c => !c.Focus), TimerAct.Pause);
+        check(Read().Any(c => !c.Focus && c.Paused), "Pause pauses it");
+        clock.Act(clock.Running.First(c => !c.Focus), TimerAct.End);
+        check(Read().All(c => c.Focus), "End resets it");
+        ((System.Windows.Automation.SelectionItemPattern)Id("FocusButton").GetCurrentPattern(System.Windows.Automation.SelectionItemPattern.Pattern)).Select();
+        Thread.Sleep(800);
+        Press("StartButton");
+        seen = Read();
+        check(ClockTimers.WindowsFocus && seen.Any(c => c.Focus && !c.Paused && c.Total > TimeSpan.Zero), "a focus session is read, and Windows says it runs");
+        clock.Act(seen.First(c => c.Focus), TimerAct.End);
+        Thread.Sleep(1200);
+        check(Read().All(c => !c.Focus) && !ClockTimers.WindowsFocus, "End ends the focus session");
+        // Again, now with its small floating timer, which can't be read: from memory, and hidden. Then the Clock app starts over to end it.
+        Press("StartButton");
+        Read();
+        Press("AotButton");
+        Thread.Sleep(1500);
+        seen = Read(); seen = Read();
+        bool floatingHidden = FloatingAway();
+        check(seen.Any(c => c.Focus && !c.Live && c.Total > TimeSpan.Zero) && floatingHidden, $"its small floating timer is hidden, and the island counts on from memory ({floatingHidden})");
+        foreach (var p in System.Diagnostics.Process.GetProcessesByName("Time")) p.Kill();
+        Thread.Sleep(1500);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-clock:") { UseShellExecute = true });
+        Thread.Sleep(5000);
+        frame = System.Windows.Automation.AutomationElement.RootElement.FindAll(System.Windows.Automation.TreeScope.Children, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.ClassNameProperty, "ApplicationFrameWindow")).Cast<System.Windows.Automation.AutomationElement>().First(e => e.Current.Name == "Clock");
+        ((System.Windows.Automation.SelectionItemPattern)Id("FocusButton").GetCurrentPattern(System.Windows.Automation.SelectionItemPattern.Pattern)).Select();
+        Thread.Sleep(1500);
+        seen = Read();
+        if (seen.FirstOrDefault(c => c.Focus && c.Live) is { } live) clock.Act(live, TimerAct.End);
+        Thread.Sleep(1500);
+        check(Read().All(c => !c.Focus) && !ClockTimers.WindowsFocus, "and ends from the Clock app again");
+        clock.Restore();
+    }
+
+    /// <summary>A small frame without a title off the screen: the hidden floating timer.</summary>
+    static bool FloatingAway()
+    {
+        bool away = false;
+        EnumWindows((w, _) => { var c = new System.Text.StringBuilder(64); GetClassNameW(w, c, 64); if (c.ToString() == "ApplicationFrameWindow" && GetWindowTextLengthW(w) == 0 && GetWindowRect(w, out var r) && r.Left <= -10000) away = true; return true; }, 0);
+        return away;
+    }
+
+    delegate bool Each(nint w, nint d);
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct Box { public int Left, Top, Right, Bottom; }
+    [System.Runtime.InteropServices.DllImport("user32")] static extern bool GetWindowRect(nint window, out Box r);
+    [System.Runtime.InteropServices.DllImport("user32")] static extern bool EnumWindows(Each e, nint d);
+    [System.Runtime.InteropServices.DllImport("user32", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetClassNameW(nint w, System.Text.StringBuilder s, int n);
+    [System.Runtime.InteropServices.DllImport("user32")] static extern int GetWindowTextLengthW(nint w);
 }

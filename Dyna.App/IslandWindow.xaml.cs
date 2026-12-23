@@ -20,6 +20,7 @@ public partial class IslandWindow : Window
 
     /// <summary>With the key of the island.</summary>
     internal event Action<string>? Clicked, Dismissed, Opened, Muted;
+    internal event Action<string, TimerAct>? TimerAsked;
     internal event Action<string, int>? Pressed;
     /// <summary>With the source of the audio island.</summary>
     internal event Action<string>? HideClicked, StatusWanted;
@@ -237,6 +238,17 @@ public partial class IslandWindow : Window
                     Turn(slot, sensors);
                 }
                 else if (!sensors.Shows(s)) slot.Change(() => sensors.Show(s));
+                break;
+            case TimerItem t:
+                if (slot.Own is not TimerView timer)
+                {
+                    slot.Own = timer = new TimerView();
+                    timer.Asked += act => TimerAsked?.Invoke(slot.Key, act);
+                    timer.Show(t);
+                    Turn(slot, timer);
+                }
+                else if (!timer.Shows(t)) slot.Change(() => timer.Show(t));
+                else timer.Tick(Environment.TickCount64);
                 break;
             case RecentCallsItem c:
                 if (slot.Own is not RecentCallsView calls)

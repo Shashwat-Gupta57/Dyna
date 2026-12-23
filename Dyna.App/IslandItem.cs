@@ -51,6 +51,9 @@ sealed record SensorItem(IReadOnlyList<SensorUse> Uses, bool Open) : IslandItem(
     public const string Name = "sensors";
 }
 
+/// <summary>A focus session or a timer of the Clock app.</summary>
+sealed record TimerItem(Countdown Countdown, bool Open) : IslandItem(Countdown.Key);
+
 /// <summary>What the island says for a moment.</summary>
 /// <param name="State">"Connected" or "Disconnected". Null for the charger, which shows the battery, with a light around the island.</param>
 sealed record Arrival(string Glyph, string Name, string? State)

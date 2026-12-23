@@ -48,6 +48,9 @@ public partial class App : Application
     readonly List<Live<Arrival>> arrivals = [];
     Inbox inbox = null!;
     readonly Queue<Notice> waiting = new(); // notifications there is no room for yet
+    readonly ClockTimers clock = new();
+    IReadOnlyList<Countdown> countdowns = [];
+    string? timerOpen;
     Announcer announcer = null!;
     readonly Glance glance = new();
     Status status;
@@ -205,7 +208,8 @@ public partial class App : Application
             Settings.Current.Save();
         });
         inbox.TurnOn(Settings.Current.TakeNotifications);
-        AppDomain.CurrentDomain.UnhandledException += (_, _) => { inbox.Stop(); foreach (var c in calls) c.Stop(); };
+        AppDomain.CurrentDomain.UnhandledException += (_, _) => { inbox.Stop(); foreach (var c in calls) c.Stop(); clock.Restore(); };
+        clock.FocusChanged += () => Dispatcher.BeginInvoke(() => { if (!leaving) island?.Rearrange(status); }); // islands take their Focus look
         // Loads and compiles what the first opening needs.
         _ = Dispatcher.BeginInvoke(() =>
         {
@@ -389,6 +393,7 @@ public partial class App : Application
             }
         }
         TickSensors(over, now);
+        TickTimers(now);
         if (callOpen?.ShouldLeave(over == CallItem.Name, now) == true) (callOpen, callOutputs) = (null, false);
         if (recentOpen?.ShouldLeave(over == RecentItem.Name, now) == true) recentOpen = null;
         if (callsOpen?.ShouldLeave(over == RecentCallsItem.Name, now) == true) callsOpen = null;
@@ -399,7 +404,7 @@ public partial class App : Application
         {
             var notice = waiting.Dequeue();
             var read = new Stay(now, announced: false);
-            read.Announce(now, Settings.Current.Focus ? 1500 /* a bell, and gone */ : waiting.Count > 0 ? 3000 : 6000);
+            read.Announce(now, Settings.FocusNow ? 1500 /* a bell, and gone */ : waiting.Count > 0 ? 3000 : 6000);
             notices.RemoveAll(n => n.What.Id == notice.Id);
             notices.Add(new(NoticeItem.KeyOf(notice), notice, read));
         }
@@ -443,6 +448,7 @@ public partial class App : Application
             items.AddRange(playing.Select(m => new AudioItem(m, m.Source == expanded, panel && m.Source == place)));
             if (place == StatusItem.Name) items.Add(new StatusItem(panel));
             if (used.Count > 0) items.Add(new SensorItem(used, sensorsOpen));
+            items.AddRange(countdowns.Select(c => new TimerItem(c, c.Key == timerOpen)));
             items.AddRange(arrivals.Select(a => new ArrivalItem(a.What)));
             if (sharing.State is { } share) items.Add(new ShareItem(share));
         }
@@ -538,6 +544,18 @@ public partial class App : Application
         if (used.Count == 0) (sensed, sensorsOpen) = (null, false); // switched off
     }
 
+    /// <summary>The Clock app's focus session and timers; one that has just run out says so for a moment.</summary>
+    void TickTimers(long now)
+    {
+        clock.Tick(now, Settings.Current.ClockInDyna);
+        var current = clock.Running;
+        if (ReferenceEquals(current, countdowns)) return;
+        foreach (var gone in countdowns.Where(c => current.All(n => n.Key != c.Key) && !c.Paused && c.LeftAt(now) < TimeSpan.FromSeconds(3)))
+            Arrive(new(gone.Focus ? "\uE7ED" : "\uE916", gone.Focus ? "Focus" : gone.Name, "Done"), now);
+        if (current.All(c => c.Key != timerOpen)) timerOpen = null;
+        countdowns = current;
+    }
+
     void Act(SensorUse use, SensorAct act)
     {
         if (act == SensorAct.Close) SensorWatch.Close(use.App);
@@ -587,6 +605,7 @@ public partial class App : Application
         {
             if (key == StatusItem.Name) OpenPanel(key);
             else if (key == SensorItem.Name) sensorsOpen = !sensorsOpen;
+            else if (countdowns.Any(c => c.Key == key)) timerOpen = timerOpen == key ? null : key;
             else if (key == CallItem.Name) (callOpen = callOpen is null ? new(Environment.TickCount64, announced: false) : null)?.Announce(Environment.TickCount64, 5000);
             else if (notices.Find(n => n.Key == key) is not { } notice) return;
             // A click opens it, another one puts it away.
@@ -597,6 +616,7 @@ public partial class App : Application
                 notice.Stay.Announce(Environment.TickCount64, 6000);
             }
         };
+        window.TimerAsked += (key, act) => { if (countdowns.FirstOrDefault(c => c.Key == key) is { } c) clock.Act(c, act); };
         window.Muted += key =>
         {
             if (notices.Find(n => n.Key == key) is not { } notice) return;
@@ -701,6 +721,7 @@ public partial class App : Application
     {
         inbox?.Stop();
         foreach (var c in calls) c.Stop(); // its window must not stay hidden
+        clock.Restore(); // and the Clock app's small timer
         WebWhatsApp.Instance.Stop();
         ScreenTime.Stop("Dyna closed");
         ScreenTime.Finish();

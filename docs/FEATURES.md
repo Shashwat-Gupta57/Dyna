@@ -188,6 +188,23 @@ Connecting the charger shows the battery while a light runs around the edge of t
   file is how new WhatsApp versions are fixed.
 - Switch: `Settings.Calls`, in Notifications.
 
+## Timer island
+
+- The Clock app's focus session and timers in an island (`ClockTimers`, `Countdown`, `TimerView`, `TimerItem`; `Settings.ClockInDyna`, on;
+  Settings > Notifications). Sleek: a ring that fills as time passes, the time left, and Focus or the timer's name (only ring and time in
+  Focus). Click for the time large, when it ends, and Pause or Resume and End, which press the Clock app's own buttons
+  (`TimerPlayPauseButton`, `TimerResetButton`, `FocusSessionPlayPauseButton`, then `ResetButton`: pausing turns Windows' focus off, and Reset
+  ends the session). One that runs out says "Done" for a moment. Blue for focus, orange for timers.
+- Read once a second by UI Automation from the Clock app's window (only while it runs, as `Time.exe`): a timer's `TimerViewGrid` says
+  "Edit timer, 5 min, Running, 4 minutes 58 seconds, Remaining Of, 5 minutes 0 seconds, 11:56 AM", a focus session's `TickTimer` "19 minutes
+  59 seconds, Remaining Of, 20 minutes 0 seconds" with `TitleTextBlock` "Focus period (1 of 2)". English names only for now. Between
+  reads it counts down by itself. Windows says only whether a focus session runs (`FocusSessionManager.IsFocusActive`).
+- The Clock app's small floating timer (Keep on top, or as a focus session starts) shows nothing to UI Automation and has no CoreWindow:
+  while a Windows focus session runs it is hidden as call windows are (see-through, moved to -20 000; not -32 000, which is where minimised
+  windows are) and given back when nothing runs any more, Dyna closes or the switch is off. The island then counts on from the last time it
+  read the session, or up from its start if it never could, without buttons.
+- A Windows focus session also turns on Dyna's Focus while it runs (`Settings.FocusNow`, `ClockTimers.WindowsFocus`).
+
 ## Sensor island
 
 - When an app starts to use the microphone, camera or location, a slim line says so once (`SensorWatch`, `SensorView`, `SensorItem`). Read from
