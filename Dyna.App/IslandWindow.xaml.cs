@@ -244,6 +244,7 @@ public partial class IslandWindow : Window
                 {
                     slot.Own = timer = new TimerView();
                     timer.Asked += act => TimerAsked?.Invoke(slot.Key, act);
+                    timer.Update(status);
                     timer.Show(t);
                     Turn(slot, timer);
                 }
@@ -344,6 +345,7 @@ public partial class IslandWindow : Window
         if (view is StatusView time) time.Update(status);
         else if (view is AudioView audio) audio.Update(status);
         else if (view is ArrivalView arrival) arrival.Update(status);
+        else if (view is TimerView timer) timer.Update(status);
     }
 
     /// <summary>After the settings or the connected devices have changed.</summary>

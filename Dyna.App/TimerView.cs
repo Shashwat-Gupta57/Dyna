@@ -19,8 +19,19 @@ sealed class TimerView : Grid, IIslandView
     TextBlock time = null!;
     TextBlock? ends;
     double ringSize;
+    Status? status;
+    StatusIcons? icons;
+    TextBlock? clock;
 
     public event Action<TimerAct>? Asked;
+
+    /// <summary>The time and the status icons of the expanded one, as in the audio island.</summary>
+    internal void Update(Status s)
+    {
+        status = s;
+        if (clock is not null) clock.Text = DateTime.Now.ToString("t");
+        icons?.Update(s);
+    }
     public IEnumerable<FrameworkElement> Parts => Children[0] is Panel row ? row.Children.OfType<FrameworkElement>() : [this];
 
     public TimerView() => (Cursor, Background) = (System.Windows.Input.Cursors.Hand, Brushes.Transparent);
@@ -80,11 +91,19 @@ sealed class TimerView : Grid, IIslandView
     {
         var all = new StackPanel { Width = 300, Margin = new(18, 16, 18, 14) };
         // Pinned, it stays on the screen; otherwise it comes with the status island.
-        var pin = new Button { Style = (Style)FindResource("Control"), Width = 28, Height = 28, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, -6, -8, -22), Content = Glyph.Make(pinned ? "\uE77A" : "\uE718", 12) };
+        var pin = new Button { Style = (Style)FindResource("Control"), Width = 28, Height = 28, Content = Glyph.Make(pinned ? "\uE77A" : "\uE718", 12) };
         AutomationProperties.SetName(pin, pinned ? "Unpin: show it with the status island" : "Pin: keep it on the screen");
         pin.ToolTip = pinned ? "Unpin" : "Keep on the screen";
         pin.Click += (_, e) => { e.Handled = true; Asked?.Invoke(TimerAct.Pin); };
-        all.Children.Add(pin);
+        // The time and the status icons, as in the audio island: a click opens the expanded status island beside this one.
+        clock = Text(DateTime.Now.ToString("t"), 11.5, FontWeights.SemiBold, "Muted");
+        clock.Margin = new(0, 0, 9, 0);
+        icons = new StatusIcons { Gap = 9, HasDevices = false, LayoutTransform = new ScaleTransform(0.85, 0.85) };
+        if (status is { } known) icons.Update(known);
+        var toStatus = new Button { Style = (Style)FindResource("Tool"), Focusable = false, Height = 26, Width = double.NaN, Margin = new(0, 0, 2, 0), Content = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(10, 0, 10, 0), Children = { clock, icons } } };
+        AutomationProperties.SetName(toStatus, "Open the status");
+        toStatus.Click += (_, e) => { e.Handled = true; Asked?.Invoke(TimerAct.Status); };
+        all.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, -6, -8, -22), Children = { toStatus, pin } });
         var top = new StackPanel { Orientation = Orientation.Horizontal };
         top.Children.Add(Ring(60, 4, countdown.Focus ? "\uE7ED" : "\uE916", 20));
         var words = new StackPanel { Margin = new(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };

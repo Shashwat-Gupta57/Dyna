@@ -20,7 +20,8 @@ sealed record Countdown(string Key, bool Focus, string Name, TimeSpan Left, Time
 }
 
 /// <summary>Pin keeps the island on the screen (<see cref="Settings.PinTimer"/>); it isn't the Clock app's.</summary>
-enum TimerAct { Pause, End, Pin }
+/// <summary>Status opens the expanded status island beside it.</summary>
+enum TimerAct { Pause, End, Pin, Status }
 
 /// <summary>
 /// The Clock app's focus session and running timers, read from its window by UI Automation once a second (Windows tells only whether a focus

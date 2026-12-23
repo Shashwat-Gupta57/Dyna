@@ -4,7 +4,7 @@ Every type and member, with the line it starts on and the first sentence of its 
 
 ## Dyna.App
 
-### Dyna.App/App.xaml.cs (758 lines)
+### Dyna.App/App.xaml.cs (765 lines)
 - 12 class **App**
   - 14 const OpenEvent, QuitEvent
   - 33 Calling — Of the app whose call there is now.
@@ -35,12 +35,12 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 595 Expand(source, announced, now) — One audio island at a time.
   - 602 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
   - 609 Create(monitor, announcing, now)
-  - 732 Leave(window)
-  - 740 OnExit(e)
-  - 752 record struct **Throttling**
-  - 754 AllowSetForegroundWindow(process)
-  - 755 GetCurrentProcess()
-  - 756 SetProcessInformation(process, kind, value, size)
+  - 739 Leave(window)
+  - 747 OnExit(e)
+  - 759 record struct **Throttling**
+  - 761 AllowSetForegroundWindow(process)
+  - 762 GetCurrentProcess()
+  - 763 SetProcessInformation(process, kind, value, size)
 
 ### Dyna.App/ArrivalView.xaml.cs (37 lines)
 - 10 class **ArrivalView** — A device that has connected or disconnected, or the charger.
@@ -340,38 +340,38 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 108 Brush(key)
   - 110 Row(label, note, controls)
 
-### Dyna.App/ClockTimers.cs (246 lines)
+### Dyna.App/ClockTimers.cs (247 lines)
 - 12 record **Countdown** — A focus session or a timer of the Clock app, as it was read.
   - 15 CountsUp — A focus session whose length is unknown: it counts up from its start (ReadAt).
   - 16 SinceStart(now)
   - 18 LeftAt(now) — Counted down between reads, so that it moves every second.
   - 19 Done(now)
-- 23 enum **TimerAct** — Pin keeps the island on the screen (Settings.PinTimer); it isn't the Clock app's.
-- 30 class **ClockTimers** — The Clock app's focus session and running timers, read from its window by UI Automation once a second (Windows tells only whether a focus…
-  - 33 Running — Only while the Clock app has its window: closed, it says nothing (its timers then end with Windows' notification).
-  - 35 WindowsFocus — A Windows focus session runs; Dyna's own Focus follows it (Settings.FocusNow).
-  - 37 event FocusChanged — From another thread.
-  - 47 Tick(now, show)
-  - 67 ClockWindows() — The Clock app's windows: ApplicationFrameWindows whose app is Time.exe.
-  - 89 Read(now)
-  - 130 FloatingTimers() — The Clock app's small floating timer ("Keep on top", or as a focus session starts) shows nothing of itself to UI Automation and has no Co…
-  - 152 Timer(name, now) — "Edit timer, 5 min, Running, 4 minutes 58 seconds, Remaining Of, 5 minutes 0 seconds, 11:56 AM", or Paused.
-  - 160 Remaining(name) — "19 minutes 59 seconds, Remaining Of, 20 minutes 0 seconds".
-  - 167 Duration(text) — "1 hour 2 minutes 3 seconds", "58 seconds".
-  - 175 Act(countdown, act) — Presses the Clock app's button: pause or go on, or end (a focus session ends with Reset, which comes once it is paused).
-  - 201 Hide(frame) — See-through and off the screen, as call windows: moved only, so that it keeps running.
-  - 214 Restore() — Everything is given back: when Dyna closes, or isn't to show timers.
-  - 229 Ask(ask)
-  - 235 struct **RECT**
-  - 236 delegate EachWindow
-  - 237 EnumWindows(each, data)
-  - 238 GetClassNameW(window, name, length)
-  - 239 FindWindowExW(parent, after, type, title)
-  - 240 GetWindowThreadProcessId(window, process)
-  - 241 GetWindowRect(window, r)
-  - 242 IsWindowVisible(window)
-  - 243 GetWindowTextLengthW(window)
-  - 244 SetWindowPos(window, after, x, y, width, height, flags)
+- 24 enum **TimerAct** — Pin keeps the island on the screen (Settings.PinTimer); it isn't the Clock app's.
+- 31 class **ClockTimers** — The Clock app's focus session and running timers, read from its window by UI Automation once a second (Windows tells only whether a focus…
+  - 34 Running — Only while the Clock app has its window: closed, it says nothing (its timers then end with Windows' notification).
+  - 36 WindowsFocus — A Windows focus session runs; Dyna's own Focus follows it (Settings.FocusNow).
+  - 38 event FocusChanged — From another thread.
+  - 48 Tick(now, show)
+  - 68 ClockWindows() — The Clock app's windows: ApplicationFrameWindows whose app is Time.exe.
+  - 90 Read(now)
+  - 131 FloatingTimers() — The Clock app's small floating timer ("Keep on top", or as a focus session starts) shows nothing of itself to UI Automation and has no Co…
+  - 153 Timer(name, now) — "Edit timer, 5 min, Running, 4 minutes 58 seconds, Remaining Of, 5 minutes 0 seconds, 11:56 AM", or Paused.
+  - 161 Remaining(name) — "19 minutes 59 seconds, Remaining Of, 20 minutes 0 seconds".
+  - 168 Duration(text) — "1 hour 2 minutes 3 seconds", "58 seconds".
+  - 176 Act(countdown, act) — Presses the Clock app's button: pause or go on, or end (a focus session ends with Reset, which comes once it is paused).
+  - 202 Hide(frame) — See-through and off the screen, as call windows: moved only, so that it keeps running.
+  - 215 Restore() — Everything is given back: when Dyna closes, or isn't to show timers.
+  - 230 Ask(ask)
+  - 236 struct **RECT**
+  - 237 delegate EachWindow
+  - 238 EnumWindows(each, data)
+  - 239 GetClassNameW(window, name, length)
+  - 240 FindWindowExW(parent, after, type, title)
+  - 241 GetWindowThreadProcessId(window, process)
+  - 242 GetWindowRect(window, r)
+  - 243 IsWindowVisible(window)
+  - 244 GetWindowTextLengthW(window)
+  - 245 SetWindowPos(window, after, x, y, width, height, flags)
 
 ### Dyna.App/ControlPanel.xaml.cs (211 lines)
 - 12 class **ControlPanel** — Quick settings: the system mode, switches, brightness and volume.
@@ -750,7 +750,7 @@ Every type and member, with the line it starts on and the first sentence of its 
 - 59 record **Arrival** — What the island says for a moment.
   - 62 Charger
 
-### Dyna.App/IslandWindow.xaml.cs (374 lines)
+### Dyna.App/IslandWindow.xaml.cs (376 lines)
 - 9 class **IslandWindow** — All islands that are on screen, next to each other.
   - 11 const Margins, NoticeWidth, NoticeHeight, Widest, Highest, WithFilm
   - 22 event Clicked, Dismissed, Opened, Muted — With the key of the island.
@@ -779,18 +779,18 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 100 IsOver(island, mouse)
   - 117 Show(items) — Brings in what is new, takes away what is gone, and changes the rest.
   - 152 Fill(slot, item)
-  - 289 Turn(slot, view, calm)
-  - 295 Fit(items) — The more there are, the less room each sleek audio island takes: first it loses its title, then its bars.
-  - 303 Room
-  - 305 Others(except)
-  - 309 LongestNotice — Also before the window has its size.
-  - 312 HasRoomFor(notice) — For one more notification, when the audio islands are as small as they get.
-  - 321 ShowUses(uses, isCalling) — As small icons in the status island.
-  - 335 Update(s)
-  - 342 Update(view)
-  - 350 Rearrange(s) — After the settings or the connected devices have changed.
-  - 363 ShowPosition()
-  - 368 Leave()
+  - 290 Turn(slot, view, calm)
+  - 296 Fit(items) — The more there are, the less room each sleek audio island takes: first it loses its title, then its bars.
+  - 304 Room
+  - 306 Others(except)
+  - 310 LongestNotice — Also before the window has its size.
+  - 313 HasRoomFor(notice) — For one more notification, when the audio islands are as small as they get.
+  - 322 ShowUses(uses, isCalling) — As small icons in the status island.
+  - 336 Update(s)
+  - 343 Update(view)
+  - 352 Rearrange(s) — After the settings or the connected devices have changed.
+  - 365 ShowPosition()
+  - 370 Leave()
 
 ### Dyna.App/LaneView.cs (244 lines)
 - 13 class **LaneView** — 24 hours with a lane for each window: a line while it was open, a bar while it was in front.
@@ -1878,22 +1878,23 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 108 Bar(span, dc, brush, middle, height)
   - 115 Words(text, size, colour, most)
 
-### Dyna.App/TimerView.cs (152 lines)
+### Dyna.App/TimerView.cs (171 lines)
 - 14 class **TimerView** — A focus session or timer of the Clock app.
-  - 23 event Asked
-  - 24 Parts
-  - 26 new()
-  - 28 Format(t)
-  - 31 Shows(item) — The same island, only a second later: the time changes without the island moving.
-  - 33 Show(item)
-  - 42 Tick(now) — Every frame or so, from the island: the time and the ring.
-  - 58 Colour
-  - 60 Sleek()
-  - 79 Expanded()
-  - 111 Do(text, act)
-  - 120 Ring(size, thickness, glyph, glyphSize) — A faint full circle, the passed time in colour over it, and the icon in the middle.
-  - 132 Arc(size, done) — From the top, clockwise, this much of the circle (0 to 1).
-  - 144 Text(text, size, weight, colour)
+  - 26 event Asked
+  - 29 Update(s) — The time and the status icons of the expanded one, as in the audio island.
+  - 35 Parts
+  - 37 new()
+  - 39 Format(t)
+  - 42 Shows(item) — The same island, only a second later: the time changes without the island moving.
+  - 44 Show(item)
+  - 53 Tick(now) — Every frame or so, from the island: the time and the ring.
+  - 69 Colour
+  - 71 Sleek()
+  - 90 Expanded()
+  - 130 Do(text, act)
+  - 139 Ring(size, thickness, glyph, glyphSize) — A faint full circle, the passed time in colour over it, and the icon in the middle.
+  - 151 Arc(size, done) — From the top, clockwise, this much of the circle (0 to 1).
+  - 163 Text(text, size, weight, colour)
 
 ### Dyna.App/Triggers.cs (143 lines)
 - 6 class **EdgeTrigger** — Opens when the mouse rests against the edge, not when it only passes.

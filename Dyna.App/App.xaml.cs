@@ -635,6 +635,13 @@ public partial class App : Application
                 Settings.Current.Save();
                 (timerOpen, timerOpenStay) = (null, null); // the pin is for the small one, not for this
             }
+            else if (act == TimerAct.Status)
+            {
+                // Beside it, as a click on the sleek status island would; the timer goes back to its small one to make room.
+                (timerOpen, timerOpenStay) = (null, null);
+                CloseStatus();
+                OpenPanel(StatusItem.Name);
+            }
             else if (countdowns.FirstOrDefault(c => c.Key == key) is { } c) clock.Act(c, act);
         };
         window.Muted += key =>

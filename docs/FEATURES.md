@@ -198,7 +198,8 @@ Connecting the charger shows the battery while a light runs around the edge of t
   ends the session). One that runs out says "Done" for a moment. Blue for focus, orange for timers.
 - **When it shows:** for 4 s as one starts, when the mouse rests against the edge (also while music plays, when the status island
   doesn't come), and with the status island; it stays while the mouse is on it (`timerShown`). Expanded by a click, it closes like the
-  others when the mouse has left (`timerOpenStay`). The pin at the top right of the expanded one keeps the sleek one on the screen
+  others when the mouse has left (`timerOpenStay`). At its top right, as in the audio island, the time and the status icons:
+  a click opens the expanded status island beside it, and the timer becomes sleek again (`TimerAct.Status`). The pin next to them keeps the sleek one on the screen
   (`Settings.PinTimer`), and closes the expanded one; again to unpin.
 - Read once a second by UI Automation from the Clock app's window (only while it runs, as `Time.exe`): a timer's `TimerViewGrid` says
   "Edit timer, 5 min, Running, 4 minutes 58 seconds, Remaining Of, 5 minutes 0 seconds, 11:56 AM", a focus session's `TickTimer` "19 minutes
