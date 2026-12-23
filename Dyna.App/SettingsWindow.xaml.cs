@@ -490,7 +490,20 @@ public partial class SettingsWindow : CardWindow
                 var play = new Button { Content = "Try it", Style = (Style)FindResource("Tinted") };
                 AutomationProperties.SetName(play, "Play Stanex now");
                 play.Click += (_, _) => { Close(); StanexSetup.Try(); }; // over the desktop, not over the settings
-                Row($"Stanex {StanexSetup.InstalledVersion?.ToString(3)}", what + " Updated with Dyna. Remove it in Windows' Apps.", play);
+                var checkStatus = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 200, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right, Margin = new(0, 0, 10, 0) };
+                AutomationProperties.SetLiveSetting(checkStatus, AutomationLiveSetting.Polite);
+                var check = new Button { Content = "Check for updates", Style = (Style)FindResource("Tinted"), Margin = new(0, 0, 8, 0) };
+                check.Click += async (_, _) =>
+                {
+                    (check.IsEnabled, checkStatus.Text) = (false, "Checking…");
+                    checkStatus.Text = await StanexSetup.CheckNow();
+                    check.IsEnabled = true;
+                };
+                Row($"Stanex {StanexSetup.InstalledVersion?.ToString(3)}", what + " Remove it in Windows' Apps.", checkStatus, check, play);
+                Row("Keep Stanex up to date", "Once an hour, from its GitHub releases. Not on metered connections.", Switch("Keep Stanex up to date", s.StanexAutoUpdate, v => s.StanexAutoUpdate = v));
+                var shellStatus = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 200, TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 10, 0) };
+                Row("Black before the desktop", "After a start from shutdown, Stanex starts before Explorer when you sign in, so your desktop isn't seen before it is built. Off: it is seen for a few seconds first.",
+                    shellStatus, Switch("Black before the desktop", StanexSetup.IsShell, async v => shellStatus.Text = await StanexSetup.SetShell(v) ?? ""));
                 return;
             }
             var status = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 240, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right };

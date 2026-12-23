@@ -38,11 +38,10 @@ static class Updater
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // next start
         }
         for (; automatic; await Task.Delay(TimeSpan.FromHours(1)))
-            if (Settings.Current.AutoUpdate)
-            {
-                Look();
-                await StanexSetup.Update();
-            }
+        {
+            if (Settings.Current.AutoUpdate) Look();
+            if (Settings.Current.StanexAutoUpdate) await StanexSetup.Update();
+        }
     }
 
     /// <summary>Asks GitHub for a newer version, and downloads it if that is wanted.</summary>

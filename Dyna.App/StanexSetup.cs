@@ -20,7 +20,27 @@ static class StanexSetup
     /// <summary>The version installed, or null.</summary>
     public static Version? InstalledVersion => IsInstalled && Version.TryParse(FileVersionInfo.GetVersionInfo(Exe).FileVersion, out var version) ? version : null;
 
-    /// <summary>With Dyna's own updates, once an hour: a newer Stanex replaces the installed one, quietly. Not where data costs money (it is large).</summary>
+    /// <summary>Whether Stanex starts before Explorer at sign-in (its --shell-on), so a start from shutdown is black before the desktop.</summary>
+    public static bool IsShell => Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows NT\CurrentVersion\Winlogon")?.GetValue("Shell") is string shell && shell.Contains("Stanex", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Stanex itself changes it, and remembers it across updates. Returns what went wrong, or null.</summary>
+    public static async Task<string?> SetShell(bool on)
+    {
+        try { return SnipperSetup.Explain(await SnipperSetup.Run(Exe, [on ? "--shell-on" : "--shell-off"])); }
+        catch (Win32Exception e) { return e.Message; }
+    }
+
+    /// <summary>The button in the settings: looks on GitHub now, and installs a newer one. Says how it went.</summary>
+    public static async Task<string> CheckNow()
+    {
+        if (InstalledVersion is not { } have) return "";
+        var (release, problem) = await Find(CancellationToken.None);
+        if (release is null) return problem ?? "";
+        if (!(release.Version > have)) return "Up to date";
+        return await Install(new Progress<string>(), CancellationToken.None) ?? $"Updated to {release.Version.ToString(3)}";
+    }
+
+    /// <summary>Once an hour (<see cref="Settings.StanexAutoUpdate"/>): a newer Stanex replaces the installed one, quietly. Not where data costs money (it is large).</summary>
     public static async Task Update()
     {
         if (InstalledVersion is not { } have || Updater.IsMetered()) return;

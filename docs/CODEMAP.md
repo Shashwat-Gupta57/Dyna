@@ -1542,7 +1542,7 @@ Every type and member, with the line it starts on and the first sentence of its 
     - 294 GetProcessId(id)
     - 294 GetStreamingState(streaming)
 
-### Dyna.App/Settings.cs (170 lines)
+### Dyna.App/Settings.cs (172 lines)
 - 9 enum **Section** — The parts of the control panel.
 - 11 enum **BatteryLook**
 - 14 enum **PanelLook** — The designs of the expanded status island.
@@ -1557,58 +1557,59 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 36 NoticeApps — The names of those that have sent one.
   - 37 SizeFor(app)
   - 38 AutoUpdate
-  - 39 BatteryPercent
-  - 40 BatteryLook
-  - 41 PanelLook
-  - 42 Edge
-  - 43 Spot
-  - 45 Orientation — Of the sleek islands that have no sentences.
-  - 46 Upright
-  - 48 Calls — Calls come in the island, and the window of WhatsApp for them is hidden.
-  - 50 CallNotes — Notes how a call window is built, to find out why one isn't understood.
-  - 52 SleepAnimation — The screen goes dark in its own way before the PC sleeps.
-  - 54 WakeAnimation — After sleep, the screen comes back with the animation backwards.
-  - 55 SleepLook
-  - 57 SleepEverywhere — Also when Sleep is chosen in the Start menu or in the window of Alt+F4.
-  - 59 SleepByButton — Also when the power button is pressed.
-  - 61 SleepLeftOut — Those that Random never takes.
-  - 62 ChargingBolt
-  - 64 SongName — In the small island.
-  - 66 ExpandNewAudio — An audio island is expanded for a moment when something new plays.
-  - 68 StatusWithAudio — The edge opens the status island also while there are audio islands.
-  - 70 WhatsAppBackground — Dyna keeps WhatsApp Web running in the background (WebWhatsApp), for calls and notifications without a browser.
-  - 72 WhatsAppAsked — The user has been asked about it, in the setup or once after updating.
-  - 74 GlanceMinutes — Minutes between the status island showing itself; 0 is never.
-  - 75 ShowDevices
-  - 77 Devices — By the name of the Bluetooth device.
-  - 78 Order
-  - 79 Hidden
-  - 81 MutePauses — The mute button pauses what plays.
-  - 83 ScreenTime — Off until somebody has chosen it, in the setup or the settings: an update must not start to count.
-  - 84 WindowNames
-  - 86 ShowSensors — Say when an app uses the microphone, the camera or the location.
-  - 88 Microphones — By program: true for apps that may not hear, false for those that may again, until they have been told.
-  - 89 SendToPhone
-  - 91 LocalSend — Devices with the LocalSend app that were chosen.
-  - 93 Browser — The extension for browsers is wanted, so what it needs is kept up to date.
-  - 95 BrowserAdded — Until 0.16, when only Chrome could have it.
-  - 97 BrowsersAdded — The programs of the browsers it has been heard from.
-  - 99 BrowsersWanted — Chosen in the setup, by program: a guide comes for each, one after the other.
-  - 101 PhoneFolders — Where files go on a phone of Phone Link, by its folder: the way from there.
-  - 103 PhoneRules — Other folders for some types of files.
-  - 105 ExtensionsOff — By name.
-  - 107 ModesFrom — The name of the extension whose system modes are shown.
-  - 109 Load()
-  - 132 Complete(order) — The file may come from another version, or have been edited.
-  - 134 Save()
-- 142 class **Autostart**
-  - 144 const RunKey, Name
-  - 145 const Argument
-  - 147 Enabled
-  - 157 Set(enabled, exe)
-  - 165 Refresh() — Follows the exe when it has been moved.
+  - 40 StanexAutoUpdate — Stanex too, from its GitHub releases (StanexSetup.Update).
+  - 41 BatteryPercent
+  - 42 BatteryLook
+  - 43 PanelLook
+  - 44 Edge
+  - 45 Spot
+  - 47 Orientation — Of the sleek islands that have no sentences.
+  - 48 Upright
+  - 50 Calls — Calls come in the island, and the window of WhatsApp for them is hidden.
+  - 52 CallNotes — Notes how a call window is built, to find out why one isn't understood.
+  - 54 SleepAnimation — The screen goes dark in its own way before the PC sleeps.
+  - 56 WakeAnimation — After sleep, the screen comes back with the animation backwards.
+  - 57 SleepLook
+  - 59 SleepEverywhere — Also when Sleep is chosen in the Start menu or in the window of Alt+F4.
+  - 61 SleepByButton — Also when the power button is pressed.
+  - 63 SleepLeftOut — Those that Random never takes.
+  - 64 ChargingBolt
+  - 66 SongName — In the small island.
+  - 68 ExpandNewAudio — An audio island is expanded for a moment when something new plays.
+  - 70 StatusWithAudio — The edge opens the status island also while there are audio islands.
+  - 72 WhatsAppBackground — Dyna keeps WhatsApp Web running in the background (WebWhatsApp), for calls and notifications without a browser.
+  - 74 WhatsAppAsked — The user has been asked about it, in the setup or once after updating.
+  - 76 GlanceMinutes — Minutes between the status island showing itself; 0 is never.
+  - 77 ShowDevices
+  - 79 Devices — By the name of the Bluetooth device.
+  - 80 Order
+  - 81 Hidden
+  - 83 MutePauses — The mute button pauses what plays.
+  - 85 ScreenTime — Off until somebody has chosen it, in the setup or the settings: an update must not start to count.
+  - 86 WindowNames
+  - 88 ShowSensors — Say when an app uses the microphone, the camera or the location.
+  - 90 Microphones — By program: true for apps that may not hear, false for those that may again, until they have been told.
+  - 91 SendToPhone
+  - 93 LocalSend — Devices with the LocalSend app that were chosen.
+  - 95 Browser — The extension for browsers is wanted, so what it needs is kept up to date.
+  - 97 BrowserAdded — Until 0.16, when only Chrome could have it.
+  - 99 BrowsersAdded — The programs of the browsers it has been heard from.
+  - 101 BrowsersWanted — Chosen in the setup, by program: a guide comes for each, one after the other.
+  - 103 PhoneFolders — Where files go on a phone of Phone Link, by its folder: the way from there.
+  - 105 PhoneRules — Other folders for some types of files.
+  - 107 ExtensionsOff — By name.
+  - 109 ModesFrom — The name of the extension whose system modes are shown.
+  - 111 Load()
+  - 134 Complete(order) — The file may come from another version, or have been edited.
+  - 136 Save()
+- 144 class **Autostart**
+  - 146 const RunKey, Name
+  - 147 const Argument
+  - 149 Enabled
+  - 159 Set(enabled, exe)
+  - 167 Refresh() — Follows the exe when it has been moved.
 
-### Dyna.App/SettingsWindow.xaml.cs (659 lines)
+### Dyna.App/SettingsWindow.xaml.cs (672 lines)
 - 12 class **SettingsWindow** — The settings, in pages like those of a phone.
   - 21 Cards
   - 22 Changed()
@@ -1627,15 +1628,15 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 266 Notifications()
   - 338 Bluetooth()
   - 398 Extensions()
-  - 533 WhatsAppPage()
-  - 563 PerformancePage()
-  - 594 Reading()
-  - 597 Live(update) — Kept up to date once a second while its page is the one shown.
-  - 607 Updates()
-  - 641 OnBack(sender, e)
-- 645 class **Meter** — Memory and the share of the processor since the last reading, for the settings.
-  - 650 Read()
-  - 652 Read(now, at, cores)
+  - 546 WhatsAppPage()
+  - 576 PerformancePage()
+  - 607 Reading()
+  - 610 Live(update) — Kept up to date once a second while its page is the one shown.
+  - 620 Updates()
+  - 654 OnBack(sender, e)
+- 658 class **Meter** — Memory and the share of the processor since the last reading, for the settings.
+  - 663 Read()
+  - 665 Read(now, at, cores)
 
 ### Dyna.App/SetupWindow.xaml.cs (208 lines)
 - 13 class **SetupWindow** — Checks the PC, asks what to install, and installs it.
@@ -1758,16 +1759,19 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 238 Beam(at)
   - 245 Ball(time, y, middle, swing, to)
 
-### Dyna.App/StanexSetup.cs (94 lines)
+### Dyna.App/StanexSetup.cs (114 lines)
 - 13 class **StanexSetup** — Stanex, the startup animations executor (github.com/Shashwat-Gupta57/Stanex): after a power-on, your desktop builds itself.
   - 18 IsInstalled
   - 21 InstalledVersion — The version installed, or null.
-  - 24 Update() — With Dyna's own updates, once an hour: a newer Stanex replaces the installed one, quietly.
-  - 32 Find(stop) — The release to install, or why there is none.
-  - 39 Install(progress, stop) — Returns what went wrong, or null.
-  - 63 IsCovering — Stanex's black is over the screen (it sets this event once it is, and it goes when Stanex ends).
-  - 73 Try() — Plays it now.
-  - 83 StartedSince(utc) — Whether Windows started anew since then: from shutdown, or waking from hibernation (Kernel-Boot event 27, which waking from sleep doesn't…
+  - 24 IsShell — Whether Stanex starts before Explorer at sign-in (its --shell-on), so a start from shutdown is black before the desktop.
+  - 27 SetShell(on) — Stanex itself changes it, and remembers it across updates.
+  - 34 CheckNow() — The button in the settings: looks on GitHub now, and installs a newer one.
+  - 44 Update() — Once an hour (Settings.StanexAutoUpdate): a newer Stanex replaces the installed one, quietly.
+  - 52 Find(stop) — The release to install, or why there is none.
+  - 59 Install(progress, stop) — Returns what went wrong, or null.
+  - 83 IsCovering — Stanex's black is over the screen (it sets this event once it is, and it goes when Stanex ends).
+  - 93 Try() — Plays it now.
+  - 103 StartedSince(utc) — Whether Windows started anew since then: from shutdown, or waking from hibernation (Kernel-Boot event 27, which waking from sleep doesn't…
 
 ### Dyna.App/Status.cs (40 lines)
 - 10 record struct **Status**
@@ -1856,7 +1860,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 124 Level(s) — The lowest level the battery has reached.
   - 126 IsNews(s, now)
 
-### Dyna.App/Updater.cs (126 lines)
+### Dyna.App/Updater.cs (125 lines)
 - 13 class **Updater** — Updates the installed copy from GitHub.
   - 19 Found
   - 20 IsBusy
@@ -1865,12 +1869,12 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 23 event Changed
   - 25 IsNewer(release, current)
   - 27 Start(automatic)
-  - 49 Look() — Asks GitHub for a newer version, and downloads it if that is wanted.
-  - 69 Next() — The button in the settings.
-  - 80 Download(release)
-  - 98 Install() — Starts the new version, which closes this one.
-  - 114 IsMetered() — The download is large, so it isn't made unasked where data costs money.
-  - 120 Show(status, busy)
+  - 48 Look() — Asks GitHub for a newer version, and downloads it if that is wanted.
+  - 68 Next() — The button in the settings.
+  - 79 Download(release)
+  - 97 Install() — Starts the new version, which closes this one.
+  - 113 IsMetered() — The download is large, so it isn't made unasked where data costs money.
+  - 119 Show(status, busy)
 
 ### Dyna.App/WebCalls.cs (162 lines)
 - 8 interface **ICalls** — Where calls come from: the call windows of an app, or a call in a web page.

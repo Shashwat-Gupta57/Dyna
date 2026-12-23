@@ -36,6 +36,8 @@ sealed class Settings
     public List<string> NoticeApps { get; set; } = [];
     internal NoticeSize SizeFor(string app) => NoticeSizes.GetValueOrDefault(app) ?? NoticeSize;
     public bool AutoUpdate { get; set; } = true;
+    /// <summary>Stanex too, from its GitHub releases (<see cref="StanexSetup.Update"/>).</summary>
+    public bool StanexAutoUpdate { get; set; } = true;
     public bool BatteryPercent { get; set; }
     public BatteryLook BatteryLook { get; set; }
     public PanelLook PanelLook { get; set; }
