@@ -19,7 +19,8 @@ sealed record Countdown(string Key, bool Focus, string Name, TimeSpan Left, Time
     public double Done(long now) => Total.Ticks <= 0 ? 0 : 1 - LeftAt(now) / Total;
 }
 
-enum TimerAct { Pause, End }
+/// <summary>Pin keeps the island on the screen (<see cref="Settings.PinTimer"/>); it isn't the Clock app's.</summary>
+enum TimerAct { Pause, End, Pin }
 
 /// <summary>
 /// The Clock app's focus session and running timers, read from its window by UI Automation once a second (Windows tells only whether a focus
@@ -38,6 +39,7 @@ sealed class ClockTimers
     readonly global::Windows.UI.Shell.FocusSessionManager? manager = Ask(() => global::Windows.UI.Shell.FocusSessionManager.IsSupported ? global::Windows.UI.Shell.FocusSessionManager.GetDefault() : null);
     readonly Dictionary<nint, (int X, int Y)> hidden = [];
     Countdown? lastFocus; // as last read live
+    readonly Dictionary<string, Countdown> remembered = []; // timers, as last read live: the Clock app shows them only on its Timer page, and not when minimised
     long focusSince;
     long nextRead;
     int reading;
@@ -87,6 +89,7 @@ sealed class ClockTimers
     List<Countdown> Read(long now)
     {
         var all = new List<Countdown>();
+        var reset = new HashSet<string>();
         foreach (var (frame, small) in ClockWindows())
         {
             var parts = Ask(() => AutomationElement.FromHandle(frame).FindAll(TreeScope.Descendants, Wanted).Cast<AutomationElement>()
@@ -97,8 +100,18 @@ sealed class ClockTimers
                 all.Add(new("focus", true, title ?? "Focus", left, total, play.Contains("Resume", StringComparison.OrdinalIgnoreCase), now));
             foreach (var grid in parts.Where(p => p.Id == "TimerViewGrid"))
                 if (Timer(grid.Name, now) is { } timer && all.All(t => t.Key != timer.Key)) all.Add(timer);
+                else if (grid.Name.Split(", ") is [_, var name, "Not Started", ..]) reset.Add("timer " + name);
             // Its small floating timer, now that the island shows the time.
             if (small && all.Count > 0) Hide(frame);
+        }
+        // Timers that can't be seen now go on from memory, until they run out, are reset, or (paused) the Clock app has closed.
+        foreach (var timer in all.Where(c => !c.Focus)) remembered[timer.Key] = timer;
+        bool clockRuns = Process.GetProcessesByName("Time") is { Length: > 0 } clocks && clocks.All(p => { p.Dispose(); return true; });
+        foreach (var (key, timer) in remembered.ToList())
+        {
+            if (all.Any(c => c.Key == key)) continue;
+            if (reset.Contains(key) || (timer.Paused ? !clockRuns : timer.LeftAt(now) <= TimeSpan.Zero)) remembered.Remove(key);
+            else all.Add(timer with { Live = false });
         }
         if (all.FirstOrDefault(c => c.Focus) is { } read) lastFocus = read;
         else if (WindowsFocus)

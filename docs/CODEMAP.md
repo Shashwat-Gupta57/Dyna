@@ -4,43 +4,43 @@ Every type and member, with the line it starts on and the first sentence of its 
 
 ## Dyna.App
 
-### Dyna.App/App.xaml.cs (738 lines)
+### Dyna.App/App.xaml.cs (750 lines)
 - 12 class **App**
   - 14 const OpenEvent, QuitEvent
   - 33 Calling — Of the app whose call there is now.
-  - 64 class **Live**<T> — On screen for a while, in an island of its own.
-  - 72 OnStartup(e)
-  - 123 OpenSetup(arguments)
-  - 142 Replace() — This is a newer download.
-  - 162 CloseRunning() — Asks the running copy to quit.
-  - 176 Begin(arguments)
-  - 273 OpenSettings()
-  - 275 OpenSettings(page)
-  - 300 GuideThrough(browsers)
-  - 307 OpenBrowserGuide(browser)
-  - 325 Refresh() — Reading can take a while, so it happens on another thread.
-  - 335 Tick(now)
-  - 482 InUse
-  - 484 ToggleScreen()
-  - 497 ShowCall() — From the status island: WhatsApp's window goes, and the island is back, with its buttons.
-  - 505 CurrentCall — In a window of WhatsApp, or else in a notification for one, such as of Telegram.
-  - 507 PressAt(at, really)
-  - 509 Act(act)
-  - 535 TickSensors(over, now) — It comes by itself when an app starts to use something.
-  - 548 TickTimers(now) — The Clock app's focus session and timers; one that has just run out says so for a moment.
-  - 559 Act(use, act)
-  - 568 Arrive(arrival, now)
-  - 575 CloseStatus()
-  - 578 OpenPanel(where) — The control panel, in the status island or in place of an audio island.
-  - 585 Expand(source, announced, now) — One audio island at a time.
-  - 592 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
-  - 599 Create(monitor, announcing, now)
-  - 712 Leave(window)
-  - 720 OnExit(e)
-  - 732 record struct **Throttling**
-  - 734 AllowSetForegroundWindow(process)
-  - 735 GetCurrentProcess()
-  - 736 SetProcessInformation(process, kind, value, size)
+  - 65 class **Live**<T> — On screen for a while, in an island of its own.
+  - 73 OnStartup(e)
+  - 124 OpenSetup(arguments)
+  - 143 Replace() — This is a newer download.
+  - 163 CloseRunning() — Asks the running copy to quit.
+  - 177 Begin(arguments)
+  - 274 OpenSettings()
+  - 276 OpenSettings(page)
+  - 301 GuideThrough(browsers)
+  - 308 OpenBrowserGuide(browser)
+  - 326 Refresh() — Reading can take a while, so it happens on another thread.
+  - 336 Tick(now)
+  - 485 InUse
+  - 487 ToggleScreen()
+  - 500 ShowCall() — From the status island: WhatsApp's window goes, and the island is back, with its buttons.
+  - 508 CurrentCall — In a window of WhatsApp, or else in a notification for one, such as of Telegram.
+  - 510 PressAt(at, really)
+  - 512 Act(act)
+  - 538 TickSensors(over, now) — It comes by itself when an app starts to use something.
+  - 551 TickTimers(now) — The Clock app's focus session and timers; one that has just run out says so for a moment.
+  - 563 Act(use, act)
+  - 572 Arrive(arrival, now)
+  - 579 CloseStatus()
+  - 582 OpenPanel(where) — The control panel, in the status island or in place of an audio island.
+  - 589 Expand(source, announced, now) — One audio island at a time.
+  - 596 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
+  - 603 Create(monitor, announcing, now)
+  - 724 Leave(window)
+  - 732 OnExit(e)
+  - 744 record struct **Throttling**
+  - 746 AllowSetForegroundWindow(process)
+  - 747 GetCurrentProcess()
+  - 748 SetProcessInformation(process, kind, value, size)
 
 ### Dyna.App/ArrivalView.xaml.cs (37 lines)
 - 10 class **ArrivalView** — A device that has connected or disconnected, or the charger.
@@ -339,6 +339,39 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 97 Switch(label, current, set)
   - 108 Brush(key)
   - 110 Row(label, note, controls)
+
+### Dyna.App/ClockTimers.cs (246 lines)
+- 12 record **Countdown** — A focus session or a timer of the Clock app, as it was read.
+  - 15 CountsUp — A focus session whose length is unknown: it counts up from its start (ReadAt).
+  - 16 SinceStart(now)
+  - 18 LeftAt(now) — Counted down between reads, so that it moves every second.
+  - 19 Done(now)
+- 23 enum **TimerAct** — Pin keeps the island on the screen (Settings.PinTimer); it isn't the Clock app's.
+- 30 class **ClockTimers** — The Clock app's focus session and running timers, read from its window by UI Automation once a second (Windows tells only whether a focus…
+  - 33 Running — Only while the Clock app has its window: closed, it says nothing (its timers then end with Windows' notification).
+  - 35 WindowsFocus — A Windows focus session runs; Dyna's own Focus follows it (Settings.FocusNow).
+  - 37 event FocusChanged — From another thread.
+  - 47 Tick(now, show)
+  - 67 ClockWindows() — The Clock app's windows: ApplicationFrameWindows whose app is Time.exe.
+  - 89 Read(now)
+  - 130 FloatingTimers() — The Clock app's small floating timer ("Keep on top", or as a focus session starts) shows nothing of itself to UI Automation and has no Co…
+  - 152 Timer(name, now) — "Edit timer, 5 min, Running, 4 minutes 58 seconds, Remaining Of, 5 minutes 0 seconds, 11:56 AM", or Paused.
+  - 160 Remaining(name) — "19 minutes 59 seconds, Remaining Of, 20 minutes 0 seconds".
+  - 167 Duration(text) — "1 hour 2 minutes 3 seconds", "58 seconds".
+  - 175 Act(countdown, act) — Presses the Clock app's button: pause or go on, or end (a focus session ends with Reset, which comes once it is paused).
+  - 201 Hide(frame) — See-through and off the screen, as call windows: moved only, so that it keeps running.
+  - 214 Restore() — Everything is given back: when Dyna closes, or isn't to show timers.
+  - 229 Ask(ask)
+  - 235 struct **RECT**
+  - 236 delegate EachWindow
+  - 237 EnumWindows(each, data)
+  - 238 GetClassNameW(window, name, length)
+  - 239 FindWindowExW(parent, after, type, title)
+  - 240 GetWindowThreadProcessId(window, process)
+  - 241 GetWindowRect(window, r)
+  - 242 IsWindowVisible(window)
+  - 243 GetWindowTextLengthW(window)
+  - 244 SetWindowPos(window, after, x, y, width, height, flags)
 
 ### Dyna.App/ControlPanel.xaml.cs (211 lines)
 - 12 class **ControlPanel** — Quick settings: the system mode, switches, brightness and volume.
@@ -1545,7 +1578,7 @@ Every type and member, with the line it starts on and the first sentence of its 
     - 294 GetProcessId(id)
     - 294 GetStreamingState(streaming)
 
-### Dyna.App/Settings.cs (182 lines)
+### Dyna.App/Settings.cs (184 lines)
 - 9 enum **Section** — The parts of the control panel.
 - 11 enum **BatteryLook**
 - 14 enum **PanelLook** — The designs of the expanded status island.
@@ -1563,60 +1596,61 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 40 Focus — Focus, from the expanded status island: notifications only show a bell for a moment, audio islands only the bars, sensors only their signs.
   - 42 FocusNow — Dyna's Focus, or a Windows focus session, which it follows.
   - 44 ClockInDyna — Focus sessions and timers of the Clock app in an island, instead of its small floating timer.
-  - 46 MutedNotices — Notifications never shown again, as "app\ntitle" (the mute button of an open notification).
-  - 47 MuteKey(n)
-  - 48 IsMuted(n)
-  - 50 StanexAutoUpdate — Stanex too, from its GitHub releases (StanexSetup.Update).
-  - 51 BatteryPercent
-  - 52 BatteryLook
-  - 53 PanelLook
-  - 54 Edge
-  - 55 Spot
-  - 57 Orientation — Of the sleek islands that have no sentences.
-  - 58 Upright
-  - 60 Calls — Calls come in the island, and the window of WhatsApp for them is hidden.
-  - 62 CallNotes — Notes how a call window is built, to find out why one isn't understood.
-  - 64 SleepAnimation — The screen goes dark in its own way before the PC sleeps.
-  - 66 WakeAnimation — After sleep, the screen comes back with the animation backwards.
-  - 67 SleepLook
-  - 69 SleepEverywhere — Also when Sleep is chosen in the Start menu or in the window of Alt+F4.
-  - 71 SleepByButton — Also when the power button is pressed.
-  - 73 SleepLeftOut — Those that Random never takes.
-  - 74 ChargingBolt
-  - 76 SongName — In the small island.
-  - 78 ExpandNewAudio — An audio island is expanded for a moment when something new plays.
-  - 80 StatusWithAudio — The edge opens the status island also while there are audio islands.
-  - 82 WhatsAppBackground — Dyna keeps WhatsApp Web running in the background (WebWhatsApp), for calls and notifications without a browser.
-  - 84 WhatsAppAsked — The user has been asked about it, in the setup or once after updating.
-  - 86 GlanceMinutes — Minutes between the status island showing itself; 0 is never.
-  - 87 ShowDevices
-  - 89 Devices — By the name of the Bluetooth device.
-  - 90 Order
-  - 91 Hidden
-  - 93 MutePauses — The mute button pauses what plays.
-  - 95 ScreenTime — Off until somebody has chosen it, in the setup or the settings: an update must not start to count.
-  - 96 WindowNames
-  - 98 ShowSensors — Say when an app uses the microphone, the camera or the location.
-  - 100 Microphones — By program: true for apps that may not hear, false for those that may again, until they have been told.
-  - 101 SendToPhone
-  - 103 LocalSend — Devices with the LocalSend app that were chosen.
-  - 105 Browser — The extension for browsers is wanted, so what it needs is kept up to date.
-  - 107 BrowserAdded — Until 0.16, when only Chrome could have it.
-  - 109 BrowsersAdded — The programs of the browsers it has been heard from.
-  - 111 BrowsersWanted — Chosen in the setup, by program: a guide comes for each, one after the other.
-  - 113 PhoneFolders — Where files go on a phone of Phone Link, by its folder: the way from there.
-  - 115 PhoneRules — Other folders for some types of files.
-  - 117 ExtensionsOff — By name.
-  - 119 ModesFrom — The name of the extension whose system modes are shown.
-  - 121 Load()
-  - 144 Complete(order) — The file may come from another version, or have been edited.
-  - 146 Save()
-- 154 class **Autostart**
-  - 156 const RunKey, Name
-  - 157 const Argument
-  - 159 Enabled
-  - 169 Set(enabled, exe)
-  - 177 Refresh() — Follows the exe when it has been moved.
+  - 46 PinTimer — The timer island stays on the screen.
+  - 48 MutedNotices — Notifications never shown again, as "app\ntitle" (the mute button of an open notification).
+  - 49 MuteKey(n)
+  - 50 IsMuted(n)
+  - 52 StanexAutoUpdate — Stanex too, from its GitHub releases (StanexSetup.Update).
+  - 53 BatteryPercent
+  - 54 BatteryLook
+  - 55 PanelLook
+  - 56 Edge
+  - 57 Spot
+  - 59 Orientation — Of the sleek islands that have no sentences.
+  - 60 Upright
+  - 62 Calls — Calls come in the island, and the window of WhatsApp for them is hidden.
+  - 64 CallNotes — Notes how a call window is built, to find out why one isn't understood.
+  - 66 SleepAnimation — The screen goes dark in its own way before the PC sleeps.
+  - 68 WakeAnimation — After sleep, the screen comes back with the animation backwards.
+  - 69 SleepLook
+  - 71 SleepEverywhere — Also when Sleep is chosen in the Start menu or in the window of Alt+F4.
+  - 73 SleepByButton — Also when the power button is pressed.
+  - 75 SleepLeftOut — Those that Random never takes.
+  - 76 ChargingBolt
+  - 78 SongName — In the small island.
+  - 80 ExpandNewAudio — An audio island is expanded for a moment when something new plays.
+  - 82 StatusWithAudio — The edge opens the status island also while there are audio islands.
+  - 84 WhatsAppBackground — Dyna keeps WhatsApp Web running in the background (WebWhatsApp), for calls and notifications without a browser.
+  - 86 WhatsAppAsked — The user has been asked about it, in the setup or once after updating.
+  - 88 GlanceMinutes — Minutes between the status island showing itself; 0 is never.
+  - 89 ShowDevices
+  - 91 Devices — By the name of the Bluetooth device.
+  - 92 Order
+  - 93 Hidden
+  - 95 MutePauses — The mute button pauses what plays.
+  - 97 ScreenTime — Off until somebody has chosen it, in the setup or the settings: an update must not start to count.
+  - 98 WindowNames
+  - 100 ShowSensors — Say when an app uses the microphone, the camera or the location.
+  - 102 Microphones — By program: true for apps that may not hear, false for those that may again, until they have been told.
+  - 103 SendToPhone
+  - 105 LocalSend — Devices with the LocalSend app that were chosen.
+  - 107 Browser — The extension for browsers is wanted, so what it needs is kept up to date.
+  - 109 BrowserAdded — Until 0.16, when only Chrome could have it.
+  - 111 BrowsersAdded — The programs of the browsers it has been heard from.
+  - 113 BrowsersWanted — Chosen in the setup, by program: a guide comes for each, one after the other.
+  - 115 PhoneFolders — Where files go on a phone of Phone Link, by its folder: the way from there.
+  - 117 PhoneRules — Other folders for some types of files.
+  - 119 ExtensionsOff — By name.
+  - 121 ModesFrom — The name of the extension whose system modes are shown.
+  - 123 Load()
+  - 146 Complete(order) — The file may come from another version, or have been edited.
+  - 148 Save()
+- 156 class **Autostart**
+  - 158 const RunKey, Name
+  - 159 const Argument
+  - 161 Enabled
+  - 171 Set(enabled, exe)
+  - 179 Refresh() — Follows the exe when it has been moved.
 
 ### Dyna.App/SettingsWindow.xaml.cs (691 lines)
 - 12 class **SettingsWindow** — The settings, in pages like those of a phone.
@@ -1843,6 +1877,23 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 62 OnRender(dc)
   - 108 Bar(span, dc, brush, middle, height)
   - 115 Words(text, size, colour, most)
+
+### Dyna.App/TimerView.cs (152 lines)
+- 14 class **TimerView** — A focus session or timer of the Clock app.
+  - 23 event Asked
+  - 24 Parts
+  - 26 new()
+  - 28 Format(t)
+  - 31 Shows(item) — The same island, only a second later: the time changes without the island moving.
+  - 33 Show(item)
+  - 42 Tick(now) — Every frame or so, from the island: the time and the ring.
+  - 58 Colour
+  - 60 Sleek()
+  - 79 Expanded()
+  - 111 Do(text, act)
+  - 120 Ring(size, thickness, glyph, glyphSize) — A faint full circle, the passed time in colour over it, and the icon in the middle.
+  - 132 Arc(size, done) — From the top, clockwise, this much of the circle (0 to 1).
+  - 144 Text(text, size, weight, colour)
 
 ### Dyna.App/Triggers.cs (143 lines)
 - 6 class **EdgeTrigger** — Opens when the mouse rests against the edge, not when it only passes.
@@ -2247,7 +2298,7 @@ Every type and member, with the line it starts on and the first sentence of its 
 
 ## Dyna.Tests
 
-### Dyna.Tests/Program.cs (1064 lines)
+### Dyna.Tests/Program.cs (1073 lines)
 - 22 test: opens after resting at the edge
 - 23 test: passing the edge starts over
 - 26 test: leaves 400 ms after the mouse

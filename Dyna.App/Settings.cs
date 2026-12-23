@@ -42,6 +42,8 @@ sealed class Settings
     internal static bool FocusNow => Current.Focus || ClockTimers.WindowsFocus;
     /// <summary>Focus sessions and timers of the Clock app in an island, instead of its small floating timer.</summary>
     public bool ClockInDyna { get; set; } = true;
+    /// <summary>The timer island stays on the screen. Otherwise it shows for a moment as it starts, and then with the status island.</summary>
+    public bool PinTimer { get; set; }
     /// <summary>Notifications never shown again, as "app\ntitle" (the mute button of an open notification).</summary>
     public List<string> MutedNotices { get; set; } = [];
     internal static string MuteKey(Notice n) => $"{n.App}\n{n.Title}";

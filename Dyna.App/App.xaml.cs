@@ -51,6 +51,7 @@ public partial class App : Application
     readonly ClockTimers clock = new();
     IReadOnlyList<Countdown> countdowns = [];
     string? timerOpen;
+    long timerShownUntil; // a new one shows for a moment
     Announcer announcer = null!;
     readonly Glance glance = new();
     Status status;
@@ -448,7 +449,9 @@ public partial class App : Application
             items.AddRange(playing.Select(m => new AudioItem(m, m.Source == expanded, panel && m.Source == place)));
             if (place == StatusItem.Name) items.Add(new StatusItem(panel));
             if (used.Count > 0) items.Add(new SensorItem(used, sensorsOpen));
-            items.AddRange(countdowns.Select(c => new TimerItem(c, c.Key == timerOpen)));
+            // Pinned, or for a moment as it starts, or with the status island; and while it is open or under the mouse.
+            bool timers = Settings.Current.PinTimer || place is not null || now < timerShownUntil;
+            items.AddRange(countdowns.Where(c => timers || c.Key == timerOpen || c.Key == over).Select(c => new TimerItem(c, c.Key == timerOpen)));
             items.AddRange(arrivals.Select(a => new ArrivalItem(a.What)));
             if (sharing.State is { } share) items.Add(new ShareItem(share));
         }
@@ -553,6 +556,7 @@ public partial class App : Application
         foreach (var gone in countdowns.Where(c => current.All(n => n.Key != c.Key) && !c.Paused && c.LeftAt(now) < TimeSpan.FromSeconds(3)))
             Arrive(new(gone.Focus ? "\uE7ED" : "\uE916", gone.Focus ? "Focus" : gone.Name, "Done"), now);
         if (current.All(c => c.Key != timerOpen)) timerOpen = null;
+        if (current.Any(c => countdowns.All(o => o.Key != c.Key))) timerShownUntil = now + 4000;
         countdowns = current;
     }
 
@@ -616,7 +620,15 @@ public partial class App : Application
                 notice.Stay.Announce(Environment.TickCount64, 6000);
             }
         };
-        window.TimerAsked += (key, act) => { if (countdowns.FirstOrDefault(c => c.Key == key) is { } c) clock.Act(c, act); };
+        window.TimerAsked += (key, act) =>
+        {
+            if (act == TimerAct.Pin)
+            {
+                Settings.Current.PinTimer = !Settings.Current.PinTimer;
+                Settings.Current.Save();
+            }
+            else if (countdowns.FirstOrDefault(c => c.Key == key) is { } c) clock.Act(c, act);
+        };
         window.Muted += key =>
         {
             if (notices.Find(n => n.Key == key) is not { } notice) return;

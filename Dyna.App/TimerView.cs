@@ -14,7 +14,7 @@ namespace Dyna.App;
 sealed class TimerView : Grid, IIslandView
 {
     Countdown countdown = null!;
-    bool open, focusNow;
+    bool open, focusNow, pinned;
     Path ring = null!;
     TextBlock time = null!;
     TextBlock? ends;
@@ -28,11 +28,11 @@ sealed class TimerView : Grid, IIslandView
     internal static string Format(TimeSpan t) => t.ToString(t.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
 
     /// <summary>The same island, only a second later: the time changes without the island moving.</summary>
-    public bool Shows(TimerItem item) => item.Open == open && item.Countdown.Key == countdown?.Key && item.Countdown.Paused == countdown.Paused && item.Countdown.Name == countdown.Name && item.Countdown.Live == countdown.Live && item.Countdown.CountsUp == countdown.CountsUp && focusNow == Settings.FocusNow;
+    public bool Shows(TimerItem item) => item.Open == open && pinned == Settings.Current.PinTimer && item.Countdown.Key == countdown?.Key && item.Countdown.Paused == countdown.Paused && item.Countdown.Name == countdown.Name && item.Countdown.Live == countdown.Live && item.Countdown.CountsUp == countdown.CountsUp && focusNow == Settings.FocusNow;
 
     public void Show(TimerItem item)
     {
-        (countdown, open, focusNow) = (item.Countdown, item.Open, Settings.FocusNow);
+        (countdown, open, focusNow, pinned) = (item.Countdown, item.Open, Settings.FocusNow, Settings.Current.PinTimer);
         Children.Clear();
         Children.Add(open ? Expanded() : Sleek());
         Tick(Environment.TickCount64);
@@ -79,6 +79,12 @@ sealed class TimerView : Grid, IIslandView
     StackPanel Expanded()
     {
         var all = new StackPanel { Width = 300, Margin = new(18, 16, 18, 14) };
+        // Pinned, it stays on the screen; otherwise it comes with the status island.
+        var pin = new Button { Style = (Style)FindResource("Control"), Width = 28, Height = 28, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, -6, -8, -22), Content = Glyph.Make(pinned ? "\uE77A" : "\uE718", 12) };
+        AutomationProperties.SetName(pin, pinned ? "Unpin: show it with the status island" : "Pin: keep it on the screen");
+        pin.ToolTip = pinned ? "Unpin" : "Keep on the screen";
+        pin.Click += (_, e) => { e.Handled = true; Asked?.Invoke(TimerAct.Pin); };
+        all.Children.Add(pin);
         var top = new StackPanel { Orientation = Orientation.Horizontal };
         top.Children.Add(Ring(60, 4, countdown.Focus ? "\uE7ED" : "\uE916", 20));
         var words = new StackPanel { Margin = new(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };

@@ -1009,9 +1009,18 @@ static class ClockCheck
         IReadOnlyList<Countdown> Read() { Thread.Sleep(1100); clock.Tick(Environment.TickCount64, true); Thread.Sleep(900); return clock.Running; }
         ((System.Windows.Automation.SelectionItemPattern)Id("TimerButton").GetCurrentPattern(System.Windows.Automation.SelectionItemPattern.Pattern)).Select();
         Thread.Sleep(800);
+        Press("TimerResetButton"); // a run that stopped halfway may have left it completed
+        Thread.Sleep(500);
         Press("TimerPlayPauseButton");
         var seen = Read();
         check(seen.Any(c => !c.Focus && !c.Paused && c.Left > TimeSpan.Zero), $"a running timer is read ({seen.Count})");
+        var visual = (System.Windows.Automation.WindowPattern)frame.GetCurrentPattern(System.Windows.Automation.WindowPattern.Pattern);
+        visual.SetWindowVisualState(System.Windows.Automation.WindowVisualState.Minimized);
+        var hidden = Read();
+        check(hidden.Any(c => !c.Focus && !c.Live && c.LeftAt(Environment.TickCount64) > TimeSpan.Zero), $"with the Clock app minimised, the timer goes on from memory ({hidden.Count})");
+        visual.SetWindowVisualState(System.Windows.Automation.WindowVisualState.Normal);
+        Thread.Sleep(1500);
+        seen = Read();
         clock.Act(seen.First(c => !c.Focus), TimerAct.Pause);
         check(Read().Any(c => !c.Focus && c.Paused), "Pause pauses it");
         clock.Act(clock.Running.First(c => !c.Focus), TimerAct.End);
