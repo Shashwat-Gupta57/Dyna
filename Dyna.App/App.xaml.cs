@@ -51,7 +51,7 @@ public partial class App : Application
     readonly ClockTimers clock = new();
     IReadOnlyList<Countdown> countdowns = [];
     string? timerOpen;
-    long timerShownUntil; // a new one shows for a moment
+    Stay? timerOpenStay, timerShown; // expanded; shown although not pinned
     Announcer announcer = null!;
     readonly Glance glance = new();
     Status status;
@@ -394,7 +394,7 @@ public partial class App : Application
             }
         }
         TickSensors(over, now);
-        TickTimers(now);
+        TickTimers(now, over, asked);
         if (callOpen?.ShouldLeave(over == CallItem.Name, now) == true) (callOpen, callOutputs) = (null, false);
         if (recentOpen?.ShouldLeave(over == RecentItem.Name, now) == true) recentOpen = null;
         if (callsOpen?.ShouldLeave(over == RecentCallsItem.Name, now) == true) callsOpen = null;
@@ -450,8 +450,9 @@ public partial class App : Application
             if (place == StatusItem.Name) items.Add(new StatusItem(panel));
             if (used.Count > 0) items.Add(new SensorItem(used, sensorsOpen));
             // Pinned, or for a moment as it starts, or with the status island; and while it is open or under the mouse.
-            bool timers = Settings.Current.PinTimer || place is not null || now < timerShownUntil;
-            items.AddRange(countdowns.Where(c => timers || c.Key == timerOpen || c.Key == over).Select(c => new TimerItem(c, c.Key == timerOpen)));
+            // Pinned, or for a moment as it starts or the mouse is at the edge, or with the status island.
+            bool timers = Settings.Current.PinTimer || place == StatusItem.Name || timerShown is not null;
+            items.AddRange(countdowns.Where(c => timers || c.Key == timerOpen).Select(c => new TimerItem(c, c.Key == timerOpen)));
             items.AddRange(arrivals.Select(a => new ArrivalItem(a.What)));
             if (sharing.State is { } share) items.Add(new ShareItem(share));
         }
@@ -548,15 +549,20 @@ public partial class App : Application
     }
 
     /// <summary>The Clock app's focus session and timers; one that has just run out says so for a moment.</summary>
-    void TickTimers(long now)
+    void TickTimers(long now, string? over, bool asked)
     {
+        bool onTimer = countdowns.Any(c => c.Key == over);
+        // Also at the edge while music plays, when the status island doesn't come: the time is what one looks for then.
+        if (asked && countdowns.Count > 0) (timerShown ??= new(now, announced: false)).Announce(now);
+        if (timerShown?.ShouldLeave(onTimer, now) == true) timerShown = null;
+        if (timerOpenStay?.ShouldLeave(over == timerOpen, now) == true) (timerOpen, timerOpenStay) = (null, null);
         clock.Tick(now, Settings.Current.ClockInDyna);
         var current = clock.Running;
         if (ReferenceEquals(current, countdowns)) return;
         foreach (var gone in countdowns.Where(c => current.All(n => n.Key != c.Key) && !c.Paused && c.LeftAt(now) < TimeSpan.FromSeconds(3)))
             Arrive(new(gone.Focus ? "\uE7ED" : "\uE916", gone.Focus ? "Focus" : gone.Name, "Done"), now);
-        if (current.All(c => c.Key != timerOpen)) timerOpen = null;
-        if (current.Any(c => countdowns.All(o => o.Key != c.Key))) timerShownUntil = now + 4000;
+        if (current.All(c => c.Key != timerOpen)) (timerOpen, timerOpenStay) = (null, null);
+        if (current.Any(c => countdowns.All(o => o.Key != c.Key))) (timerShown ??= new(now, announced: true)).Announce(now);
         countdowns = current;
     }
 
@@ -609,7 +615,8 @@ public partial class App : Application
         {
             if (key == StatusItem.Name) OpenPanel(key);
             else if (key == SensorItem.Name) sensorsOpen = !sensorsOpen;
-            else if (countdowns.Any(c => c.Key == key)) timerOpen = timerOpen == key ? null : key;
+            else if (countdowns.Any(c => c.Key == key))
+                (timerOpen, timerOpenStay) = timerOpen == key ? (null, null) : (key, new Stay(Environment.TickCount64, announced: false));
             else if (key == CallItem.Name) (callOpen = callOpen is null ? new(Environment.TickCount64, announced: false) : null)?.Announce(Environment.TickCount64, 5000);
             else if (notices.Find(n => n.Key == key) is not { } notice) return;
             // A click opens it, another one puts it away.
@@ -626,6 +633,7 @@ public partial class App : Application
             {
                 Settings.Current.PinTimer = !Settings.Current.PinTimer;
                 Settings.Current.Save();
+                (timerOpen, timerOpenStay) = (null, null); // the pin is for the small one, not for this
             }
             else if (countdowns.FirstOrDefault(c => c.Key == key) is { } c) clock.Act(c, act);
         };

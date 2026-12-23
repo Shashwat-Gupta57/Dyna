@@ -4,7 +4,7 @@ Every type and member, with the line it starts on and the first sentence of its 
 
 ## Dyna.App
 
-### Dyna.App/App.xaml.cs (750 lines)
+### Dyna.App/App.xaml.cs (758 lines)
 - 12 class **App**
   - 14 const OpenEvent, QuitEvent
   - 33 Calling — Of the app whose call there is now.
@@ -20,27 +20,27 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 308 OpenBrowserGuide(browser)
   - 326 Refresh() — Reading can take a while, so it happens on another thread.
   - 336 Tick(now)
-  - 485 InUse
-  - 487 ToggleScreen()
-  - 500 ShowCall() — From the status island: WhatsApp's window goes, and the island is back, with its buttons.
-  - 508 CurrentCall — In a window of WhatsApp, or else in a notification for one, such as of Telegram.
-  - 510 PressAt(at, really)
-  - 512 Act(act)
-  - 538 TickSensors(over, now) — It comes by itself when an app starts to use something.
-  - 551 TickTimers(now) — The Clock app's focus session and timers; one that has just run out says so for a moment.
-  - 563 Act(use, act)
-  - 572 Arrive(arrival, now)
-  - 579 CloseStatus()
-  - 582 OpenPanel(where) — The control panel, in the status island or in place of an audio island.
-  - 589 Expand(source, announced, now) — One audio island at a time.
-  - 596 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
-  - 603 Create(monitor, announcing, now)
-  - 724 Leave(window)
-  - 732 OnExit(e)
-  - 744 record struct **Throttling**
-  - 746 AllowSetForegroundWindow(process)
-  - 747 GetCurrentProcess()
-  - 748 SetProcessInformation(process, kind, value, size)
+  - 486 InUse
+  - 488 ToggleScreen()
+  - 501 ShowCall() — From the status island: WhatsApp's window goes, and the island is back, with its buttons.
+  - 509 CurrentCall — In a window of WhatsApp, or else in a notification for one, such as of Telegram.
+  - 511 PressAt(at, really)
+  - 513 Act(act)
+  - 539 TickSensors(over, now) — It comes by itself when an app starts to use something.
+  - 552 TickTimers(now, over, asked) — The Clock app's focus session and timers; one that has just run out says so for a moment.
+  - 569 Act(use, act)
+  - 578 Arrive(arrival, now)
+  - 585 CloseStatus()
+  - 588 OpenPanel(where) — The control panel, in the status island or in place of an audio island.
+  - 595 Expand(source, announced, now) — One audio island at a time.
+  - 602 RefreshEverySecond(now) — Windows doesn't tell when the signal gets weaker, or that a minute has passed.
+  - 609 Create(monitor, announcing, now)
+  - 732 Leave(window)
+  - 740 OnExit(e)
+  - 752 record struct **Throttling**
+  - 754 AllowSetForegroundWindow(process)
+  - 755 GetCurrentProcess()
+  - 756 SetProcessInformation(process, kind, value, size)
 
 ### Dyna.App/ArrivalView.xaml.cs (37 lines)
 - 10 class **ArrivalView** — A device that has connected or disconnected, or the charger.
@@ -2299,7 +2299,7 @@ Every type and member, with the line it starts on and the first sentence of its 
 ## Dyna.Tests
 
 ### Dyna.Tests/Program.cs (1073 lines)
-- 22 test: opens after resting at the edge
+- 22 test: opens after resting at the edge, at the next look
 - 23 test: passing the edge starts over
 - 26 test: leaves 400 ms after the mouse
 - 28 test: an announcement stays 4 s, also when the mouse brushes it

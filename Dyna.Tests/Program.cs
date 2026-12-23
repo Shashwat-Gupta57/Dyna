@@ -19,7 +19,7 @@ foreach (var (seconds, bounce) in new[] { (0.42, 0.28), (0.26, 0.0), (0.72, 0.2)
 }
 
 var edge = new EdgeTrigger();
-Check(!edge.ShouldOpen(true, 0) && !edge.ShouldOpen(true, 60) && edge.ShouldOpen(true, 120), "opens after resting at the edge");
+Check(!edge.ShouldOpen(true, 0) && !edge.ShouldOpen(true, 40) && edge.ShouldOpen(true, 60), "opens after resting at the edge, at the next look");
 Check(!edge.ShouldOpen(false, 180) && !edge.ShouldOpen(true, 240), "passing the edge starts over");
 
 var stay = new Stay(0, announced: false);

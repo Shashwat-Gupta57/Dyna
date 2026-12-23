@@ -32,7 +32,8 @@ Keep this file true: a change to a feature changes its section here, in the same
 
 - **Sleek:** time, Wi-Fi with its strength, battery with percent. Green while charging, orange with energy saver, red at 20% and below.
   `StatusView`, `StatusIcons` (also used small inside the audio island), `Status` reads the values (`Status.Read`, `Status.Watch`).
-- **Opening:** the mouse rests against the chosen place at the edge (`Place.IsAsked`, `EdgeTrigger`). Not while a button is held, so dragging windows to
+- **Opening:** the mouse rests against the chosen place at the edge (`Place.IsAsked`, `EdgeTrigger`): seen there at two looks in a row
+  (every 60 ms, 50 ms of rest), so it opens 60 to 120 ms after the mouse arrives, and passing doesn't open it. Not while a button is held, so dragging windows to
   the edge still works. While an audio island is there, the edge doesn't open the status island unless `Settings.StatusWithAudio`.
 - **Announcing**, 4 s: charger connected or disconnected, battery falls to 20% and 10%, Wi-Fi lost for more than a short moment or back
   (`Announcer`).
@@ -195,8 +196,10 @@ Connecting the charger shows the battery while a light runs around the edge of t
   Focus). Click for the time large, when it ends, and Pause or Resume and End, which press the Clock app's own buttons
   (`TimerPlayPauseButton`, `TimerResetButton`, `FocusSessionPlayPauseButton`, then `ResetButton`: pausing turns Windows' focus off, and Reset
   ends the session). One that runs out says "Done" for a moment. Blue for focus, orange for timers.
-- **When it shows:** for 4 s as one starts, then together with the status island (and while it is open or under the mouse). The pin at the
-  top right of the expanded one keeps it on the screen (`Settings.PinTimer`); again to unpin.
+- **When it shows:** for 4 s as one starts, when the mouse rests against the edge (also while music plays, when the status island
+  doesn't come), and with the status island; it stays while the mouse is on it (`timerShown`). Expanded by a click, it closes like the
+  others when the mouse has left (`timerOpenStay`). The pin at the top right of the expanded one keeps the sleek one on the screen
+  (`Settings.PinTimer`), and closes the expanded one; again to unpin.
 - Read once a second by UI Automation from the Clock app's window (only while it runs, as `Time.exe`): a timer's `TimerViewGrid` says
   "Edit timer, 5 min, Running, 4 minutes 58 seconds, Remaining Of, 5 minutes 0 seconds, 11:56 AM", a focus session's `TickTimer` "19 minutes
   59 seconds, Remaining Of, 20 minutes 0 seconds" with `TitleTextBlock` "Focus period (1 of 2)". English names only for now. Between

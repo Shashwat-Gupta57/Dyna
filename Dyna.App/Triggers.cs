@@ -10,7 +10,7 @@ sealed class EdgeTrigger
     public bool ShouldOpen(bool atEdge, long now)
     {
         since = atEdge ? since ?? now : null;
-        return now - since >= 120;
+        return now - since >= 50; // one more look (every 60 ms): passing doesn't open it, resting opens it at once
     }
 }
 
