@@ -93,6 +93,8 @@
 <tr><th scope="row">show the battery percentage</th><td><span class="path"><span>Customisation</span><span>Battery</span><span>Percentage next to the battery</span></span></td></tr>
 <tr><th scope="row">choose another battery</th><td><span class="path"><span>Customisation</span><span>Battery</span></span></td></tr>
 <tr><th scope="row">change or reorder the controls</th><td><span class="path"><span>Customisation</span><span>Status island, expanded</span></span></td></tr>
+<tr><th scope="row">keep the status island on the screen</th><td><span class="path"><span>Customisation</span><span>Status island</span><span>Always on the screen</span></span></td></tr>
+<tr><th scope="row">see it whenever I look at the desktop</th><td><span class="path"><span>Customisation</span><span>Status island</span><span>On the empty desktop</span></span></td></tr>
 <tr><th scope="row">see the island every 30 minutes</th><td><span class="path"><span>Customisation</span><span>Status island</span><span>Every so often</span></span></td></tr></tbody></table></div>
 <h3 id="how-music"><a href="#how-music">Music</a></h3>
 <div class="table"><table><thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead><tbody><tr><th scope="row">skip, pause or jump in a song</th><td>Rest the mouse on its island and use the buttons, or click the timeline</td></tr>
@@ -142,6 +144,9 @@
 <h3 id="islands-opening-it-with-the-mouse"><a href="#islands-opening-it-with-the-mouse">Opening it with the mouse</a></h3>
 <p>Push the mouse against the edge and rest it there. A pass by doesn't open it, and neither does dragging a window to the top. It leaves shortly after the mouse does.</p>
 <p>While a song plays, the edge doesn't open the status island, because the song is there. Turn that on with <span class="path"><span>Audio</span><span>Status island next to it</span></span>.</p>
+<h3 id="islands-keeping-it-there"><a href="#islands-keeping-it-there">Keeping it there</a></h3>
+<p><span class="path"><span>Customisation</span><span>Status island</span><span>Always on the screen</span></span> pins the status island, also over your windows. <span class="path"><span>Customisation</span><span>Status island</span><span>On the empty desktop</span></span> brings it whenever every window is minimised or closed, and it leaves when you open one. Games, films and presentations still have the screen to themselves.</p>
+<p>With two monitors, push the edge of the other one, and the pinned island moves there. Your timers come when you rest the mouse on it.</p>
 <h3 id="islands-several-at-once"><a href="#islands-several-at-once">Several at once</a></h3>
 <p>Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.</p>
 <h3 id="islands-liquid-glass"><a href="#islands-liquid-glass">Liquid glass</a></h3>
@@ -322,6 +327,8 @@
 <tr><th scope="row">Battery</th><td>One of three batteries: Full, Detailed or Number</td><td>Full</td></tr>
 <tr><th scope="row">Percentage next to the battery</th><td></td><td>Off</td></tr>
 <tr><th scope="row">Lightning while charging</th><td></td><td>Off</td></tr>
+<tr><th scope="row">Always on the screen</th><td>Pins the status island, except over games, films and presentations</td><td>Off</td></tr>
+<tr><th scope="row">On the empty desktop</th><td>The status island is there while every window is minimised or closed</td><td>Off</td></tr>
 <tr><th scope="row">Every so often</th><td>Shows the island every 15 min, 30 min, 1 h or your own number of minutes</td><td>As chosen in the setup</td></tr>
 <tr><th scope="row">Animation</th><td>The animation before sleep, with <b>Try it</b></td><td>On</td></tr>
 <tr><th scope="row">Animation when waking up</th><td>The same backwards</td><td>On</td></tr>
@@ -463,6 +470,8 @@
 <p>Sometimes the part of Windows that shows them hangs. Open Task Manager, find <b>Windows Shell Experience Host</b>, end it, and Windows starts it again. If Dyna was ended by force, start it again: only then does Windows get its boxes back.</p>
 <h3 id="trouble-a-browser-tab-has-no-island-of-its-own"><a href="#trouble-a-browser-tab-has-no-island-of-its-own">A browser tab has no island of its own</a></h3>
 <p>Add the extension in <span class="path"><span>Extensions</span><span>Browsers</span></span>. If it's there, restart the browser once, and start the video or song again.</p>
+<h3 id="trouble-whatsapp-messages-don-t-come-to-the-island"><a href="#trouble-whatsapp-messages-don-t-come-to-the-island">WhatsApp messages don't come to the island</a></h3>
+<ul><li>With WhatsApp kept running in Dyna, open <span class="path"><span>WhatsApp</span><span>Its window</span></span>, click <b>Show</b>, and see in WhatsApp's own settings that notifications are on. Dyna switches them on once by itself, since version 5.4.2.</li><li>With WhatsApp Web in your browser, allow notifications for it there, and switch them on in WhatsApp's own settings too.</li><li>With both, a message is shown once. The sound comes from the browser then, if <a href="#browser">the extension</a> is there.</li></ul>
 <h3 id="trouble-a-whatsapp-call-isn-t-shown-in-the-island"><a href="#trouble-a-whatsapp-call-isn-t-shown-in-the-island">A WhatsApp call isn't shown in the island</a></h3>
 <ul><li>Check <span class="path"><span>Notifications</span><span>Calls in Dyna</span></span>.</li><li>In WhatsApp Web, the language has to be English.</li><li>Still nothing? Switch on <span class="path"><span>Notifications</span><span>Note how call windows are built</span></span>, let the call come once more, and send us <code>%LOCALAPPDATA%\Dyna\calls.txt</code>. It holds the names of buttons, never who called.</li></ul>
 <h3 id="trouble-the-power-button-goes-straight-to-sleep"><a href="#trouble-the-power-button-goes-straight-to-sleep">The power button goes straight to sleep</a></h3>
