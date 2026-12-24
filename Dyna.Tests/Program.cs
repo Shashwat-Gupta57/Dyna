@@ -90,6 +90,9 @@ web.HasWhatsApp("3.");
 Check(web.Dial("Ann B", false) && toWhatsApp is ["{\"type\":\"webdial\",\"name\":\"Ann B\",\"video\":false}"] && toPlain.Count == 0, "calling back goes to the browser where WhatsApp Web is open");
 web.Gone("2."); web.Gone("3.");
 
+using (var self = System.Diagnostics.Process.GetCurrentProcess())
+    Check(Desktop.MemoryOf(self) is > 1_000_000 and var held && held <= self.WorkingSet64 * 1.1, "the memory shown is what is held in RAM, not what is only reserved");
+Check(WebWhatsApp.Rests(WebWhatsApp.State.Ready, false, false) && !WebWhatsApp.Rests(WebWhatsApp.State.Ready, true, false) && !WebWhatsApp.Rests(WebWhatsApp.State.Ready, false, true) && !WebWhatsApp.Rests(WebWhatsApp.State.SignIn, false, false), "the background WhatsApp gives memory back only when signed in, out of sight and without a call");
 var meter = new Meter(() => default);
 var firstReading = meter.Read((100L << 20, TimeSpan.Zero), 1000, 4);
 Check(firstReading == "100 MB · processor 0.0%" && meter.Read((100L << 20, TimeSpan.FromMilliseconds(400)), 2000, 4) == "100 MB · processor 10.0%" && meter.Read((0, TimeSpan.Zero), 3000, 4) == "Not running", "the settings show memory, and the share of all cores since the last second");

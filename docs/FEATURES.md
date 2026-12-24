@@ -193,7 +193,10 @@ Connecting the charger shows the battery while a light runs around the edge of t
   (deleted by the uninstaller). Microphone, camera and notifications are allowed only for web.whatsapp.com; its notifications come to the
   notification island as WhatsApp (a click shows its window); links open in the default browser. It runs the extension's `calls.js`, which talks
   to Dyna through `dynaHost` (`chrome.webview`), so calls, video, calling back all work as with the extension (key `wv.` in `WebCalls`). The
-  script reports `state`: loading, sign in (a large square canvas, the QR code) or ready (the search box). About 380 MB (measured). Asked in the
+  script reports `state`: loading, sign in (a large square canvas, the QR code) or ready (the search box). About 410 MB held in RAM when signed in (measured
+  2026-12-24, before the following). Signed in, out of sight and without a call it rests (`Rests`, `Fit`): WebView2's low memory level, which on the
+  sign-in page took it from 338 to 153 MB with its scripts running on at full speed; normal again for a call or when its window is shown. Its
+  second page process is WhatsApp's service worker, not a spare one: neither `SpareRendererForSitePerProcess` nor a process limit removes it. Asked in the
   setup; those who update get the question once (`WhatsAppAsk`, `Settings.WhatsAppAsked`). Settings > WhatsApp shows its state, memory and
   processor, a switch and Show.
 - **Others:** only if they send a Windows notification of the scenario `incomingCall` (`CallWords.InNotification`).
@@ -327,7 +330,7 @@ app is clicked (`ClickedAway`), Esc too. Cards and rows: `CardWindow`.
 
 ## Performance
 
-- Settings > Performance shows, once a second while the page is open, the memory (private bytes) and processor share of Dyna, of DynaLink (one
+- Settings > Performance shows, once a second while the page is open, the memory (held in RAM for itself, `Desktop.MemoryOf`, as Task Manager; not private bytes, which count what is only reserved) and processor share of Dyna, of DynaLink (one
   per browser with the extension), of WhatsApp in the background (its WebView2 browser and all it started, `Desktop.UsageOfTree`), and together
   (`Meter`). The processor share is of all cores, since the last reading.
 

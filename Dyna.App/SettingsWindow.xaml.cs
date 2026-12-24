@@ -641,11 +641,11 @@ public partial class SettingsWindow : CardWindow
         Row("Dyna", "The islands, screen time, calls and all else Dyna does.", self);
         Row("Browser link", "DynaLink, which each browser with Dyna's extension starts.", link);
         Row("WhatsApp in the background", "Only while it is switched on, under WhatsApp.", whatsApp);
-        Row("Together", "Memory is what they keep for themselves; processor is the share of all its cores.", together);
+        Row("Together", "Memory is what they hold in RAM for themselves, as in Task Manager; processor is the share of all its cores.", together);
         static (long, TimeSpan) Own()
         {
             using var dyna = System.Diagnostics.Process.GetCurrentProcess();
-            return (dyna.PrivateMemorySize64, dyna.TotalProcessorTime);
+            return (Desktop.MemoryOf(dyna), dyna.TotalProcessorTime);
         }
         static (long, TimeSpan) Links()
         {
@@ -653,7 +653,7 @@ public partial class SettingsWindow : CardWindow
             var time = TimeSpan.Zero;
             foreach (var one in System.Diagnostics.Process.GetProcessesByName("DynaLink"))
                 using (one)
-                    try { (bytes, time) = (bytes + one.PrivateMemorySize64, time + one.TotalProcessorTime); }
+                    try { (bytes, time) = (bytes + Desktop.MemoryOf(one), time + one.TotalProcessorTime); }
                     catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { } // just gone
             return (bytes, time);
         }

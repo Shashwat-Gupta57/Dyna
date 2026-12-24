@@ -390,7 +390,29 @@ static class Desktop
     [DllImport("kernel32")] static extern nint OpenProcess(int access, bool inherit, int process);
     [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageNameW(nint process, int flags, StringBuilder path, ref int length);
     [DllImport("kernel32")] static extern bool GetNamedPipeClientProcessId(Microsoft.Win32.SafeHandles.SafePipeHandle pipe, out int process);
-    /// <summary>The memory (private bytes) and processor time of a process and of all it started, and what they started. Those that are gone are left out.</summary>
+    /// <summary>
+    /// The memory a process holds for itself in RAM, as Task Manager shows it. Not its private bytes, which also count what is only reserved: 965 MB
+    /// for the background WhatsApp where 410 were held (2026-12-24). Private bytes on a Windows that doesn't tell (before late 2023).
+    /// </summary>
+    public static long MemoryOf(System.Diagnostics.Process process)
+    {
+        nint handle = OpenProcess(0x1000 /* limited information */, false, process.Id);
+        var counters = new MEMORY_COUNTERS { Size = Marshal.SizeOf<MEMORY_COUNTERS>() };
+        bool told = handle != 0 && K32GetProcessMemoryInfo(handle, ref counters, counters.Size);
+        if (handle != 0) CloseHandle(handle);
+        return told && counters.PrivateInRam > 0 ? counters.PrivateInRam : process.PrivateMemorySize64;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct MEMORY_COUNTERS
+    {
+        public int Size, Faults;
+        public nint PeakInRam, InRam, PeakPaged, Paged, PeakNonPaged, NonPaged, PageFile, PeakPageFile, Private, PrivateInRam;
+        public ulong Shared;
+    }
+    [DllImport("kernel32")] static extern bool K32GetProcessMemoryInfo(nint process, ref MEMORY_COUNTERS counters, int size);
+
+    /// <summary>The memory (<see cref="MemoryOf"/>) and processor time of a process and of all it started, and what they started. Those that are gone are left out.</summary>
     public static (long Bytes, TimeSpan Processor) UsageOfTree(int root)
     {
         var parents = new Dictionary<int, int>();
@@ -414,7 +436,7 @@ static class Desktop
             try
             {
                 using var process = System.Diagnostics.Process.GetProcessById(id);
-                (bytes, time) = (bytes + process.PrivateMemorySize64, time + process.TotalProcessorTime);
+                (bytes, time) = (bytes + MemoryOf(process), time + process.TotalProcessorTime);
             }
             catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { } // gone, or not ours to look at
         return (bytes, time);

@@ -32,7 +32,7 @@ sealed class WebWhatsApp
     public static WebWhatsApp Instance { get; } = new();
     Window? window;
     WebView2? view;
-    bool shown;
+    bool shown, calling;
 
     public State Now { get; private set; }
     /// <summary>Its window comes up when the code has to be scanned. Not in tests.</summary>
@@ -99,7 +99,7 @@ sealed class WebWhatsApp
         WebCalls.Instance.Gone(Key);
         view?.Dispose();
         window?.Close();
-        (window, view, BrowserProcess) = (null, null, 0);
+        (window, view, BrowserProcess, shown, calling) = (null, null, 0, false, false);
     }
 
     /// <summary>To sign in, or to look at it.</summary>
@@ -107,6 +107,7 @@ sealed class WebWhatsApp
     {
         if (window is null) return;
         shown = true;
+        Fit();
         var area = SystemParameters.WorkArea;
         (window.Left, window.Top) = (area.Left + (area.Width - window.Width) / 2, area.Top + (area.Height - window.Height) / 2);
         window.ShowInTaskbar = true;
@@ -118,11 +119,24 @@ sealed class WebWhatsApp
         if (window is null) return;
         shown = false;
         (window.Left, window.ShowInTaskbar) = (-32000, false);
+        Fit();
+    }
+
+    /// <summary>Signed in, out of sight and no call: then it may give its memory back.</summary>
+    internal static bool Rests(State now, bool shown, bool calling) => now == State.Ready && !shown && !calling;
+
+    /// <summary>WebView2's low memory level drops caches and lets go of what isn't used. Its scripts run on as before (measured), so calls still ring.</summary>
+    void Fit()
+    {
+        if (Now is State.Off or State.Failed || view?.CoreWebView2 is not { } core) return;
+        var level = Rests(Now, shown, calling) ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal;
+        if (core.MemoryUsageTargetLevel != level) core.MemoryUsageTargetLevel = level;
     }
 
     void Set(State state)
     {
         Now = state;
+        Fit();
         Changed?.Invoke();
     }
 
@@ -154,6 +168,8 @@ sealed class WebWhatsApp
             if (m.TryGetProperty("dialed", out var dialed) && dialed.ValueKind == JsonValueKind.False) Show(); // to be finished by hand
             if (m.TryGetProperty("call", out var call))
             {
+                calling = call.ValueKind == JsonValueKind.Object;
+                Fit();
                 WebCalls.Instance.Update(Key, call, what => Post(JsonSerializer.Serialize(new { what })));
                 if (m.TryGetProperty("photo", out var photo) && photo.GetString() is { } address) Load(address);
             }
