@@ -117,7 +117,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
   on, the extension draws the largest playing `<video>` that isn't one's own
   (`isOwn`: mirrored, or a track with a device id and a label in words, as a camera has; a call's track has an id as label) into a 480 px JPEG about 12 times a second (`film`, `webcallframe`), and
   the island shows them in place of the live picture (`WebFilm`, `Call.Film`), only in memory; without pictures for 3 s it is a voice call again.
-  WhatsApp Web has no screen sharing in its calls, so the island leaves that button out (`Call.CanShare`). The photo is sent again when its
+  WhatsApp Web has no screen sharing in its calls, so the island leaves that button out (`Call.CanShare`). A face is kept for the next call of the same person (`WebCalls.faces`), as its address doesn't change then. The photo is sent again when its
   address comes later than the call. **Calling back** (`WebCalls.Dial`, `webdial`): the extension types the name into
   WhatsApp Web's search, opens the chat whose title is exactly that name, presses its Voice call (and the menu item, if one comes), and clears the
   search; with no WhatsApp tab it opens one in the background first, and with no browser

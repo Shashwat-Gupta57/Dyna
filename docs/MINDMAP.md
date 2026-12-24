@@ -38,11 +38,11 @@ types Call@Calls:19 CallStage@Calls:11 CallAct@Calls:14 ; current App.CurrentCal
 desktop WhatsApp/Telegram: CallWindows.Tick@Calls:284 CallWindows.Hide@Calls:330 (alpha0 + -20000 + off taskbar) CallWindows.Read@Calls:364 CallWindows.Do@Calls:621 ; readers CallLayout.Read@Calls:82 TelegramLayout.Read@Calls:147 ; per app CallApp@Calls:182
  !WhatsApp may accept End and ignore it => retry x3. !small form lacks hangup => CallWindows.Grow@Calls:611 keep large, CallWindows.PressAt@Calls:763. !Qt: don't move Telegram off screen (CallApp MovesAway)
 view CallView@9 CallScreen@9 LivePicture@12 (DWM thumbnail) ; time from the app itself CallLayout.Duration@Calls:69, words like Connecting CallLayout.IsWaiting@Calls:66
-web: calls.js.callIn@97 calls.js.act@158 calls.js.film@134 (jpeg 12/s) calls.js.dial@199 -> background.js -> DynaLink -> pipe BrowserTabs.Serve@77 -> WebCalls.Update@40 ; WebFilm@WebCalls:132
+web: calls.js.callIn@97 calls.js.act@158 calls.js.film@134 (jpeg 12/s) calls.js.dial@199 -> background.js -> DynaLink -> pipe BrowserTabs.Serve@77 -> WebCalls.Update@42 ; WebFilm@WebCalls:136
 background WhatsApp WebWhatsApp@18 WebWhatsApp.Start@59 WebWhatsApp.Take@180 msgs ; memory WebWhatsApp.Fit@143 low level when WebWhatsApp.Rests@140 (338->153MB on sign-in page, scripts full speed) ; App.Tidy every 10min, 1min after start, 5s after settings close: .NET 88->47MB in 11ms + WebWhatsApp.Tidy (page gc, then Normal->Low). !Low acts only when set, setting Low twice does nothing
  !needs autoplay flag or call hangs in Connecting. !2nd renderer = WhatsApp's service worker, can't drop. !NotificationReceived lacks service worker ones (calls) => WebWhatsApp.TakeNotices@46 + WebWhatsApp.Tell@217, else own box bottom right. !permission never asked by itself => SetPermissionState. doubles: Copies@Triggers:81: App.Arrive@55. !suspend kills calls. !one --disable-features list, last wins
 ringtone Ringtone.Tick@17 mutes app by ICalls.AppProcess@WebCalls:17 ; browser 0 => never muted
-history CallHistory@16 RecentCallsView@10 LAD\recent-calls.json ; back WebCalls.Dial@82 (WhatsApp); Telegram only opens the app
+history CallHistory@16 RecentCallsView@10 LAD\recent-calls.json ; back WebCalls.Dial@86 (WhatsApp); Telegram only opens the app
 phone link calls: deliberately dropped Inbox.IsCopiedCall@Notices:308 ; plan = take its toast's Answer/Decline via Inbox.Press@Notices:132, needs one real call to see it
 diagnose: S.CallNotes -> LAD\calls.txt
 

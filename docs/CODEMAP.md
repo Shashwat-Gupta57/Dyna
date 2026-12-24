@@ -318,13 +318,13 @@ Triggers.cs 164
  Announcer:134 ChargerCame:142 Level:145 IsNews:147
 Updater.cs 125
  Updater:13 Found:19 IsBusy:20 IsReady:21 Status:22 Changed:23 IsNewer:25 Start:27 Look:48 Next:68 Download:79 Install:97 IsMetered:113 Show:119
-WebCalls.cs 164
+WebCalls.cs 168
  ICalls:8 Current:10 Do:11 PressAt:13 Tick:14 Stop:15 AppProcess:17
- WebCalls:24 Instance:33 Update:40 Frame:64 Photo:69 Browser:74 HasWhatsApp:76 Dial:82 Open:92 Gone:99 Now:105 Current:108 IsWaiting:116 Do:118 PressAt:124 Tick:126 Stop:128
+ WebCalls:24 Instance:33 Update:42 Frame:66 Photo:71 Browser:78 HasWhatsApp:80 Dial:86 Open:96 Gone:103 Now:109 Current:112 IsWaiting:120 Do:122 PressAt:128 Tick:130 Stop:132
  WebCalls.Known:27 Photo:29 Film:30
- WebFilm:132 IsComing:138 Show:140 Take:142 Decode:149
-WebWhatsApp.cs 251
- WebWhatsApp:18 Key:22 Address:22 AppId:24 Folder:26 Explanation:30 Instance:32 Now:37 ShowsToSignIn:39 Changed:41 TakeNotices:46 Notified:54 BrowserProcess:57 Start:59 Stop:109 Show:120 Hide:131 Rests:140 Fit:143 Tidy:154 Set:167 Post:174 Take:180 Tell:217 Load:231 Script:239 Ask:246 Usage:249
+ WebFilm:136 IsComing:142 Show:144 Take:146 Decode:153
+WebWhatsApp.cs 262
+ WebWhatsApp:18 Key:22 Address:22 AppId:24 Folder:26 Explanation:30 Instance:32 Now:37 ShowsToSignIn:39 Changed:41 TakeNotices:46 Notified:54 BrowserProcess:57 Start:59 Stop:109 Show:120 Hide:131 Rests:140 Fit:143 Tidy:154 Set:167 Post:174 Take:180 Tell:217 Load:232 Script:250 Ask:257 Usage:260
  WebWhatsApp.State:20
 WhatsAppAsk.xaml.cs 34
  WhatsAppAsk:7 Cards:9 new:11 OnYes:23 OnNo:25 Answer:27
@@ -384,13 +384,13 @@ Program.cs 244
 SamsungExtension.cs 95
  SamsungExtension:15 Module:17 Engine:17 new:25 new:27 Name:29 WhyNot:31 Check:33 Modes:40 All:42 Current:52 Set:54 Ask:63 Read:89
 ## Dyna.Tests
-Program.cs 1148
- Fake:1003 Name:1005 WhyNot:1006 Modes:1007
- Promise:1010
- Browser:1013 QueryGetData:1017 GetData:1019 Memory:1041 EnumFormatEtc:1048 GetDataHere:1049 GetCanonicalFormatEtc:1050 SetData:1051 DAdvise:1052 DUnadvise:1053 EnumDAdvise:1054
- FakeButtons:1060 Active:1063 PluggedIn:1064 Set:1066 Of:1067 At:1068 Read:1069 Write:1070 Apply:1071
- ClockCheck:1076 Run:1078 FloatingAway:1134
- ClockCheck.Box:1142
+Program.cs 1157
+ Fake:1012 Name:1014 WhyNot:1015 Modes:1016
+ Promise:1019
+ Browser:1022 QueryGetData:1026 GetData:1028 Memory:1050 EnumFormatEtc:1057 GetDataHere:1058 GetCanonicalFormatEtc:1059 SetData:1060 DAdvise:1061 DUnadvise:1062 EnumDAdvise:1063
+ FakeButtons:1069 Active:1072 PluggedIn:1073 Set:1075 Of:1076 At:1077 Read:1078 Write:1079 Apply:1080
+ ClockCheck:1085 Run:1087 FloatingAway:1143
+ ClockCheck.Box:1151
 ## Dyna.Unins
 Program.cs 179
  Program:16 Name:18 Main:23 CloseDyna:79 Running:92 RemoveLink:102 RemoveFromBrowsers:111 RemoveHelper:131 RemoveAutostart:142 DeleteFolder:148 Retry:154 DeleteSelf:164 Same:171 Fail:173

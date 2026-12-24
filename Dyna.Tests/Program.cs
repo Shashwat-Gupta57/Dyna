@@ -109,6 +109,15 @@ var jpeg = new MemoryStream(); frameEncoder.Save(jpeg);
 web.Frame("1.8", jpeg.ToArray());
 Check(web.Current is { IsVideo: true, Film.IsComing: true } && WebFilm.Decode([1, 2, 3]) is null, "then its video is in the island, and a broken picture is left out");
 web.Gone("1.");
+web.Update("1.9", Web("""{"stage":"talking","name":"Cy","status":"0:01"}"""), _ => { });
+web.Photo("1.9", frameEncoder.Frames[0]);
+web.Update("1.9", Web("null"), _ => { });
+web.Update("1.9", Web("""{"stage":"talking","name":"Cy","status":"0:01"}"""), _ => { });
+var sameFace = web.Current?.Photo;
+web.Update("1.9", Web("null"), _ => { });
+web.Update("1.9", Web("""{"stage":"talking","name":"Di","status":"0:01"}"""), _ => { });
+Check(sameFace is not null && web.Current is { Name: "Di", Photo: null }, "who calls again has their face again, and nobody else has it");
+web.Gone("1.");
 var opened = new List<string>();
 web.Open = address => { opened.Add(address); return true; }; // never a real browser in a test
 Check(web.Dial("Ann B", false) && opened is ["https://web.whatsapp.com/#dyna-call=Ann%20B"] && !web.Dial("", false), "without a browser that has the extension running, WhatsApp Web is opened to call");

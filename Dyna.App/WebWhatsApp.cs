@@ -226,13 +226,24 @@ sealed class WebWhatsApp
     }
 
     string? photoAddress;
+    System.Windows.Media.Imaging.BitmapSource? face; // from there
 
     /// <summary>The caller's picture, from WhatsApp's own servers, only into memory.</summary>
     async void Load(string address)
     {
-        if (address == photoAddress || !address.StartsWith("https://")) return;
-        photoAddress = address;
-        try { WebCalls.Instance.Photo(Key, Player.Decode(await web.GetByteArrayAsync(address))); }
+        if (!address.StartsWith("https://")) return;
+        if (address == photoAddress)
+        {
+            if (face is not null) WebCalls.Instance.Photo(Key, face); // another call of the same person
+            return;
+        }
+        (photoAddress, face) = (address, null);
+        try
+        {
+            var loaded = Player.Decode(await web.GetByteArrayAsync(address));
+            if (address != photoAddress) return; // somebody else by now
+            WebCalls.Instance.Photo(Key, face = loaded);
+        }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { photoAddress = null; }
     }
 

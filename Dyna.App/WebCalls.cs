@@ -34,6 +34,8 @@ sealed class WebCalls : ICalls
     readonly ConcurrentDictionary<string, Known> calls = new();
     /// <summary>The browsers with the extension, and whether WhatsApp Web is open in one.</summary>
     readonly ConcurrentDictionary<string, (Action<object> Send, bool WhatsApp)> browsers = new();
+    /// <summary>Who called last in each tab. The page tells of a picture only when its address changes, so not again when the same person calls again.</summary>
+    readonly ConcurrentDictionary<string, (string Name, BitmapSource Photo)> faces = new();
     bool isOn = true;
 
     /// <summary>Told by the extension, on any thread. The key is that of the browser and the tab.</summary>
@@ -57,7 +59,7 @@ sealed class WebCalls : ICalls
         }
         else if (stage == CallStage.Talking && status.Length == 0 && answered == 0) answered = now;
         else if (stage == CallStage.Ringing) answered = 0;
-        calls[key] = new(Text("name"), stage, Is("video"), Is("canShare"), status, Is("canMute"), Is("muted"), Is("camera"), Is("sharing"), answered, send) { Photo = before?.Photo, Film = before?.Film ?? new() };
+        calls[key] = new(Text("name"), stage, Is("video"), Is("canShare"), status, Is("canMute"), Is("muted"), Is("camera"), Is("sharing"), answered, send) { Photo = before?.Photo ?? (faces.TryGetValue(key, out var face) && face.Name.Length > 0 && face.Name == Text("name") ? face.Photo : null), Film = before?.Film ?? new() };
     }
 
     /// <summary>A picture of the other side's video, decoded here, on the thread of the browser's pipe.</summary>
@@ -68,7 +70,9 @@ sealed class WebCalls : ICalls
 
     public void Photo(string key, BitmapSource? photo)
     {
-        if (calls.TryGetValue(key, out var known)) calls[key] = known with { Photo = photo };
+        if (!calls.TryGetValue(key, out var known)) return;
+        calls[key] = known with { Photo = photo };
+        if (photo is not null) faces[key] = (known.Name, photo);
     }
 
     public void Browser(string browser, Action<object> send) => browsers[browser] = (send, false);
