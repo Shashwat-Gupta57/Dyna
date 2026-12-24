@@ -26,6 +26,11 @@ Islands stand side by side and make room for each other. At the left and right e
 ### Liquid glass
 {Customisation > Theme > Islands} has five looks. **Liquid glass** bends and softens what is behind an island, like a thick piece of glass, and turns darker over bright pages so that you can still read it. It takes more of the processor while something moves behind it. In screenshots the islands are see-through, but nothing is bent.
 
+### Size and length
+In {Customisation > Size of the islands}, each kind of island has its own size and length. **Size** is all of it, with its text and icons, from 50% to 500%. **Length** is only that of the sleek one, from 100% to 500%, and for audio from 50%. Press − or +, or type a number and press Enter.
+
+An island is never stretched beyond its share of the edge. When all of them together are still too large for the screen, they become smaller to fit. Large islands take more of the processor.
+
 ### When it comes by itself
 For about 4 seconds, when:
 - the charger is disconnected

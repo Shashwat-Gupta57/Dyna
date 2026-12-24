@@ -19,6 +19,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
 | Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
+| Size of the islands | Size, 50% to 500%, and length, 100% to 500% (audio from 50%), for each kind of island | 100% |
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
 | Lightning while charging | | Off |
@@ -59,7 +60,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Calls in Dyna | Answer and hang up in the island | On |
 | Ringtone | Your own sound for calls | The app's own |
 | Note how call windows are built | Only for finding out why a call isn't recognised. Never who calls | Off |
-| Sleek notifications | Length, 100% to 350%, and 1 to 3 lines | 100%, 1 line |
+| Sleek notifications | Length, 100% to 500%, and 1 to 3 lines | 100%, 1 line |
 | Apps with their own length | The same for single apps | |
 | Say when an app uses them | The microphone, camera and location island | On |
 
