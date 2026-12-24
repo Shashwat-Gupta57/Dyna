@@ -11,18 +11,22 @@ namespace Dyna.App;
 public sealed class Marquee : FrameworkElement
 {
     const double Gap = 36, Speed = 30 /* a second */, FadeWidth = 10, Rest = 2 /* seconds */;
-    static readonly Brush FadeLeft = Fade(1, 0), FadeRight = Fade(0, 1);
     FormattedText? line;
     BitmapSource? strip;
     TimeSpan? start;
     double offset;
+    Brush? resting, moving; // what is seen of it: fading out at the right, or at both ends
 
     public Marquee()
     {
         ClipToBounds = true;
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.Linear);
         IsVisibleChanged += (_, _) => Run();
-        SizeChanged += (_, _) => Run();
+        SizeChanged += (_, _) =>
+        {
+            (resting, moving) = (null, null);
+            Run();
+        };
     }
 
     public string Text
@@ -87,17 +91,17 @@ public sealed class Marquee : FrameworkElement
             dc.DrawText(Line, new(0, 0));
             return;
         }
+        // The text itself fades. Painting over it with the island's colour would show on every look that isn't black.
+        dc.PushOpacityMask(offset > 0 ? moving ??= Seen(true) : resting ??= Seen(false));
         dc.DrawImage(Strip, new(-offset, 0, Strip.Width, Strip.Height));
         dc.DrawImage(Strip, new(Strip.Width - offset, 0, Strip.Width, Strip.Height));
-        // Painted over with the island's colour: real transparency would take several times the work.
-        if (offset > 0) dc.DrawRectangle(FadeLeft, null, new(0, 0, FadeWidth, ActualHeight));
-        dc.DrawRectangle(FadeRight, null, new(ActualWidth - FadeWidth, 0, FadeWidth, ActualHeight));
+        dc.Pop();
     }
 
-    static Brush Fade(byte left, byte right)
+    Brush Seen(bool both)
     {
-        static Color Island(byte shown) => Color.FromArgb((byte)(shown * 255), 0x0B, 0x0B, 0x0C);
-        var brush = new LinearGradientBrush(Island(left), Island(right), 0);
+        double fade = Math.Min(0.5, FadeWidth / ActualWidth);
+        var brush = new LinearGradientBrush([new(both ? Colors.Transparent : Colors.Black, 0), new(Colors.Black, fade), new(Colors.Black, 1 - fade), new(Colors.Transparent, 1)], new(0, 0), new(ActualWidth, 0)) { MappingMode = BrushMappingMode.Absolute };
         brush.Freeze();
         return brush;
     }

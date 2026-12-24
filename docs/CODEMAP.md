@@ -142,8 +142,8 @@ LivePicture.cs 101
  LivePicture:12 Source:18 Above:20 Below:22 Press:25 new:27 OnRender:36 InSource:38 Release:48 Follow:55 Cut:83
  LivePicture.Size2:91
  LivePicture.Properties:92
-Marquee.cs 105
- Marquee:11 Gap:13 Speed:13 FadeWidth:13 Rest:13 new:20 Text:28 Line:42 Fits:46 Strip:49 Run:64 Move:72 MeasureOverride:80 OnRender:82 Fade:97
+Marquee.cs 109
+ Marquee:11 Gap:13 Speed:13 FadeWidth:13 Rest:13 new:20 Text:32 Line:46 Fits:50 Strip:53 Run:68 Move:76 MeasureOverride:84 OnRender:86 Seen:101
 Media.cs 365
  Media:17 Source:20 Cover:21 Tint:22 Position:23 Length:24 PositionAt:25 Rate:26 Previous:27 Toggle:28 Next:29 Seek:30 Loop:32 Looping:33 Short:35 PositionNow:38
  Player:46 Start:56 Follow:68 OnMedia:89 OnPlayback:90 OnTimeline:91 Poll:94 Look:114 Refresh:139 Read:147 Each:173 Read:185 Do:213 ReadCover:219 Decode:232 TintOf:249
@@ -380,13 +380,13 @@ Program.cs 244
 SamsungExtension.cs 95
  SamsungExtension:15 Module:17 Engine:17 new:25 new:27 Name:29 WhyNot:31 Check:33 Modes:40 All:42 Current:52 Set:54 Ask:63 Read:89
 ## Dyna.Tests
-Program.cs 1112
- Fake:967 Name:969 WhyNot:970 Modes:971
- Promise:974
- Browser:977 QueryGetData:981 GetData:983 Memory:1005 EnumFormatEtc:1012 GetDataHere:1013 GetCanonicalFormatEtc:1014 SetData:1015 DAdvise:1016 DUnadvise:1017 EnumDAdvise:1018
- FakeButtons:1024 Active:1027 PluggedIn:1028 Set:1030 Of:1031 At:1032 Read:1033 Write:1034 Apply:1035
- ClockCheck:1040 Run:1042 FloatingAway:1098
- ClockCheck.Box:1106
+Program.cs 1125
+ Fake:980 Name:982 WhyNot:983 Modes:984
+ Promise:987
+ Browser:990 QueryGetData:994 GetData:996 Memory:1018 EnumFormatEtc:1025 GetDataHere:1026 GetCanonicalFormatEtc:1027 SetData:1028 DAdvise:1029 DUnadvise:1030 EnumDAdvise:1031
+ FakeButtons:1037 Active:1040 PluggedIn:1041 Set:1043 Of:1044 At:1045 Read:1046 Write:1047 Apply:1048
+ ClockCheck:1053 Run:1055 FloatingAway:1111
+ ClockCheck.Box:1119
 ## Dyna.Unins
 Program.cs 179
  Program:16 Name:18 Main:23 CloseDyna:79 Running:92 RemoveLink:102 RemoveFromBrowsers:111 RemoveHelper:131 RemoveAutostart:142 DeleteFolder:148 Retry:154 DeleteSelf:164 Same:171 Fail:173

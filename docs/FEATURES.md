@@ -86,7 +86,8 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - **Leaving:** 8 s after pausing (`Presence`), a gap between songs is bridged. The arrow hides one until it stops (`AudioSources.Hide`).
 - **Sources** (`Player` in `Media.cs`): Windows' media sessions; names are also read twice a second because Chrome signals new songs late
   (`Player.Look`). VLC tells Windows nothing, so its window title, its audio session and media keys are used (`Vlc`): no position, no loop.
-- **Bars** follow the loudness of the whole PC, each in its own random way (`Bars`, `Loudness`). Long titles scroll (`Marquee`).
+- **Bars** follow the loudness of the whole PC, each in its own random way (`Bars`, `Loudness`). Long titles scroll (`Marquee`) and
+  fade out at the ends by an opacity mask, never by painting over them: that would show on every look that isn't black.
 - **Loop:** the button on the left (`AudioView.OnLoop`, `Media.Loop`, `Media.Looping`). Three ways, in this order: the extension sets `loop` of the
   player in the page, and keeps it on for the next player of that page (`page.js`); apps that offer repeat to Windows are asked
   (`TryChangeAutoRepeatModeAsync`); everything else that can jump is jumped to the start 0.6 s before its end by Dyna (`AudioSources.Rewind`), and

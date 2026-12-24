@@ -901,6 +901,19 @@ nobody.Tick(true, false, 5000);
 Check(nobody.State is null, "without a phone nothing comes");
 Directory.Delete(folder, recursive: true);
 
+// ---- A title that is too long
+var painted = new int[80 * 24];
+var titleThread = new Thread(() =>
+{
+    var title = new Marquee { Text = "A title that is much too long for its place", Width = 80, Height = 24 };
+    System.Windows.Documents.TextElement.SetForeground(title, System.Windows.Media.Brushes.White);
+    title.Measure(new(80, 24)); title.Arrange(new(0, 0, 80, 24));
+    var picture = new System.Windows.Media.Imaging.RenderTargetBitmap(80, 24, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+    picture.Render(title); picture.CopyPixels(painted, 80 * 4, 0);
+});
+titleThread.SetApartmentState(ApartmentState.STA); titleThread.Start(); titleThread.Join();
+Check(painted.Any(p => (uint)p >> 24 > 200) && painted.All(p => Math.Abs((p & 255) - (int)((uint)p >> 24)) <= 2), "a long title fades out by itself, and nothing dark is painted over its end");
+
 // ---- Browsers
 const string ready = """{"version":"1.10.0"}""";
 Check(BrowserSetup.IsOld(null, ready) && BrowserSetup.IsOld("1.9.1", ready) && !BrowserSetup.IsOld("1.10.0", ready) && !BrowserSetup.IsOld("2.0", ready), "an extension older than the one in place, or one that doesn't tell its version, has to be reloaded");
