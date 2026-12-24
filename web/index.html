@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dyna: an island for Windows 11</title>
+<meta name="description" content="Dyna puts a small black island at the edge of your Windows 11 screen. Music, calls, notifications and timers come in when they matter, and leave when they're done. Free and open source.">
+<meta name="theme-color" content="#f4f7fc">
+<meta property="og:title" content="Dyna: an island for Windows 11">
+<meta property="og:description" content="Music, calls, notifications and timers in one small black island at the edge of your screen. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shashwat-gupta57.github.io/Dyna/">
+<meta property="og:image" content="https://shashwat-gupta57.github.io/Dyna/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" href="assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<!-- Icons: Lucide, ISC licence -->
+<svg style="display:none"><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01" /><path d="M2 8.82a15 15 0 0 1 20 0" /><path d="M5 12.859a10 10 0 0 1 14 0" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></symbol>
+<symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" /><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /><path d="m2 2 20 20" /></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></symbol>
+<symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4" /><line x1="10" x2="3" y1="4" y2="4" /><line x1="21" x2="12" y1="12" y2="12" /><line x1="8" x2="3" y1="12" y2="12" /><line x1="21" x2="16" y1="20" y2="20" /><line x1="12" x2="3" y1="20" y2="20" /><line x1="14" x2="14" y1="2" y2="6" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="16" x2="16" y1="18" y2="22" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol>
+<symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+<symbol id="i-phone-off" viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" /><line x1="22" x2="2" y1="2" y2="22" /></symbol>
+<symbol id="i-mic-off" viewBox="0 0 24 24"><line x1="2" x2="22" y1="2" y2="22" /><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" /><path d="M5 10v2a7 7 0 0 0 12 5" /><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /><path d="M9 9v3a3 3 0 0 0 5.12 2.12" /><line x1="12" x2="12" y1="19" y2="22" /></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></symbol>
+<symbol id="i-monitor-up" viewBox="0 0 24 24"><path d="m9 10 3-3 3 3" /><path d="M12 13V7" /><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M12 17v4" /><path d="M8 21h8" /></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="i-snowflake" viewBox="0 0 24 24"><line x1="2" x2="22" y1="12" y2="12" /><line x1="12" x2="12" y1="2" y2="22" /><path d="m20 16-4-4 4-4" /><path d="m4 8 4 4-4 4" /><path d="m16 4-4 4-4-4" /><path d="m8 20 4-4 4 4" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></symbol>
+<symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17" /></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></symbol>
+<symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></symbol></svg>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="dim" aria-hidden="true"></div>
+
+<a class="skip" href="#get">Skip to the download</a>
+
+<header class="bar">
+  <a class="name" href="#hello" aria-label="Dyna, back to the top"><img src="assets/icon.png" alt="" width="30" height="30">Dyna</a>
+  <nav aria-label="Main">
+    <a class="quiet" href="https://github.com/Shashwat-Gupta57/Dyna">GitHub</a>
+    <a class="small" href="#get">Download</a>
+  </nav>
+</header>
+
+<button id="handle" aria-label="Open the menu" aria-expanded="false" aria-controls="edge"></button>
+<nav id="edge" class="skin" aria-label="Through the day">
+  <p class="edge-top"><span data-clock>08:12</span><span class="tray"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg><b class="bat"><i></i></b></span></p>
+  <div class="edge-links">
+    <a href="#music"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg><span>Music</span></a>
+    <a href="#read"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span>Notices</span></a>
+    <a href="#call"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span>Calls</span></a>
+    <a href="#focus"><svg class="i" aria-hidden="true"><use href="#i-bell-off"/></svg><span>Focus</span></a>
+    <a href="#send"><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg><span>Phone</span></a>
+    <a href="#panel"><svg class="i" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span>Controls</span></a>
+    <a href="#sleep"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Sleep</span></a>
+  </div>
+</nav>
+
+<!-- One island for the whole page: main.js moves it from scene to scene. -->
+<div id="isle" class="skin" role="region" aria-label="The island, a working copy">
+  <span class="orbit" aria-hidden="true"></span>
+
+  <div class="v v-status" data-v="status"><button class="hit" data-do="menu" aria-label="Open the menu"><time data-clock>08:12</time><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg><b class="bat"><i></i></b></button></div>
+
+  <div class="v v-tune" data-v="tune"><i class="cover"></i><b data-song>Slow Light</b><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>
+
+  <div class="v v-song" data-v="song">
+    <i class="cover"></i>
+    <div class="words"><b data-song>Slow Light</b><span data-artist>Harbour Lines</span></div>
+    <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="line"><span data-passed>1:12</span><input type="range" min="0" max="1000" value="300" aria-label="Position in the song" data-do="seek"><span data-left>-2:48</span></div>
+    <div class="keys">
+      <button data-do="loop" aria-label="Loop" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg></button>
+      <span><button data-do="prev" aria-label="Previous"><svg viewBox="0 0 25 15"><path d="M12 0 0 7.5 12 15ZM25 0 13 7.5 25 15Z"/></svg></button>
+      <button data-do="toggle" aria-label="Pause"><svg viewBox="0 0 19 22" class="pause"><path d="M1 0h5v22H1ZM13 0h5v22h-5Z"/></svg><svg viewBox="0 0 19 22" class="play"><path d="M0 0 19 11 0 22Z"/></svg></button>
+      <button data-do="next" aria-label="Next"><svg viewBox="0 0 25 15"><path d="M0 0 12 7.5 0 15ZM13 0 25 7.5 13 15Z"/></svg></button></span>
+      <button data-do="tuck" aria-label="Make it small"><svg class="i" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+    </div>
+  </div>
+
+  <div class="v v-note" data-v="note"><button class="hit" data-do="read" aria-label="Read all of the message from Mira"><i class="face"></i><b>Mira</b><span>The train is early, I'm already at…</span></button></div>
+  <div class="v v-letter" data-v="letter">
+    <i class="face"></i>
+    <div class="words"><b>Mira</b><p>The train is early, I'm already at the station. Shall I get us coffee? The place by the exit is open.</p></div>
+    <div class="side"><button data-do="fold" aria-label="Put it away"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button><button data-do="mute" aria-label="Mute messages like this" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-bell-off"/></svg></button></div>
+  </div>
+
+  <div class="v v-ring" data-v="ring"><i class="face"></i><div class="words"><b>Mira</b><span>Incoming call</span></div>
+    <button class="no" data-do="decline" aria-label="Decline"><svg class="i" aria-hidden="true"><use href="#i-phone-off"/></svg></button><button class="yes" data-do="accept" aria-label="Accept"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></button></div>
+  <div class="v v-talk" data-v="talk">
+    <i class="face"></i><div class="words"><b>Mira</b><span data-talk>0:00</span></div><span class="bars live"><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="acts"><button data-do="press" aria-pressed="false" aria-label="Mute the microphone"><svg class="i" aria-hidden="true"><use href="#i-mic-off"/></svg></button><button data-do="press" aria-pressed="false" aria-label="Camera"><svg class="i" aria-hidden="true"><use href="#i-video"/></svg></button><button data-do="press" aria-pressed="false" aria-label="Share the screen"><svg class="i" aria-hidden="true"><use href="#i-monitor-up"/></svg></button><button class="no" data-do="decline" aria-label="Hang up"><svg class="i" aria-hidden="true"><use href="#i-phone-off"/></svg></button></div>
+  </div>
+  <div class="v v-tune" data-v="ended"><i class="face"></i><b data-ended>Call ended</b></div>
+
+  <div class="v v-timer" data-v="focus"><svg class="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.4"/><circle class="done" cx="12" cy="12" r="10.4" pathLength="100" data-ring/></svg><b data-focus>24:18</b></div>
+
+  <div class="v v-share" data-v="share"><span class="drop"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg></span><b>Drop it here</b><span>Send to your phone</span></div>
+  <div class="v v-timer" data-v="sending"><svg class="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.4"/><circle class="done" cx="12" cy="12" r="10.4" pathLength="100" data-send/></svg><b>Sending holiday.jpg</b></div>
+  <div class="v v-timer" data-v="sent"><span class="tick"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><b>On your phone</b></div>
+
+  <div class="v v-panel" data-v="panel">
+    <div class="top"><div><time data-clock>17:45</time><span data-date></span></div>
+      <div class="tray"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg><b class="bat"><i></i></b></div>
+      <div class="icons"><a href="#sleep" aria-label="Hibernate, see the animation"><svg class="i" aria-hidden="true"><use href="#i-snowflake"/></svg></a><a href="#sleep" aria-label="Sleep, see the animation"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></a><a href="#call" aria-label="Calls"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></a><a href="#read" aria-label="Notifications"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></a></div></div>
+    <label class="level"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span class="ticks"></span><input type="range" min="0" max="100" value="100" aria-label="Brightness" data-do="light"><output>100</output></label>
+    <label class="level"><svg class="i" aria-hidden="true"><use href="#i-volume-2"/></svg><span class="ticks"></span><input type="range" min="0" max="100" value="55" aria-label="Volume" data-do="loud"><output>55</output></label>
+    <div class="modes" role="group" aria-label="System mode"><button aria-pressed="false" data-do="mode"><svg class="i" aria-hidden="true"><use href="#i-activity"/></svg><span>Silent</span></button><button aria-pressed="false" data-do="mode"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg><span>Balanced</span></button><button aria-pressed="true" data-do="mode" class="turbo"><svg class="i" aria-hidden="true"><use href="#i-flame"/></svg><span>Turbo</span></button><button aria-pressed="false" data-do="mode"><svg class="i" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span>Manual</span></button></div>
+    <div class="flips"><button aria-pressed="true" data-do="press"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg>Wi-Fi</button><button aria-pressed="true" data-do="press"><svg class="i" aria-hidden="true"><use href="#i-bluetooth"/></svg>Bluetooth</button><button aria-pressed="false" data-do="press"><svg class="i" aria-hidden="true"><use href="#i-plane"/></svg>Airplane</button><button aria-pressed="false" data-do="press"><svg class="i" aria-hidden="true"><use href="#i-bell-off"/></svg>Focus</button></div>
+  </div>
+
+  <div class="v v-say" data-v="charge"><span class="tick"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></span><b>Charging</b><span>64%</span><b class="bat"><i></i></b></div>
+  <div class="v v-say" data-v="buds"><svg class="i" aria-hidden="true"><use href="#i-headphones"/></svg><b>Earbuds</b><span>Connected</span></div>
+  <div class="v v-say" data-v="mic"><span class="sign"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span><b>Notebook</b><span>uses the microphone</span></div>
+  <div class="v v-timer" data-v="timer"><svg class="ring warm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.4"/><circle class="done" cx="12" cy="12" r="10.4" pathLength="100" stroke-dasharray="68 100"/></svg><b>1:35</b><span>Pasta</span></div>
+  <div class="v v-say" data-v="code"><svg class="i" aria-hidden="true"><use href="#i-key-round"/></svg><b>OTP is: 482913</b><span>from Bank</span></div>
+  <div class="v v-say" data-v="low"><b class="bat red"><i></i></b><b>20% left</b><span>Time to plug in</span></div>
+
+  <span class="sat near-l skin" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span>
+  <span class="sat near-r skin" aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></span>
+</div>
+
+<main>
+<section class="scene" id="hello" data-steps="0:status" data-at="08:12">
+  <div class="pin mid">
+    <div class="slot" data-fs="21"></div>
+    <h1><span>Windows has</span><span>an island now</span></h1>
+    <p class="lead">Dyna lives at the edge of your screen. Music, calls, notifications and timers come in as one small black island, and leave when they're done.</p>
+    <p class="go"><a class="pill" href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe"><span class="face-a">Download for Windows 11</span><span class="face-b">Dyna.exe, about 190 MB</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></a>
+    <a class="under" href="#music">See a day with it</a></p>
+    <p class="hint"><span class="push">Push your mouse against the top edge. That's how you open it.</span><span class="tap">Tap the small bar at the top. That's how you open it.</span></p>
+  </div>
+</section>
+
+<section class="scene long" id="music" data-steps="0:tune .3:song" data-at="09:41">
+  <div class="pin right">
+    <div class="num" aria-hidden="true">09:41</div>
+    <div class="slot" data-fs="15"></div>
+    <div class="say"><h2><span>Your music,</span><span>one glance up</span></h2>
+    <p>A cover, a title, five moving bars. Rest the mouse on it and it opens: jump in the song, skip, or loop it all morning.</p>
+    <p>Every app and browser tab that plays gets its own island, side by side.</p></div>
+  </div>
+</section>
+
+<section class="scene long" id="read" data-steps="0:note .4:letter" data-at="11:20">
+  <div class="pin left">
+    <div class="num" aria-hidden="true">11:20</div>
+    <div class="slot" data-fs="15"></div>
+    <div class="say"><h2><span>Read it where</span><span>you're looking</span></h2>
+    <p>A message is one slim line at the top, not a box in the corner. Click it to read the rest, or click the app's logo to open that chat.</p>
+    <p>One that keeps coming? The bell with a line through it, and it's gone for good.</p></div>
+  </div>
+</section>
+
+<section class="scene long" id="call" data-steps="0:ring" data-at="13:05">
+  <div class="pin mid">
+    <h2><span>Pick up without</span><span>putting down</span></h2>
+    <div class="slot tall" data-fs="17"></div>
+    <p class="lead">WhatsApp and Telegram calls ring in the island. Accept, mute, turn on the camera or share your screen, and stay in the window you were in.</p>
+    <p class="hint">Go on, answer it.</p>
+  </div>
+</section>
+
+<section class="scene long" id="focus" data-steps="0:focus" data-at="14:30">
+  <div class="pin mid calm">
+    <div class="slot" data-fs="16"></div>
+    <h2><span>Then, quiet</span></h2>
+    <p class="lead">In Focus a notification is only a bell for a moment, music only its bars, and your timer just the time that's left.</p>
+  </div>
+</section>
+
+<section class="scene long" id="send" data-steps="0:share" data-at="16:10">
+  <div class="pin send">
+    <div class="num" aria-hidden="true">16:10</div>
+    <div class="slot" data-fs="16"></div>
+    <div class="say"><h2><span>Drag it up,</span><span>pick up your phone</span></h2>
+    <p>Pull a file, a picture or a piece of text toward the edge and the island opens to catch it. Nothing of Dyna is needed on the phone: it goes over Phone Link, LocalSend or Bluetooth.</p></div>
+    <div class="desk"><button class="file" aria-label="holiday.jpg: drag it to the island, or press Enter to send it"><i></i><span>holiday.jpg</span></button><p class="hint">Drag this onto the island</p></div>
+    <div class="phone" aria-hidden="true"><i class="lens"></i><time data-clock>16:10</time><div class="got"><i></i><span>Dyna / Images</span></div></div>
+  </div>
+</section>
+
+<section class="scene long" id="panel" data-steps="0:status .16:panel" data-at="17:45">
+  <div class="pin right">
+    <div class="num" aria-hidden="true">17:45</div>
+    <div class="slot full" data-fs="13.5"></div>
+    <div class="say"><h2><span>Every switch,</span><span>under the clock</span></h2>
+    <p>Click the island and it opens into the controls you go looking for. The system modes of ASUS, Lenovo, HP and Samsung laptops are there too.</p>
+    <fieldset><legend>Accent</legend><div class="swatches" id="accents"></div></fieldset>
+    <fieldset><legend>Island</legend><div class="looks" id="looks"></div></fieldset></div>
+  </div>
+</section>
+
+<section class="scene long" id="places" data-steps="0:status" data-at="18:50">
+  <div class="pin mid">
+    <h2><span>Twelve places to put it</span></h2>
+    <div class="monitor" id="monitor"><i class="paper"></i><span class="mini"><time data-clock>18:50</time><b class="bat"><i></i></b></span></div>
+    <p class="lead">Any edge, three spots along each. On the sides it can stand upright, and at the bottom it stays clear of the taskbar.</p>
+  </div>
+</section>
+
+<section class="scene long" id="machine" data-steps="0:status" data-at="20:30">
+  <div class="pin wide">
+    <div class="say"><h2><span>Go back to any</span><span>minute of today</span></h2>
+    <p>Screen time knows which windows were open, where, and for how long. Drag the time and the desktop rebuilds itself.</p>
+    <p>From names and places only. There are no pictures of your screen, and nothing leaves the PC.</p></div>
+    <div class="past">
+      <div class="monitor" id="past"><i class="paper"></i></div>
+      <div class="lanes" id="lanes"></div>
+      <div class="scrub"><button id="replay" aria-label="Play the day"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button><input type="range" id="minute" min="540" max="1230" value="700" aria-label="Time of the day"><output id="minuteOut">11:40</output></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene long" id="more" data-steps="0:status" data-at="21:40">
+  <div class="pin more">
+    <div class="slot" data-fs="17"></div>
+    <h2 class="hush">It speaks up when it matters</h2>
+    <ul id="speak">
+      <li><button data-say="charge">Charger in</button></li>
+      <li><button data-say="buds">Earbuds connected</button></li>
+      <li><button data-say="mic">An app is listening</button></li>
+      <li><button data-say="timer">Pasta's nearly done</button></li>
+      <li><button data-say="code">A one-time code</button></li>
+      <li><button data-say="low">Battery at 20%</button></li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene long" id="sleep" data-steps="0:status" data-at="23:12">
+  <div class="pin night">
+    <h2><span>Eleven ways to say goodnight</span></h2>
+    <div class="screen"><canvas id="night" width="960" height="540" role="img" aria-label="A small desktop that goes dark with the animation you choose"></canvas></div>
+    <div class="ways" id="ways" role="group" aria-label="Sleep animations"></div>
+    <p>Before the PC sleeps, hibernates or shuts down, the screen goes with it. Wake it, and the same thing runs backwards.</p>
+  </div>
+</section>
+
+<section class="scene" id="get" data-steps="0:status" data-at="23:59">
+  <div class="end">
+    <h2><span>Wake up</span><span>to Dyna</span></h2>
+    <p class="go"><a class="pill" href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe"><span class="face-a">Download for Windows 11</span><span class="face-b">Dyna.exe, about 190 MB</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></a></p>
+    <p class="lead">Free, open source, and no account. Windows 11, 64-bit.</p>
+    <ol>
+      <li><b>Open Dyna.exe</b>The file isn't signed, so Windows may say it protected your PC. Choose More info, then Run anyway.</li>
+      <li><b>Choose what you want</b>The setup checks what works on your PC first. It installs just for you, without administrator rights.</li>
+      <li><b>Push the top edge</b>Rest your mouse against the middle of it for a moment. There it is.</li>
+    </ol>
+    <div class="private"><h3>What stays on your PC: everything it sees</h3>
+    <p>Dyna reads notifications only to show them, never takes pictures of your screen for screen time, and has no server to send anything to. It goes online for updates from GitHub, and for WhatsApp only if you ask it to.</p></div>
+    <footer><a href="https://github.com/Shashwat-Gupta57/Dyna">Source on GitHub</a><a href="https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/FEATURES.md">Every feature in detail</a><a href="https://github.com/Shashwat-Gupta57/Dyna/issues">Report a problem</a><a href="https://github.com/Shashwat-Gupta57/Stanex">Stanex, for the startup</a><a href="https://github.com/Shashwat-Gupta57/Dyna/blob/main/LICENSE">GPL-3.0 licence</a></footer>
+    <p class="fine">Dyna isn't made by or connected with Microsoft, WhatsApp or Telegram. The song, the messages and the people on this page are made up.</p>
+  </div>
+</section>
+</main>
+<noscript><style>#isle,#edge,#handle{display:none}</style></noscript>
+</body>
+</html>
