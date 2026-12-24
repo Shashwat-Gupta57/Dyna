@@ -1,0 +1,536 @@
+<!doctype html>
+<!-- Made by docs/build.mjs from docs/page.html and the chapters. Change those, not docs.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dyna's docs: how to do anything with it</title>
+<meta name="description" content="How to install, open, set up and change everything in Dyna, the dynamic island for Windows 11. Every setting, every island, and how it works inside.">
+<meta name="theme-color" content="#f4f7fc">
+<meta property="og:title" content="Dyna's docs">
+<meta property="og:description" content="How to do anything with Dyna, the island for Windows 11.">
+<meta property="og:image" content="https://shashwat-gupta57.github.io/Dyna/assets/share.jpg">
+<link rel="icon" href="assets/icon.png">
+<link rel="alternate" type="text/plain" title="For AI assistants" href="llms-full.txt">
+<link rel="preload" href="assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="docs.css">
+<script type="module" src="docs.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#start">Skip to the text</a>
+<header class="bar">
+  <a class="name" href="./" aria-label="Dyna, to the start page"><img src="assets/icon.png" alt="" width="30" height="30">Dyna</a>
+  <nav aria-label="Main"><a class="quiet" href="./">What it is</a><a class="quiet" href="https://github.com/Shashwat-Gupta57/Dyna">GitHub</a><a class="small" href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe">Download</a></nav>
+</header>
+
+<!-- The search is an island: it opens as you type. -->
+<div id="ask" class="skin" role="search">
+  <label><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+  <input type="search" placeholder="How do I…" aria-label="Search the docs" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list"><kbd>/</kbd></label>
+  <ul id="found" role="listbox" aria-label="Answers"></ul>
+</div>
+
+<div class="hall">
+  <h1><span>How to do</span><span>anything with it</span></h1>
+  <p class="lead">Ask the island above in your own words, or read on. Every setting, every island, and how it all works inside.</p>
+</div>
+
+<div class="sheet">
+<nav class="contents" aria-label="Contents"><details open><summary>Contents</summary>
+<p>Begin</p><ul><li><a href="#start">Get started</a></li><li><a href="#how">How do I…</a></li></ul>
+<p>Using Dyna</p><ul><li><a href="#islands">The islands</a></li><li><a href="#controls">The controls</a></li><li><a href="#music">Music and video</a></li><li><a href="#notifications">Notifications</a></li><li><a href="#calls">Calls</a></li><li><a href="#timers">Timers and Focus</a></li><li><a href="#phone">Send to your phone</a></li><li><a href="#sleep">Sleep, hibernate, shut down</a></li><li><a href="#screentime">Screen time</a></li><li><a href="#devices">Devices and privacy signs</a></li></ul>
+<p>Reference</p><ul><li><a href="#settings">Every setting</a></li><li><a href="#browser">Browser extension</a></li><li><a href="#laptops">Laptop brands</a></li><li><a href="#updates">Update and uninstall</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#trouble">When something doesn't work</a></li></ul>
+<p>The family</p><ul><li><a href="#stanex">Stanex</a></li><li><a href="#snipper">Snipper</a></li></ul>
+<p>For developers</p><ul><li><a href="#inside">How it works inside</a></li><li><a href="#build">Build and change it</a></li><li><a href="#limits">Not there yet</a></li></ul>
+</details></nav>
+<main>
+<section id="start" class="chapter"><h2>Get started</h2>
+<p>Dyna puts a small black island at the edge of your Windows 11 screen. Music, calls, notifications and timers come in when they matter and leave when they're done. It is free, open source, and needs no account.</p>
+<h3 id="start-what-you-need"><a href="#start-what-you-need">What you need</a></h3>
+<ul><li>Windows 11, 64-bit</li><li>About 190 MB for the download. Nothing else: .NET and all it needs is inside the one file.</li></ul>
+<h3 id="start-install-dyna"><a href="#start-install-dyna">Install Dyna</a></h3>
+<ol><li>Download <a href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe">Dyna.exe</a>. If your browser asks whether to keep the file, choose <b>Keep</b>.</li><li>Open it. The file isn't signed, so Windows may say <em>Windows protected your PC</em>. Click <b>More info</b>, then <b>Run anyway</b>.</li><li>The setup checks what works on your PC, with a green tick for each feature.</li><li>Choose what you want. The table below explains each choice.</li><li>Click <b>Install</b>. If you chose the power and sleep buttons, or your laptop needs a helper for its modes, Windows asks once for permission. If you say no, everything else still works.</li></ol>
+<p>Dyna installs for you only, without administrator rights. <b>Run without installing</b> uses it from where the file is and changes nothing, but then it can't update itself.</p>
+<h3 id="start-what-the-setup-offers"><a href="#start-what-the-setup-offers">What the setup offers</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Choice</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Your laptop's brand</th><td>Its system modes, such as Silent or Turbo, in the island</td><td>On</td></tr>
+<tr><th scope="row">Snipper</th><td>Also installs our app for screenshots and screen recording</td><td>On</td></tr>
+<tr><th scope="row">Stanex</th><td>Also installs our app that builds your desktop after a power-on</td><td>Off</td></tr>
+<tr><th scope="row">Browser extension</th><td>An audio island for every tab, one switch per browser</td><td>On</td></tr>
+<tr><th scope="row">Power and sleep buttons</th><td>The sleep animation also when you press them. Asks for permission once</td><td>On</td></tr>
+<tr><th scope="row">Keep WhatsApp Web running</th><td>WhatsApp calls and messages with your browser closed</td><td>Off</td></tr>
+<tr><th scope="row">Your phone</th><td>The ways to send files to it</td><td></td></tr>
+<tr><th scope="row">Start with Windows</th><td>Dyna is there after you sign in</td><td>On</td></tr>
+<tr><th scope="row">Screen time</th><td>Counts how long you use each app, on this PC only</td><td>On</td></tr>
+<tr><th scope="row">Desktop shortcut</th><td></td><td>Off</td></tr></tbody></table></div>
+<p>You can change all of it later in the settings.</p>
+<h3 id="start-your-first-minute"><a href="#start-your-first-minute">Your first minute</a></h3>
+<ol><li><b>Open the island.</b> Push the mouse against the middle of the top edge and rest it there for a moment.</li><li><b>Open the controls.</b> Click the island: brightness, volume, Wi-Fi and more.</li><li><b>Play a song.</b> Its island comes by itself. Rest the mouse on it to open it.</li><li><b>Open the settings.</b> Click the gear in the controls, or Dyna's icon at the bottom right of the screen, behind the small arrow if it's hidden.</li></ol>
+<h3 id="start-is-it-safe"><a href="#start-is-it-safe">Is it safe?</a></h3>
+<p>Yes, and you can check it: <a href="https://github.com/Shashwat-Gupta57/Dyna">all of the code is open</a>. Dyna has no account and no server, and what it sees <a href="#privacy">stays on your PC</a>. Windows warns about the file only because it isn't signed. Take it only from <a href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest">our releases</a>.</p>
+</section>
+
+<section id="how" class="chapter"><h2>How do I…</h2>
+<p>Every common question with its answer. Text like <span class="path"><span>Notifications</span><span>Ringtone</span></span> is the way through Dyna's settings: first the page on the left, then the section or row.</p>
+<h3 id="how-open-and-close-things"><a href="#how-open-and-close-things">Open and close things</a></h3>
+<div class="table"><table><thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead><tbody><tr><th scope="row">open the island</th><td>Rest the mouse against the middle of the top edge</td></tr>
+<tr><th scope="row">close it</th><td>Move the mouse away</td></tr>
+<tr><th scope="row">open the controls</th><td>Click the open island</td></tr>
+<tr><th scope="row">open the settings</th><td>Click the gear in the controls, click Dyna's icon in the notification area, or open Dyna from the Start menu</td></tr>
+<tr><th scope="row">open the controls while music plays</th><td>Rest the mouse on the song, then click the time and icons at its top right</td></tr>
+<tr><th scope="row">see my latest notifications</th><td>Click the bell in the controls</td></tr>
+<tr><th scope="row">see my latest calls</th><td>Click the phone in the controls</td></tr>
+<tr><th scope="row">see my screen time</th><td><span class="path"><span>Screen time</span></span> in the settings</td></tr>
+<tr><th scope="row">quit Dyna</th><td>Right-click its icon in the notification area, then <b>Exit</b></td></tr></tbody></table></div>
+<h3 id="how-change-how-it-looks"><a href="#how-change-how-it-looks">Change how it looks</a></h3>
+<div class="table"><table><thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead><tbody><tr><th scope="row">move the island to another edge</th><td><span class="path"><span>Customisation</span><span>Place on the screen</span></span></td></tr>
+<tr><th scope="row">stand it upright at the side</th><td><span class="path"><span>Customisation</span><span>Orientation</span><span>Vertical</span></span></td></tr>
+<tr><th scope="row">change the colour</th><td><span class="path"><span>Customisation</span><span>Theme</span><span>Accent</span></span></td></tr>
+<tr><th scope="row">make it see-through</th><td><span class="path"><span>Customisation</span><span>Theme</span><span>Islands</span><span>Glass</span></span></td></tr>
+<tr><th scope="row">match my wallpaper</th><td><span class="path"><span>Customisation</span><span>Theme</span><span>Islands</span><span>Wallpaper</span></span></td></tr>
+<tr><th scope="row">show the battery percentage</th><td><span class="path"><span>Customisation</span><span>Battery</span><span>Percentage next to the battery</span></span></td></tr>
+<tr><th scope="row">choose another battery</th><td><span class="path"><span>Customisation</span><span>Battery</span></span></td></tr>
+<tr><th scope="row">change or reorder the controls</th><td><span class="path"><span>Customisation</span><span>Status island, expanded</span></span></td></tr>
+<tr><th scope="row">see the island every 30 minutes</th><td><span class="path"><span>Customisation</span><span>Status island</span><span>Every so often</span></span></td></tr></tbody></table></div>
+<h3 id="how-music"><a href="#how-music">Music</a></h3>
+<div class="table"><table><thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead><tbody><tr><th scope="row">skip, pause or jump in a song</th><td>Rest the mouse on its island and use the buttons, or click the timeline</td></tr>
+<tr><th scope="row">loop a song</th><td>The button at the bottom left of the open song</td></tr>
+<tr><th scope="row">hide a song's island</th><td>The small arrow at the bottom right of it</td></tr>
+<tr><th scope="row">have an island for every browser tab</th><td><span class="path"><span>Extensions</span><span>Browsers</span></span>, then <b>Add</b></td></tr>
+<tr><th scope="row">hide the song name</th><td><span class="path"><span>Audio</span><span>Song name in the sleek audio island</span></span></td></tr>
+<tr><th scope="row">have new songs open for a moment</th><td><span class="path"><span>Audio</span><span>Expand for something new</span></span></td></tr></tbody></table></div>
+<h3 id="how-notifications"><a href="#how-notifications">Notifications</a></h3>
+<div class="table"><table><thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead><tbody><tr><th scope="row">read all of one</th><td>Click it</td></tr>
+<tr><th scope="row">open the app or chat</th><td>Click the app's logo</td></tr>
+<tr><th scope="row">never see this one again</th><td>Open it, then press the bell with a line through it</td></tr>
+<tr><th scope="row">undo that</th><td><span class="path"><span>Notifications</span><span>Muted notifications</span></span>, then <b>Unmute</b></td></tr>
+<tr><th scope="row">have longer previews</th><td><span class="path"><span>Notifications</span><span>Sleek notifications</span></span></td></tr>
+<tr><th scope="row">have longer previews for one app</th><td><span class="path"><span>Notifications</span><span>Apps with their own length</span></span></td></tr>
+<tr><th scope="row">get Windows' own boxes back</th><td>Switch off <span class="path"><span>Notifications</span><span>Show notifications in Dyna</span></span></td></tr>
+<tr><th scope="row">not be disturbed</th><td><b>Focus</b> in the controls</td></tr></tbody></table></div>
+<h3 id="how-calls"><a href="#how-calls">Calls</a></h3>
+<div class="table"><table><thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead><tbody><tr><th scope="row">use my own ringtone</th><td><span class="path"><span>Notifications</span><span>Calls</span><span>Ringtone</span></span>, then <b>Choose…</b></td></tr>
+<tr><th scope="row">answer WhatsApp calls with the browser closed</th><td><span class="path"><span>WhatsApp</span><span>Keep WhatsApp Web running</span></span></td></tr>
+<tr><th scope="row">call somebody back</th><td>The phone in the controls, then the button beside the call</td></tr>
+<tr><th scope="row">use WhatsApp's own call window</th><td>Switch off <span class="path"><span>Notifications</span><span>Calls in Dyna</span></span></td></tr></tbody></table></div>
+<h3 id="how-everything-else"><a href="#how-everything-else">Everything else</a></h3>
+<div class="table"><table><thead><tr><th scope="col">I want to…</th><th scope="col">Do this</th></tr></thead><tbody><tr><th scope="row">start a timer</th><td>Start it in Windows' Clock app; Dyna shows it</td></tr>
+<tr><th scope="row">keep the timer on the screen</th><td>Open it and click the pin</td></tr>
+<tr><th scope="row">send a file to my phone</th><td>Drag it: the island comes to drop it on</td></tr>
+<tr><th scope="row">change the sleep animation</th><td><span class="path"><span>Customisation</span><span>Sleep</span><span>Style</span></span></td></tr>
+<tr><th scope="row">see a sleep animation without sleeping</th><td><span class="path"><span>Customisation</span><span>Sleep</span><span>Try it</span></span></td></tr>
+<tr><th scope="row">stop an app from hearing me</th><td>Click the microphone island, then <b>Stop</b></td></tr>
+<tr><th scope="row">see what uses my microphone</th><td>Click the green icon in the island</td></tr>
+<tr><th scope="row">see how much memory Dyna uses</th><td><span class="path"><span>Performance</span></span></td></tr>
+<tr><th scope="row">update now</th><td><span class="path"><span>Updates</span><span>Check for updates</span></span></td></tr>
+<tr><th scope="row">uninstall it</th><td>Windows' settings: Apps, Installed apps, Dyna, Uninstall</td></tr></tbody></table></div>
+</section>
+
+<section id="islands" class="chapter"><h2>The islands</h2>
+<p>Everything Dyna shows is an island. Most of them are <b>sleek</b>, a slim line, until you ask for more. Then they are <b>expanded</b>.</p>
+<div class="table"><table><thead><tr><th scope="col">Island</th><th scope="col">When it comes</th><th scope="col">What opens it</th></tr></thead><tbody><tr><th scope="row">Status</th><td>You rest the mouse at the edge, or something changes</td><td>Click</td></tr>
+<tr><th scope="row">Audio</th><td>Something plays</td><td>Rest the mouse on it</td></tr>
+<tr><th scope="row">Notification</th><td>An app sends one</td><td>Click</td></tr>
+<tr><th scope="row">Call</th><td>WhatsApp or Telegram rings</td><td>It rings large; click the slim line while talking</td></tr>
+<tr><th scope="row">Timer</th><td>A timer or focus session starts in the Clock app</td><td>Click</td></tr>
+<tr><th scope="row">Sensor</th><td>An app starts to use the microphone, camera or location</td><td>Click</td></tr>
+<tr><th scope="row">Charging</th><td>You plug in the charger</td><td></td></tr>
+<tr><th scope="row">Device</th><td>A Bluetooth device connects or disconnects</td><td></td></tr>
+<tr><th scope="row">Share</th><td>You drag a file, picture or text</td><td>Drop on it</td></tr></tbody></table></div>
+<h3 id="islands-opening-it-with-the-mouse"><a href="#islands-opening-it-with-the-mouse">Opening it with the mouse</a></h3>
+<p>Push the mouse against the edge and rest it there. A pass by doesn't open it, and neither does dragging a window to the top. It leaves shortly after the mouse does.</p>
+<p>While a song plays, the edge doesn't open the status island, because the song is there. Turn that on with <span class="path"><span>Audio</span><span>Status island next to it</span></span>.</p>
+<h3 id="islands-several-at-once"><a href="#islands-several-at-once">Several at once</a></h3>
+<p>Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.</p>
+<h3 id="islands-when-it-comes-by-itself"><a href="#islands-when-it-comes-by-itself">When it comes by itself</a></h3>
+<p>For about 4 seconds, when:</p>
+<ul><li>the charger is disconnected</li><li>the battery falls to 20% and to 10%</li><li>Wi-Fi is lost for more than a short moment, or comes back</li></ul>
+<h3 id="islands-when-it-stays-away"><a href="#islands-when-it-stays-away">When it stays away</a></h3>
+<p>Dyna never opens over full-screen apps, games or presentations. Calls and notifications are the exception, and only when Windows itself would show them there.</p>
+</section>
+
+<section id="controls" class="chapter"><h2>The controls</h2>
+<p>Click the status island and it opens into the controls: the expanded status island.</p>
+<h3 id="controls-what-is-in-it"><a href="#controls-what-is-in-it">What is in it</a></h3>
+<ul><li><b>Top left:</b> the time and the date.</li><li><b>Top right:</b> Wi-Fi and its strength, the battery, and icons for connected devices and for a microphone, camera or location in use.</li><li><b>Below them:</b> the phone for recent calls, the bell for recent notifications, the snowflake to hibernate, the moon to sleep, and the gear for the settings. The snowflake is only there if Windows allows hibernating.</li><li><b>Sliders:</b> brightness of the built-in screen, and volume.</li><li><b>System modes:</b> those of your ASUS, Lenovo, HP or Samsung laptop. On other PCs, Windows' own power modes.</li><li><b>Four switches:</b> Wi-Fi, Bluetooth, airplane mode and Focus.</li></ul>
+<h3 id="controls-battery-colours"><a href="#controls-battery-colours">Battery colours</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Colour</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row">Green</th><td>Charging</td></tr>
+<tr><th scope="row">Orange</th><td>Energy saver is on</td></tr>
+<tr><th scope="row">Red</th><td>20% or less</td></tr></tbody></table></div>
+<h3 id="controls-change-what-is-in-it"><a href="#controls-change-what-is-in-it">Change what is in it</a></h3>
+<p>In <span class="path"><span>Customisation</span><span>Status island, expanded</span></span> you can choose one of three designs, <em>Lines</em>, <em>Dials</em> and <em>Slim</em>, drag the parts into another order, and switch off those you don't need.</p>
+<h3 id="controls-make-hibernate-appear"><a href="#controls-make-hibernate-appear">Make hibernate appear</a></h3>
+<p>If the snowflake is missing, hibernation is off in Windows. Open Terminal as administrator and run:</p>
+<pre tabindex="0"><code>powercfg /hibernate on</code></pre>
+<h3 id="controls-let-it-show-itself"><a href="#controls-let-it-show-itself">Let it show itself</a></h3>
+<p><span class="path"><span>Customisation</span><span>Status island</span><span>Every so often</span></span> shows the island for a few seconds every 15 minutes, 30 minutes, hour, or any number of minutes you type. It only comes when no other island is out and no game or film is on.</p>
+</section>
+
+<section id="music" class="chapter"><h2>Music and video</h2>
+<p>Every app that plays gets its own island with the cover, the title and moving bars. Rest the mouse on it to open it.</p>
+<h3 id="music-what-you-can-do-in-it"><a href="#music-what-you-can-do-in-it">What you can do in it</a></h3>
+<ul><li>Previous, play or pause, next</li><li>Click the timeline to jump</li><li><b>Loop</b>, at the bottom left, plays the same thing again until you switch it off</li><li>The small arrow at the bottom right hides the island until the music stops</li><li>The time and icons at the top right open the controls</li></ul>
+<p>It leaves 8 seconds after you pause.</p>
+<h3 id="music-an-island-for-every-browser-tab"><a href="#music-an-island-for-every-browser-tab">An island for every browser tab</a></h3>
+<p>Windows knows only one playing tab per browser. Dyna's extension gives every tab its own island with its own controls. See <a href="#browser">Browser extension</a>.</p>
+<h3 id="music-the-mute-button"><a href="#music-the-mute-button">The mute button</a></h3>
+<p>The mute button on your keyboard pauses what plays. Press it again and the music goes on. Only what was playing comes back, and not if you turn the volume up instead. Switch it off with <span class="path"><span>Audio</span><span>Mute button pauses the music</span></span>.</p>
+<h3 id="music-good-to-know"><a href="#music-good-to-know">Good to know</a></h3>
+<ul><li><b>VLC</b> tells Windows nothing, so its island has no timeline and no loop.</li><li><b>YouTube Shorts</b> repeat by themselves. Dyna's loop button can't stop that.</li><li>The bars follow how loud the whole PC is. Each island moves in its own way, but they aren't a true spectrum.</li></ul>
+</section>
+
+<section id="notifications" class="chapter"><h2>Notifications</h2>
+<p>Notifications come as a slim line in the island instead of Windows' box. They also stay in Windows' own list.</p>
+<h3 id="notifications-what-a-click-does"><a href="#notifications-what-a-click-does">What a click does</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Click</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row">The notification</th><td>It opens so you can read all of it. Click again to put it away</td></tr>
+<tr><th scope="row">The app's logo</th><td>Opens the app or that chat, as a click on Windows' own box would</td></tr>
+<tr><th scope="row">✕</th><td>Removes it, also from Windows' list</td></tr>
+<tr><th scope="row">The bell with a line through it</th><td>Never shows it again: this title from this app</td></tr>
+<tr><th scope="row">Its buttons</th><td>Press them, for as long as Windows keeps its own box open, usually 6 seconds</td></tr></tbody></table></div>
+<p>Buttons that send a typed text, such as a quick reply, are left out.</p>
+<h3 id="notifications-one-time-passwords"><a href="#notifications-one-time-passwords">One-time passwords</a></h3>
+<p>A code is shown as <em>OTP is: 123456 from SENDER</em>, so you don't have to look for it.</p>
+<h3 id="notifications-longer-previews"><a href="#notifications-longer-previews">Longer previews</a></h3>
+<p><span class="path"><span>Notifications</span><span>Sleek notifications</span></span> sets how long the slim line may get, up to 350%, and on how many lines, up to 3. <span class="path"><span>Notifications</span><span>Apps with their own length</span></span> sets it for single apps. An app is listed there once it has sent a notification.</p>
+<h3 id="notifications-what-keeps-windows-own-box"><a href="#notifications-what-keeps-windows-own-box">What keeps Windows' own box</a></h3>
+<ul><li>Alarms</li><li>Calls Dyna doesn't recognise</li><li>Anything Windows keeps open until you answer it, after 35 seconds</li></ul>
+<p>Windows' do not disturb, and apps you switched off in Windows, work as before.</p>
+<h3 id="notifications-recent-notifications"><a href="#notifications-recent-notifications">Recent notifications</a></h3>
+<p>The bell in the controls lists up to 30, newest first. Click one to open it.</p>
+</section>
+
+<section id="calls" class="chapter"><h2>Calls</h2>
+<p>WhatsApp and Telegram calls ring in the island. Red declines, green answers. The app's own call window stays hidden.</p>
+<h3 id="calls-while-you-talk"><a href="#calls-while-you-talk">While you talk</a></h3>
+<p>The island becomes a slim line with the name and the time. Click it to:</p>
+<ul><li>mute yourself</li><li>turn the camera on or off</li><li>share your screen</li><li>choose the speakers, for the whole PC</li><li>show WhatsApp's own window</li><li>hang up</li></ul>
+<p>A video call is shown in the island. Click it to make it larger, or put it on the whole screen; Esc brings it back.</p>
+<h3 id="calls-which-calls-work"><a href="#calls-which-calls-work">Which calls work</a></h3>
+<div class="table"><table><thead><tr><th scope="col">App</th><th scope="col">What works</th></tr></thead><tbody><tr><th scope="row">WhatsApp for Windows</th><td>Receiving calls, voice and video</td></tr>
+<tr><th scope="row">WhatsApp Web in a browser</th><td>Receiving and making calls. Needs <a href="#browser">Dyna's extension</a> and English as its language. It has no screen sharing</td></tr>
+<tr><th scope="row">WhatsApp in the background</th><td>The same as WhatsApp Web, without a browser</td></tr>
+<tr><th scope="row">Telegram Desktop</th><td>Voice calls, best in English</td></tr>
+<tr><th scope="row">Other apps</th><td>Only if they tell Windows about a call with its own kind of notification</td></tr></tbody></table></div>
+<p>If Dyna doesn't recognise the buttons of a call, it leaves everything as it was, so you never miss one.</p>
+<h3 id="calls-your-own-ringtone"><a href="#calls-your-own-ringtone">Your own ringtone</a></h3>
+<p><span class="path"><span>Notifications</span><span>Calls</span><span>Ringtone</span></span>, then <b>Choose…</b>. Any mp3, wav, m4a, aac, wma or flac file works. <b>Try</b> plays it, and <b>App's own</b> goes back. WhatsApp's or Telegram's own ring is silent meanwhile. A browser's isn't, because that would silence your other tabs too.</p>
+<h3 id="calls-whatsapp-without-a-browser"><a href="#calls-whatsapp-without-a-browser">WhatsApp without a browser</a></h3>
+<p>Dyna can keep WhatsApp Web running where you don't see it. Calls ring at once and messages arrive with your browser closed.</p>
+<ol><li>Switch on <span class="path"><span>WhatsApp</span><span>Keep WhatsApp Web running</span></span>.</li><li>A window shows a QR code. On your phone open WhatsApp, <b>Linked devices</b>, <b>Link a device</b>, and scan it.</li><li>The window goes away. That's it, once.</li></ol>
+<p>It takes a few hundred MB of memory and gives part of it back while nothing happens. The same page shows how much it uses.</p>
+<h3 id="calls-recent-calls-and-calling-back"><a href="#calls-recent-calls-and-calling-back">Recent calls and calling back</a></h3>
+<p>The phone in the controls lists the last 50 calls Dyna has seen, missed ones in red. The button beside a WhatsApp call calls back through WhatsApp Web. For Telegram it opens the app. The list stays on your PC.</p>
+</section>
+
+<section id="timers" class="chapter"><h2>Timers and Focus</h2>
+<h3 id="timers-timers-and-focus-sessions"><a href="#timers-timers-and-focus-sessions">Timers and focus sessions</a></h3>
+<p>Start a timer or a focus session in Windows' <b>Clock</b> app. It gets its own island with a ring and the time left, instead of Windows' small floating window.</p>
+<ul><li><b>Click it</b> for the time in large, when it ends, and <b>Pause</b> and <b>End</b>.</li><li><b>Pin it</b> and it stays on the screen. Otherwise it comes for a moment as it starts, and whenever you rest the mouse at the edge.</li><li>Blue is a focus session, orange a timer.</li></ul>
+<p>For now Dyna reads the Clock app in English only. While the Clock app is minimised or shows only its floating timer, Dyna counts on by itself. The buttons come back when you open the app.</p>
+<h3 id="timers-focus"><a href="#timers-focus">Focus</a></h3>
+<p>For working undisturbed. Switch it on in the controls or in <span class="path"><span>Notifications</span><span>Focus</span></span>. Then:</p>
+<ul><li>a notification is only a bell for a moment</li><li>music is only its moving bars</li><li>an app that uses the microphone is only a sign</li><li>a timer is only the ring and the time</li></ul>
+<p>A focus session of Windows switches it on too, for as long as it runs.</p>
+</section>
+
+<section id="phone" class="chapter"><h2>Send to your phone</h2>
+<p>Drag a file and the island opens to catch it. It works from Explorer, the desktop and other file managers, with a picture straight from a web page, and with selected text. You don't need to install Dyna on the phone.</p>
+<h3 id="phone-choose-a-way"><a href="#phone-choose-a-way">Choose a way</a></h3>
+<p>Set them up in <span class="path"><span>Phone</span></span>. With more than one, the others are offered when one doesn't work.</p>
+<div class="table"><table><thead><tr><th scope="col">Way</th><th scope="col">Good for</th><th scope="col">What it needs</th></tr></thead><tbody><tr><th scope="row">Phone Link</th><td>Everything. The easiest</td><td>Microsoft's Link to Windows on an Android phone</td></tr>
+<tr><th scope="row">LocalSend</th><td>Large files, fast</td><td>The free LocalSend app, open on the phone, in the same Wi-Fi</td></tr>
+<tr><th scope="row">Bluetooth</th><td>Small files without Wi-Fi</td><td>A paired phone</td></tr>
+<tr><th scope="row">Clipboard</th><td>Text</td><td>Windows' clipboard sync, see below</td></tr></tbody></table></div>
+<h3 id="phone-set-up-phone-link"><a href="#phone-set-up-phone-link">Set up Phone Link</a></h3>
+<ol><li>In Windows' settings open <b>Bluetooth &amp; devices</b>, then <b>Mobile devices</b>, and add your phone.</li><li>Switch on <b>Show mobile device in File Explorer</b> there.</li></ol>
+<p>Images go into <code>Download/Dyna/Images</code> on the phone, videos into <code>Download/Dyna/Videos</code>, everything else into <code>Download/Dyna</code>. In <span class="path"><span>Phone</span></span> each can have another folder, and you can give endings such as pdf their own.</p>
+<h3 id="phone-set-up-localsend"><a href="#phone-set-up-localsend">Set up LocalSend</a></h3>
+<ol><li>Install LocalSend on the phone and open it.</li><li>In <span class="path"><span>Phone</span></span>, search for it next to <b>LocalSend</b> and choose your phone with <b>Use</b>.</li></ol>
+<p>The app has to be open on the phone each time you send.</p>
+<h3 id="phone-send-text"><a href="#phone-send-text">Send text</a></h3>
+<p>Select text, drag it, and drop it on <b>Copy to phone</b>. Windows then passes its clipboard on. That needs <b>Sync across your devices</b> in Windows' settings under Clipboard, and on the phone the Microsoft SwiftKey keyboard with clipboard sync and the same Microsoft account. With some phones, Phone Link does it alone.</p>
+</section>
+
+<section id="sleep" class="chapter"><h2>Sleep, hibernate, shut down</h2>
+<p>Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. Any key or click stops it. When the PC wakes up, the same animation runs backwards.</p>
+<h3 id="sleep-when-it-plays"><a href="#sleep-when-it-plays">When it plays</a></h3>
+<ul><li>The moon and the snowflake in the controls</li><li>Sleep, Hibernate and Shut down in the Start menu, and in the window Alt+F4 opens on the desktop</li><li>The power and sleep buttons, if you allow it once</li></ul>
+<p><b>Restart</b> is left alone, and closing the lid goes straight to sleep.</p>
+<h3 id="sleep-eleven-ways"><a href="#sleep-eleven-ways">Eleven ways</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Name</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row">Letters</th><td>Letters of darkness fall over the screen</td></tr>
+<tr><th scope="row">Dust</th><td>It turns to dust</td></tr>
+<tr><th scope="row">Blur</th><td>It blurs away</td></tr>
+<tr><th scope="row">Ripple</th><td>A wave from the middle wipes it off</td></tr>
+<tr><th scope="row">Flash</th><td>A dark light comes from the top and flashes</td></tr>
+<tr><th scope="row">Shred</th><td>It goes through a shredder</td></tr>
+<tr><th scope="row">Zip</th><td>A zip opens it</td></tr>
+<tr><th scope="row">Fall</th><td>It falls off</td></tr>
+<tr><th scope="row">Close</th><td>It closes like a lid</td></tr>
+<tr><th scope="row">Decay</th><td>It decays block by block</td></tr>
+<tr><th scope="row">Disco</th><td>The light of a mirror ball takes it</td></tr></tbody></table></div>
+<p><b>Random</b> takes another one each time, from those you choose. Pick one in <span class="path"><span>Customisation</span><span>Sleep</span><span>Style</span></span>, and see it with <b>Try it</b>.</p>
+<h3 id="sleep-the-power-and-sleep-buttons"><a href="#sleep-the-power-and-sleep-buttons">The power and sleep buttons</a></h3>
+<p>Click <b>Allow</b> in <span class="path"><span>Customisation</span><span>Sleep</span></span>. Windows asks once, because a small helper is needed. Windows has the buttons back whenever Dyna isn't running, and on the lock screen, so they always work.</p>
+<h3 id="sleep-turn-it-off"><a href="#sleep-turn-it-off">Turn it off</a></h3>
+<p><span class="path"><span>Customisation</span><span>Sleep</span><span>Animation</span></span> for going to sleep, and <em>Animation when waking up</em> for the way back. It also stays away when animation effects are off in Windows.</p>
+<p>The picture of your screen for this is only in memory. It is never saved.</p>
+</section>
+
+<section id="screentime" class="chapter"><h2>Screen time</h2>
+<p>How long you used each app, window and browser tab, day by day, and how much battery went while each was in front.</p>
+<h3 id="screentime-switch-it-on"><a href="#screentime-switch-it-on">Switch it on</a></h3>
+<p><span class="path"><span>Screen time</span><span>Count screen time</span></span>, or choose it in the setup. It never starts without your choice.</p>
+<h3 id="screentime-what-you-see"><a href="#screentime-what-you-see">What you see</a></h3>
+<ul><li>Each day with its apps. Click an app for its windows and tabs.</li><li>The battery over the day.</li><li>A timeline of what was in front, and what was open behind it.</li></ul>
+<h3 id="screentime-the-time-machine"><a href="#screentime-the-time-machine">The time machine</a></h3>
+<p>It rebuilds the desktop of any moment of a day, with every window where it was. Drag the time, or play the day at up to 10 times its speed. The space bar plays and pauses, Esc closes it.</p>
+<p>The boxes are drawn from names, places and sizes. <b>There are no pictures of your screen</b>, and Dyna never takes any for this.</p>
+<h3 id="screentime-good-to-know"><a href="#screentime-good-to-know">Good to know</a></h3>
+<ul><li>It is kept for 30 days on your PC only. <span class="path"><span>Screen time</span><span>Delete history</span></span> deletes it at once.</li><li>Private browser windows are counted, but never named.</li><li>Without a key or the mouse, time counts for 3 more minutes, and for as long as a film runs.</li><li>To keep titles out of it, switch off <span class="path"><span>Screen time</span><span>Names of windows and tabs</span></span>.</li></ul>
+</section>
+
+<section id="devices" class="chapter"><h2>Devices and privacy signs</h2>
+<h3 id="devices-bluetooth-devices"><a href="#devices-bluetooth-devices">Bluetooth devices</a></h3>
+<p>A device that connects or disconnects is shown with its icon and name. While it is connected, its icon stands next to the time.</p>
+<p>Many sound devices all call themselves a headset. In <span class="path"><span>Bluetooth</span></span> you can say what yours is, or give any device one of 15 other icons.</p>
+<h3 id="devices-microphone-camera-and-location"><a href="#devices-microphone-camera-and-location">Microphone, camera and location</a></h3>
+<p>When an app starts to use one of them, a slim line says so once. While it lasts, the island has a small green icon. Click either for the details.</p>
+<div class="table"><table><thead><tr><th scope="col">Used</th><th scope="col">What you can do</th></tr></thead><tbody><tr><th scope="row">Microphone</th><td><b>Stop</b> gives that app silence at once. Windows remembers it until you press <b>Allow</b></td></tr>
+<tr><th scope="row">Camera, location</th><td><b>Block in Windows</b> opens the right page of Windows' settings. <b>Close app</b> ends the app</td></tr></tbody></table></div>
+<p class="note">Before you uninstall Dyna, allow every app again that you stopped. Windows remembers the silence also without Dyna.</p>
+</section>
+
+<section id="settings" class="chapter"><h2>Every setting</h2>
+<p>Open the settings with the gear in the controls, with Dyna's icon in the notification area, or by opening Dyna from the Start menu. Changes count at once; there is nothing to save. Esc closes the window.</p>
+<h3 id="settings-general"><a href="#settings-general">General</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Start with Windows</th><td>Dyna is there after you sign in</td><td>As chosen in the setup</td></tr>
+<tr><th scope="row">Dyna runs in the background</th><td><b>Quit</b> ends it. Open it again from the Start menu</td><td></td></tr>
+<tr><th scope="row">This PC</th><td>Your PC's model and Dyna's version</td><td></td></tr></tbody></table></div>
+<h3 id="settings-customisation"><a href="#settings-customisation">Customisation</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Place on the screen</th><td>One of 12 places: 4 edges with 3 spots each</td><td>Top, centre</td></tr>
+<tr><th scope="row">Orientation</th><td>Stands the status, audio and charging islands upright. Those with sentences stay horizontal</td><td>Horizontal</td></tr>
+<tr><th scope="row">Accent</th><td>The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal</td><td>Dyna (green)</td></tr>
+<tr><th scope="row">Islands</th><td>Black, Graphite, Glass or Wallpaper</td><td>Black</td></tr>
+<tr><th scope="row">Battery</th><td>One of three batteries: Full, Detailed or Number</td><td>Full</td></tr>
+<tr><th scope="row">Percentage next to the battery</th><td></td><td>Off</td></tr>
+<tr><th scope="row">Lightning while charging</th><td></td><td>Off</td></tr>
+<tr><th scope="row">Every so often</th><td>Shows the island every 15 min, 30 min, 1 h or your own number of minutes</td><td>As chosen in the setup</td></tr>
+<tr><th scope="row">Animation</th><td>The animation before sleep, with <b>Try it</b></td><td>On</td></tr>
+<tr><th scope="row">Animation when waking up</th><td>The same backwards</td><td>On</td></tr>
+<tr><th scope="row">Also for Windows' own Sleep and Shut down</th><td>From the Start menu and Alt+F4</td><td>On</td></tr>
+<tr><th scope="row">Also for the power and sleep buttons</th><td>Needs your permission once</td><td>As chosen in the setup</td></tr>
+<tr><th scope="row">Style</th><td>One of eleven animations, or Random</td><td>Letters</td></tr>
+<tr><th scope="row">Status island, expanded</th><td>Its design, and the order of its parts</td><td>Lines</td></tr></tbody></table></div>
+<h3 id="settings-screen-time"><a href="#settings-screen-time">Screen time</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Count screen time</th><td></td><td>As chosen in the setup</td></tr>
+<tr><th scope="row">Names of windows and tabs</th><td>Keeps their titles too</td><td>On</td></tr>
+<tr><th scope="row">Delete history</th><td>Deletes all of it</td><td></td></tr></tbody></table></div>
+<h3 id="settings-audio"><a href="#settings-audio">Audio</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Song name in the sleek audio island</th><td>Without it, the island is half as long</td><td>On</td></tr>
+<tr><th scope="row">Expand for something new</th><td>A new song opens for a few seconds</td><td>Off</td></tr>
+<tr><th scope="row">Status island next to it</th><td>The edge opens the status island also while something plays</td><td>Off</td></tr>
+<tr><th scope="row">Mute button pauses the music</th><td></td><td>On</td></tr></tbody></table></div>
+<h3 id="settings-notifications"><a href="#settings-notifications">Notifications</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Show notifications in Dyna</th><td>Off gives Windows its boxes back</td><td>On</td></tr>
+<tr><th scope="row">Focus</th><td>Only a bell, only bars, only signs</td><td>Off</td></tr>
+<tr><th scope="row">Timers and focus sessions in Dyna</th><td>From Windows' Clock app</td><td>On</td></tr>
+<tr><th scope="row">Muted notifications</th><td>What you muted, with <b>Unmute</b></td><td>None</td></tr>
+<tr><th scope="row">Calls in Dyna</th><td>Answer and hang up in the island</td><td>On</td></tr>
+<tr><th scope="row">Ringtone</th><td>Your own sound for calls</td><td>The app's own</td></tr>
+<tr><th scope="row">Note how call windows are built</th><td>Only for finding out why a call isn't recognised. Never who calls</td><td>Off</td></tr>
+<tr><th scope="row">Sleek notifications</th><td>Length, 100% to 350%, and 1 to 3 lines</td><td>100%, 1 line</td></tr>
+<tr><th scope="row">Apps with their own length</th><td>The same for single apps</td><td></td></tr>
+<tr><th scope="row">Say when an app uses them</th><td>The microphone, camera and location island</td><td>On</td></tr></tbody></table></div>
+<h3 id="settings-phone"><a href="#settings-phone">Phone</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Send files by dragging</th><td>The island comes when you drag</td><td>On</td></tr>
+<tr><th scope="row">Phone Link, LocalSend, Clipboard, Bluetooth</th><td>The ways to your phone</td><td></td></tr>
+<tr><th scope="row">Folders</th><td>Where images, videos and other files go on the phone</td><td><code>Download/Dyna</code></td></tr></tbody></table></div>
+<h3 id="settings-bluetooth"><a href="#settings-bluetooth">Bluetooth</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Show connected devices</th><td>As icons next to the time, and by name when they come and go</td><td>On</td></tr>
+<tr><th scope="row">Each device</th><td>What it is, or its own icon</td><td>Found by Dyna</td></tr></tbody></table></div>
+<h3 id="settings-whatsapp"><a href="#settings-whatsapp">WhatsApp</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Keep WhatsApp Web running</th><td>Calls and messages with the browser closed</td><td>Off</td></tr>
+<tr><th scope="row">Memory and processor</th><td>What it uses now</td><td></td></tr>
+<tr><th scope="row">Its window</th><td><b>Show</b> it, to sign in again</td><td></td></tr></tbody></table></div>
+<h3 id="settings-extensions"><a href="#settings-extensions">Extensions</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">System modes of this laptop</th><td>Your brand's modes, and <b>Allow</b> where a helper is needed</td><td>On</td></tr>
+<tr><th scope="row">Browsers</th><td><b>Add</b> the extension to each browser</td><td></td></tr>
+<tr><th scope="row">Snipper</th><td>Installs it</td><td></td></tr>
+<tr><th scope="row">Stanex</th><td>Installs it, tries it, checks for updates</td><td></td></tr>
+<tr><th scope="row">Keep Stanex up to date</th><td>Once an hour</td><td>On</td></tr>
+<tr><th scope="row">Black before the desktop</th><td>See <a href="#stanex">Stanex</a></td><td>On, once Stanex is installed</td></tr></tbody></table></div>
+<h3 id="settings-performance"><a href="#settings-performance">Performance</a></h3>
+<p>The memory and processor use of Dyna, its browser link and WhatsApp in the background, live.</p>
+<h3 id="settings-updates"><a href="#settings-updates">Updates</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Check for updates</th><td>Looks now</td><td></td></tr>
+<tr><th scope="row">Update automatically</th><td>Installs new versions when nothing of Dyna is on screen</td><td>On</td></tr></tbody></table></div>
+</section>
+
+<section id="browser" class="chapter"><h2>Browser extension</h2>
+<p>Windows hears of only one playing tab per browser. With Dyna's extension, every tab that plays gets its own island. It also brings calls from WhatsApp Web.</p>
+<h3 id="browser-add-it"><a href="#browser-add-it">Add it</a></h3>
+<p>Browsers let only you add an extension, so Dyna guides you:</p>
+<ol><li>Open <span class="path"><span>Extensions</span><span>Browsers</span></span> and click <b>Add</b> next to your browser.</li><li>Click <b>Open</b>. The address of the browser's extensions page is copied; paste it at the top of the browser.</li><li>Switch on <b>Developer mode</b> on that page.</li><li>Click <b>Show folder</b> and drag the folder called <em>Browser</em> onto the page.</li></ol>
+<p>The guide notices when it's done. A player that was already open may only appear when you start it again.</p>
+<h3 id="browser-which-browsers"><a href="#browser-which-browsers">Which browsers</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Browser</th><th scope="col">Works</th></tr></thead><tbody><tr><th scope="row">Chrome, Edge, Brave</th><td>Yes, tested</td></tr>
+<tr><th scope="row">Vivaldi, Opera and others of the Chromium family</th><td>Yes</td></tr>
+<tr><th scope="row">Firefox, Zen</th><td>Not yet. They only take extensions signed by Mozilla, and Dyna's isn't signed so far</td></tr></tbody></table></div>
+<h3 id="browser-what-it-sees"><a href="#browser-what-it-sees">What it sees</a></h3>
+<p>It looks at what plays in web pages and passes the title, artist, cover and position to Dyna on your PC. It sends nothing anywhere else, and isn't active in incognito windows unless you allow it.</p>
+</section>
+
+<section id="laptops" class="chapter"><h2>Laptop brands</h2>
+<p>Dyna shows the system modes your laptop came with, such as Silent, Performance and Turbo. On a PC without its own, it shows Windows' power modes.</p>
+<div class="table"><table><thead><tr><th scope="col">Brand</th><th scope="col">Modes</th><th scope="col">Needs permission once</th></tr></thead><tbody><tr><th scope="row">ASUS</th><td>Those of Armoury Crate. Tried on a real laptop</td><td>No</td></tr>
+<tr><th scope="row">Lenovo Legion, LOQ, IdeaPad Gaming</th><td>Quiet, balanced, performance</td><td>Yes</td></tr>
+<tr><th scope="row">Other Lenovo</th><td>Those of Lenovo's power service</td><td>No</td></tr>
+<tr><th scope="row">HP OMEN, Victus and other HP</th><td>HP's own modes</td><td>Yes</td></tr>
+<tr><th scope="row">Samsung Galaxy Book</th><td>Those of Samsung Settings</td><td>No</td></tr></tbody></table></div>
+<p>Only ASUS has been tried on a real laptop so far. The others are built from what is known about them, so the first run on yours is still a test. If something is off, <a href="https://github.com/Shashwat-Gupta57/Dyna/issues">tell us</a> with your model.</p>
+<p>Where permission is needed, Dyna installs a small helper that can do nothing but read and set the mode. Dyna itself stays a normal program without administrator rights.</p>
+</section>
+
+<section id="stanex" class="chapter"><h2>Stanex</h2>
+<p>Dyna takes care of how your PC goes to sleep. <b>Stanex</b> takes care of how it starts: when you power it on, your desktop builds itself in front of you.</p>
+<p>Eight cursors, each in its own colour, put it together on a black canvas. They drag out your open windows, type their texts letter by letter, pop in the icons, toss in your wallpaper and build the taskbar. Then it is your desktop, as it was.</p>
+<h3 id="stanex-install-it"><a href="#stanex-install-it">Install it</a></h3>
+<ul><li>In the setup, switch on <b>Also install Stanex</b>, or later <span class="path"><span>Extensions</span><span>Stanex</span></span> and <b>Install</b>.</li><li>Without Dyna: download <code>Stanex.exe</code> from <a href="https://github.com/Shashwat-Gupta57/Stanex/releases/latest">its releases</a> and open it.</li></ul>
+<p>It installs for you only, without administrator rights. <b>Try it</b> plays it right away, and Esc skips it.</p>
+<h3 id="stanex-when-it-plays"><a href="#stanex-when-it-plays">When it plays</a></h3>
+<p>After a real power-on: from shutdown or from hibernation. Not after sleep, and not after unlocking.</p>
+<h3 id="stanex-black-before-the-desktop"><a href="#stanex-black-before-the-desktop">Black before the desktop</a></h3>
+<p>So that you don't see your desktop before it is built, Stanex starts in place of Explorer when you sign in, and then starts Explorer itself. Switch it off in <span class="path"><span>Extensions</span><span>Black before the desktop</span></span>; your desktop is then seen for a few seconds first.</p>
+<p class="note">If you ever sign in to a black screen without a taskbar: press Ctrl+Shift+Esc, choose <b>Run new task</b>, type <code>explorer</code> and press Enter.</p>
+<h3 id="stanex-good-to-know"><a href="#stanex-good-to-know">Good to know</a></h3>
+<ul><li>The picture of your screen is only in memory and never saved.</li><li>It plays on the main monitor, without sound.</li><li>Dyna keeps it up to date. Remove it in Windows' settings under Installed apps.</li></ul>
+<p>It is its own app with its own code: <a href="https://github.com/Shashwat-Gupta57/Stanex">Stanex on GitHub</a>.</p>
+</section>
+
+<section id="snipper" class="chapter"><h2>Snipper</h2>
+<p><b>Snipper</b> is our app for screenshots and screen recording. Dyna's look and motion come from it, and Dyna's setup can install it too.</p>
+<ul><li>Pictures and videos of an area, a window or a whole screen, at up to 120 frames per second</li><li>Draw, highlight, crop and blur in screenshots; cut and shorten recordings</li><li>F6, Alt+Shift+S or a shortcut of your own</li></ul>
+<p>Snipper always stands above Dyna and can capture its islands. Install it in <span class="path"><span>Extensions</span><span>Snipper</span></span>, or from <a href="https://github.com/Shashwat-Gupta57/Snipper/releases/latest">its releases</a>.</p>
+</section>
+
+<section id="updates" class="chapter"><h2>Update and uninstall</h2>
+<h3 id="updates-updates"><a href="#updates-updates">Updates</a></h3>
+<p>An installed Dyna looks for a new version every hour, checks the file against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app runs. It doesn't do so on metered connections. <span class="path"><span>Updates</span><span>Update automatically</span></span> turns it off, and <b>Check for updates</b> looks right away.</p>
+<p>Opening a newer <code>Dyna.exe</code> by hand works too. Your settings stay.</p>
+<h3 id="updates-uninstall"><a href="#updates-uninstall">Uninstall</a></h3>
+<ol><li>In <span class="path"><span>Notifications</span></span>, allow every app again whose microphone you stopped.</li><li>Open Windows' settings, <b>Apps</b>, <b>Installed apps</b>, find Dyna and choose <b>Uninstall</b>.</li><li>Remove the extension in your browser, if you added it.</li></ol>
+<p>Your settings are kept in case you come back. Your screen time and recent calls are deleted.</p>
+<h3 id="updates-where-things-are"><a href="#updates-where-things-are">Where things are</a></h3>
+<div class="table"><table><thead><tr><th scope="col">What</th><th scope="col">Where</th></tr></thead><tbody><tr><th scope="row">The program</th><td><code>%LOCALAPPDATA%\Programs\Dyna</code></td></tr>
+<tr><th scope="row">Your settings</th><td><code>%APPDATA%\Dyna\settings.json</code></td></tr>
+<tr><th scope="row">Screen time, 30 days</th><td><code>%LOCALAPPDATA%\Dyna\screentime</code></td></tr>
+<tr><th scope="row">Recent calls</th><td><code>%LOCALAPPDATA%\Dyna\recent-calls.json</code></td></tr>
+<tr><th scope="row">WhatsApp Web's sign-in, if you use it</th><td><code>%LOCALAPPDATA%\Dyna\whatsapp</code></td></tr></tbody></table></div>
+<h3 id="updates-start-it-without-the-settings"><a href="#updates-start-it-without-the-settings">Start it without the settings</a></h3>
+<p><code>Dyna.exe --background</code> starts Dyna without opening its settings.</p>
+</section>
+
+<section id="privacy" class="chapter"><h2>Privacy</h2>
+<p>Dyna has no account and no server. What it sees stays on your PC.</p>
+<div class="table"><table><thead><tr><th scope="col">What Dyna reads</th><th scope="col">What it keeps</th></tr></thead><tbody><tr><th scope="row">Notifications, to show them</th><td>The names of the apps that sent one, and the titles you muted</td></tr>
+<tr><th scope="row">Names, titles and places of windows, if you switch on screen time</th><td>30 days, on this PC</td></tr>
+<tr><th scope="row">Which app uses the microphone, camera or location</th><td>Only which microphones you stopped. It never opens any of them itself</td></tr>
+<tr><th scope="row">The picture of the screen, for the sleep animation</th><td>Nothing. It is only in memory</td></tr>
+<tr><th scope="row">Calls, to show them</th><td>The last 50, on this PC</td></tr></tbody></table></div>
+<h3 id="privacy-when-it-goes-online"><a href="#privacy-when-it-goes-online">When it goes online</a></h3>
+<ul><li>To GitHub, for updates of Dyna and Stanex. You can turn that off.</li><li>To GitHub, for Snipper and Stanex when you install them.</li><li>To WhatsApp, only if you let Dyna keep WhatsApp Web running.</li><li>To your phone, over your own Wi-Fi or Bluetooth, or through Microsoft's Phone Link, when you send something.</li></ul>
+<p><b>Ask the developer</b> in the setup opens a page on GitHub with your PC's model and what is missing. Nothing is sent unless you send it.</p>
+<p>All of the code is <a href="https://github.com/Shashwat-Gupta57/Dyna">on GitHub</a>, so you can check every word of this. This website sets no cookies and has no trackers.</p>
+</section>
+
+<section id="trouble" class="chapter"><h2>When something doesn't work</h2>
+<h3 id="trouble-the-island-doesn-t-open"><a href="#trouble-the-island-doesn-t-open">The island doesn't open</a></h3>
+<ul><li>Rest the mouse at the edge for a moment; passing by isn't enough.</li><li>It stays away over full-screen apps, games and presentations.</li><li>While music plays, the edge doesn't open it. Turn that on with <span class="path"><span>Audio</span><span>Status island next to it</span></span>.</li><li>Look in <span class="path"><span>Customisation</span><span>Place on the screen</span></span> where it is. Between two monitors there is no edge to push against, so choose another place.</li><li>Is Dyna running? Open it from the Start menu.</li></ul>
+<h3 id="trouble-notifications-still-come-in-windows-box"><a href="#trouble-notifications-still-come-in-windows-box">Notifications still come in Windows' box</a></h3>
+<p>Switch on <span class="path"><span>Notifications</span><span>Show notifications in Dyna</span></span>. Alarms and some calls keep Windows' box on purpose.</p>
+<h3 id="trouble-no-notifications-come-at-all"><a href="#trouble-no-notifications-come-at-all">No notifications come at all</a></h3>
+<p>Sometimes the part of Windows that shows them hangs. Open Task Manager, find <b>Windows Shell Experience Host</b>, end it, and Windows starts it again. If Dyna was ended by force, start it again: only then does Windows get its boxes back.</p>
+<h3 id="trouble-a-browser-tab-has-no-island-of-its-own"><a href="#trouble-a-browser-tab-has-no-island-of-its-own">A browser tab has no island of its own</a></h3>
+<p>Add the extension in <span class="path"><span>Extensions</span><span>Browsers</span></span>. If it's there, restart the browser once, and start the video or song again.</p>
+<h3 id="trouble-a-whatsapp-call-isn-t-shown-in-the-island"><a href="#trouble-a-whatsapp-call-isn-t-shown-in-the-island">A WhatsApp call isn't shown in the island</a></h3>
+<ul><li>Check <span class="path"><span>Notifications</span><span>Calls in Dyna</span></span>.</li><li>In WhatsApp Web, the language has to be English.</li><li>Still nothing? Switch on <span class="path"><span>Notifications</span><span>Note how call windows are built</span></span>, let the call come once more, and send us <code>%LOCALAPPDATA%\Dyna\calls.txt</code>. It holds the names of buttons, never who called.</li></ul>
+<h3 id="trouble-the-power-button-goes-straight-to-sleep"><a href="#trouble-the-power-button-goes-straight-to-sleep">The power button goes straight to sleep</a></h3>
+<p>Click <b>Allow</b> in <span class="path"><span>Customisation</span><span>Sleep</span></span>, next to <em>Also for the power and sleep buttons</em>, and confirm Windows' question.</p>
+<h3 id="trouble-the-snowflake-is-missing"><a href="#trouble-the-snowflake-is-missing">The snowflake is missing</a></h3>
+<p>Hibernation is off in Windows. See <a href="#controls">the controls</a>.</p>
+<h3 id="trouble-my-timer-isn-t-shown"><a href="#trouble-my-timer-isn-t-shown">My timer isn't shown</a></h3>
+<p>Dyna reads the Clock app in English only. Open the Clock app on its Timer page once.</p>
+<h3 id="trouble-windows-warns-about-the-file"><a href="#trouble-windows-warns-about-the-file">Windows warns about the file</a></h3>
+<p>Dyna isn't signed yet, because a certificate costs money. Click <b>More info</b>, then <b>Run anyway</b>. Take the file only from <a href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest">our releases</a>.</p>
+<h3 id="trouble-something-else"><a href="#trouble-something-else">Something else</a></h3>
+<p><a href="https://github.com/Shashwat-Gupta57/Dyna/issues/new">Report a problem</a> with your PC's model and what you did.</p>
+</section>
+
+<section id="inside" class="chapter"><h2>How it works inside</h2>
+<p>Dyna is written in <b>C# on .NET 10</b>, and its framework is <b>WPF</b>. It talks to Windows directly and has only three packages: NAudio.Wasapi for sound, WebView2 for WhatsApp in the background, and EventLog to tell a power-on from waking up.</p>
+<h3 id="inside-which-framework-and-why"><a href="#inside-which-framework-and-why">Which framework, and why</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Option</th><th scope="col">Why, or why not</th></tr></thead><tbody><tr><th scope="row">C#, .NET 10, WPF</th><td>Chosen. Windows' interfaces are called directly, and Snipper's springs and styles carried over</td></tr>
+<tr><th scope="row">C++ with DirectComposition</th><td>The leanest, but everything visible would have to be written again</td></tr>
+<tr><th scope="row">WinUI 3</th><td>A poor fit for see-through windows that let clicks through</td></tr>
+<tr><th scope="row">Electron or Tauri</th><td>A browser engine in memory all day, and native helpers for every system function</td></tr></tbody></table></div>
+<h3 id="inside-the-loop"><a href="#inside-the-loop">The loop</a></h3>
+<ol><li>A timer looks at the mouse every 60 ms. There is no mouse hook, which would sit in the path of every movement.</li><li><code>App.Tick</code> asks every source, such as music, calls, notifications and sensors, and makes a list of the islands that should be there.</li><li><code>IslandWindow.Show</code> takes that list and brings islands in, changes them or takes them away.</li><li>Each island has a <code>Slot</code> in one see-through window as wide as the screen, so they move aside for each other.</li></ol>
+<h3 id="inside-how-each-part-knows"><a href="#inside-how-each-part-knows">How each part knows</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Feature</th><th scope="col">Where it comes from</th></tr></thead><tbody><tr><th scope="row">Music</th><td>Windows' media sessions, the browser extension, and VLC's window title</td></tr>
+<tr><th scope="row">Notifications</th><td>Windows' notification list. The box itself is only the signal that one has come</td></tr>
+<tr><th scope="row">WhatsApp and Telegram calls</th><td>The app's call window, hidden and read with UI Automation, the interface screen readers use</td></tr>
+<tr><th scope="row">WhatsApp Web calls</th><td>The page, read by the extension</td></tr>
+<tr><th scope="row">Timers</th><td>The Clock app's window, read with UI Automation</td></tr>
+<tr><th scope="row">Microphone, camera, location</th><td>Core Audio's sessions, Media Foundation, and Windows' own record of uses</td></tr>
+<tr><th scope="row">Screen time</th><td>Which window is in front, once a second</td></tr>
+<tr><th scope="row">Sleep animations</th><td>A picture of the screen in memory, drawn anew from the time alone, which is why it can run backwards</td></tr></tbody></table></div>
+<h3 id="inside-the-motion"><a href="#inside-the-motion">The motion</a></h3>
+<p>Everything moves on springs, described by how long they seem to take and how much they bounce. The island opens with 0.42 s and 0.28, and closes with 0.26 s and no bounce. When Windows' animation effects are off, everything is simply there.</p>
+<h3 id="inside-what-it-costs"><a href="#inside-what-it-costs">What it costs</a></h3>
+<p><span class="path"><span>Performance</span></span> shows it live. Dyna draws only while something is on the screen.</p>
+<p>More: <a href="https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/ARCHITECTURE.md">why it is built this way</a>, and <a href="https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/FEATURES.md">every feature with its place in the code</a>.</p>
+</section>
+
+<section id="build" class="chapter"><h2>Build and change it</h2>
+<p>Dyna is open source under GPL-3.0. You may use, study, share and change it. If you share a changed version, it has to stay under the same licence.</p>
+<h3 id="build-build-it"><a href="#build-build-it">Build it</a></h3>
+<p>You need Windows 11 and the <a href="https://dotnet.microsoft.com/download">.NET 10 SDK</a>.</p>
+<pre tabindex="0"><code>git clone https://github.com/Shashwat-Gupta57/Dyna
+cd Dyna
+dotnet publish Dyna.App -c Release -o dist
+dotnet run --project Dyna.Tests</code></pre>
+<p>The first command after <code>cd</code> makes <code>dist\Dyna.exe</code>. The second runs about 200 checks. Quit the installed Dyna before you start your own, because only one runs at a time.</p>
+<h3 id="build-find-your-way"><a href="#build-find-your-way">Find your way</a></h3>
+<div class="table"><table><thead><tr><th scope="col">Folder</th><th scope="col">What is in it</th></tr></thead><tbody><tr><th scope="row"><code>Dyna.App</code></th><td>The app itself</td></tr>
+<tr><th scope="row"><code>Dyna.Browser</code>, <code>Dyna.Link</code></th><td>The browser extension, and the small program it talks to</td></tr>
+<tr><th scope="row"><code>Dyna.Extensions</code></th><td>What an extension has to provide</td></tr>
+<tr><th scope="row"><code>Dyna.Asus</code>, <code>Dyna.Lenovo</code>, <code>Dyna.Hp</code>, <code>Dyna.Samsung</code></th><td>The brands</td></tr>
+<tr><th scope="row"><code>Dyna.Power</code></th><td>The helper for modes and buttons</td></tr>
+<tr><th scope="row"><code>Dyna.Tests</code></th><td>The checks</td></tr>
+<tr><th scope="row"><code>docs</code></th><td>Notes for developers. <code>CODEMAP.md</code> lists every function with its line</td></tr>
+<tr><th scope="row"><code>web</code>, on the branch <code>web</code></th><td>This website</td></tr></tbody></table></div>
+<h3 id="build-write-an-extension-for-your-laptop"><a href="#build-write-an-extension-for-your-laptop">Write an extension for your laptop</a></h3>
+<p>An extension is one DLL with a public class that implements <code>IExtension</code>. It provides the modes, and Dyna draws them.</p>
+<pre tabindex="0"><code>public sealed class MyLaptop : IExtension
+{
+    public string Name =&gt; "My laptop";
+    public string? WhyNot() =&gt; IsMine() ? null : "another brand";
+    public ISystemModes Modes =&gt; new MyModes();
+}</code></pre>
+<p><code>ISystemModes</code> has three parts: <code>All</code> lists the modes from quiet to strong, <code>Current()</code> says which one is on, and <code>Set(id)</code> switches. Name it <code>Dyna.&lt;Name&gt;.dll</code> and put it into its own folder in <code>%LOCALAPPDATA%\Dyna\Extensions</code>. <code>WhyNot()</code> must not change anything. <a href="https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/EXTENSIONS.md">More about extensions</a>.</p>
+<h3 id="build-send-a-change"><a href="#build-send-a-change">Send a change</a></h3>
+<p>Fork the repository, make your change, run the checks, and open a pull request. If it changes what a feature does, change its section in <code>docs/FEATURES.md</code> too.</p>
+<h3 id="build-change-these-docs"><a href="#build-change-these-docs">Change these docs</a></h3>
+<p>Each chapter is a Markdown file in <code>web/docs</code> on the branch <code>web</code>. After an edit, run <code>node web/docs/build.mjs</code>. It makes this page and <code>llms-full.txt</code> anew.</p>
+</section>
+
+<section id="limits" class="chapter"><h2>Not there yet</h2>
+<p>What we know is missing or untried, so that nobody has to find out alone.</p>
+<ul><li>There is no light mode. The islands are dark, in four looks.</li><li>Calling back works for WhatsApp, not for Telegram.</li><li>Telegram: no picture in video calls yet.</li><li>Timers and WhatsApp Web calls are read in English only.</li><li>Firefox and Zen can't take the extension yet.</li><li>Lenovo, HP and Samsung laptops haven't been tried on real hardware.</li><li>Sleep animations and calls haven't been tried with several monitors.</li><li>Regular phone calls through Phone Link aren't answered in Dyna.</li><li>Dyna's file isn't signed.</li></ul>
+<p>An idea, or a PC to try it on? <a href="https://github.com/Shashwat-Gupta57/Dyna/issues">Tell us</a>.</p>
+</section>
+<footer><a href="./">What Dyna is</a><a href="https://github.com/Shashwat-Gupta57/Dyna">Source on GitHub</a><a href="https://github.com/Shashwat-Gupta57/Dyna/issues/new">Report a problem</a><a href="llms.txt">For AI assistants</a><a href="https://github.com/Shashwat-Gupta57/Dyna/tree/web/web/docs">Improve these docs</a></footer>
+</main>
+</div>
+</body>
+</html>

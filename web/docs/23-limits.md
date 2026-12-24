@@ -1,0 +1,16 @@
+# Not there yet
+group: For developers
+
+What we know is missing or untried, so that nobody has to find out alone.
+
+- There is no light mode. The islands are dark, in four looks.
+- Calling back works for WhatsApp, not for Telegram.
+- Telegram: no picture in video calls yet.
+- Timers and WhatsApp Web calls are read in English only.
+- Firefox and Zen can't take the extension yet.
+- Lenovo, HP and Samsung laptops haven't been tried on real hardware.
+- Sleep animations and calls haven't been tried with several monitors.
+- Regular phone calls through Phone Link aren't answered in Dyna.
+- Dyna's file isn't signed.
+
+An idea, or a PC to try it on? [Tell us](https://github.com/Shashwat-Gupta57/Dyna/issues).

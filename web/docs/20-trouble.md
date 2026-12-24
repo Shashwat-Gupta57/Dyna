@@ -1,0 +1,38 @@
+# When something doesn't work
+group: Reference
+
+### The island doesn't open
+- Rest the mouse at the edge for a moment; passing by isn't enough.
+- It stays away over full-screen apps, games and presentations.
+- While music plays, the edge doesn't open it. Turn that on with {Audio > Status island next to it}.
+- Look in {Customisation > Place on the screen} where it is. Between two monitors there is no edge to push against, so choose another place.
+- Is Dyna running? Open it from the Start menu.
+
+### Notifications still come in Windows' box
+Switch on {Notifications > Show notifications in Dyna}. Alarms and some calls keep Windows' box on purpose.
+
+### No notifications come at all
+Sometimes the part of Windows that shows them hangs. Open Task Manager, find **Windows Shell Experience Host**, end it, and Windows starts it again. If Dyna was ended by force, start it again: only then does Windows get its boxes back.
+
+### A browser tab has no island of its own
+Add the extension in {Extensions > Browsers}. If it's there, restart the browser once, and start the video or song again.
+
+### A WhatsApp call isn't shown in the island
+- Check {Notifications > Calls in Dyna}.
+- In WhatsApp Web, the language has to be English.
+- Still nothing? Switch on {Notifications > Note how call windows are built}, let the call come once more, and send us `%LOCALAPPDATA%\Dyna\calls.txt`. It holds the names of buttons, never who called.
+
+### The power button goes straight to sleep
+Click **Allow** in {Customisation > Sleep}, next to *Also for the power and sleep buttons*, and confirm Windows' question.
+
+### The snowflake is missing
+Hibernation is off in Windows. See [the controls](#controls).
+
+### My timer isn't shown
+Dyna reads the Clock app in English only. Open the Clock app on its Timer page once.
+
+### Windows warns about the file
+Dyna isn't signed yet, because a certificate costs money. Click **More info**, then **Run anyway**. Take the file only from [our releases](https://github.com/Shashwat-Gupta57/Dyna/releases/latest).
+
+### Something else
+[Report a problem](https://github.com/Shashwat-Gupta57/Dyna/issues/new) with your PC's model and what you did.

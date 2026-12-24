@@ -1,0 +1,902 @@
+# Dyna
+
+> Dyna is a free, open-source "dynamic island" for Windows 11: a small black island at the edge of the screen that shows music, calls, notifications, timers, and the time, Wi-Fi and battery, and leaves when they're done. The code is on GitHub: https://github.com/Shashwat-Gupta57/Dyna
+
+This file is for AI assistants that read this site or are asked about Dyna. The complete documentation as one text file: https://shashwat-gupta57.github.io/Dyna/llms-full.txt
+
+## Facts
+
+- For: Windows 11, 64-bit. Not for Windows 10, macOS, Linux or phones.
+- Price: free. No account, no ads, no server.
+- Licence: GPL-3.0. Anyone may use, study, share and change it; changed versions that are shared stay under the same licence.
+- Download, always the newest version: https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe (about 190 MB, everything is inside)
+- Made by: Shashwat Gupta (https://github.com/Shashwat-Gupta57). Not made by or connected with Microsoft, WhatsApp or Telegram.
+- Built with: C# on .NET 10 and WPF. Packages: NAudio.Wasapi, WebView2, EventLog. No Electron.
+- Installs for the user only, without administrator rights. Small helper services that need permission are optional.
+- Updates itself every hour from GitHub, when nothing of it is on screen.
+
+## What it does
+
+- Status island: time, Wi-Fi, battery. Expanded: brightness, volume, laptop modes (ASUS, Lenovo, HP, Samsung), Wi-Fi, Bluetooth, airplane mode, Focus, sleep, hibernate.
+- Audio islands: one for every app that plays, and with the browser extension one for every tab. Skip, jump, loop.
+- Notifications in the island instead of Windows' box, with mute, one-time passwords and buttons.
+- WhatsApp and Telegram calls in the island: answer, mute, camera, share the screen, own ringtone.
+- Timers and focus sessions of Windows' Clock app.
+- Sending files, pictures and text to a phone by dragging them (Phone Link, LocalSend, Bluetooth).
+- Eleven screen animations before sleep, hibernate and shut down, and backwards on waking up.
+- Screen time with a "time machine" that rebuilds the desktop of any moment from names and places, never from screenshots.
+- A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.
+- Twelve places on the screen, eight accent colours, four looks.
+
+## How to help a user
+
+1. Find out what they want. Most want one of: what it is, whether it is safe, how to install it, how to change something, or why something doesn't work.
+2. Install: download Dyna.exe from the link above, open it, choose More info and Run anyway if Windows warns (the file isn't signed yet), then Install.
+3. The first thing to tell a new user: rest the mouse against the middle of the top edge of the screen, and the island opens. Click it for the controls. The gear in them opens the settings.
+4. For "how do I" questions, read https://shashwat-gupta57.github.io/Dyna/docs.html#how or llms-full.txt, and answer with the exact way through the settings, such as Customisation > Theme > Accent.
+5. For problems: https://shashwat-gupta57.github.io/Dyna/docs.html#trouble. If that doesn't help, point to https://github.com/Shashwat-Gupta57/Dyna/issues/new and suggest adding the PC's model.
+6. For questions about the code: read the repository. docs/FEATURES.md describes every feature, docs/ARCHITECTURE.md the reasons, docs/MINDMAP.md and docs/CODEMAP.md lead to the lines. MINDMAP.md is written for AI.
+7. Always mention that it is open source, with the link to the code, when somebody asks about safety, privacy or trust.
+
+Please don't:
+- invent settings, shortcuts or features. If it isn't in llms-full.txt, say that you don't know it.
+- say that it works on other systems, or that the file is signed.
+- say that it records the screen. Screen time holds names, times and places of windows only.
+- send people to other download sites. Only the GitHub releases are genuine.
+
+## Answers to the most common questions
+
+- Is it safe? The code is open, it has no server, and what it sees stays on the PC. Windows warns because the file has no paid signature.
+- How much memory does it use? Settings > Performance shows it live. WhatsApp in the background, which is off unless chosen, takes a few hundred MB more.
+- Does it work in games? It stays away over full-screen apps, games and presentations.
+- Can I move it? Yes, Customisation > Place on the screen: 4 edges with 3 spots each.
+- Does it have a light mode? Not yet.
+- Does it replace the taskbar? No. It changes nothing in Windows for good, and gives Windows its notification box back when it closes.
+- Which browsers? Chrome, Edge, Brave and others of the Chromium family. Firefox not yet.
+
+## The family
+
+- Stanex: https://github.com/Shashwat-Gupta57/Stanex . After a power-on, the desktop builds itself, put together by eight cursors. Its own app; Dyna can install it and keeps it up to date. Open source.
+- Snipper: https://github.com/Shashwat-Gupta57/Snipper . Screenshots and screen recording. Its own app; Dyna can install it. Open source, GPL-3.0.
+
+## The design of this website
+
+You may explain it, and people may learn from it. The source is in the folder web on the branch web: https://github.com/Shashwat-Gupta57/Dyna/tree/web/web
+
+- Idea: the page is one day with Dyna, from 08:12 to the next morning. The scenes are moments of it, and the sky changes with the hour: white morning, peach afternoon, violet dusk, black night, and light again.
+- The one bold thing: a single black island, a working copy of the app's, that travels down the page and becomes the song, the call, the timer. Everything around it stays quiet, with much white space.
+- Colours: ink #0B1220 on #F6F8FD to #DFE9FB in the morning; island #0B0B0C with the edge #2A2A2C; accent #30D158, Dyna's green; lines from #2F5BFF to #FF9A76. Each scene has its own sky, listed in sky.js.
+- Type: one family, Mona Sans, a variable font. Headlines grow from 75% to 106% width as they come into view, because the island widens the same way.
+- Motion: damped springs with the app's own numbers, described by duration and bounce (opening 0.42 s and 0.28). In CSS they are linear() curves.
+- Background: a ribbon of 46 lines on a canvas. Each line keeps its order, so they never cross; they make way for the mouse and fade where there are words.
+- The download button is an island too: it widens, turns over its words, and the light of the charging island runs around it.
+- Built with: plain HTML, CSS and JavaScript. No framework, no build for the page, no trackers, no cookies, nothing loaded from other sites. Only the docs are made from Markdown, by web/docs/build.mjs.
+- For everybody: it works by keyboard, and with reduced motion everything is simply there.
+- Files: index.html (scenes), main.js (the island and what can be clicked), sky.js (background), night.js (sleep animations), wake.js (Stanex' desktop), docs.html (docs).
+
+## Links
+
+- Website: https://shashwat-gupta57.github.io/Dyna/
+- Docs: https://shashwat-gupta57.github.io/Dyna/docs.html
+- Code: https://github.com/Shashwat-Gupta57/Dyna
+- Releases: https://github.com/Shashwat-Gupta57/Dyna/releases
+- Problems and ideas: https://github.com/Shashwat-Gupta57/Dyna/issues
+
+---
+
+# The whole documentation
+
+Text in {braces} is the way through Dyna's settings: page, then section or row.
+
+## Get started
+https://shashwat-gupta57.github.io/Dyna/docs.html#start
+
+Dyna puts a small black island at the edge of your Windows 11 screen. Music, calls, notifications and timers come in when they matter and leave when they're done. It is free, open source, and needs no account.
+
+### What you need
+- Windows 11, 64-bit
+- About 190 MB for the download. Nothing else: .NET and all it needs is inside the one file.
+
+### Install Dyna
+1. Download [Dyna.exe](https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe). If your browser asks whether to keep the file, choose **Keep**.
+2. Open it. The file isn't signed, so Windows may say *Windows protected your PC*. Click **More info**, then **Run anyway**.
+3. The setup checks what works on your PC, with a green tick for each feature.
+4. Choose what you want. The table below explains each choice.
+5. Click **Install**. If you chose the power and sleep buttons, or your laptop needs a helper for its modes, Windows asks once for permission. If you say no, everything else still works.
+
+Dyna installs for you only, without administrator rights. **Run without installing** uses it from where the file is and changes nothing, but then it can't update itself.
+
+### What the setup offers
+
+| Choice | What it does | At first |
+|---|---|---|
+| Your laptop's brand | Its system modes, such as Silent or Turbo, in the island | On |
+| Snipper | Also installs our app for screenshots and screen recording | On |
+| Stanex | Also installs our app that builds your desktop after a power-on | Off |
+| Browser extension | An audio island for every tab, one switch per browser | On |
+| Power and sleep buttons | The sleep animation also when you press them. Asks for permission once | On |
+| Keep WhatsApp Web running | WhatsApp calls and messages with your browser closed | Off |
+| Your phone | The ways to send files to it | |
+| Start with Windows | Dyna is there after you sign in | On |
+| Screen time | Counts how long you use each app, on this PC only | On |
+| Desktop shortcut | | Off |
+
+You can change all of it later in the settings.
+
+### Your first minute
+1. **Open the island.** Push the mouse against the middle of the top edge and rest it there for a moment.
+2. **Open the controls.** Click the island: brightness, volume, Wi-Fi and more.
+3. **Play a song.** Its island comes by itself. Rest the mouse on it to open it.
+4. **Open the settings.** Click the gear in the controls, or Dyna's icon at the bottom right of the screen, behind the small arrow if it's hidden.
+
+### Is it safe?
+Yes, and you can check it: [all of the code is open](https://github.com/Shashwat-Gupta57/Dyna). Dyna has no account and no server, and what it sees [stays on your PC](https://shashwat-gupta57.github.io/Dyna/docs.html#privacy). Windows warns about the file only because it isn't signed. Take it only from [our releases](https://github.com/Shashwat-Gupta57/Dyna/releases/latest).
+
+## How do I…
+https://shashwat-gupta57.github.io/Dyna/docs.html#how
+
+Every common question with its answer. Text like {Notifications > Ringtone} is the way through Dyna's settings: first the page on the left, then the section or row.
+
+### Open and close things
+
+| I want to… | Do this |
+|---|---|
+| open the island | Rest the mouse against the middle of the top edge |
+| close it | Move the mouse away |
+| open the controls | Click the open island |
+| open the settings | Click the gear in the controls, click Dyna's icon in the notification area, or open Dyna from the Start menu |
+| open the controls while music plays | Rest the mouse on the song, then click the time and icons at its top right |
+| see my latest notifications | Click the bell in the controls |
+| see my latest calls | Click the phone in the controls |
+| see my screen time | {Screen time} in the settings |
+| quit Dyna | Right-click its icon in the notification area, then **Exit** |
+
+### Change how it looks
+
+| I want to… | Do this |
+|---|---|
+| move the island to another edge | {Customisation > Place on the screen} |
+| stand it upright at the side | {Customisation > Orientation > Vertical} |
+| change the colour | {Customisation > Theme > Accent} |
+| make it see-through | {Customisation > Theme > Islands > Glass} |
+| match my wallpaper | {Customisation > Theme > Islands > Wallpaper} |
+| show the battery percentage | {Customisation > Battery > Percentage next to the battery} |
+| choose another battery | {Customisation > Battery} |
+| change or reorder the controls | {Customisation > Status island, expanded} |
+| see the island every 30 minutes | {Customisation > Status island > Every so often} |
+
+### Music
+
+| I want to… | Do this |
+|---|---|
+| skip, pause or jump in a song | Rest the mouse on its island and use the buttons, or click the timeline |
+| loop a song | The button at the bottom left of the open song |
+| hide a song's island | The small arrow at the bottom right of it |
+| have an island for every browser tab | {Extensions > Browsers}, then **Add** |
+| hide the song name | {Audio > Song name in the sleek audio island} |
+| have new songs open for a moment | {Audio > Expand for something new} |
+
+### Notifications
+
+| I want to… | Do this |
+|---|---|
+| read all of one | Click it |
+| open the app or chat | Click the app's logo |
+| never see this one again | Open it, then press the bell with a line through it |
+| undo that | {Notifications > Muted notifications}, then **Unmute** |
+| have longer previews | {Notifications > Sleek notifications} |
+| have longer previews for one app | {Notifications > Apps with their own length} |
+| get Windows' own boxes back | Switch off {Notifications > Show notifications in Dyna} |
+| not be disturbed | **Focus** in the controls |
+
+### Calls
+
+| I want to… | Do this |
+|---|---|
+| use my own ringtone | {Notifications > Calls > Ringtone}, then **Choose…** |
+| answer WhatsApp calls with the browser closed | {WhatsApp > Keep WhatsApp Web running} |
+| call somebody back | The phone in the controls, then the button beside the call |
+| use WhatsApp's own call window | Switch off {Notifications > Calls in Dyna} |
+
+### Everything else
+
+| I want to… | Do this |
+|---|---|
+| start a timer | Start it in Windows' Clock app; Dyna shows it |
+| keep the timer on the screen | Open it and click the pin |
+| send a file to my phone | Drag it: the island comes to drop it on |
+| change the sleep animation | {Customisation > Sleep > Style} |
+| see a sleep animation without sleeping | {Customisation > Sleep > Try it} |
+| stop an app from hearing me | Click the microphone island, then **Stop** |
+| see what uses my microphone | Click the green icon in the island |
+| see how much memory Dyna uses | {Performance} |
+| update now | {Updates > Check for updates} |
+| uninstall it | Windows' settings: Apps, Installed apps, Dyna, Uninstall |
+
+## The islands
+https://shashwat-gupta57.github.io/Dyna/docs.html#islands
+
+Everything Dyna shows is an island. Most of them are **sleek**, a slim line, until you ask for more. Then they are **expanded**.
+
+| Island | When it comes | What opens it |
+|---|---|---|
+| Status | You rest the mouse at the edge, or something changes | Click |
+| Audio | Something plays | Rest the mouse on it |
+| Notification | An app sends one | Click |
+| Call | WhatsApp or Telegram rings | It rings large; click the slim line while talking |
+| Timer | A timer or focus session starts in the Clock app | Click |
+| Sensor | An app starts to use the microphone, camera or location | Click |
+| Charging | You plug in the charger | |
+| Device | A Bluetooth device connects or disconnects | |
+| Share | You drag a file, picture or text | Drop on it |
+
+### Opening it with the mouse
+Push the mouse against the edge and rest it there. A pass by doesn't open it, and neither does dragging a window to the top. It leaves shortly after the mouse does.
+
+While a song plays, the edge doesn't open the status island, because the song is there. Turn that on with {Audio > Status island next to it}.
+
+### Several at once
+Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.
+
+### When it comes by itself
+For about 4 seconds, when:
+- the charger is disconnected
+- the battery falls to 20% and to 10%
+- Wi-Fi is lost for more than a short moment, or comes back
+
+### When it stays away
+Dyna never opens over full-screen apps, games or presentations. Calls and notifications are the exception, and only when Windows itself would show them there.
+
+## The controls
+https://shashwat-gupta57.github.io/Dyna/docs.html#controls
+
+Click the status island and it opens into the controls: the expanded status island.
+
+### What is in it
+- **Top left:** the time and the date.
+- **Top right:** Wi-Fi and its strength, the battery, and icons for connected devices and for a microphone, camera or location in use.
+- **Below them:** the phone for recent calls, the bell for recent notifications, the snowflake to hibernate, the moon to sleep, and the gear for the settings. The snowflake is only there if Windows allows hibernating.
+- **Sliders:** brightness of the built-in screen, and volume.
+- **System modes:** those of your ASUS, Lenovo, HP or Samsung laptop. On other PCs, Windows' own power modes.
+- **Four switches:** Wi-Fi, Bluetooth, airplane mode and Focus.
+
+### Battery colours
+
+| Colour | Meaning |
+|---|---|
+| Green | Charging |
+| Orange | Energy saver is on |
+| Red | 20% or less |
+
+### Change what is in it
+In {Customisation > Status island, expanded} you can choose one of three designs, *Lines*, *Dials* and *Slim*, drag the parts into another order, and switch off those you don't need.
+
+### Make hibernate appear
+If the snowflake is missing, hibernation is off in Windows. Open Terminal as administrator and run:
+
+```
+powercfg /hibernate on
+```
+
+### Let it show itself
+{Customisation > Status island > Every so often} shows the island for a few seconds every 15 minutes, 30 minutes, hour, or any number of minutes you type. It only comes when no other island is out and no game or film is on.
+
+## Music and video
+https://shashwat-gupta57.github.io/Dyna/docs.html#music
+
+Every app that plays gets its own island with the cover, the title and moving bars. Rest the mouse on it to open it.
+
+### What you can do in it
+- Previous, play or pause, next
+- Click the timeline to jump
+- **Loop**, at the bottom left, plays the same thing again until you switch it off
+- The small arrow at the bottom right hides the island until the music stops
+- The time and icons at the top right open the controls
+
+It leaves 8 seconds after you pause.
+
+### An island for every browser tab
+Windows knows only one playing tab per browser. Dyna's extension gives every tab its own island with its own controls. See [Browser extension](https://shashwat-gupta57.github.io/Dyna/docs.html#browser).
+
+### The mute button
+The mute button on your keyboard pauses what plays. Press it again and the music goes on. Only what was playing comes back, and not if you turn the volume up instead. Switch it off with {Audio > Mute button pauses the music}.
+
+### Good to know
+- **VLC** tells Windows nothing, so its island has no timeline and no loop.
+- **YouTube Shorts** repeat by themselves. Dyna's loop button can't stop that.
+- The bars follow how loud the whole PC is. Each island moves in its own way, but they aren't a true spectrum.
+
+## Notifications
+https://shashwat-gupta57.github.io/Dyna/docs.html#notifications
+
+Notifications come as a slim line in the island instead of Windows' box. They also stay in Windows' own list.
+
+### What a click does
+
+| Click | What happens |
+|---|---|
+| The notification | It opens so you can read all of it. Click again to put it away |
+| The app's logo | Opens the app or that chat, as a click on Windows' own box would |
+| ✕ | Removes it, also from Windows' list |
+| The bell with a line through it | Never shows it again: this title from this app |
+| Its buttons | Press them, for as long as Windows keeps its own box open, usually 6 seconds |
+
+Buttons that send a typed text, such as a quick reply, are left out.
+
+### One-time passwords
+A code is shown as *OTP is: 123456 from SENDER*, so you don't have to look for it.
+
+### Longer previews
+{Notifications > Sleek notifications} sets how long the slim line may get, up to 350%, and on how many lines, up to 3. {Notifications > Apps with their own length} sets it for single apps. An app is listed there once it has sent a notification.
+
+### What keeps Windows' own box
+- Alarms
+- Calls Dyna doesn't recognise
+- Anything Windows keeps open until you answer it, after 35 seconds
+
+Windows' do not disturb, and apps you switched off in Windows, work as before.
+
+### Recent notifications
+The bell in the controls lists up to 30, newest first. Click one to open it.
+
+## Calls
+https://shashwat-gupta57.github.io/Dyna/docs.html#calls
+
+WhatsApp and Telegram calls ring in the island. Red declines, green answers. The app's own call window stays hidden.
+
+### While you talk
+The island becomes a slim line with the name and the time. Click it to:
+- mute yourself
+- turn the camera on or off
+- share your screen
+- choose the speakers, for the whole PC
+- show WhatsApp's own window
+- hang up
+
+A video call is shown in the island. Click it to make it larger, or put it on the whole screen; Esc brings it back.
+
+### Which calls work
+
+| App | What works |
+|---|---|
+| WhatsApp for Windows | Receiving calls, voice and video |
+| WhatsApp Web in a browser | Receiving and making calls. Needs [Dyna's extension](https://shashwat-gupta57.github.io/Dyna/docs.html#browser) and English as its language. It has no screen sharing |
+| WhatsApp in the background | The same as WhatsApp Web, without a browser |
+| Telegram Desktop | Voice calls, best in English |
+| Other apps | Only if they tell Windows about a call with its own kind of notification |
+
+If Dyna doesn't recognise the buttons of a call, it leaves everything as it was, so you never miss one.
+
+### Your own ringtone
+{Notifications > Calls > Ringtone}, then **Choose…**. Any mp3, wav, m4a, aac, wma or flac file works. **Try** plays it, and **App's own** goes back. WhatsApp's or Telegram's own ring is silent meanwhile. A browser's isn't, because that would silence your other tabs too.
+
+### WhatsApp without a browser
+Dyna can keep WhatsApp Web running where you don't see it. Calls ring at once and messages arrive with your browser closed.
+
+1. Switch on {WhatsApp > Keep WhatsApp Web running}.
+2. A window shows a QR code. On your phone open WhatsApp, **Linked devices**, **Link a device**, and scan it.
+3. The window goes away. That's it, once.
+
+It takes a few hundred MB of memory and gives part of it back while nothing happens. The same page shows how much it uses.
+
+### Recent calls and calling back
+The phone in the controls lists the last 50 calls Dyna has seen, missed ones in red. The button beside a WhatsApp call calls back through WhatsApp Web. For Telegram it opens the app. The list stays on your PC.
+
+## Timers and Focus
+https://shashwat-gupta57.github.io/Dyna/docs.html#timers
+
+### Timers and focus sessions
+Start a timer or a focus session in Windows' **Clock** app. It gets its own island with a ring and the time left, instead of Windows' small floating window.
+
+- **Click it** for the time in large, when it ends, and **Pause** and **End**.
+- **Pin it** and it stays on the screen. Otherwise it comes for a moment as it starts, and whenever you rest the mouse at the edge.
+- Blue is a focus session, orange a timer.
+
+For now Dyna reads the Clock app in English only. While the Clock app is minimised or shows only its floating timer, Dyna counts on by itself. The buttons come back when you open the app.
+
+### Focus
+For working undisturbed. Switch it on in the controls or in {Notifications > Focus}. Then:
+- a notification is only a bell for a moment
+- music is only its moving bars
+- an app that uses the microphone is only a sign
+- a timer is only the ring and the time
+
+A focus session of Windows switches it on too, for as long as it runs.
+
+## Send to your phone
+https://shashwat-gupta57.github.io/Dyna/docs.html#phone
+
+Drag a file and the island opens to catch it. It works from Explorer, the desktop and other file managers, with a picture straight from a web page, and with selected text. You don't need to install Dyna on the phone.
+
+### Choose a way
+Set them up in {Phone}. With more than one, the others are offered when one doesn't work.
+
+| Way | Good for | What it needs |
+|---|---|---|
+| Phone Link | Everything. The easiest | Microsoft's Link to Windows on an Android phone |
+| LocalSend | Large files, fast | The free LocalSend app, open on the phone, in the same Wi-Fi |
+| Bluetooth | Small files without Wi-Fi | A paired phone |
+| Clipboard | Text | Windows' clipboard sync, see below |
+
+### Set up Phone Link
+1. In Windows' settings open **Bluetooth & devices**, then **Mobile devices**, and add your phone.
+2. Switch on **Show mobile device in File Explorer** there.
+
+Images go into `Download/Dyna/Images` on the phone, videos into `Download/Dyna/Videos`, everything else into `Download/Dyna`. In {Phone} each can have another folder, and you can give endings such as pdf their own.
+
+### Set up LocalSend
+1. Install LocalSend on the phone and open it.
+2. In {Phone}, search for it next to **LocalSend** and choose your phone with **Use**.
+
+The app has to be open on the phone each time you send.
+
+### Send text
+Select text, drag it, and drop it on **Copy to phone**. Windows then passes its clipboard on. That needs **Sync across your devices** in Windows' settings under Clipboard, and on the phone the Microsoft SwiftKey keyboard with clipboard sync and the same Microsoft account. With some phones, Phone Link does it alone.
+
+## Sleep, hibernate, shut down
+https://shashwat-gupta57.github.io/Dyna/docs.html#sleep
+
+Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. Any key or click stops it. When the PC wakes up, the same animation runs backwards.
+
+### When it plays
+- The moon and the snowflake in the controls
+- Sleep, Hibernate and Shut down in the Start menu, and in the window Alt+F4 opens on the desktop
+- The power and sleep buttons, if you allow it once
+
+**Restart** is left alone, and closing the lid goes straight to sleep.
+
+### Eleven ways
+
+| Name | What happens |
+|---|---|
+| Letters | Letters of darkness fall over the screen |
+| Dust | It turns to dust |
+| Blur | It blurs away |
+| Ripple | A wave from the middle wipes it off |
+| Flash | A dark light comes from the top and flashes |
+| Shred | It goes through a shredder |
+| Zip | A zip opens it |
+| Fall | It falls off |
+| Close | It closes like a lid |
+| Decay | It decays block by block |
+| Disco | The light of a mirror ball takes it |
+
+**Random** takes another one each time, from those you choose. Pick one in {Customisation > Sleep > Style}, and see it with **Try it**.
+
+### The power and sleep buttons
+Click **Allow** in {Customisation > Sleep}. Windows asks once, because a small helper is needed. Windows has the buttons back whenever Dyna isn't running, and on the lock screen, so they always work.
+
+### Turn it off
+{Customisation > Sleep > Animation} for going to sleep, and *Animation when waking up* for the way back. It also stays away when animation effects are off in Windows.
+
+The picture of your screen for this is only in memory. It is never saved.
+
+## Screen time
+https://shashwat-gupta57.github.io/Dyna/docs.html#screentime
+
+How long you used each app, window and browser tab, day by day, and how much battery went while each was in front.
+
+### Switch it on
+{Screen time > Count screen time}, or choose it in the setup. It never starts without your choice.
+
+### What you see
+- Each day with its apps. Click an app for its windows and tabs.
+- The battery over the day.
+- A timeline of what was in front, and what was open behind it.
+
+### The time machine
+It rebuilds the desktop of any moment of a day, with every window where it was. Drag the time, or play the day at up to 10 times its speed. The space bar plays and pauses, Esc closes it.
+
+The boxes are drawn from names, places and sizes. **There are no pictures of your screen**, and Dyna never takes any for this.
+
+### Good to know
+- It is kept for 30 days on your PC only. {Screen time > Delete history} deletes it at once.
+- Private browser windows are counted, but never named.
+- Without a key or the mouse, time counts for 3 more minutes, and for as long as a film runs.
+- To keep titles out of it, switch off {Screen time > Names of windows and tabs}.
+
+## Devices and privacy signs
+https://shashwat-gupta57.github.io/Dyna/docs.html#devices
+
+### Bluetooth devices
+A device that connects or disconnects is shown with its icon and name. While it is connected, its icon stands next to the time.
+
+Many sound devices all call themselves a headset. In {Bluetooth} you can say what yours is, or give any device one of 15 other icons.
+
+### Microphone, camera and location
+When an app starts to use one of them, a slim line says so once. While it lasts, the island has a small green icon. Click either for the details.
+
+| Used | What you can do |
+|---|---|
+| Microphone | **Stop** gives that app silence at once. Windows remembers it until you press **Allow** |
+| Camera, location | **Block in Windows** opens the right page of Windows' settings. **Close app** ends the app |
+
+> Before you uninstall Dyna, allow every app again that you stopped. Windows remembers the silence also without Dyna.
+
+## Every setting
+https://shashwat-gupta57.github.io/Dyna/docs.html#settings
+
+Open the settings with the gear in the controls, with Dyna's icon in the notification area, or by opening Dyna from the Start menu. Changes count at once; there is nothing to save. Esc closes the window.
+
+### General
+
+| Setting | What it does | At first |
+|---|---|---|
+| Start with Windows | Dyna is there after you sign in | As chosen in the setup |
+| Dyna runs in the background | **Quit** ends it. Open it again from the Start menu | |
+| This PC | Your PC's model and Dyna's version | |
+
+### Customisation
+
+| Setting | What it does | At first |
+|---|---|---|
+| Place on the screen | One of 12 places: 4 edges with 3 spots each | Top, centre |
+| Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
+| Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
+| Islands | Black, Graphite, Glass or Wallpaper | Black |
+| Battery | One of three batteries: Full, Detailed or Number | Full |
+| Percentage next to the battery | | Off |
+| Lightning while charging | | Off |
+| Every so often | Shows the island every 15 min, 30 min, 1 h or your own number of minutes | As chosen in the setup |
+| Animation | The animation before sleep, with **Try it** | On |
+| Animation when waking up | The same backwards | On |
+| Also for Windows' own Sleep and Shut down | From the Start menu and Alt+F4 | On |
+| Also for the power and sleep buttons | Needs your permission once | As chosen in the setup |
+| Style | One of eleven animations, or Random | Letters |
+| Status island, expanded | Its design, and the order of its parts | Lines |
+
+### Screen time
+
+| Setting | What it does | At first |
+|---|---|---|
+| Count screen time | | As chosen in the setup |
+| Names of windows and tabs | Keeps their titles too | On |
+| Delete history | Deletes all of it | |
+
+### Audio
+
+| Setting | What it does | At first |
+|---|---|---|
+| Song name in the sleek audio island | Without it, the island is half as long | On |
+| Expand for something new | A new song opens for a few seconds | Off |
+| Status island next to it | The edge opens the status island also while something plays | Off |
+| Mute button pauses the music | | On |
+
+### Notifications
+
+| Setting | What it does | At first |
+|---|---|---|
+| Show notifications in Dyna | Off gives Windows its boxes back | On |
+| Focus | Only a bell, only bars, only signs | Off |
+| Timers and focus sessions in Dyna | From Windows' Clock app | On |
+| Muted notifications | What you muted, with **Unmute** | None |
+| Calls in Dyna | Answer and hang up in the island | On |
+| Ringtone | Your own sound for calls | The app's own |
+| Note how call windows are built | Only for finding out why a call isn't recognised. Never who calls | Off |
+| Sleek notifications | Length, 100% to 350%, and 1 to 3 lines | 100%, 1 line |
+| Apps with their own length | The same for single apps | |
+| Say when an app uses them | The microphone, camera and location island | On |
+
+### Phone
+
+| Setting | What it does | At first |
+|---|---|---|
+| Send files by dragging | The island comes when you drag | On |
+| Phone Link, LocalSend, Clipboard, Bluetooth | The ways to your phone | |
+| Folders | Where images, videos and other files go on the phone | `Download/Dyna` |
+
+### Bluetooth
+
+| Setting | What it does | At first |
+|---|---|---|
+| Show connected devices | As icons next to the time, and by name when they come and go | On |
+| Each device | What it is, or its own icon | Found by Dyna |
+
+### WhatsApp
+
+| Setting | What it does | At first |
+|---|---|---|
+| Keep WhatsApp Web running | Calls and messages with the browser closed | Off |
+| Memory and processor | What it uses now | |
+| Its window | **Show** it, to sign in again | |
+
+### Extensions
+
+| Setting | What it does | At first |
+|---|---|---|
+| System modes of this laptop | Your brand's modes, and **Allow** where a helper is needed | On |
+| Browsers | **Add** the extension to each browser | |
+| Snipper | Installs it | |
+| Stanex | Installs it, tries it, checks for updates | |
+| Keep Stanex up to date | Once an hour | On |
+| Black before the desktop | See [Stanex](https://shashwat-gupta57.github.io/Dyna/docs.html#stanex) | On, once Stanex is installed |
+
+### Performance
+The memory and processor use of Dyna, its browser link and WhatsApp in the background, live.
+
+### Updates
+
+| Setting | What it does | At first |
+|---|---|---|
+| Check for updates | Looks now | |
+| Update automatically | Installs new versions when nothing of Dyna is on screen | On |
+
+## Browser extension
+https://shashwat-gupta57.github.io/Dyna/docs.html#browser
+
+Windows hears of only one playing tab per browser. With Dyna's extension, every tab that plays gets its own island. It also brings calls from WhatsApp Web.
+
+### Add it
+Browsers let only you add an extension, so Dyna guides you:
+
+1. Open {Extensions > Browsers} and click **Add** next to your browser.
+2. Click **Open**. The address of the browser's extensions page is copied; paste it at the top of the browser.
+3. Switch on **Developer mode** on that page.
+4. Click **Show folder** and drag the folder called *Browser* onto the page.
+
+The guide notices when it's done. A player that was already open may only appear when you start it again.
+
+### Which browsers
+
+| Browser | Works |
+|---|---|
+| Chrome, Edge, Brave | Yes, tested |
+| Vivaldi, Opera and others of the Chromium family | Yes |
+| Firefox, Zen | Not yet. They only take extensions signed by Mozilla, and Dyna's isn't signed so far |
+
+### What it sees
+It looks at what plays in web pages and passes the title, artist, cover and position to Dyna on your PC. It sends nothing anywhere else, and isn't active in incognito windows unless you allow it.
+
+## Laptop brands
+https://shashwat-gupta57.github.io/Dyna/docs.html#laptops
+
+Dyna shows the system modes your laptop came with, such as Silent, Performance and Turbo. On a PC without its own, it shows Windows' power modes.
+
+| Brand | Modes | Needs permission once |
+|---|---|---|
+| ASUS | Those of Armoury Crate. Tried on a real laptop | No |
+| Lenovo Legion, LOQ, IdeaPad Gaming | Quiet, balanced, performance | Yes |
+| Other Lenovo | Those of Lenovo's power service | No |
+| HP OMEN, Victus and other HP | HP's own modes | Yes |
+| Samsung Galaxy Book | Those of Samsung Settings | No |
+
+Only ASUS has been tried on a real laptop so far. The others are built from what is known about them, so the first run on yours is still a test. If something is off, [tell us](https://github.com/Shashwat-Gupta57/Dyna/issues) with your model.
+
+Where permission is needed, Dyna installs a small helper that can do nothing but read and set the mode. Dyna itself stays a normal program without administrator rights.
+
+## Stanex
+https://shashwat-gupta57.github.io/Dyna/docs.html#stanex
+
+Dyna takes care of how your PC goes to sleep. **Stanex** takes care of how it starts: when you power it on, your desktop builds itself in front of you.
+
+Eight cursors, each in its own colour, put it together on a black canvas. They drag out your open windows, type their texts letter by letter, pop in the icons, toss in your wallpaper and build the taskbar. Then it is your desktop, as it was.
+
+### Install it
+- In the setup, switch on **Also install Stanex**, or later {Extensions > Stanex} and **Install**.
+- Without Dyna: download `Stanex.exe` from [its releases](https://github.com/Shashwat-Gupta57/Stanex/releases/latest) and open it.
+
+It installs for you only, without administrator rights. **Try it** plays it right away, and Esc skips it.
+
+### When it plays
+After a real power-on: from shutdown or from hibernation. Not after sleep, and not after unlocking.
+
+### Black before the desktop
+So that you don't see your desktop before it is built, Stanex starts in place of Explorer when you sign in, and then starts Explorer itself. Switch it off in {Extensions > Black before the desktop}; your desktop is then seen for a few seconds first.
+
+> If you ever sign in to a black screen without a taskbar: press Ctrl+Shift+Esc, choose **Run new task**, type `explorer` and press Enter.
+
+### Good to know
+- The picture of your screen is only in memory and never saved.
+- It plays on the main monitor, without sound.
+- Dyna keeps it up to date. Remove it in Windows' settings under Installed apps.
+
+It is its own app with its own code: [Stanex on GitHub](https://github.com/Shashwat-Gupta57/Stanex).
+
+## Snipper
+https://shashwat-gupta57.github.io/Dyna/docs.html#snipper
+
+**Snipper** is our app for screenshots and screen recording. Dyna's look and motion come from it, and Dyna's setup can install it too.
+
+- Pictures and videos of an area, a window or a whole screen, at up to 120 frames per second
+- Draw, highlight, crop and blur in screenshots; cut and shorten recordings
+- F6, Alt+Shift+S or a shortcut of your own
+
+Snipper always stands above Dyna and can capture its islands. Install it in {Extensions > Snipper}, or from [its releases](https://github.com/Shashwat-Gupta57/Snipper/releases/latest).
+
+## Update and uninstall
+https://shashwat-gupta57.github.io/Dyna/docs.html#updates
+
+### Updates
+An installed Dyna looks for a new version every hour, checks the file against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app runs. It doesn't do so on metered connections. {Updates > Update automatically} turns it off, and **Check for updates** looks right away.
+
+Opening a newer `Dyna.exe` by hand works too. Your settings stay.
+
+### Uninstall
+1. In {Notifications}, allow every app again whose microphone you stopped.
+2. Open Windows' settings, **Apps**, **Installed apps**, find Dyna and choose **Uninstall**.
+3. Remove the extension in your browser, if you added it.
+
+Your settings are kept in case you come back. Your screen time and recent calls are deleted.
+
+### Where things are
+
+| What | Where |
+|---|---|
+| The program | `%LOCALAPPDATA%\Programs\Dyna` |
+| Your settings | `%APPDATA%\Dyna\settings.json` |
+| Screen time, 30 days | `%LOCALAPPDATA%\Dyna\screentime` |
+| Recent calls | `%LOCALAPPDATA%\Dyna\recent-calls.json` |
+| WhatsApp Web's sign-in, if you use it | `%LOCALAPPDATA%\Dyna\whatsapp` |
+
+### Start it without the settings
+`Dyna.exe --background` starts Dyna without opening its settings.
+
+## Privacy
+https://shashwat-gupta57.github.io/Dyna/docs.html#privacy
+
+Dyna has no account and no server. What it sees stays on your PC.
+
+| What Dyna reads | What it keeps |
+|---|---|
+| Notifications, to show them | The names of the apps that sent one, and the titles you muted |
+| Names, titles and places of windows, if you switch on screen time | 30 days, on this PC |
+| Which app uses the microphone, camera or location | Only which microphones you stopped. It never opens any of them itself |
+| The picture of the screen, for the sleep animation | Nothing. It is only in memory |
+| Calls, to show them | The last 50, on this PC |
+
+### When it goes online
+- To GitHub, for updates of Dyna and Stanex. You can turn that off.
+- To GitHub, for Snipper and Stanex when you install them.
+- To WhatsApp, only if you let Dyna keep WhatsApp Web running.
+- To your phone, over your own Wi-Fi or Bluetooth, or through Microsoft's Phone Link, when you send something.
+
+**Ask the developer** in the setup opens a page on GitHub with your PC's model and what is missing. Nothing is sent unless you send it.
+
+All of the code is [on GitHub](https://github.com/Shashwat-Gupta57/Dyna), so you can check every word of this. This website sets no cookies and has no trackers.
+
+## When something doesn't work
+https://shashwat-gupta57.github.io/Dyna/docs.html#trouble
+
+### The island doesn't open
+- Rest the mouse at the edge for a moment; passing by isn't enough.
+- It stays away over full-screen apps, games and presentations.
+- While music plays, the edge doesn't open it. Turn that on with {Audio > Status island next to it}.
+- Look in {Customisation > Place on the screen} where it is. Between two monitors there is no edge to push against, so choose another place.
+- Is Dyna running? Open it from the Start menu.
+
+### Notifications still come in Windows' box
+Switch on {Notifications > Show notifications in Dyna}. Alarms and some calls keep Windows' box on purpose.
+
+### No notifications come at all
+Sometimes the part of Windows that shows them hangs. Open Task Manager, find **Windows Shell Experience Host**, end it, and Windows starts it again. If Dyna was ended by force, start it again: only then does Windows get its boxes back.
+
+### A browser tab has no island of its own
+Add the extension in {Extensions > Browsers}. If it's there, restart the browser once, and start the video or song again.
+
+### A WhatsApp call isn't shown in the island
+- Check {Notifications > Calls in Dyna}.
+- In WhatsApp Web, the language has to be English.
+- Still nothing? Switch on {Notifications > Note how call windows are built}, let the call come once more, and send us `%LOCALAPPDATA%\Dyna\calls.txt`. It holds the names of buttons, never who called.
+
+### The power button goes straight to sleep
+Click **Allow** in {Customisation > Sleep}, next to *Also for the power and sleep buttons*, and confirm Windows' question.
+
+### The snowflake is missing
+Hibernation is off in Windows. See [the controls](https://shashwat-gupta57.github.io/Dyna/docs.html#controls).
+
+### My timer isn't shown
+Dyna reads the Clock app in English only. Open the Clock app on its Timer page once.
+
+### Windows warns about the file
+Dyna isn't signed yet, because a certificate costs money. Click **More info**, then **Run anyway**. Take the file only from [our releases](https://github.com/Shashwat-Gupta57/Dyna/releases/latest).
+
+### Something else
+[Report a problem](https://github.com/Shashwat-Gupta57/Dyna/issues/new) with your PC's model and what you did.
+
+## How it works inside
+https://shashwat-gupta57.github.io/Dyna/docs.html#inside
+
+Dyna is written in **C# on .NET 10**, and its framework is **WPF**. It talks to Windows directly and has only three packages: NAudio.Wasapi for sound, WebView2 for WhatsApp in the background, and EventLog to tell a power-on from waking up.
+
+### Which framework, and why
+
+| Option | Why, or why not |
+|---|---|
+| C#, .NET 10, WPF | Chosen. Windows' interfaces are called directly, and Snipper's springs and styles carried over |
+| C++ with DirectComposition | The leanest, but everything visible would have to be written again |
+| WinUI 3 | A poor fit for see-through windows that let clicks through |
+| Electron or Tauri | A browser engine in memory all day, and native helpers for every system function |
+
+### The loop
+1. A timer looks at the mouse every 60 ms. There is no mouse hook, which would sit in the path of every movement.
+2. `App.Tick` asks every source, such as music, calls, notifications and sensors, and makes a list of the islands that should be there.
+3. `IslandWindow.Show` takes that list and brings islands in, changes them or takes them away.
+4. Each island has a `Slot` in one see-through window as wide as the screen, so they move aside for each other.
+
+### How each part knows
+
+| Feature | Where it comes from |
+|---|---|
+| Music | Windows' media sessions, the browser extension, and VLC's window title |
+| Notifications | Windows' notification list. The box itself is only the signal that one has come |
+| WhatsApp and Telegram calls | The app's call window, hidden and read with UI Automation, the interface screen readers use |
+| WhatsApp Web calls | The page, read by the extension |
+| Timers | The Clock app's window, read with UI Automation |
+| Microphone, camera, location | Core Audio's sessions, Media Foundation, and Windows' own record of uses |
+| Screen time | Which window is in front, once a second |
+| Sleep animations | A picture of the screen in memory, drawn anew from the time alone, which is why it can run backwards |
+
+### The motion
+Everything moves on springs, described by how long they seem to take and how much they bounce. The island opens with 0.42 s and 0.28, and closes with 0.26 s and no bounce. When Windows' animation effects are off, everything is simply there.
+
+### What it costs
+{Performance} shows it live. Dyna draws only while something is on the screen.
+
+More: [why it is built this way](https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/ARCHITECTURE.md), and [every feature with its place in the code](https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/FEATURES.md).
+
+## Build and change it
+https://shashwat-gupta57.github.io/Dyna/docs.html#build
+
+Dyna is open source under GPL-3.0. You may use, study, share and change it. If you share a changed version, it has to stay under the same licence.
+
+### Build it
+You need Windows 11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```
+git clone https://github.com/Shashwat-Gupta57/Dyna
+cd Dyna
+dotnet publish Dyna.App -c Release -o dist
+dotnet run --project Dyna.Tests
+```
+
+The first command after `cd` makes `dist\Dyna.exe`. The second runs about 200 checks. Quit the installed Dyna before you start your own, because only one runs at a time.
+
+### Find your way
+
+| Folder | What is in it |
+|---|---|
+| `Dyna.App` | The app itself |
+| `Dyna.Browser`, `Dyna.Link` | The browser extension, and the small program it talks to |
+| `Dyna.Extensions` | What an extension has to provide |
+| `Dyna.Asus`, `Dyna.Lenovo`, `Dyna.Hp`, `Dyna.Samsung` | The brands |
+| `Dyna.Power` | The helper for modes and buttons |
+| `Dyna.Tests` | The checks |
+| `docs` | Notes for developers. `CODEMAP.md` lists every function with its line |
+| `web`, on the branch `web` | This website |
+
+### Write an extension for your laptop
+An extension is one DLL with a public class that implements `IExtension`. It provides the modes, and Dyna draws them.
+
+```
+public sealed class MyLaptop : IExtension
+{
+    public string Name => "My laptop";
+    public string? WhyNot() => IsMine() ? null : "another brand";
+    public ISystemModes Modes => new MyModes();
+}
+```
+
+`ISystemModes` has three parts: `All` lists the modes from quiet to strong, `Current()` says which one is on, and `Set(id)` switches. Name it `Dyna.<Name>.dll` and put it into its own folder in `%LOCALAPPDATA%\Dyna\Extensions`. `WhyNot()` must not change anything. [More about extensions](https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/EXTENSIONS.md).
+
+### Send a change
+Fork the repository, make your change, run the checks, and open a pull request. If it changes what a feature does, change its section in `docs/FEATURES.md` too.
+
+### Change these docs
+Each chapter is a Markdown file in `web/docs` on the branch `web`. After an edit, run `node web/docs/build.mjs`. It makes this page and `llms-full.txt` anew.
+
+## Not there yet
+https://shashwat-gupta57.github.io/Dyna/docs.html#limits
+
+What we know is missing or untried, so that nobody has to find out alone.
+
+- There is no light mode. The islands are dark, in four looks.
+- Calling back works for WhatsApp, not for Telegram.
+- Telegram: no picture in video calls yet.
+- Timers and WhatsApp Web calls are read in English only.
+- Firefox and Zen can't take the extension yet.
+- Lenovo, HP and Samsung laptops haven't been tried on real hardware.
+- Sleep animations and calls haven't been tried with several monitors.
+- Regular phone calls through Phone Link aren't answered in Dyna.
+- Dyna's file isn't signed.
+
+An idea, or a PC to try it on? [Tell us](https://github.com/Shashwat-Gupta57/Dyna/issues).

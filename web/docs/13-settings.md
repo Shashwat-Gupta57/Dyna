@@ -1,0 +1,107 @@
+# Every setting
+group: Reference
+
+Open the settings with the gear in the controls, with Dyna's icon in the notification area, or by opening Dyna from the Start menu. Changes count at once; there is nothing to save. Esc closes the window.
+
+### General
+
+| Setting | What it does | At first |
+|---|---|---|
+| Start with Windows | Dyna is there after you sign in | As chosen in the setup |
+| Dyna runs in the background | **Quit** ends it. Open it again from the Start menu | |
+| This PC | Your PC's model and Dyna's version | |
+
+### Customisation
+
+| Setting | What it does | At first |
+|---|---|---|
+| Place on the screen | One of 12 places: 4 edges with 3 spots each | Top, centre |
+| Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
+| Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
+| Islands | Black, Graphite, Glass or Wallpaper | Black |
+| Battery | One of three batteries: Full, Detailed or Number | Full |
+| Percentage next to the battery | | Off |
+| Lightning while charging | | Off |
+| Every so often | Shows the island every 15 min, 30 min, 1 h or your own number of minutes | As chosen in the setup |
+| Animation | The animation before sleep, with **Try it** | On |
+| Animation when waking up | The same backwards | On |
+| Also for Windows' own Sleep and Shut down | From the Start menu and Alt+F4 | On |
+| Also for the power and sleep buttons | Needs your permission once | As chosen in the setup |
+| Style | One of eleven animations, or Random | Letters |
+| Status island, expanded | Its design, and the order of its parts | Lines |
+
+### Screen time
+
+| Setting | What it does | At first |
+|---|---|---|
+| Count screen time | | As chosen in the setup |
+| Names of windows and tabs | Keeps their titles too | On |
+| Delete history | Deletes all of it | |
+
+### Audio
+
+| Setting | What it does | At first |
+|---|---|---|
+| Song name in the sleek audio island | Without it, the island is half as long | On |
+| Expand for something new | A new song opens for a few seconds | Off |
+| Status island next to it | The edge opens the status island also while something plays | Off |
+| Mute button pauses the music | | On |
+
+### Notifications
+
+| Setting | What it does | At first |
+|---|---|---|
+| Show notifications in Dyna | Off gives Windows its boxes back | On |
+| Focus | Only a bell, only bars, only signs | Off |
+| Timers and focus sessions in Dyna | From Windows' Clock app | On |
+| Muted notifications | What you muted, with **Unmute** | None |
+| Calls in Dyna | Answer and hang up in the island | On |
+| Ringtone | Your own sound for calls | The app's own |
+| Note how call windows are built | Only for finding out why a call isn't recognised. Never who calls | Off |
+| Sleek notifications | Length, 100% to 350%, and 1 to 3 lines | 100%, 1 line |
+| Apps with their own length | The same for single apps | |
+| Say when an app uses them | The microphone, camera and location island | On |
+
+### Phone
+
+| Setting | What it does | At first |
+|---|---|---|
+| Send files by dragging | The island comes when you drag | On |
+| Phone Link, LocalSend, Clipboard, Bluetooth | The ways to your phone | |
+| Folders | Where images, videos and other files go on the phone | `Download/Dyna` |
+
+### Bluetooth
+
+| Setting | What it does | At first |
+|---|---|---|
+| Show connected devices | As icons next to the time, and by name when they come and go | On |
+| Each device | What it is, or its own icon | Found by Dyna |
+
+### WhatsApp
+
+| Setting | What it does | At first |
+|---|---|---|
+| Keep WhatsApp Web running | Calls and messages with the browser closed | Off |
+| Memory and processor | What it uses now | |
+| Its window | **Show** it, to sign in again | |
+
+### Extensions
+
+| Setting | What it does | At first |
+|---|---|---|
+| System modes of this laptop | Your brand's modes, and **Allow** where a helper is needed | On |
+| Browsers | **Add** the extension to each browser | |
+| Snipper | Installs it | |
+| Stanex | Installs it, tries it, checks for updates | |
+| Keep Stanex up to date | Once an hour | On |
+| Black before the desktop | See [Stanex](#stanex) | On, once Stanex is installed |
+
+### Performance
+The memory and processor use of Dyna, its browser link and WhatsApp in the background, live.
+
+### Updates
+
+| Setting | What it does | At first |
+|---|---|---|
+| Check for updates | Looks now | |
+| Update automatically | Installs new versions when nothing of Dyna is on screen | On |

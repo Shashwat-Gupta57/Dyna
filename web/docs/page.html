@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Made by docs/build.mjs from docs/page.html and the chapters. Change those, not docs.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dyna's docs: how to do anything with it</title>
+<meta name="description" content="How to install, open, set up and change everything in Dyna, the dynamic island for Windows 11. Every setting, every island, and how it works inside.">
+<meta name="theme-color" content="#f4f7fc">
+<meta property="og:title" content="Dyna's docs">
+<meta property="og:description" content="How to do anything with Dyna, the island for Windows 11.">
+<meta property="og:image" content="https://shashwat-gupta57.github.io/Dyna/assets/share.jpg">
+<link rel="icon" href="assets/icon.png">
+<link rel="alternate" type="text/plain" title="For AI assistants" href="llms-full.txt">
+<link rel="preload" href="assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="docs.css">
+<script type="module" src="docs.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#start">Skip to the text</a>
+<header class="bar">
+  <a class="name" href="./" aria-label="Dyna, to the start page"><img src="assets/icon.png" alt="" width="30" height="30">Dyna</a>
+  <nav aria-label="Main"><a class="quiet" href="./">What it is</a><a class="quiet" href="https://github.com/Shashwat-Gupta57/Dyna">GitHub</a><a class="small" href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe">Download</a></nav>
+</header>
+
+<!-- The search is an island: it opens as you type. -->
+<div id="ask" class="skin" role="search">
+  <label><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+  <input type="search" placeholder="How do I…" aria-label="Search the docs" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list"><kbd>/</kbd></label>
+  <ul id="found" role="listbox" aria-label="Answers"></ul>
+</div>
+
+<div class="hall">
+  <h1><span>How to do</span><span>anything with it</span></h1>
+  <p class="lead">Ask the island above in your own words, or read on. Every setting, every island, and how it all works inside.</p>
+</div>
+
+<div class="sheet">
+<nav class="contents" aria-label="Contents"><details open><summary>Contents</summary>
+{{contents}}
+</details></nav>
+<main>
+{{chapters}}
+<footer><a href="./">What Dyna is</a><a href="https://github.com/Shashwat-Gupta57/Dyna">Source on GitHub</a><a href="https://github.com/Shashwat-Gupta57/Dyna/issues/new">Report a problem</a><a href="llms.txt">For AI assistants</a><a href="https://github.com/Shashwat-Gupta57/Dyna/tree/web/web/docs">Improve these docs</a></footer>
+</main>
+</div>
+</body>
+</html>

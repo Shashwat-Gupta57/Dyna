@@ -1,10 +1,11 @@
 import * as sky from "./sky.js";
 import * as night from "./night.js";
+import * as wake from "./wake.js";
 
 const $ = (s, from = document) => from.querySelector(s), $$ = (s, from = document) => [...from.querySelectorAll(s)];
 const root = document.documentElement, body = document.body, isle = $("#isle"), still = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mmss = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, "0")}`;
-const hhmm = m => `${String(m / 60 | 0).padStart(2, "0")}:${String(m % 60 | 0).padStart(2, "0")}`;
+const hhmm = m => `${String((m / 60 | 0) % 24).padStart(2, "0")}:${String(m % 60 | 0).padStart(2, "0")}`;
 const text = (s, value) => $$(s).forEach(e => { if (e.textContent !== value) e.textContent = value; });
 
 // ---- the island ----
@@ -115,6 +116,7 @@ function enter(s) {
   if (s.id === "send") reset();
   if (s.id === "more") say(0);
   if (s.id === "sleep") setTimeout(() => scene === s && sleep(night.names[0]), 900);
+  if (s.id === "wake" && !still.matches) { wake.draw(0); setTimeout(() => scene === s && wake.play(), 500); }
   $("#dim").style.opacity = s.id === "panel" ? dimmed() : 0; // brightness is for its scene only
 }
 
@@ -288,6 +290,7 @@ const speak = $$("#speak button");
 function say(n) { speak.forEach((b, i) => b.classList.toggle("on", i === n)); own = speak[n].dataset.say; }
 speak.forEach((b, i) => { for (const e of ["pointerenter", "focus", "click"]) b.addEventListener(e, () => scene?.id === "more" && say(i)); });
 choices($("#ways"), night.names, 0, (b, name) => b.textContent = name, name => night.play(name));
+$("#again").addEventListener("click", wake.play);
 function sleep(name) { if (!still.matches) night.play(name); }
 
 // ---- begin ----
