@@ -23,6 +23,8 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
 | Lightning while charging | | Off |
+| Always on the screen | Pins the status island, except over games, films and presentations | Off |
+| On the empty desktop | The status island is there while every window is minimised or closed | Off |
 | Every so often | Shows the island every 15 min, 30 min, 1 h or your own number of minutes | As chosen in the setup |
 | Animation | The animation before sleep, with **Try it** | On |
 | Animation when waking up | The same backwards | On |

@@ -17,6 +17,11 @@ Sometimes the part of Windows that shows them hangs. Open Task Manager, find **W
 ### A browser tab has no island of its own
 Add the extension in {Extensions > Browsers}. If it's there, restart the browser once, and start the video or song again.
 
+### WhatsApp messages don't come to the island
+- With WhatsApp kept running in Dyna, open {WhatsApp > Its window}, click **Show**, and see in WhatsApp's own settings that notifications are on. Dyna switches them on once by itself, since version 5.4.2.
+- With WhatsApp Web in your browser, allow notifications for it there, and switch them on in WhatsApp's own settings too.
+- With both, a message is shown once. The sound comes from the browser then, if [the extension](#browser) is there.
+
 ### A WhatsApp call isn't shown in the island
 - Check {Notifications > Calls in Dyna}.
 - In WhatsApp Web, the language has to be English.

@@ -28,6 +28,7 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.
 - Twelve places on the screen, eight accent colours, five looks, among them liquid glass (Customisation > Theme > Islands).
 - Each kind of island has its own size, 50% to 500%, and length, up to 500% (Customisation > Size of the islands).
+- The status island can stay on the screen, or come whenever only the desktop is seen (Customisation > Status island).
 - Short videos (YouTube Shorts, Instagram, TikTok, Facebook Reels) get no island unless Audio > Short videos is on.
 
 ## How to help a user
@@ -166,6 +167,8 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | show the battery percentage | {Customisation > Battery > Percentage next to the battery} |
 | choose another battery | {Customisation > Battery} |
 | change or reorder the controls | {Customisation > Status island, expanded} |
+| keep the status island on the screen | {Customisation > Status island > Always on the screen} |
+| see it whenever I look at the desktop | {Customisation > Status island > On the empty desktop} |
 | see the island every 30 minutes | {Customisation > Status island > Every so often} |
 
 ### Music
@@ -237,6 +240,11 @@ Everything Dyna shows is an island. Most of them are **sleek**, a slim line, unt
 Push the mouse against the edge and rest it there. A pass by doesn't open it, and neither does dragging a window to the top. It leaves shortly after the mouse does.
 
 While a song plays, the edge doesn't open the status island, because the song is there. Turn that on with {Audio > Status island next to it}.
+
+### Keeping it there
+{Customisation > Status island > Always on the screen} pins the status island, also over your windows. {Customisation > Status island > On the empty desktop} brings it whenever every window is minimised or closed, and it leaves when you open one. Games, films and presentations still have the screen to themselves.
+
+With two monitors, push the edge of the other one, and the pinned island moves there. Your timers come when you rest the mouse on it.
 
 ### Several at once
 Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.
@@ -550,6 +558,8 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
 | Lightning while charging | | Off |
+| Always on the screen | Pins the status island, except over games, films and presentations | Off |
+| On the empty desktop | The status island is there while every window is minimised or closed | Off |
 | Every so often | Shows the island every 15 min, 30 min, 1 h or your own number of minutes | As chosen in the setup |
 | Animation | The animation before sleep, with **Try it** | On |
 | Animation when waking up | The same backwards | On |
@@ -789,6 +799,11 @@ Sometimes the part of Windows that shows them hangs. Open Task Manager, find **W
 
 ### A browser tab has no island of its own
 Add the extension in {Extensions > Browsers}. If it's there, restart the browser once, and start the video or song again.
+
+### WhatsApp messages don't come to the island
+- With WhatsApp kept running in Dyna, open {WhatsApp > Its window}, click **Show**, and see in WhatsApp's own settings that notifications are on. Dyna switches them on once by itself, since version 5.4.2.
+- With WhatsApp Web in your browser, allow notifications for it there, and switch them on in WhatsApp's own settings too.
+- With both, a message is shown once. The sound comes from the browser then, if [the extension](https://dyna.talken.in/docs.html#browser) is there.
 
 ### A WhatsApp call isn't shown in the island
 - Check {Notifications > Calls in Dyna}.

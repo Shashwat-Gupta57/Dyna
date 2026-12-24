@@ -20,6 +20,11 @@ Push the mouse against the edge and rest it there. A pass by doesn't open it, an
 
 While a song plays, the edge doesn't open the status island, because the song is there. Turn that on with {Audio > Status island next to it}.
 
+### Keeping it there
+{Customisation > Status island > Always on the screen} pins the status island, also over your windows. {Customisation > Status island > On the empty desktop} brings it whenever every window is minimised or closed, and it leaves when you open one. Games, films and presentations still have the screen to themselves.
+
+With two monitors, push the edge of the other one, and the pinned island moves there. Your timers come when you rest the mouse on it.
+
 ### Several at once
 Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.
 
