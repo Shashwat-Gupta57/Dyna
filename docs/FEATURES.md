@@ -122,7 +122,10 @@ Connecting the charger shows the battery while a light runs around the edge of t
   Words outside a fixed list of call words (such as names) become …. (WhatsApp Web has no `data-icon`s any more, seen on 2026-12-22.) `background.js` passes it on as `callnotes`, which `CallWindows.NoteWeb` appends to calls.txt if call notes are on (a full file is moved to calls.old.txt, `AppendNotes`). It is the first
   step to calls through WhatsApp Web, whose page the desktop app keeps closed to other programs.
 - Dyna writes the extension's files and the native messaging registration at every start (`BrowserSetup.Register`); browsers take new files at
-  their next start.
+  their next start, or when the extension is reloaded. So the extension tells its version when it connects (`browser` in `background.js`; those before 1.9.1
+  tell none), and if that is older than the one in the folder (`BrowserSetup.IsOld`, `BrowserTabs.Checked`), Dyna shows how to reload it
+  (`App.RemindToReload`, `BrowserWindow` with `reload`): once per browser until Dyna starts again, not over games, films and calls, and it notices when it
+  is done. **Every change in `Dyna.Browser` needs a new version in `manifest.json`**, or nobody is told.
 - Adding it is left to the user (browsers allow no setup to do it): the guide `BrowserWindow` opens the extensions page, says to switch on developer
   mode and to drag the folder in. It notices when the extension connects (`BrowserTabs.Found`).
 - The setup has one switch per browser of the Chromium family; afterwards the guides come one after another (`App.GuideThrough`,

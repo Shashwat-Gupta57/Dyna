@@ -13,7 +13,7 @@ function connect() {
   dyna.onMessage.addListener(m => {
     if (m.type === 'hello') {
       // Dyna has just started, or this has.
-      dyna.postMessage({ type: 'browser' }); // it is here
+      dyna.postMessage({ type: 'browser', version: chrome.runtime.getManifest().version }); // it is here, and Dyna sees whether it is an old one
       for (const [id, page] of pages) {
         page.art = undefined;
         tell(id);

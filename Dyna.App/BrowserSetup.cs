@@ -36,6 +36,20 @@ static class BrowserSetup
         Tell(Host + ".firefox.json", ["Mozilla"], new { name = Host, description = "Dyna", path = Link, type = "stdio", allowed_extensions = new[] { FirefoxId } });
     }
 
+    /// <summary>Whether a browser still runs an older extension than the one it would find in <see cref="Folder"/> now.</summary>
+    /// <param name="running">Null from those before 1.9.1, which don't tell.</param>
+    public static bool IsOld(string? running)
+    {
+        try { return IsOld(running, File.ReadAllText(Path.Combine(Folder, "manifest.json"))); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return false; } // then reloading wouldn't help
+    }
+
+    internal static bool IsOld(string? running, string manifest)
+    {
+        using var json = JsonDocument.Parse(manifest);
+        return Version.TryParse(json.RootElement.GetProperty("version").GetString(), out var ready) && (!Version.TryParse(running, out var now) || now < ready);
+    }
+
     static void Tell(string file, string[] browsers, object manifest)
     {
         var path = Path.Combine(Installer.Folder, file);

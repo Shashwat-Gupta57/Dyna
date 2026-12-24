@@ -54,7 +54,7 @@ You need Windows 11, 64-bit. Nothing else: .NET and everything Dyna needs is ins
 - **The power button or sleep key goes straight to sleep:** in the settings under Customisation, Sleep, click **Allow** next to *Also for the power
   and sleep buttons*, and confirm Windows' question.
 - **Notifications still come in Windows' box:** in the settings under Notifications, switch on *Show notifications in Dyna*.
-- **A browser tab has no island of its own:** the extension isn't added yet, or the browser was open during the update; restart it once.
+- **A browser tab has no island of its own:** the extension isn't added yet, or it is still the old one after an update. Dyna then shows how to reload it; restarting the browser does the same.
 - **Anything else:** [open an issue](https://github.com/Shashwat-Gupta57/Dyna/issues/new) with your PC's model. The setup's **Ask the developer**
   fills that in for you.
 

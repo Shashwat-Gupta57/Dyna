@@ -902,6 +902,8 @@ Check(nobody.State is null, "without a phone nothing comes");
 Directory.Delete(folder, recursive: true);
 
 // ---- Browsers
+const string ready = """{"version":"1.10.0"}""";
+Check(BrowserSetup.IsOld(null, ready) && BrowserSetup.IsOld("1.9.1", ready) && !BrowserSetup.IsOld("1.10.0", ready) && !BrowserSetup.IsOld("2.0", ready), "an extension older than the one in place, or one that doesn't tell its version, has to be reloaded");
 
 var browserFolder = Directory.CreateTempSubdirectory("dyna-browsers").FullName;
 string Browser(string name, params string[] files)

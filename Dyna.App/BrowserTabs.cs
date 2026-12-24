@@ -21,6 +21,7 @@ sealed class BrowserTabs(Action changed)
         readonly SemaphoreSlim writing = new(1);
         /// <summary>The program of the browser.</summary>
         public string? Program;
+        public bool Told;
         public readonly ConcurrentDictionary<string, Media> Tabs = new();
 
         public async void Send(object message)
@@ -38,6 +39,9 @@ sealed class BrowserTabs(Action changed)
 
     /// <summary>The extension is in this browser, given by its program. Raised on any thread.</summary>
     public static event Action<string>? Found;
+
+    /// <summary>Whether the extension in this browser is older than the one Dyna has put in place. Raised on any thread, each time it connects.</summary>
+    public static event Action<string, bool>? Checked;
 
     public static string PipeName { get; } = $"Dyna.Media.{System.Diagnostics.Process.GetCurrentProcess().SessionId}";
 
@@ -76,7 +80,12 @@ sealed class BrowserTabs(Action changed)
         // Found out here and not told by DynaLink: after an update, a browser keeps running the old one.
         var link = connected[number] = new(pipe) { Program = Desktop.StarterOf(pipe) };
         WebCalls.Instance.Browser($"{number}.", link.Send);
-        if (link.Program is { } browser) Found?.Invoke(browser);
+        if (link.Program is { } browser)
+        {
+            Found?.Invoke(browser);
+            // It says its version at once, but the first ones say nothing.
+            _ = Task.Delay(3000).ContinueWith(_ => { if (!link.Told && connected.ContainsKey(number)) Check(link, null); });
+        }
         try
         {
             await using (pipe)
@@ -90,6 +99,12 @@ sealed class BrowserTabs(Action changed)
         connected.TryRemove(number, out _);
         WebCalls.Instance.Gone($"{number}.");
         changed();
+    }
+
+    static void Check(Link link, string? version)
+    {
+        link.Told = true;
+        if (link.Program is { } browser) Checked?.Invoke(browser, BrowserSetup.IsOld(version));
     }
 
     static async Task<byte[]?> ReadMessage(Stream pipe)
@@ -111,6 +126,7 @@ sealed class BrowserTabs(Action changed)
         var type = m.GetProperty("type").GetString();
         if (type is "callnotes" or "webcall") WebCalls.Instance.HasWhatsApp($"{number}.");
         if (type == "callnotes" && m.GetProperty("text").GetString() is { Length: < 20_001 } notes) CallWindows.NoteWeb(notes);
+        if (type == "browser") Check(link, m.TryGetProperty("version", out var version) ? version.GetString() : null);
         if (!m.TryGetProperty("id", out var tab)) return false; // only says that it is there
         var id = tab.GetString()!;
         link.Tabs.TryGetValue(id, out var before);

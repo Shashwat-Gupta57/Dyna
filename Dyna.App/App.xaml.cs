@@ -16,6 +16,8 @@ public partial class App : Application
     SetupWindow? setup;
     SettingsWindow? settings;
     BrowserWindow? guide;
+    readonly Queue<string> oldExtensions = new(); // browsers whose extension has to be reloaded
+    readonly HashSet<string> remindedOf = new(StringComparer.OrdinalIgnoreCase);
     TimeMachineWindow? machine;
     Forms.NotifyIcon? tray;
     readonly EdgeTrigger edge = new(), hover = new();
@@ -250,6 +252,8 @@ public partial class App : Application
             // Those who had Dyna before it could: asked once whether they want it, as it takes memory all the time.
             if (!Settings.Current.WhatsAppAsked) _ = Dispatcher.BeginInvoke(() => new WhatsAppAsk().Show(), DispatcherPriority.ApplicationIdle);
         }
+        // Once for each browser until Dyna starts again, however often it connects.
+        BrowserTabs.Checked += (exe, old) => Dispatcher.BeginInvoke(() => { if (old && remindedOf.Add(exe)) oldExtensions.Enqueue(exe); });
         BrowserTabs.Found += exe => Dispatcher.BeginInvoke(() =>
         {
             if (Settings.Current.BrowsersAdded.Contains(exe, StringComparer.OrdinalIgnoreCase)) return;
@@ -306,6 +310,15 @@ public partial class App : Application
         if (!browsers.TryDequeue(out var next)) return;
         OpenBrowserGuide(next);
         if (guide is { } open) open.Closed += (_, _) => Dispatcher.BeginInvoke(() => GuideThrough(browsers));
+    }
+
+    /// <summary>Browsers read an extension that lies on the disk only when they start, or when the user reloads it.</summary>
+    void RemindToReload(string exe)
+    {
+        var browser = Browsers.Find().Find(b => b.Exe.Equals(exe, StringComparison.OrdinalIgnoreCase)) ?? new(Path.GetFileNameWithoutExtension(exe), exe, BrowserFamily.Chromium);
+        guide = new BrowserWindow(browser, reload: true) { ShowActivated = false }; // comes by itself, so it takes no typing away
+        guide.Closed += (sender, _) => { if (guide == sender) guide = null; };
+        guide.Show();
     }
 
     void OpenBrowserGuide(InstalledBrowser browser)
@@ -369,6 +382,7 @@ public partial class App : Application
             nextCheck = now + 1000;
             quiet = Desktop.DoNotDisturb;
             player.Poll();
+            if (!quiet && guide is null && Calling is null && !Night.IsGoing && oldExtensions.TryDequeue(out var exe)) RemindToReload(exe);
         }
         // About 11 ms, so only while nobody is using an island and nothing large moves.
         if (now >= nextTidy && over is null && settings is null && Calling is null && !Night.IsGoing)
