@@ -19,7 +19,7 @@ Buttons that send a typed text, such as a quick reply, are left out.
 A code is shown as *OTP is: 123456 from SENDER*, so you don't have to look for it.
 
 ### Longer previews
-{Notifications > Sleek notifications} sets how long the slim line may get, up to 350%, and on how many lines, up to 3. {Notifications > Apps with their own length} sets it for single apps. An app is listed there once it has sent a notification.
+{Notifications > Sleek notifications} sets how long the slim line may get, up to 500%, and on how many lines, up to 3. {Notifications > Apps with their own length} sets it for single apps. An app is listed there once it has sent a notification.
 
 ### What keeps Windows' own box
 - Alarms

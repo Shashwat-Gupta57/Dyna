@@ -13,6 +13,9 @@ Browsers let only you add an extension, so Dyna guides you:
 
 The guide notices when it's done. A player that was already open may only appear when you start it again.
 
+### After an update
+Sometimes a new version of Dyna brings a new version of the extension, and the browser keeps running the old one. Dyna notices that and shows a window that takes you to the browser's extensions page. Click the reload button, the round arrow, on Dyna's card there. Restarting the browser does the same.
+
 ### Which browsers
 
 | Browser | Works |

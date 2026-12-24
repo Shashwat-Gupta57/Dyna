@@ -26,6 +26,7 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | change the colour | {Customisation > Theme > Accent} |
 | make it see-through | {Customisation > Theme > Islands > Glass} |
 | match my wallpaper | {Customisation > Theme > Islands > Wallpaper} |
+| make an island larger or longer | {Customisation > Size of the islands} |
 | show the battery percentage | {Customisation > Battery > Percentage next to the battery} |
 | choose another battery | {Customisation > Battery} |
 | change or reorder the controls | {Customisation > Status island, expanded} |

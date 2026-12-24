@@ -27,6 +27,7 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - Screen time with a "time machine" that rebuilds the desktop of any moment from names and places, never from screenshots.
 - A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.
 - Twelve places on the screen, eight accent colours, five looks, among them liquid glass (Customisation > Theme > Islands).
+- Each kind of island has its own size, 50% to 500%, and length, up to 500% (Customisation > Size of the islands).
 - Short videos (YouTube Shorts, Instagram, TikTok, Facebook Reels) get no island unless Audio > Short videos is on.
 
 ## How to help a user
@@ -161,6 +162,7 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | change the colour | {Customisation > Theme > Accent} |
 | make it see-through | {Customisation > Theme > Islands > Glass} |
 | match my wallpaper | {Customisation > Theme > Islands > Wallpaper} |
+| make an island larger or longer | {Customisation > Size of the islands} |
 | show the battery percentage | {Customisation > Battery > Percentage next to the battery} |
 | choose another battery | {Customisation > Battery} |
 | change or reorder the controls | {Customisation > Status island, expanded} |
@@ -241,6 +243,11 @@ Islands stand side by side and make room for each other. At the left and right e
 
 ### Liquid glass
 {Customisation > Theme > Islands} has five looks. **Liquid glass** bends and softens what is behind an island, like a thick piece of glass, and turns darker over bright pages so that you can still read it. It takes more of the processor while something moves behind it. In screenshots the islands are see-through, but nothing is bent.
+
+### Size and length
+In {Customisation > Size of the islands}, each kind of island has its own size and length. **Size** is all of it, with its text and icons, from 50% to 500%. **Length** is only that of the sleek one, from 100% to 500%, and for audio from 50%. Press − or +, or type a number and press Enter.
+
+An island is never stretched beyond its share of the edge. When all of them together are still too large for the screen, they become smaller to fit. Large islands take more of the processor.
 
 ### When it comes by itself
 For about 4 seconds, when:
@@ -332,7 +339,7 @@ Buttons that send a typed text, such as a quick reply, are left out.
 A code is shown as *OTP is: 123456 from SENDER*, so you don't have to look for it.
 
 ### Longer previews
-{Notifications > Sleek notifications} sets how long the slim line may get, up to 350%, and on how many lines, up to 3. {Notifications > Apps with their own length} sets it for single apps. An app is listed there once it has sent a notification.
+{Notifications > Sleek notifications} sets how long the slim line may get, up to 500%, and on how many lines, up to 3. {Notifications > Apps with their own length} sets it for single apps. An app is listed there once it has sent a notification.
 
 ### What keeps Windows' own box
 - Alarms
@@ -539,6 +546,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
 | Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
+| Size of the islands | Size, 50% to 500%, and length, 100% to 500% (audio from 50%), for each kind of island | 100% |
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
 | Lightning while charging | | Off |
@@ -579,7 +587,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Calls in Dyna | Answer and hang up in the island | On |
 | Ringtone | Your own sound for calls | The app's own |
 | Note how call windows are built | Only for finding out why a call isn't recognised. Never who calls | Off |
-| Sleek notifications | Length, 100% to 350%, and 1 to 3 lines | 100%, 1 line |
+| Sleek notifications | Length, 100% to 500%, and 1 to 3 lines | 100%, 1 line |
 | Apps with their own length | The same for single apps | |
 | Say when an app uses them | The microphone, camera and location island | On |
 
@@ -641,6 +649,9 @@ Browsers let only you add an extension, so Dyna guides you:
 4. Click **Show folder** and drag the folder called *Browser* onto the page.
 
 The guide notices when it's done. A player that was already open may only appear when you start it again.
+
+### After an update
+Sometimes a new version of Dyna brings a new version of the extension, and the browser keeps running the old one. Dyna notices that and shows a window that takes you to the browser's extensions page. Click the reload button, the round arrow, on Dyna's card there. Restarting the browser does the same.
 
 ### Which browsers
 
