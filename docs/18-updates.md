@@ -4,7 +4,7 @@ group: Reference
 ### Updates
 An installed Dyna looks for a new version every hour, checks the file against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app runs. It doesn't do so on metered connections. {Updates > Update automatically} turns it off, and **Check for updates** looks right away.
 
-Opening a newer `Dyna.exe` by hand works too. Your settings stay.
+Opening a newer `Dyna.exe` by hand works too. Your settings stay. What older versions left in Windows' Temp folder is cleared at the next start.
 
 ### Uninstall
 1. In {Notifications}, allow every app again whose microphone you stopped.

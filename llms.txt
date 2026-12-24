@@ -26,7 +26,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - Eleven screen animations before sleep, hibernate and shut down, and backwards on waking up.
 - Screen time with a "time machine" that rebuilds the desktop of any moment from names and places, never from screenshots.
 - A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.
-- Twelve places on the screen, eight accent colours, four looks.
+- Twelve places on the screen, eight accent colours, five looks, among them liquid glass (Customisation > Theme > Islands).
+- Short videos (YouTube Shorts, Instagram, TikTok, Facebook Reels) get no island unless Audio > Short videos is on.
 
 ## How to help a user
 

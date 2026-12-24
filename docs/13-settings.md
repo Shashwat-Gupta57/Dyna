@@ -18,7 +18,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Place on the screen | One of 12 places: 4 edges with 3 spots each | Top, centre |
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
-| Islands | Black, Graphite, Glass or Wallpaper | Black |
+| Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
 | Lightning while charging | | Off |
@@ -46,6 +46,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Expand for something new | A new song opens for a few seconds | Off |
 | Status island next to it | The edge opens the status island also while something plays | Off |
 | Mute button pauses the music | | On |
+| Short videos | An island also for YouTube Shorts, Instagram, TikTok and Facebook Reels | Off |
 
 ### Notifications
 
