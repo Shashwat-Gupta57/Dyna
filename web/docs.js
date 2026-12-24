@@ -1,3 +1,4 @@
+import * as sea from "./sea.js";
 // The search answers from the page itself: each table row, and each part under a heading, is one answer.
 const $ = (s, from = document) => from.querySelector(s), $$ = (s, from = document) => [...from.querySelectorAll(s)];
 const box = $("#ask"), input = $("input", box), list = $("#found");
@@ -63,6 +64,22 @@ input.addEventListener("keydown", e => {
 });
 list.addEventListener("pointerdown", e => e.preventDefault()); // the island stays open for the click
 addEventListener("keydown", e => { if ((e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) && document.activeElement !== input) { e.preventDefault(); input.focus(); input.select(); } });
+
+// The sea behind the title, as long as it is in sight.
+const hall = $(".hall"), still = matchMedia("(prefers-reduced-motion: reduce)"), mouse = { x: .5, y: 0 };
+let last = 0;
+const shore = () => $(".lead", hall).offsetTop + $(".lead", hall).offsetHeight + 60;
+const measure = () => sea.size(hall.clientWidth, hall.clientHeight);
+const wave = now => {
+  const b = box.getBoundingClientRect(), dt = still.matches ? 0 : Math.min(.05, (now - last) / 1000); last = now;
+  const v = sea.between("hello", "hello", 0); (v[23] = .16, v[24] = .30);
+  if (scrollY < hall.clientHeight) sea.draw(v, dt, { horizon: shore(), isle: { x: b.x + b.width / 2, y: b.y + scrollY, w: b.width, h: Math.min(b.height, 60) }, mouse, scroll: scrollY, tint: sea.hex("#30d158") });
+  requestAnimationFrame(wave);
+};
+measure(); addEventListener("resize", measure); requestAnimationFrame(wave);
+addEventListener("pointermove", e => { (mouse.x = e.clientX / hall.clientWidth, mouse.y = (e.clientY + scrollY) / hall.clientHeight); }, { passive: true });
+hall.addEventListener("pointerdown", e => { if (!still.matches && e.clientY + scrollY > shore()) sea.ripple(e.clientX, e.clientY + scrollY, 1.1); });
+input.addEventListener("input", () => { if (!still.matches) sea.ripple(hall.clientWidth / 2, shore() + 30, .5); }); // each letter is a drop
 
 // Where one is in the contents.
 const links = new Map($$(".contents a").map(a => [a.hash.slice(1), a]));

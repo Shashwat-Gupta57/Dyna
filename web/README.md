@@ -8,7 +8,7 @@ Plain HTML, CSS and JavaScript: no packages, nothing loaded from elsewhere, and 
 |---|---|
 | `index.html` | Every scene and everything the island can show. A scene's `data-steps` says which of it comes at which scroll progress, `data-at` its time of the day |
 | `main.js` | The one island (`frame`, with the app's springs), the menu at the top edge, and what can be clicked |
-| `sky.js` | The background: colours and lines of each scene. The lines must never cross: keep their width factor above 0 |
+| `sea.js` | The sea and the sky, in one WebGL shader: the colours and the weather of each scene (`scenes`), rings on the water (`ripple`), the hour that stands in it. Everything in it has the shape of an island. `main.js` (`paint`) makes the weather: calls ring, Focus is a mirror, Turbo a storm, and the time machine takes the sun back. Also behind the title of the docs |
 | `night.js` | The eleven sleep animations in small |
 | `wake.js` | Stanex' eight cursors, which build the desktop of `night.js` |
 | `docs/*.md` | The chapters of the docs. First line the title, second line its group in the contents. `{Page > Row}` is a way through the settings |

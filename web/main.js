@@ -1,4 +1,4 @@
-import * as sky from "./sky.js";
+import * as sea from "./sea.js";
 import * as night from "./night.js";
 import * as wake from "./wake.js";
 
@@ -26,6 +26,7 @@ const at = { x: innerWidth / 2, y: 0 };
 
 function show(name) {
   if (name === view) return;
+  if (view && !still.matches) splash(.55);
   view = name; isle.dataset.view = name;
   for (const v in views) { views[v].classList.toggle("on", v === name); views[v].inert = v !== name; }
   measure();
@@ -39,7 +40,7 @@ function measure() {
 
 // ---- scenes ----
 const scenes = $$(".scene").map(el => ({
-  el, id: el.id, slot: $(".slot", el), num: $(".num", el), heads: $$("h1, h2:not(.hush)", el), p: 0,
+  el, id: el.id, slot: $(".slot", el), heads: $$("h1, h2:not(.hush)", el), p: 0,
   steps: el.dataset.steps.split(" ").map(s => s.split(":")).map(([p, v]) => [+p, v]),
   at: el.dataset.at.split(":").reduce((h, m) => h * 60 + +m),
 }));
@@ -47,12 +48,15 @@ const byId = Object.fromEntries(scenes.map(s => [s.id, s]));
 
 function target() {
   const r = scene.slot?.getBoundingClientRect(), v = views[view];
-  if (!r) return { x: innerWidth / 2, y: 10, fs: 13 };
+  away = !r || r.bottom < 40;
+  if (away) return { x: innerWidth / 2, y: 10, fs: 13 };
   // As large as asked, if it fits.
-  const fs = Math.min(+scene.slot.dataset.fs, (Math.min(innerWidth, r.width + 40) - 32) / wide.to || 15);
+  const fs = Math.min(+scene.slot.dataset.fs * Math.max(1, Math.min(innerWidth / 1440, innerHeight / 810)), (Math.min(innerWidth, r.width + 40) - 32) / wide.to * ("shore" in scene.slot.dataset ? .74 : 1) || 15, "shore" in scene.slot.dataset ? innerHeight * .043 : 99);
+  if ("shore" in scene.slot.dataset) return { x: r.left + r.width / 2, y: r.top - high.x * font.x * .8 + (still.matches ? 0 : Math.sin(last / 900) * 4), fs }; // it lies in the water
   return { x: r.left + r.width / 2, y: r.top + Math.max(0, (r.height - high.to * fs) / 2) * (r.height > 90 ? 1 : 0), fs: v ? fs : 15 };
 }
 
+let away = false; // no place for it in this scene: it waits at the edge
 let last = 0, minute = 0, mouse = { x: .5, y: .3, sx: .5, sy: .3 }, loud = .55, dark = null, frames = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
@@ -61,7 +65,6 @@ function frame(now) {
 
   if (mid !== scene) {
     scene = mid; own = null;
-    docked = !scene.slot; body.classList.toggle("docked", docked);
     enter(scene);
   }
   const top = scene.el.offsetTop, room = Math.max(1, scene.el.offsetHeight - H);
@@ -71,6 +74,7 @@ function frame(now) {
 
   // Where it belongs now. What is missing to it is a spring that goes to nothing, so it can turn back at any moment.
   const t = target();
+  if (away !== docked) { docked = away; body.classList.toggle("docked", docked); placed = null; offX.x = at.x - t.x; offY.x = at.y - t.y; placed = scene.id; }
   if (placed !== scene.id) { offX.x = placed ? at.x - t.x : 0; offY.x = placed ? at.y - t.y : -260; placed = scene.id; }
   font.to = t.fs; [offX, offY, wide, high, font].forEach(s => s.step(dt));
   (at.x = t.x + offX.x, at.y = t.y + offY.x);
@@ -85,13 +89,14 @@ function frame(now) {
   const i = scenes.indexOf(scene), edge = (scrollY + H * .5 - top) / H, left = (top + scene.el.offsetHeight - scrollY - H * .5) / H;
   let from = scene, to = scene, mix = 0;
   if (edge < .5 && i) { from = scenes[i - 1]; mix = .5 + edge; } else if (left < .5 && scenes[i + 1]) { to = scenes[i + 1]; mix = .5 - left; }
-  const night = sky.draw(from.id, to.id, mix, still.matches ? 0 : dt, scrollY, { x: mouse.sx, y: mouse.sy }, song.paused ? .3 : loud);
-  if (night !== dark) { dark = night; body.classList.toggle("dark", dark); $("meta[name=theme-color]").content = dark ? "#05060d" : "#f4f7fc"; }
+  const night = paint(from, to, mix, still.matches ? 0 : dt, H, { x: at.x, y: at.y, w, h }, now);
+  if (night !== dark) { dark = night; body.classList.toggle("dark", dark); }
 
-  // Headlines open as the island does, and the hour moves slower than the page.
+  // Headlines open as the island does.
   for (const s of scenes) {
     const r = s.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) continue;
-    if (s.num && !still.matches) { s.num.style.setProperty("--py", `${(r.top * -.32 + (.5 - s.p) * H * .12).toFixed(1)}px`); s.num.style.setProperty("--px", `${((.5 - mouse.sx) * 60).toFixed(1)}px`); }
+    // Words belong to the sky: they come and go before they would lie on the water.
+    if (!s.slot || !("shore" in s.slot.dataset)) s.el.firstElementChild.style.setProperty("--here", Math.min(clamp((.5 - r.top / H) * 3), clamp((r.bottom / H - .62) * 4)).toFixed(2));
     for (const h of s.heads) stretch(h, s, dt);
   }
 
@@ -101,6 +106,52 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 let placed = null; // the scene it last belonged to
+
+// ---- the sea: what happens on the island happens to the weather ----
+const colour = c => c.startsWith("#") ? sea.hex(c) : [.043, .043, .047];
+const weather = { swell: new Spring(1, 1.4, 0), chop: new Spring(1, 1.4, 0), speed: new Spring(1, 1.4, 0), back: new Spring(1225, .9, 0) };
+const modes = { Silent: [.15, .35, .4], Balanced: [1, 1, 1], Turbo: [6, 1.25, 3.4], Manual: [2.6, 1, 1.6] };
+let shore = innerHeight, flash = 0, glow = [1, 1, 1], ringing = 0, topped = "";
+/** A touch of the water below the island. */
+function splash(strength, light = glow) { sea.ripple(at.x, shore + (innerHeight - shore) * .14, strength, light); }
+function paint(from, to, mix, dt, H, box, now) {
+  const v = sea.between(from.id, to.id, mix), on = scene.id, more = { hour: hhmm(minute), clear: clamp(hourly(from.id) * (1 - mix) + hourly(to.id) * mix) };
+  if (innerWidth < 861) v[23] += v[26] * .15; // and the moon goes above them
+  if (innerWidth < 861) v[21] += .3 * clamp(v[21] - .6, 0, .2); // the words need more sky there
+  let horizon = v[21] * H;
+  if (on === "get") { const under = Math.max(0, scrollY - scene.el.offsetTop); horizon -= under; more.deep = clamp(under / H); }
+
+  // The sun goes back with the time machine.
+  weather.back.to = on === "machine" ? +slider.value : 1225; weather.back.step(dt || .016);
+  const back = weather.back.x;
+  if (on === "machine") more.hour = hhmm(back);
+  if (back < 1215) {
+    const n = Math.max(0, hours.findLastIndex(([m]) => m <= back)), [m, a] = hours[n], [m2, b] = hours[Math.min(n + 1, hours.length - 1)];
+    const then = sea.between(a, b, clamp((back - m) / Math.max(1, m2 - m))), day = clamp((1215 - back) / 60), at = (back - 540) / 690;
+    then[22] = .08 + .84 * at; then[23] = Math.sin(at * 3.3) * .66; then[24] = .12;
+    for (let i = 0; i < 32; i++) if (i !== 21) v[i] += (then[i] - v[i]) * day;
+  }
+  // The modes and the volume make waves, music too.
+  const mode = on === "panel" ? modes[$(".modes [aria-pressed=true]").textContent] : modes.Balanced;
+  (weather.swell.to = mode[0] * (on === "panel" ? .3 + loud * 1.3 : 1), weather.chop.to = mode[1], weather.speed.to = mode[2]);
+  for (const k of ["swell", "chop", "speed"]) weather[k].step(dt || .016);
+  const beat = on === "music" && !song.paused ? 1 + 1.6 * Math.pow(Math.abs(Math.sin(now / 1000 * Math.PI * 1.03)), 6) : 1;
+
+  flash *= Math.exp(-dt * 3.2);
+  glow = colour(on === "music" ? songs[song.n][3] : on === "call" ? view === "ended" ? "#ff453a" : "#e6ff9c" : on === "more" ? lights[view] ?? "#4cc2ff" : getComputedStyle(root).getPropertyValue("--accent").trim());
+  if (view === "ring" && dt && now - ringing > 1600) { ringing = now; splash(1.25); }
+  shore = horizon;
+  sea.draw(v, dt, { ...more, isle: box, mouse: { x: mouse.sx, y: mouse.sy }, scroll: scrollY, horizon, back: colour(getComputedStyle(root).getPropertyValue("--back").trim()), tint: glow, flash, swell: v[27] * weather.swell.x * beat, chop: Math.min(1.4, v[28] * weather.chop.x), speed: v[29] * weather.speed.x });
+
+  const top = sea.css(v, 0);
+  if (top !== topped) { topped = top; root.style.setProperty("--top", top); $("meta[name=theme-color]").content = top; }
+  $("#hello .water").style.opacity = 1 - clamp(scrollY / (H * .3));
+  return v[31] > .5 || horizon < 30;
+}
+const hours = [[540, "hello"], [581, "music"], [680, "read"], [785, "call"], [970, "send"], [1065, "panel"], [1150, "places"], [1225, "machine"]];
+/** Where the hour stands in the sea. */
+const hourly = id => ["hello", "get", "focus", "places", "sleep", "wake"].includes(id) ? 0 : 1;
+const lights = { charge: "#30d158", buds: "#4cc2ff", mic: "#c77dff", timer: "#ff9f0a", code: "#ffe066", low: "#ff453a" };
 
 const widths = new WeakMap();
 function stretch(h, s, dt) {
@@ -117,6 +168,7 @@ function enter(s) {
   if (s.id === "more") say(0);
   if (s.id === "sleep") setTimeout(() => scene === s && sleep(night.names[0]), 900);
   if (s.id === "wake" && !still.matches) { wake.draw(0); setTimeout(() => scene === s && wake.play(), 500); }
+  if (s.id === "machine") { slider.value = 1225; back(1225); }
   $("#dim").style.opacity = s.id === "panel" ? dimmed() : 0; // brightness is for its scene only
 }
 
@@ -192,7 +244,10 @@ $("#edge").addEventListener("click", e => { if (e.target.closest("a")) leave(250
 $("#handle").addEventListener("click", () => { if (!body.classList.contains("open")) open(true); });
 $("#edge").addEventListener("focusout", e => { if (!$("#edge").contains(e.relatedTarget) && e.relatedTarget) open(false); });
 addEventListener("keydown", e => { if (e.key === "Escape" && body.classList.contains("open")) { open(false); $("#handle").focus(); } });
-addEventListener("pointerdown", e => { if (!e.target.closest("#edge, #handle, #isle")) open(false); });
+addEventListener("pointerdown", e => {
+  if (!e.target.closest("#edge, #handle, #isle")) open(false);
+  if (!still.matches && e.clientY > shore && !e.target.closest("button, a, input, #isle, .monitor, .screen")) sea.ripple(e.clientX, e.clientY, 1.1);
+});
 
 // ---- buttons that lean toward the mouse ----
 if (matchMedia("(hover: hover)").matches && !still.matches) for (const p of $$(".pill")) {
@@ -283,11 +338,11 @@ $("#replay").addEventListener("click", () => {
   const run = t => { if (mine !== replay) return; const m = Math.min(1230, from + (t - start) / 1000 * 75); slider.value = m; back(m); if (m < 1230) requestAnimationFrame(run); };
   requestAnimationFrame(run);
 });
-back(700);
+back(1225);
 
 // ---- it speaks up, and goodnight ----
 const speak = $$("#speak button");
-function say(n) { speak.forEach((b, i) => b.classList.toggle("on", i === n)); own = speak[n].dataset.say; }
+function say(n) { speak.forEach((b, i) => b.classList.toggle("on", i === n)); own = speak[n].dataset.say; if (!still.matches) { flash = own === "charge" ? 1.6 : .5; const light = colour(lights[own]); setTimeout(() => splash(1.2, light), at.y < 60 ? 420 : 0); } }
 speak.forEach((b, i) => { for (const e of ["pointerenter", "focus", "click"]) b.addEventListener(e, () => scene?.id === "more" && say(i)); });
 choices($("#ways"), night.names, 0, (b, name) => b.textContent = name, name => night.play(name));
 $("#again").addEventListener("click", wake.play);
@@ -296,6 +351,6 @@ function sleep(name) { if (!still.matches) night.play(name); }
 // ---- begin ----
 for (const i of $$(".level input")) slid(i);
 text("[data-date]", new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }));
-tune(0); sky.size();
-addEventListener("resize", () => { sky.size(); measure(); });
-document.fonts.ready.then(() => { measure(); isle.classList.add("on"); requestAnimationFrame(frame); });
+tune(0); sea.size();
+addEventListener("resize", () => { sea.size(); measure(); });
+document.fonts.ready.then(() => { measure(); isle.classList.add("on"); requestAnimationFrame(frame); if (!still.matches) setTimeout(() => splash(1.4), 430); });
