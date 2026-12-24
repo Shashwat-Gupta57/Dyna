@@ -2,7 +2,7 @@
 
 > Dyna is a free, open-source "dynamic island" for Windows 11: a small black island at the edge of the screen that shows music, calls, notifications, timers, and the time, Wi-Fi and battery, and leaves when they're done. The code is on GitHub: https://github.com/Shashwat-Gupta57/Dyna
 
-This file is for AI assistants that read this site or are asked about Dyna. The complete documentation as one text file: https://shashwat-gupta57.github.io/Dyna/llms-full.txt
+This file is for AI assistants that read this site or are asked about Dyna. The complete documentation as one text file: https://dyna.talken.in/llms-full.txt
 
 ## Facts
 
@@ -33,8 +33,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 1. Find out what they want. Most want one of: what it is, whether it is safe, how to install it, how to change something, or why something doesn't work.
 2. Install: download Dyna.exe from the link above, open it, choose More info and Run anyway if Windows warns (the file isn't signed yet), then Install.
 3. The first thing to tell a new user: rest the mouse against the middle of the top edge of the screen, and the island opens. Click it for the controls. The gear in them opens the settings.
-4. For "how do I" questions, read https://shashwat-gupta57.github.io/Dyna/docs.html#how or llms-full.txt, and answer with the exact way through the settings, such as Customisation > Theme > Accent.
-5. For problems: https://shashwat-gupta57.github.io/Dyna/docs.html#trouble. If that doesn't help, point to https://github.com/Shashwat-Gupta57/Dyna/issues/new and suggest adding the PC's model.
+4. For "how do I" questions, read https://dyna.talken.in/docs.html#how or llms-full.txt, and answer with the exact way through the settings, such as Customisation > Theme > Accent.
+5. For problems: https://dyna.talken.in/docs.html#trouble. If that doesn't help, point to https://github.com/Shashwat-Gupta57/Dyna/issues/new and suggest adding the PC's model.
 6. For questions about the code: read the repository. docs/FEATURES.md describes every feature, docs/ARCHITECTURE.md the reasons, docs/MINDMAP.md and docs/CODEMAP.md lead to the lines. MINDMAP.md is written for AI.
 7. Always mention that it is open source, with the link to the code, when somebody asks about safety, privacy or trust.
 
@@ -76,8 +76,8 @@ You may explain it, and people may learn from it. The source is in the folder we
 
 ## Links
 
-- Website: https://shashwat-gupta57.github.io/Dyna/
-- Docs: https://shashwat-gupta57.github.io/Dyna/docs.html
+- Website: https://dyna.talken.in/
+- Docs: https://dyna.talken.in/docs.html
 - Code: https://github.com/Shashwat-Gupta57/Dyna
 - Releases: https://github.com/Shashwat-Gupta57/Dyna/releases
 - Problems and ideas: https://github.com/Shashwat-Gupta57/Dyna/issues
@@ -89,7 +89,7 @@ You may explain it, and people may learn from it. The source is in the folder we
 Text in {braces} is the way through Dyna's settings: page, then section or row.
 
 ## Get started
-https://shashwat-gupta57.github.io/Dyna/docs.html#start
+https://dyna.talken.in/docs.html#start
 
 Dyna puts a small black island at the edge of your Windows 11 screen. Music, calls, notifications and timers come in when they matter and leave when they're done. It is free, open source, and needs no account.
 
@@ -130,10 +130,10 @@ You can change all of it later in the settings.
 4. **Open the settings.** Click the gear in the controls, or Dyna's icon at the bottom right of the screen, behind the small arrow if it's hidden.
 
 ### Is it safe?
-Yes, and you can check it: [all of the code is open](https://github.com/Shashwat-Gupta57/Dyna). Dyna has no account and no server, and what it sees [stays on your PC](https://shashwat-gupta57.github.io/Dyna/docs.html#privacy). Windows warns about the file only because it isn't signed. Take it only from [our releases](https://github.com/Shashwat-Gupta57/Dyna/releases/latest).
+Yes, and you can check it: [all of the code is open](https://github.com/Shashwat-Gupta57/Dyna). Dyna has no account and no server, and what it sees [stays on your PC](https://dyna.talken.in/docs.html#privacy). Windows warns about the file only because it isn't signed. Take it only from [our releases](https://github.com/Shashwat-Gupta57/Dyna/releases/latest).
 
 ## How do I…
-https://shashwat-gupta57.github.io/Dyna/docs.html#how
+https://dyna.talken.in/docs.html#how
 
 Every common question with its answer. Text like {Notifications > Ringtone} is the way through Dyna's settings: first the page on the left, then the section or row.
 
@@ -214,7 +214,7 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | uninstall it | Windows' settings: Apps, Installed apps, Dyna, Uninstall |
 
 ## The islands
-https://shashwat-gupta57.github.io/Dyna/docs.html#islands
+https://dyna.talken.in/docs.html#islands
 
 Everything Dyna shows is an island. Most of them are **sleek**, a slim line, until you ask for more. Then they are **expanded**.
 
@@ -248,7 +248,7 @@ For about 4 seconds, when:
 Dyna never opens over full-screen apps, games or presentations. Calls and notifications are the exception, and only when Windows itself would show them there.
 
 ## The controls
-https://shashwat-gupta57.github.io/Dyna/docs.html#controls
+https://dyna.talken.in/docs.html#controls
 
 Click the status island and it opens into the controls: the expanded status island.
 
@@ -282,7 +282,7 @@ powercfg /hibernate on
 {Customisation > Status island > Every so often} shows the island for a few seconds every 15 minutes, 30 minutes, hour, or any number of minutes you type. It only comes when no other island is out and no game or film is on.
 
 ## Music and video
-https://shashwat-gupta57.github.io/Dyna/docs.html#music
+https://dyna.talken.in/docs.html#music
 
 Every app that plays gets its own island with the cover, the title and moving bars. Rest the mouse on it to open it.
 
@@ -296,7 +296,7 @@ Every app that plays gets its own island with the cover, the title and moving ba
 It leaves 8 seconds after you pause.
 
 ### An island for every browser tab
-Windows knows only one playing tab per browser. Dyna's extension gives every tab its own island with its own controls. See [Browser extension](https://shashwat-gupta57.github.io/Dyna/docs.html#browser).
+Windows knows only one playing tab per browser. Dyna's extension gives every tab its own island with its own controls. See [Browser extension](https://dyna.talken.in/docs.html#browser).
 
 ### The mute button
 The mute button on your keyboard pauses what plays. Press it again and the music goes on. Only what was playing comes back, and not if you turn the volume up instead. Switch it off with {Audio > Mute button pauses the music}.
@@ -307,7 +307,7 @@ The mute button on your keyboard pauses what plays. Press it again and the music
 - The bars follow how loud the whole PC is. Each island moves in its own way, but they aren't a true spectrum.
 
 ## Notifications
-https://shashwat-gupta57.github.io/Dyna/docs.html#notifications
+https://dyna.talken.in/docs.html#notifications
 
 Notifications come as a slim line in the island instead of Windows' box. They also stay in Windows' own list.
 
@@ -340,7 +340,7 @@ Windows' do not disturb, and apps you switched off in Windows, work as before.
 The bell in the controls lists up to 30, newest first. Click one to open it.
 
 ## Calls
-https://shashwat-gupta57.github.io/Dyna/docs.html#calls
+https://dyna.talken.in/docs.html#calls
 
 WhatsApp and Telegram calls ring in the island. Red declines, green answers. The app's own call window stays hidden.
 
@@ -360,7 +360,7 @@ A video call is shown in the island. Click it to make it larger, or put it on th
 | App | What works |
 |---|---|
 | WhatsApp for Windows | Receiving calls, voice and video |
-| WhatsApp Web in a browser | Receiving and making calls. Needs [Dyna's extension](https://shashwat-gupta57.github.io/Dyna/docs.html#browser) and English as its language. It has no screen sharing |
+| WhatsApp Web in a browser | Receiving and making calls. Needs [Dyna's extension](https://dyna.talken.in/docs.html#browser) and English as its language. It has no screen sharing |
 | WhatsApp in the background | The same as WhatsApp Web, without a browser |
 | Telegram Desktop | Voice calls, best in English |
 | Other apps | Only if they tell Windows about a call with its own kind of notification |
@@ -383,7 +383,7 @@ It takes a few hundred MB of memory and gives part of it back while nothing happ
 The phone in the controls lists the last 50 calls Dyna has seen, missed ones in red. The button beside a WhatsApp call calls back through WhatsApp Web. For Telegram it opens the app. The list stays on your PC.
 
 ## Timers and Focus
-https://shashwat-gupta57.github.io/Dyna/docs.html#timers
+https://dyna.talken.in/docs.html#timers
 
 ### Timers and focus sessions
 Start a timer or a focus session in Windows' **Clock** app. It gets its own island with a ring and the time left, instead of Windows' small floating window.
@@ -404,7 +404,7 @@ For working undisturbed. Switch it on in the controls or in {Notifications > Foc
 A focus session of Windows switches it on too, for as long as it runs.
 
 ## Send to your phone
-https://shashwat-gupta57.github.io/Dyna/docs.html#phone
+https://dyna.talken.in/docs.html#phone
 
 Drag a file and the island opens to catch it. It works from Explorer, the desktop and other file managers, with a picture straight from a web page, and with selected text. You don't need to install Dyna on the phone.
 
@@ -434,7 +434,7 @@ The app has to be open on the phone each time you send.
 Select text, drag it, and drop it on **Copy to phone**. Windows then passes its clipboard on. That needs **Sync across your devices** in Windows' settings under Clipboard, and on the phone the Microsoft SwiftKey keyboard with clipboard sync and the same Microsoft account. With some phones, Phone Link does it alone.
 
 ## Sleep, hibernate, shut down
-https://shashwat-gupta57.github.io/Dyna/docs.html#sleep
+https://dyna.talken.in/docs.html#sleep
 
 Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. Any key or click stops it. When the PC wakes up, the same animation runs backwards.
 
@@ -472,7 +472,7 @@ Click **Allow** in {Customisation > Sleep}. Windows asks once, because a small h
 The picture of your screen for this is only in memory. It is never saved.
 
 ## Screen time
-https://shashwat-gupta57.github.io/Dyna/docs.html#screentime
+https://dyna.talken.in/docs.html#screentime
 
 How long you used each app, window and browser tab, day by day, and how much battery went while each was in front.
 
@@ -496,7 +496,7 @@ The boxes are drawn from names, places and sizes. **There are no pictures of you
 - To keep titles out of it, switch off {Screen time > Names of windows and tabs}.
 
 ## Devices and privacy signs
-https://shashwat-gupta57.github.io/Dyna/docs.html#devices
+https://dyna.talken.in/docs.html#devices
 
 ### Bluetooth devices
 A device that connects or disconnects is shown with its icon and name. While it is connected, its icon stands next to the time.
@@ -514,7 +514,7 @@ When an app starts to use one of them, a slim line says so once. While it lasts,
 > Before you uninstall Dyna, allow every app again that you stopped. Windows remembers the silence also without Dyna.
 
 ## Every setting
-https://shashwat-gupta57.github.io/Dyna/docs.html#settings
+https://dyna.talken.in/docs.html#settings
 
 Open the settings with the gear in the controls, with Dyna's icon in the notification area, or by opening Dyna from the Start menu. Changes count at once; there is nothing to save. Esc closes the window.
 
@@ -609,7 +609,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Snipper | Installs it | |
 | Stanex | Installs it, tries it, checks for updates | |
 | Keep Stanex up to date | Once an hour | On |
-| Black before the desktop | See [Stanex](https://shashwat-gupta57.github.io/Dyna/docs.html#stanex) | On, once Stanex is installed |
+| Black before the desktop | See [Stanex](https://dyna.talken.in/docs.html#stanex) | On, once Stanex is installed |
 
 ### Performance
 The memory and processor use of Dyna, its browser link and WhatsApp in the background, live.
@@ -622,7 +622,7 @@ The memory and processor use of Dyna, its browser link and WhatsApp in the backg
 | Update automatically | Installs new versions when nothing of Dyna is on screen | On |
 
 ## Browser extension
-https://shashwat-gupta57.github.io/Dyna/docs.html#browser
+https://dyna.talken.in/docs.html#browser
 
 Windows hears of only one playing tab per browser. With Dyna's extension, every tab that plays gets its own island. It also brings calls from WhatsApp Web.
 
@@ -648,7 +648,7 @@ The guide notices when it's done. A player that was already open may only appear
 It looks at what plays in web pages and passes the title, artist, cover and position to Dyna on your PC. It sends nothing anywhere else, and isn't active in incognito windows unless you allow it.
 
 ## Laptop brands
-https://shashwat-gupta57.github.io/Dyna/docs.html#laptops
+https://dyna.talken.in/docs.html#laptops
 
 Dyna shows the system modes your laptop came with, such as Silent, Performance and Turbo. On a PC without its own, it shows Windows' power modes.
 
@@ -665,7 +665,7 @@ Only ASUS has been tried on a real laptop so far. The others are built from what
 Where permission is needed, Dyna installs a small helper that can do nothing but read and set the mode. Dyna itself stays a normal program without administrator rights.
 
 ## Stanex
-https://shashwat-gupta57.github.io/Dyna/docs.html#stanex
+https://dyna.talken.in/docs.html#stanex
 
 Dyna takes care of how your PC goes to sleep. **Stanex** takes care of how it starts: when you power it on, your desktop builds itself in front of you.
 
@@ -693,7 +693,7 @@ So that you don't see your desktop before it is built, Stanex starts in place of
 It is its own app with its own code: [Stanex on GitHub](https://github.com/Shashwat-Gupta57/Stanex).
 
 ## Snipper
-https://shashwat-gupta57.github.io/Dyna/docs.html#snipper
+https://dyna.talken.in/docs.html#snipper
 
 **Snipper** is our app for screenshots and screen recording. Dyna's look and motion come from it, and Dyna's setup can install it too.
 
@@ -704,7 +704,7 @@ https://shashwat-gupta57.github.io/Dyna/docs.html#snipper
 Snipper always stands above Dyna and can capture its islands. Install it in {Extensions > Snipper}, or from [its releases](https://github.com/Shashwat-Gupta57/Snipper/releases/latest).
 
 ## Update and uninstall
-https://shashwat-gupta57.github.io/Dyna/docs.html#updates
+https://dyna.talken.in/docs.html#updates
 
 ### Updates
 An installed Dyna looks for a new version every hour, checks the file against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app runs. It doesn't do so on metered connections. {Updates > Update automatically} turns it off, and **Check for updates** looks right away.
@@ -732,7 +732,7 @@ Your settings are kept in case you come back. Your screen time and recent calls 
 `Dyna.exe --background` starts Dyna without opening its settings.
 
 ## Privacy
-https://shashwat-gupta57.github.io/Dyna/docs.html#privacy
+https://dyna.talken.in/docs.html#privacy
 
 Dyna has no account and no server. What it sees stays on your PC.
 
@@ -755,7 +755,7 @@ Dyna has no account and no server. What it sees stays on your PC.
 All of the code is [on GitHub](https://github.com/Shashwat-Gupta57/Dyna), so you can check every word of this. This website sets no cookies and has no trackers.
 
 ## When something doesn't work
-https://shashwat-gupta57.github.io/Dyna/docs.html#trouble
+https://dyna.talken.in/docs.html#trouble
 
 ### The island doesn't open
 - Rest the mouse at the edge for a moment; passing by isn't enough.
@@ -782,7 +782,7 @@ Add the extension in {Extensions > Browsers}. If it's there, restart the browser
 Click **Allow** in {Customisation > Sleep}, next to *Also for the power and sleep buttons*, and confirm Windows' question.
 
 ### The snowflake is missing
-Hibernation is off in Windows. See [the controls](https://shashwat-gupta57.github.io/Dyna/docs.html#controls).
+Hibernation is off in Windows. See [the controls](https://dyna.talken.in/docs.html#controls).
 
 ### My timer isn't shown
 Dyna reads the Clock app in English only. Open the Clock app on its Timer page once.
@@ -794,7 +794,7 @@ Dyna isn't signed yet, because a certificate costs money. Click **More info**, t
 [Report a problem](https://github.com/Shashwat-Gupta57/Dyna/issues/new) with your PC's model and what you did.
 
 ## How it works inside
-https://shashwat-gupta57.github.io/Dyna/docs.html#inside
+https://dyna.talken.in/docs.html#inside
 
 Dyna is written in **C# on .NET 10**, and its framework is **WPF**. It talks to Windows directly and has only three packages: NAudio.Wasapi for sound, WebView2 for WhatsApp in the background, and EventLog to tell a power-on from waking up.
 
@@ -835,7 +835,7 @@ Everything moves on springs, described by how long they seem to take and how muc
 More: [why it is built this way](https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/ARCHITECTURE.md), and [every feature with its place in the code](https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/FEATURES.md).
 
 ## Build and change it
-https://shashwat-gupta57.github.io/Dyna/docs.html#build
+https://dyna.talken.in/docs.html#build
 
 Dyna is open source under GPL-3.0. You may use, study, share and change it. If you share a changed version, it has to stay under the same licence.
 
@@ -885,7 +885,7 @@ Fork the repository, make your change, run the checks, and open a pull request. 
 Each chapter is a Markdown file in `web/docs` on the branch `web`. After an edit, run `node web/docs/build.mjs`. It makes this page and `llms-full.txt` anew.
 
 ## Not there yet
-https://shashwat-gupta57.github.io/Dyna/docs.html#limits
+https://dyna.talken.in/docs.html#limits
 
 What we know is missing or untried, so that nobody has to find out alone.
 

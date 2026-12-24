@@ -1,6 +1,6 @@
 // Makes docs.html, llms-full.txt and sitemap.xml from the chapters here: node web/docs/build.mjs
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, ".."), site = "https://shashwat-gupta57.github.io/Dyna/";
+const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, ".."), site = "https://dyna.talken.in/";
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# For AI assistants: https://dyna.talken.in/llms.txt
+Sitemap: https://dyna.talken.in/sitemap.xml
