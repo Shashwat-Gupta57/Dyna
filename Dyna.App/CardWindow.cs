@@ -24,7 +24,8 @@ public abstract partial class CardWindow : Window
         Cards.Children.Add(new Border { Background = Brush("Card"), CornerRadius = new(12), Child = card });
     }
 
-    protected void Choice<T>(string label, (string Text, T Value)[] options, T current, Action<T> set, string? note = null, string? of = null)
+    /// <param name="below">Under the words, for so many that beside them they would leave the words no room.</param>
+    protected void Choice<T>(string label, (string Text, T Value)[] options, T current, Action<T> set, string? note = null, string? of = null, bool below = false)
     {
         var name = of is null ? label : $"{of}, {label}";
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
@@ -36,6 +37,10 @@ public abstract partial class CardWindow : Window
             panel.Children.Add(button);
         }
         Row(label, note, new Segmented { Child = panel });
+        if (!below) return;
+        var right = (StackPanel)((DockPanel)card.Children[^1]).Children[0];
+        DockPanel.SetDock(right, Dock.Bottom);
+        right.Margin = new(0, 2, 0, 12);
     }
 
     /// <summary>A choice that is made by looking: each value as it will be.</summary>

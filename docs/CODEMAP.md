@@ -329,17 +329,17 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 867 delegate EachWindow
   - 868 EnumWindows(each, data)
 
-### Dyna.App/CardWindow.cs (125 lines)
+### Dyna.App/CardWindow.cs (130 lines)
 - 10 class **CardWindow** — A window of titled cards with rows, as in Snipper's settings.
   - 15 Cards
   - 18 Changed() — After a switch or choice was changed.
   - 20 Section(title)
-  - 27 Choice(label, options, current, set, note, of)
-  - 42 Pictures(label, current, set, draw, height, columns) — A choice that is made by looking: each value as it will be.
-  - 73 Glances(current, set) — How often the status island shows itself: never, a preset, or any number of minutes.
-  - 97 Switch(label, current, set)
-  - 108 Brush(key)
-  - 110 Row(label, note, controls)
+  - 28 Choice(label, options, current, set, note, of, below)
+  - 47 Pictures(label, current, set, draw, height, columns) — A choice that is made by looking: each value as it will be.
+  - 78 Glances(current, set) — How often the status island shows itself: never, a preset, or any number of minutes.
+  - 102 Switch(label, current, set)
+  - 113 Brush(key)
+  - 115 Row(label, note, controls)
 
 ### Dyna.App/ClockTimers.cs (247 lines)
 - 12 record **Countdown** — A focus session or a timer of the Clock app, as it was read.
@@ -1859,15 +1859,15 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 28 Parts
   - 30 Update(s)
 
-### Dyna.App/Theme.cs (91 lines)
+### Dyna.App/Theme.cs (93 lines)
 - 9 enum **IslandLook** — Of the islands: black as Dyna's icon, a softer graphite, see-through glass, or a dark tint of the wallpaper.
 - 15 class **Theme** — The accent colour and the islands' colour (Settings > Customisation > Theme).
   - 24 Apply()
-  - 38 AccentOf(name)
-  - 45 WindowsAccent()
-  - 57 WallpaperColour() — The wallpaper's average colour, from Windows' own copy of it, read small.
-  - 77 Darkened(c, brightest) — The same hue, so dark that white text reads on it: its brightest channel at this much.
-  - 84 Set(key, colour) — A new brush: the styles take it at once (DynamicResource); what code makes takes it from then on.
+  - 40 AccentOf(name)
+  - 47 WindowsAccent()
+  - 59 WallpaperColour() — The wallpaper's average colour, from Windows' own copy of it, read small.
+  - 79 Darkened(c, brightest) — The same hue, so dark that white text reads on it: its brightest channel at this much.
+  - 86 Set(key, colour) — A new brush: the styles take it at once (DynamicResource); what code makes takes it from then on.
 
 ### Dyna.App/TimeMachineWindow.xaml.cs (136 lines)
 - 13 class **TimeMachineWindow** — Goes back to any moment of a day: which windows were where, and which was in front.
@@ -1903,7 +1903,7 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 108 Bar(span, dc, brush, middle, height)
   - 115 Words(text, size, colour, most)
 
-### Dyna.App/TimerView.cs (171 lines)
+### Dyna.App/TimerView.cs (178 lines)
 - 14 class **TimerView** — A focus session or timer of the Clock app.
   - 26 event Asked
   - 29 Update(s) — The time and the status icons of the expanded one, as in the audio island.
@@ -1916,10 +1916,10 @@ Every type and member, with the line it starts on and the first sentence of its 
   - 69 Colour
   - 71 Sleek()
   - 90 Expanded()
-  - 130 Do(text, act)
-  - 139 Ring(size, thickness, glyph, glyphSize) — A faint full circle, the passed time in colour over it, and the icon in the middle.
-  - 151 Arc(size, done) — From the top, clockwise, this much of the circle (0 to 1).
-  - 163 Text(text, size, weight, colour)
+  - 137 Do(text, act)
+  - 146 Ring(size, thickness, glyph, glyphSize) — A faint full circle, the passed time in colour over it, and the icon in the middle.
+  - 158 Arc(size, done) — From the top, clockwise, this much of the circle (0 to 1).
+  - 170 Text(text, size, weight, colour)
 
 ### Dyna.App/Triggers.cs (143 lines)
 - 6 class **EdgeTrigger** — Opens when the mouse rests against the edge, not when it only passes.

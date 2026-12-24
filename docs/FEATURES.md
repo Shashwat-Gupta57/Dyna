@@ -32,7 +32,7 @@ Keep this file true: a change to a feature changes its section here, in the same
 
 - Settings > Customisation > Theme (`Theme`, `Settings.Accent`, `Settings.IslandLook`): the accent (Dyna's green, Windows' own accent, blue,
   purple, pink, orange, red, teal) for switches, chosen buttons and what is in use; and the islands: black, graphite, see-through glass, or a
-  dark tint of the wallpaper's average colour (`Theme.Darkened`, from Windows' `TranscodedWallpaper`). The styles look up `Accent`,
+  dark tint of the wallpaper's average colour (`Theme.Darkened`, from Windows' `TranscodedWallpaper`). The styles look up `Accent`, `AccentFaint`,
   `IslandBack` and `IslandEdge` as they change (DynamicResource), so islands that are out change at once. No light mode yet: many views
   have their own light text.
 

@@ -23,7 +23,9 @@ static class Theme
 
     public static void Apply()
     {
-        Set("Accent", AccentOf(Settings.Current.Accent));
+        var accent = AccentOf(Settings.Current.Accent);
+        Set("Accent", accent);
+        Set("AccentFaint", Color.FromArgb(0x24, accent.R, accent.G, accent.B)); // behind tinted buttons
         var (back, edge) = Settings.Current.IslandLook switch
         {
             IslandLook.Graphite => (Color.FromRgb(0x1C, 0x1C, 0x1E), Color.FromRgb(0x3A, 0x3A, 0x3C)),

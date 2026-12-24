@@ -103,11 +103,13 @@ sealed class TimerView : Grid, IIslandView
         var toStatus = new Button { Style = (Style)FindResource("Tool"), Focusable = false, Height = 26, Width = double.NaN, Margin = new(0, 0, 2, 0), Content = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(10, 0, 10, 0), Children = { clock, icons } } };
         AutomationProperties.SetName(toStatus, "Open the status");
         toStatus.Click += (_, e) => { e.Handled = true; Asked?.Invoke(TimerAct.Status); };
-        all.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, -6, -8, -22), Children = { toStatus, pin } });
+        // A line of their own with the name, which may be as long as "Focus period (1 of 2)".
+        var corner = new StackPanel { Orientation = Orientation.Horizontal, Children = { toStatus, pin } };
+        DockPanel.SetDock(corner, Dock.Right);
+        all.Children.Add(new DockPanel { Margin = new(0, -6, -8, 6), Children = { corner, Text(countdown.Name, 12.5, FontWeights.Normal, "Muted") } });
         var top = new StackPanel { Orientation = Orientation.Horizontal };
         top.Children.Add(Ring(60, 4, countdown.Focus ? "\uE7ED" : "\uE916", 20));
         var words = new StackPanel { Margin = new(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        words.Children.Add(Text(countdown.Name, 12.5, FontWeights.Normal, "Muted"));
         time = Text("", 34, FontWeights.Light);
         time.FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI");
         words.Children.Add(time);
@@ -123,7 +125,12 @@ sealed class TimerView : Grid, IIslandView
             buttons.Children.Add(Do("End", TimerAct.End));
             all.Children.Add(buttons);
         }
-        else all.Children.Add(Text("Open the Clock app to pause or end it.", 11.5, FontWeights.Normal, "Muted"));
+        else
+        {
+            var how = Text("Open the Clock app to pause or end it.", 11.5, FontWeights.Normal, "Muted");
+            how.Margin = new(0, 10, 0, 0);
+            all.Children.Add(how);
+        }
         return all;
     }
 

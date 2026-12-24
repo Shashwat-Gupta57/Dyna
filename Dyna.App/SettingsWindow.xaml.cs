@@ -166,7 +166,7 @@ public partial class SettingsWindow : CardWindow
             PlaceChosen?.Invoke();
         }, "Vertical stands the sleek status, audio and charging islands upright. Those with sentences, such as notifications, stay horizontal.");
         Section("Theme");
-        Choice("Accent", [.. Theme.Accents.Select(a => (a.Name, a.Name))], s.Accent, v => { s.Accent = v; Theme.Apply(); }, "For switches, chosen buttons and what is in use. Windows: the accent colour of Windows' own settings.");
+        Choice("Accent", [.. Theme.Accents.Select(a => (a.Name, a.Name))], s.Accent, v => { s.Accent = v; Theme.Apply(); }, "For switches, chosen buttons and what is in use. Windows: the accent colour of Windows' own settings.", below: true);
         Choice("Islands", [("Black", IslandLook.Black), ("Graphite", IslandLook.Graphite), ("Glass", IslandLook.Glass), ("Wallpaper", IslandLook.Wallpaper)], s.IslandLook, v => { s.IslandLook = v; Theme.Apply(); },
             "Black as Dyna's icon, a softer graphite, see-through glass, or a dark tint of your wallpaper's colour.");
         var status = Status.Read(); // once for all pictures
