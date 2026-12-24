@@ -20,5 +20,6 @@ The mute button on your keyboard pauses what plays. Press it again and the music
 
 ### Good to know
 - **VLC** tells Windows nothing, so its island has no timeline and no loop.
+- **Short videos** (YouTube Shorts, Instagram, TikTok and Facebook Reels) get no island. {Audio > Short videos} turns them on. Only the browser extension can tell them apart.
 - **YouTube Shorts** repeat by themselves. Dyna's loop button can't stop that.
 - The bars follow how loud the whole PC is. Each island moves in its own way, but they aren't a true spectrum.

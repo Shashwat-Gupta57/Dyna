@@ -23,6 +23,9 @@ While a song plays, the edge doesn't open the status island, because the song is
 ### Several at once
 Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.
 
+### Liquid glass
+{Customisation > Theme > Islands} has five looks. **Liquid glass** bends and softens what is behind an island, like a thick piece of glass, and turns darker over bright pages so that you can still read it. It takes more of the processor while something moves behind it. In screenshots the islands are see-through, but nothing is bent.
+
 ### When it comes by itself
 For about 4 seconds, when:
 - the charger is disconnected

@@ -22,4 +22,4 @@ The guide notices when it's done. A player that was already open may only appear
 | Firefox, Zen | Not yet. They only take extensions signed by Mozilla, and Dyna's isn't signed so far |
 
 ### What it sees
-It looks at what plays in web pages and passes the title, artist, cover and position to Dyna on your PC. It sends nothing anywhere else, and isn't active in incognito windows unless you allow it.
+It looks at what plays in web pages and passes the title, artist, cover, position and whether it is a short video to Dyna on your PC. It sends nothing anywhere else, and isn't active in incognito windows unless you allow it.

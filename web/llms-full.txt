@@ -26,7 +26,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - Eleven screen animations before sleep, hibernate and shut down, and backwards on waking up.
 - Screen time with a "time machine" that rebuilds the desktop of any moment from names and places, never from screenshots.
 - A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.
-- Twelve places on the screen, eight accent colours, four looks.
+- Twelve places on the screen, eight accent colours, five looks, among them liquid glass (Customisation > Theme > Islands).
+- Short videos (YouTube Shorts, Instagram, TikTok, Facebook Reels) get no island unless Audio > Short videos is on.
 
 ## How to help a user
 
@@ -238,6 +239,9 @@ While a song plays, the edge doesn't open the status island, because the song is
 ### Several at once
 Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.
 
+### Liquid glass
+{Customisation > Theme > Islands} has five looks. **Liquid glass** bends and softens what is behind an island, like a thick piece of glass, and turns darker over bright pages so that you can still read it. It takes more of the processor while something moves behind it. In screenshots the islands are see-through, but nothing is bent.
+
 ### When it comes by itself
 For about 4 seconds, when:
 - the charger is disconnected
@@ -303,6 +307,7 @@ The mute button on your keyboard pauses what plays. Press it again and the music
 
 ### Good to know
 - **VLC** tells Windows nothing, so its island has no timeline and no loop.
+- **Short videos** (YouTube Shorts, Instagram, TikTok and Facebook Reels) get no island. {Audio > Short videos} turns them on. Only the browser extension can tell them apart.
 - **YouTube Shorts** repeat by themselves. Dyna's loop button can't stop that.
 - The bars follow how loud the whole PC is. Each island moves in its own way, but they aren't a true spectrum.
 
@@ -533,7 +538,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Place on the screen | One of 12 places: 4 edges with 3 spots each | Top, centre |
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
-| Islands | Black, Graphite, Glass or Wallpaper | Black |
+| Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
 | Lightning while charging | | Off |
@@ -561,6 +566,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Expand for something new | A new song opens for a few seconds | Off |
 | Status island next to it | The edge opens the status island also while something plays | Off |
 | Mute button pauses the music | | On |
+| Short videos | An island also for YouTube Shorts, Instagram, TikTok and Facebook Reels | Off |
 
 ### Notifications
 
@@ -645,7 +651,7 @@ The guide notices when it's done. A player that was already open may only appear
 | Firefox, Zen | Not yet. They only take extensions signed by Mozilla, and Dyna's isn't signed so far |
 
 ### What it sees
-It looks at what plays in web pages and passes the title, artist, cover and position to Dyna on your PC. It sends nothing anywhere else, and isn't active in incognito windows unless you allow it.
+It looks at what plays in web pages and passes the title, artist, cover, position and whether it is a short video to Dyna on your PC. It sends nothing anywhere else, and isn't active in incognito windows unless you allow it.
 
 ## Laptop brands
 https://dyna.talken.in/docs.html#laptops
@@ -709,7 +715,7 @@ https://dyna.talken.in/docs.html#updates
 ### Updates
 An installed Dyna looks for a new version every hour, checks the file against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app runs. It doesn't do so on metered connections. {Updates > Update automatically} turns it off, and **Check for updates** looks right away.
 
-Opening a newer `Dyna.exe` by hand works too. Your settings stay.
+Opening a newer `Dyna.exe` by hand works too. Your settings stay. What older versions left in Windows' Temp folder is cleared at the next start.
 
 ### Uninstall
 1. In {Notifications}, allow every app again whose microphone you stopped.
@@ -741,7 +747,7 @@ Dyna has no account and no server. What it sees stays on your PC.
 | Notifications, to show them | The names of the apps that sent one, and the titles you muted |
 | Names, titles and places of windows, if you switch on screen time | 30 days, on this PC |
 | Which app uses the microphone, camera or location | Only which microphones you stopped. It never opens any of them itself |
-| The picture of the screen, for the sleep animation | Nothing. It is only in memory |
+| The picture of the screen, for the sleep animation and the liquid glass look | Nothing. It is only in memory |
 | Calls, to show them | The last 50, on this PC |
 
 ### When it goes online
@@ -865,18 +871,88 @@ The first command after `cd` makes `dist\Dyna.exe`. The second runs about 200 ch
 | `web`, on the branch `web` | This website |
 
 ### Write an extension for your laptop
-An extension is one DLL with a public class that implements `IExtension`. It provides the modes, and Dyna draws them.
+An extension is one DLL with a public class that implements `IExtension`. It provides the modes, and Dyna draws them. This example is complete.
+
+**1. Get Dyna's code**
+
+The contract, `Dyna.Extensions`, isn't a package to download, so your project points at it. You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```
+git clone https://github.com/Shashwat-Gupta57/Dyna
+mkdir MyLaptop
+```
+
+**2. `MyLaptop/Dyna.MyLaptop.csproj`**
+
+The name must begin with `Dyna.`, or Dyna doesn't look at the DLL.
+
+```
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Dyna brings this one, so it isn't copied. -->
+    <ProjectReference Include="..\Dyna\Dyna.Extensions\Dyna.Extensions.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>
+```
+
+**3. `MyLaptop/MyLaptop.cs`**
+
+
+```
+using Dyna.Extensions;
+
 public sealed class MyLaptop : IExtension
 {
     public string Name => "My laptop";
-    public string? WhyNot() => IsMine() ? null : "another brand";
-    public ISystemModes Modes => new MyModes();
+
+    // Null when it works on this PC. Only look, change nothing, and be quick: Dyna waits for it when it starts.
+    public string? WhyNot() => Pc.Maker.Contains("My brand", StringComparison.OrdinalIgnoreCase) ? null : Reason.OtherBrand;
+
+    public ISystemModes Modes { get; } = new MyModes();
+}
+
+sealed class MyModes : ISystemModes
+{
+    string now = "balanced";
+
+    // From quiet to strong, up to five.
+    public IReadOnlyList<SystemMode> All { get; } =
+    [
+        new("quiet", "Quiet", ModeLook.Calm),
+        new("balanced", "Balanced", ModeLook.Steady),
+        new("turbo", "Turbo", ModeLook.Power),
+    ];
+
+    // Ask the laptop here. Null when it is in none of them.
+    public string? Current() => now;
+
+    // Tell the laptop here.
+    public void Set(string id) => now = id;
 }
 ```
 
-`ISystemModes` has three parts: `All` lists the modes from quiet to strong, `Current()` says which one is on, and `Set(id)` switches. Name it `Dyna.<Name>.dll` and put it into its own folder in `%LOCALAPPDATA%\Dyna\Extensions`. `WhyNot()` must not change anything. [More about extensions](https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/EXTENSIONS.md).
+**4. Build it into Dyna's folder**
+
+In PowerShell, inside `MyLaptop`:
+
+```
+dotnet publish -c Release -o "$env:LOCALAPPDATA\Dyna\Extensions\MyLaptop"
+```
+
+The DLL has to be in a folder of its own there, not in `Extensions` itself. Quit Dyna with its icon in the notification area before you build again, because it keeps the DLL open.
+
+**5. Start Dyna**
+
+Your modes are in the controls. If your laptop's brand has an extension too, choose yours in {Extensions > System modes from}. Replace "My brand" with a part of your PC's maker, or the example is taken for one of another brand and isn't listed. [More about extensions](https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/EXTENSIONS.md).
 
 ### Send a change
 Fork the repository, make your change, run the checks, and open a pull request. If it changes what a feature does, change its section in `docs/FEATURES.md` too.
@@ -889,7 +965,7 @@ https://dyna.talken.in/docs.html#limits
 
 What we know is missing or untried, so that nobody has to find out alone.
 
-- There is no light mode. The islands are dark, in four looks.
+- There is no light mode. The islands are dark, in five looks. Liquid glass stays dark too, where Apple's turns light over bright pages.
 - Calling back works for WhatsApp, not for Telegram.
 - Telegram: no picture in video calls yet.
 - Timers and WhatsApp Web calls are read in English only.
