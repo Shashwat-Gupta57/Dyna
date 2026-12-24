@@ -77,10 +77,18 @@ sealed class WebCalls : ICalls
 
     public void Browser(string browser, Action<object> send) => browsers[browser] = (send, false);
 
-    public void HasWhatsApp(string browser)
+    /// <summary>On any thread.</summary>
+    public event Action? BrowsersChanged;
+
+    public void HasWhatsApp(string browser, bool open = true)
     {
-        if (browsers.TryGetValue(browser, out var known)) browsers[browser] = (known.Send, true);
+        if (!browsers.TryGetValue(browser, out var known) || known.WhatsApp == open) return;
+        browsers[browser] = (known.Send, open);
+        BrowsersChanged?.Invoke();
     }
+
+    /// <summary>Whether WhatsApp Web is open in a browser that has the extension, other than this one.</summary>
+    public bool IsInBrowser(string except) => browsers.Any(b => b.Key != except && b.Value.WhatsApp);
 
     /// <summary>Calls someone by the name they have in WhatsApp, through WhatsApp Web. False when no browser has the extension.</summary>
     public bool Dial(string name, bool video)
@@ -102,7 +110,7 @@ sealed class WebCalls : ICalls
     /// <summary>The browser has gone, with its tabs.</summary>
     public void Gone(string browser)
     {
-        browsers.TryRemove(browser, out _);
+        if (browsers.TryRemove(browser, out var known) && known.WhatsApp) BrowsersChanged?.Invoke();
         foreach (var key in calls.Keys.Where(k => k.StartsWith(browser))) calls.TryRemove(key, out _);
     }
 

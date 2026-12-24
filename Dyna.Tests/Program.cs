@@ -126,6 +126,10 @@ web.Browser("2.", m => toPlain.Add(System.Text.Json.JsonSerializer.Serialize(m))
 web.Browser("3.", m => toWhatsApp.Add(System.Text.Json.JsonSerializer.Serialize(m)));
 web.HasWhatsApp("3.");
 Check(web.Dial("Ann B", false) && toWhatsApp is ["{\"type\":\"webdial\",\"name\":\"Ann B\",\"video\":false}"] && toPlain.Count == 0, "calling back goes to the browser where WhatsApp Web is open");
+var browserChanges = 0; web.BrowsersChanged += () => browserChanges++;
+Check(web.IsInBrowser(except: "wv.") && !web.IsInBrowser(except: "3."), "Dyna's own WhatsApp is silent for messages while a browser has it open");
+web.HasWhatsApp("3."); web.HasWhatsApp("3.", false);
+Check(!web.IsInBrowser(except: "wv.") && browserChanges == 1, "and not any more when its last tab is closed");
 web.Gone("2."); web.Gone("3.");
 
 using (var self = System.Diagnostics.Process.GetCurrentProcess())

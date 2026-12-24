@@ -20,8 +20,8 @@ BatteryChart.cs 110
  BatteryChart:10 Left:12 Right:12 Top:12 Below:12 Day:12 new:17 Time:23 X:25 Y:26 OnMouseMove:28 OnMouseLeave:35 Stretches:42 OnRender:51 At:92 Along:94 Words:107
 BrowserSetup.cs 78
  BrowserSetup:12 Argument:14 ExtensionId:14 FirefoxId:14 Host:15 Register:24 IsOld:41 IsOld:47 Tell:53 Write:64
-BrowserTabs.cs 181
- BrowserTabs:14 Longest:16 Found:41 Checked:44 PipeName:46 Start:48 Read:64 Covers:71 Wanted:75 Serve:77 Check:104 ReadMessage:110 Take:122 Describe:158
+BrowserTabs.cs 182
+ BrowserTabs:14 Longest:16 Found:41 Checked:44 PipeName:46 Start:48 Read:64 Covers:71 Wanted:75 Serve:77 Check:104 ReadMessage:110 Take:122 Describe:159
  BrowserTabs.Link:19 Send:27
 BrowserWindow.xaml.cs 89
  BrowserWindow:11 Address:13 Cards:17 new:20 Do:50 OpenBrowser:59 ShowFolder:66 Open:68 OnChecked:74 OnFound:79 OnClose:87
@@ -318,13 +318,13 @@ Triggers.cs 164
  Announcer:134 ChargerCame:142 Level:145 IsNews:147
 Updater.cs 125
  Updater:13 Found:19 IsBusy:20 IsReady:21 Status:22 Changed:23 IsNewer:25 Start:27 Look:48 Next:68 Download:79 Install:97 IsMetered:113 Show:119
-WebCalls.cs 168
+WebCalls.cs 176
  ICalls:8 Current:10 Do:11 PressAt:13 Tick:14 Stop:15 AppProcess:17
- WebCalls:24 Instance:33 Update:42 Frame:66 Photo:71 Browser:78 HasWhatsApp:80 Dial:86 Open:96 Gone:103 Now:109 Current:112 IsWaiting:120 Do:122 PressAt:128 Tick:130 Stop:132
+ WebCalls:24 Instance:33 Update:42 Frame:66 Photo:71 Browser:78 BrowsersChanged:81 HasWhatsApp:83 IsInBrowser:91 Dial:94 Open:104 Gone:111 Now:117 Current:120 IsWaiting:128 Do:130 PressAt:136 Tick:138 Stop:140
  WebCalls.Known:27 Photo:29 Film:30
- WebFilm:136 IsComing:142 Show:144 Take:146 Decode:153
-WebWhatsApp.cs 262
- WebWhatsApp:18 Key:22 Address:22 AppId:24 Folder:26 Explanation:30 Instance:32 Now:37 ShowsToSignIn:39 Changed:41 TakeNotices:46 Notified:54 BrowserProcess:57 Start:59 Stop:109 Show:120 Hide:131 Rests:140 Fit:143 Tidy:154 Set:167 Post:174 Take:180 Tell:217 Load:232 Script:250 Ask:257 Usage:260
+ WebFilm:144 IsComing:150 Show:152 Take:154 Decode:161
+WebWhatsApp.cs 295
+ WebWhatsApp:18 Key:22 Address:22 AppId:24 Folder:26 Explanation:30 Instance:32 Now:37 ShowsToSignIn:39 Changed:41 TakeNotices:46 TurnOn:57 Notified:80 BrowserProcess:83 Start:85 Stop:137 Show:148 Hide:159 Rests:168 Fit:171 FitSoon:180 Tidy:186 Set:199 Post:206 Take:212 Tell:250 Load:265 Script:283 Ask:290 Usage:293
  WebWhatsApp.State:20
 WhatsAppAsk.xaml.cs 34
  WhatsAppAsk:7 Cards:9 new:11 OnYes:23 OnNo:25 Answer:27
@@ -334,8 +334,8 @@ WindowsModes.cs 29
 AsusExtension.cs 84
  AsusExtension:12 Key:14 Name:25 WhyNot:27 Modes:29 All:31 Current:33 Read:35 Set:42 OpenDriver:61 Close:63 PressModeKey:69
 ## Dyna.Browser
-background.js 169
- connect:8 rest:48 tell:59 tellCall:79 picture:89 gone:134 greet:153
+background.js 170
+ connect:8 rest:48 tell:59 tellCall:79 picture:89 gone:135 greet:154
 calls.js 285
  words:10 told:13 kind:16 labelOf:23 isOwn:29 outline:35 partsOf:44 snapshot:77 shown:92 callIn:97 find:99 byId:102 label:113 call:125 film:134 area:142 act:158 pause:167 until:168 press:178 type:183 searchBox:195 dial:199 step:200 fail:201 send:221 sign:241 look:247 watch:267
 page.js 117
@@ -384,13 +384,13 @@ Program.cs 244
 SamsungExtension.cs 95
  SamsungExtension:15 Module:17 Engine:17 new:25 new:27 Name:29 WhyNot:31 Check:33 Modes:40 All:42 Current:52 Set:54 Ask:63 Read:89
 ## Dyna.Tests
-Program.cs 1157
- Fake:1012 Name:1014 WhyNot:1015 Modes:1016
- Promise:1019
- Browser:1022 QueryGetData:1026 GetData:1028 Memory:1050 EnumFormatEtc:1057 GetDataHere:1058 GetCanonicalFormatEtc:1059 SetData:1060 DAdvise:1061 DUnadvise:1062 EnumDAdvise:1063
- FakeButtons:1069 Active:1072 PluggedIn:1073 Set:1075 Of:1076 At:1077 Read:1078 Write:1079 Apply:1080
- ClockCheck:1085 Run:1087 FloatingAway:1143
- ClockCheck.Box:1151
+Program.cs 1161
+ Fake:1016 Name:1018 WhyNot:1019 Modes:1020
+ Promise:1023
+ Browser:1026 QueryGetData:1030 GetData:1032 Memory:1054 EnumFormatEtc:1061 GetDataHere:1062 GetCanonicalFormatEtc:1063 SetData:1064 DAdvise:1065 DUnadvise:1066 EnumDAdvise:1067
+ FakeButtons:1073 Active:1076 PluggedIn:1077 Set:1079 Of:1080 At:1081 Read:1082 Write:1083 Apply:1084
+ ClockCheck:1089 Run:1091 FloatingAway:1147
+ ClockCheck.Box:1155
 ## Dyna.Unins
 Program.cs 179
  Program:16 Name:18 Main:23 CloseDyna:79 Running:92 RemoveLink:102 RemoveFromBrowsers:111 RemoveHelper:131 RemoveAutostart:142 DeleteFolder:148 Retry:154 DeleteSelf:164 Same:171 Fail:173

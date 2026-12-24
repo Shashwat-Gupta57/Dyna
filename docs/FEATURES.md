@@ -213,7 +213,8 @@ Connecting the charger shows the battery while a light runs around the edge of t
   is a script's click, and a call stayed in Connecting without it. Signed in once with the QR code (the window comes up while WhatsApp asks for it), kept in `%LOCALAPPDATA%\Dyna\whatsapp`
   (deleted by the uninstaller). Microphone, camera and notifications are allowed only for web.whatsapp.com; its notifications come to the
   notification island as WhatsApp (a click shows its window). Dyna gives that permission itself, as WhatsApp asks for it only after a click on its own
-  hint. Messages come by `NotificationReceived`; those given to the service worker, as for calls, WebView2 would show in its own box at the bottom
+  hint. WhatsApp's own switch for messages, which it puts off for good when it starts without the permission, is put on once (`TurnOn`). While
+  WhatsApp Web is also open in a browser with the extension, Dyna's page makes no sound except in a call (`IsInBrowser`). Messages come by `NotificationReceived`; those given to the service worker, as for calls, WebView2 would show in its own box at the bottom
   right, so `TakeNotices` sends them to Dyna. A call's is only shown if no call island comes within 2.5 s. A message that also comes
   from a browser or WhatsApp's app is shown once (`Copies`, 15 s). Links open in the default browser. It runs the extension's `calls.js`, which talks
   to Dyna through `dynaHost` (`chrome.webview`), so calls, video, calling back all work as with the extension (key `wv.` in `WebCalls`). The

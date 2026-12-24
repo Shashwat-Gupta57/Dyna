@@ -125,6 +125,7 @@ sealed class BrowserTabs(Action changed)
         var m = json.RootElement;
         var type = m.GetProperty("type").GetString();
         if (type is "callnotes" or "webcall") WebCalls.Instance.HasWhatsApp($"{number}.");
+        if (type == "webwhatsapp") WebCalls.Instance.HasWhatsApp($"{number}.", m.GetProperty("open").ValueKind == JsonValueKind.True);
         if (type == "callnotes" && m.GetProperty("text").GetString() is { Length: < 20_001 } notes) CallWindows.NoteWeb(notes);
         if (type == "browser") Check(link, m.TryGetProperty("version", out var version) ? version.GetString() : null);
         if (!m.TryGetProperty("id", out var tab)) return false; // only says that it is there

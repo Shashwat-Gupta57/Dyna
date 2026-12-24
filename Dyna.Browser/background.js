@@ -125,6 +125,7 @@ chrome.runtime.onConnect.addListener(port => {
     port.onDisconnect.addListener(() => {
       if (calls.get(tab)?.port !== port) return;
       calls.delete(tab);
+      if (calls.size === 0) dyna?.postMessage({ type: 'webwhatsapp', open: false }); // Dyna's own WhatsApp makes the sounds again
       if (known.call) dyna?.postMessage({ type: 'webcall', id: String(tab), call: null });
       rest();
     });

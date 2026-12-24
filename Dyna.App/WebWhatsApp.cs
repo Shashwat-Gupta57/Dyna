@@ -50,6 +50,32 @@ sealed class WebWhatsApp
         };
         """;
 
+    /// <summary>
+    /// WhatsApp Web keeps a switch of its own for messages. Started the first time without the permission, it puts it off for good, while its sounds
+    /// and calls are on (seen on 2026-12-25). So it is put on here, as WhatsApp's own button does, but only once: who puts it off later means it.
+    /// </summary>
+    const string TurnOn = """
+        (async () => {
+          if (globalThis.dynaNotices || localStorage.getItem('dynaNotices')) return;
+          globalThis.dynaNotices = true;
+          for (let i = 0; i < 60; i++) {
+            try {
+              const mute = require('WAWebMuteCollection').MuteCollection;
+              if (mute.isGlobalSettingsRestored()) {
+                const was = mute.getGlobalNotificationsEnabled();
+                mute.setGlobalNotifications(true);
+                mute.setGlobalNotificationsEnabled(true);
+                mute.setGlobalGroupNotificationsEnabled(true);
+                localStorage.setItem('dynaNotices', '1');
+                return dynaHost.post({ notes: `web notices: they were ${was ? 'on' : 'off'}, and are on` });
+              }
+            } catch { }
+            await new Promise(done => setTimeout(done, 1000));
+          }
+          dynaHost.post({ notes: 'web notices: no switch found' });
+        })()
+        """;
+
     /// <summary>A notification of WhatsApp Web, with its title and text. On the window thread.</summary>
     public event Action<string, string>? Notified;
 
@@ -96,6 +122,8 @@ sealed class WebWhatsApp
             await core.AddScriptToExecuteOnDocumentCreatedAsync("globalThis.dynaHost = { post: m => chrome.webview.postMessage(m), listen: f => chrome.webview.addEventListener('message', e => f(e.data)) };\n" + TakeNotices + "\n" + Script());
             // WhatsApp asks for it only after a click on its own hint, which nobody sees, and until then it shows nothing.
             await core.Profile.SetPermissionStateAsync(CoreWebView2PermissionKind.Notifications, Address, CoreWebView2PermissionState.Allow);
+            WebCalls.Instance.BrowsersChanged -= FitSoon;
+            WebCalls.Instance.BrowsersChanged += FitSoon;
             WebCalls.Instance.Browser(Key, message => Post(JsonSerializer.Serialize(message)));
             core.Navigate(Address);
         }
@@ -145,7 +173,11 @@ sealed class WebWhatsApp
         if (Now is State.Off or State.Failed || view?.CoreWebView2 is not { } core) return;
         var level = Rests(Now, shown, calling) ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal;
         if (core.MemoryUsageTargetLevel != level) core.MemoryUsageTargetLevel = level;
+        core.IsMuted = !calling && WebCalls.Instance.IsInBrowser(except: Key); // each would make WhatsApp's sound for a message
     }
+
+    /// <summary>From any thread.</summary>
+    void FitSoon() => view?.Dispatcher.BeginInvoke(Fit);
 
     /// <summary>
     /// Its page fills up again while it rests, and the low level only works at the moment it is set. So now and then its rubbish is collected
@@ -191,6 +223,7 @@ sealed class WebWhatsApp
                 if (Now == State.Ready)
                 {
                     WebCalls.Instance.HasWhatsApp(Key);
+                    _ = view?.CoreWebView2.ExecuteScriptAsync(TurnOn);
                     if (shown) Hide();
                 }
             }
