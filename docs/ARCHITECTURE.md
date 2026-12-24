@@ -1,8 +1,8 @@
 # Architecture
 
-Why Dyna is built the way it is. What each feature does, in detail: [FEATURES.md](FEATURES.md); where each class and function is: [CODEMAP.md](CODEMAP.md).
+Why Dyna is built the way it is. What each feature does, in detail: [FEATURES.md](FEATURES.md); where each class and function is: [CODEMAP.md](CODEMAP.md). For working on it with an AI there is also [MINDMAP.md](MINDMAP.md), which isn't written for people.
 
-C# on .NET 10 with WPF. One package: NAudio.Wasapi, for the loudness and for VLC. The motion is Snipper's, with the same values. The colours are those of Dyna's icon: black, white and one green (`Accent` in `App.xaml`). Others only where they say something: system modes, a low battery, energy saver.
+C# on .NET 10 with WPF. Three packages: NAudio.Wasapi for the loudness, VLC, the microphone and the ringtone; WebView2 for WhatsApp in the background; EventLog for telling a power-on from waking up. The motion is Snipper's, with the same values. The colours are those of Dyna's icon: black, white and one green, unless another theme is chosen (`Theme`). Others only where they say something: system modes, a low battery, energy saver.
 
 ## Why this framework
 
@@ -60,6 +60,17 @@ The states are called islands: the **status**, **audio** and **notification** is
 ### Mute button
 
 `MutePause` looks at the speaker 16 times a second. Muting with the same volume is the button; with another volume, or with the volume up key, it isn't. What it paused goes on only if it is still paused then.
+
+## Timers of the Clock app
+
+- Windows tells only whether a focus session runs (`FocusSessionManager`), not how long; starting and ending one needs a permission from Microsoft. So `ClockTimers` reads the Clock app's window once a second with UI Automation and presses its buttons.
+- Its small floating timer can't be read at all, and the full window lists timers only on its Timer page and not while minimised. So Dyna remembers what it read last and counts on.
+- The floating timer has nothing that names it. It is taken for the small frame without a title, only while a focus session and the Clock app run; it is given back when they end.
+- A window that is hidden goes to -20 000, not -32 000: there Windows keeps minimised ones.
+
+## Theme
+
+The styles look the accent and the islands' colours up while they run (`DynamicResource`). A `StaticResource` brush is frozen with the first use of its style and could never change. There is no light mode yet: many views have their own light text.
 
 ## Sensor island
 
@@ -121,6 +132,7 @@ WhatsApp and Telegram have no interface for calls.
 - While it is hidden, the window is also taken out of the taskbar (`ITaskbarList`) and Alt+Tab (tool window).
 - The picture of who calls is only in WhatsApp's window. `PrintWindow` draws that window in memory, `AvatarPicture` is cut out, and nothing is saved.
 - Apps can tell Windows about a call with a notification of the scenario `incomingCall`. Its buttons are pressed in Windows' hidden box (`Inbox.Answer`).
+- The ringtone is played by Dyna; the app's own ring is muted through its audio sessions, as the microphone is. Not a browser's: that would mute every tab.
 - `CallNotes` in the settings writes how call windows are built to `%LOCALAPPDATA%\Dyna\calls.txt`, without who is calling.
 
 ## Going to sleep
@@ -187,7 +199,7 @@ WhatsApp and Telegram have no interface for calls.
 
 Snipper is an extension of Dyna and has priority: it is always above Dyna and can capture it.
 
-- Dyna must not hide itself from captures (`SetWindowDisplayAffinity`).
+- Dyna's islands must not hide themselves from captures (`SetWindowDisplayAffinity`). Only the covers of the sleep animation do, or waking up could not picture what is under them.
 - Windows sometimes lets a topmost window sink below normal ones although it keeps its mark. Twice a second, Dyna looks whether a normal window is above the island, and goes back up.
 - When Dyna opens, it goes directly below the lowest topmost window whose title starts with "Snipper". Snipper has to keep such titles.
 - `Motion.cs`, `Island.cs` and the styles are copies, trimmed to what Dyna uses. They should become one shared library when the two are packaged together.
@@ -233,8 +245,11 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Triggers.cs` | When to open, leave and announce; no Windows calls, so it can be tested |
 | `Dyna.App/Place.cs` | The 12 places at the edges of the screen |
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
+| `Dyna.App/ClockTimers.cs`, `TimerView.cs` | The Clock app's timers and focus sessions, and their island |
+| `Dyna.App/Theme.cs` | The accent and the colour of the islands |
+| `Dyna.App/Ringtone.cs` | The user's own ringtone |
 | `Dyna.App/CallHistory.cs`, `RecentCallsView.cs` | The calls Dyna has seen, and the island of the phone that lists them |
-| `Dyna.App/StanexSetup.cs` | Installs Stanex (the startup animation, its own repository) and tells Dyna's wake animation when to step aside |
+| `Dyna.App/StanexSetup.cs` | Installs and updates Stanex (the startup animation, its own repository), its options, and tells Dyna's wake animation when to step aside |
 | `Dyna.App/WebWhatsApp.cs`, `WhatsAppAsk.xaml(.cs)` | WhatsApp Web kept running in Edge WebView2 when chosen, and the question about it after updating |
 | `Dyna.App/WebCalls.cs`, `Dyna.Browser/calls.js` | WhatsApp Web calls: the extension reads and presses the page, Dyna shows them (`ICalls`) |
 | `Dyna.App/RecentView.cs` | The notification island of the bell: Windows' list of notifications |
@@ -244,7 +259,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Night.cs`, `Nightfall.cs`, `Dust.cs`, `Fadings.cs`, `Movings.cs`, `Spreadings.cs`, `SleepWatch.cs`, `PowerButton.cs` | The darkness before sleep |
 | `Dyna.App/Desktop.cs` | Monitors, mouse, window order, full-screen check |
 | `Dyna.Tests/Program.cs` | Tests |
-| `tools/CodeMap.cs` | Writes `docs/CODEMAP.md`, the index of every type, member and test with its line: `dotnet run tools/CodeMap.cs` |
+| `tools/CodeMap.cs` | Writes `docs/CODEMAP.md`, every type and member with its line, and fills in the lines in `docs/MINDMAP.md`; fails when a name there is gone: `dotnet run tools/CodeMap.cs` |
 
 ## Later
 

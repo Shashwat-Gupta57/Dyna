@@ -4,11 +4,13 @@ What every part of Dyna does, how it behaves, where its code is, and what hasn't
 place in the code is named, look it up in [CODEMAP.md](CODEMAP.md) for its file and line. Why things are built the way they are is in
 [ARCHITECTURE.md](ARCHITECTURE.md); the brands are in [EXTENSIONS.md](EXTENSIONS.md).
 
+[MINDMAP.md](MINDMAP.md) leads from each feature straight to its lines, and has the traps; it is for AI, not for people.
+
 Keep this file true: a change to a feature changes its section here, in the same commit.
 
 ## Words
 
-- **Island:** what Dyna shows at the edge. Each kind is a *status*, *audio*, *notification*, *charging*, *sensor*, *share* or *call* island, and
+- **Island:** what Dyna shows at the edge. Each kind is a *status*, *audio*, *notification*, *charging*, *sensor*, *timer*, *share* or *call* island, and
   each is **sleek** (small) or **expanded** (large). The expanded status island is `ControlPanel` in the code.
 - **Place:** one of 12 spots at the edges of the screen, 3 along each edge (`Place`, `Edge`, `Spot`).
 - **Announcing:** opening by itself for a moment, because something happened, without the mouse.
@@ -147,7 +149,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 
 ## Calls
 
-- **Ringtone** (`Ringtone`, `Settings.Ringtone`; Settings > Calls: Choose…, Try, App's own): any sound file plays over and over while a call
+- **Ringtone** (`Ringtone`, `Settings.Ringtone`; Settings > Notifications > Calls: Choose…, Try, App's own): any sound file plays over and over while a call
   rings in Dyna (WPF `MediaPlayer`: mp3, wav, m4a, aac, wma, flac). The calling app's own ring is muted meanwhile (its audio sessions, by
   `ICalls.AppProcess`) and given back as it stops ringing, so the call itself is heard; not a browser's, which also plays other tabs.
 
@@ -185,7 +187,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - **Recent calls:** the phone in the expanded status island opens an island with the last 50 calls Dyna has seen, newest first: the app's icon
   (from the Start menu, `CallApp.StartId`), who, missed (red), declined, answered or made, and when, with a button to call back (`CallHistory`,
   `PastCall`, `RecentCallsView`, `RecentCallsItem`). Kept only on this PC in `%LOCALAPPDATA%\Dyna\recent-calls.json`, removed by the uninstaller.
-  Calling back opens the app for now; pressing its call button for that person, and searching contacts in the apps, need their main windows read first.
+  Calling back on WhatsApp goes through WhatsApp Web (`WebCalls.Dial`); for Telegram it only opens the app, because its main window isn't read yet. Contacts can't be searched yet.
 - **WhatsApp Web in the background** (`WebWhatsApp`, `Settings.WhatsAppBackground`, off unless chosen): Dyna runs web.whatsapp.com in Edge
   WebView2 in a window far off the screen (not in the taskbar or Alt+Tab), with Chromium's background throttling and occlusion switched off so
   calls ring at once, and sound allowed without a click (`--autoplay-policy=no-user-gesture-required`): nobody clicks in that page, Dyna's Accept
@@ -300,7 +302,6 @@ Connecting the charger shows the battery while a light runs around the edge of t
   the helper service `DynaButton`, installed with one permission, sets the buttons' sleep action to "do nothing" while Dyna is connected and reads
   presses from Windows' ACPI log (event 24). A sleep key that comes as the key VK_SLEEP is taken as a hot key. Windows gets the buttons back when Dyna
   closes, crashes, doesn't answer within 2 s, on the lock screen, while the screen is off, and after a power failure. Closing the lid is not taken.
-- **Hibernate:** the snowflake, without animation (`Controls.Hibernate`).
 - Off when Windows' animation effects are off (`Motion.Off`) or `Settings.SleepAnimation` is off.
 
 ## Brands and their system modes
@@ -324,8 +325,9 @@ Connecting the charger shows the battery while a light runs around the edge of t
 
 ## Settings window
 
-Pages (`SettingsWindow`): General, Customisation (place, orientation, battery, sleep and its animations, status island design and order),
-Screen time, Audio, Notifications (with calls and sensors), Phone, Bluetooth, Extensions (brands, browsers, Snipper), Updates. Closes when another
+Pages (`SettingsWindow`): General, Customisation (place, orientation, theme, battery, sleep and its animations, status island design and order),
+Screen time, Audio, Notifications (with Focus, timers, muted ones, calls, the ringtone and sensors), Phone, Bluetooth, WhatsApp, Extensions (brands,
+browsers, Snipper, Stanex), Performance, Updates. Closes when another
 app is clicked (`ClickedAway`), Esc too. Cards and rows: `CardWindow`.
 
 ## Performance
@@ -337,8 +339,9 @@ app is clicked (`ClickedAway`), Esc too. Cards and rows: `CardWindow`.
 ## Testing
 
 - `dotnet run --project Dyna.Tests`: about 200 checks of logic without a screen (timings, parsing of call windows, notifications, sharing, LocalSend
-  and OBEX against fake partners, animations begin as the picture and end black, the power button's actions, and so on). Each is listed in
-  [CODEMAP.md](CODEMAP.md) under `Dyna.Tests/Program.cs`.
+  and OBEX against fake partners, animations begin as the picture and end black, the power button's actions, and so on). Each says what it
+  checks. `Dyna.Tests.exe clock`, run directly with the Clock app open, tries the timer island's reading and buttons on the real app: it starts a
+  timer and focus sessions, and ends them.
 - What needs a screen, real apps or hardware was tried by hand and is noted in the sections above where it hasn't been.
 
 ## Not tried yet
