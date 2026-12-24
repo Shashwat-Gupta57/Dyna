@@ -26,7 +26,7 @@ sealed class RecentCallsView : Grid, IIslandView
         Children.Clear();
         var all = new StackPanel { Width = 340, Margin = new(12, 12, 12, 10) };
         all.Children.Add(new TextBlock { Text = "Recent calls", FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new(8, 0, 0, 6) });
-        if (shown.Count == 0) all.Children.Add(new TextBlock { Text = "Calls of WhatsApp and Telegram appear here once Dyna has seen them.", FontSize = 12.5, Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(8, 0, 8, 4) });
+        if (shown.Count == 0) all.Children.Add(new TextBlock { Text = "Calls of WhatsApp and Telegram appear here once Dyna has seen them.", FontSize = 12.5, Foreground = (Brush)FindResource("IslandMuted"), TextWrapping = TextWrapping.Wrap, Margin = new(8, 0, 8, 4) });
         foreach (var call in shown) all.Children.Add(Row(call));
         var scroll = new ScrollViewer { MaxHeight = 380, Focusable = false, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = all };
         SmoothScroll.Apply(scroll, 36);
@@ -45,7 +45,7 @@ sealed class RecentCallsView : Grid, IIslandView
     {
         FrameworkElement logo = LogoOf(app) is { } icon
             ? new Image { Source = icon, Width = 22, Height = 22 }
-            : new TextBlock { Style = (Style)owner.FindResource("Icon"), Text = "\uE717", FontSize = 15, Width = 22, TextAlignment = TextAlignment.Center, Foreground = (Brush)owner.FindResource("Muted") };
+            : new TextBlock { Style = (Style)owner.FindResource("Icon"), Text = "\uE717", FontSize = 15, Width = 22, TextAlignment = TextAlignment.Center, Foreground = (Brush)owner.FindResource("IslandMuted") };
         logo.VerticalAlignment = VerticalAlignment.Center;
         AutomationProperties.SetName(logo, app);
         return logo;
@@ -69,7 +69,7 @@ sealed class RecentCallsView : Grid, IIslandView
             Children =
             {
                 new TextBlock { Text = call.Name.Length > 0 ? call.Name : call.App, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = $"{how} · {when}", FontSize = 12, Foreground = call.How == CallEnd.Missed ? (Brush)FindResource("Danger") : (Brush)FindResource("Muted") },
+                new TextBlock { Text = $"{how} · {when}", FontSize = 12, Foreground = call.How == CallEnd.Missed ? (Brush)FindResource("Danger") : (Brush)FindResource("IslandMuted") },
             },
         };
         AutomationProperties.SetName(words, $"{call.Name}, {call.App}, {how} {when}");

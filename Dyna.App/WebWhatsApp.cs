@@ -133,6 +133,23 @@ sealed class WebWhatsApp
         if (core.MemoryUsageTargetLevel != level) core.MemoryUsageTargetLevel = level;
     }
 
+    /// <summary>
+    /// Its page fills up again while it rests, and the low level only works at the moment it is set. So now and then its rubbish is collected
+    /// (which frees memory), and the level is set anew (which mostly moves what is left out of RAM).
+    /// </summary>
+    public async void Tidy()
+    {
+        if (!Rests(Now, shown, calling) || view?.CoreWebView2 is not { } core) return;
+        try
+        {
+            await core.CallDevToolsProtocolMethodAsync("HeapProfiler.collectGarbage", "{}");
+            if (!Rests(Now, shown, calling)) return; // a call came
+            core.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal;
+            core.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
+        }
+        catch (Exception e) when (e is COMException or InvalidOperationException) { } // it ended meanwhile
+    }
+
     void Set(State state)
     {
         Now = state;

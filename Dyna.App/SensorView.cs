@@ -114,8 +114,8 @@ sealed class SensorView : Grid, IIslandView
         var icon = Glyph.Make(GlyphOf(sensor), glyph);
         icon.HorizontalAlignment = HorizontalAlignment.Center;
         var accent = (SolidColorBrush)FindResource("Accent");
-        var sign = new Border { Width = size, Height = size, CornerRadius = new(size / 2), Margin = margin, VerticalAlignment = VerticalAlignment.Center, Child = icon, Background = lit ? new SolidColorBrush(accent.Color) { Opacity = 0.2 } : (Brush)FindResource("Card") };
-        TextElement.SetForeground(sign, lit ? accent : (Brush)FindResource("Muted"));
+        var sign = new Border { Width = size, Height = size, CornerRadius = new(size / 2), Margin = margin, VerticalAlignment = VerticalAlignment.Center, Child = icon, Background = lit ? new SolidColorBrush(accent.Color) { Opacity = 0.2 } : (Brush)FindResource("IslandTray") };
+        TextElement.SetForeground(sign, lit ? accent : (Brush)FindResource("IslandMuted"));
         return sign;
     }
 

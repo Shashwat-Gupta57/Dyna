@@ -31,6 +31,11 @@
   // Short ones are sounds of the page, not something to listen to. Muted ones are previews.
   const heard = m => !m.paused && !m.ended && !m.muted && m.volume > 0 && !(m.duration < 5);
 
+  // YouTube Shorts, Instagram, TikTok and Facebook Reels: Dyna shows them only if it is told to. Asked each time, as these sites change the address without loading a page.
+  const isShort = ({ hostname, pathname }) => /(^|\.)(instagram|tiktok)\.com$/.test(hostname)
+    || /(^|\.)youtube\.com$/.test(hostname) && pathname.startsWith('/shorts/')
+    || /(^|\.)facebook\.com$/.test(hostname) && /^\/reels?\//.test(pathname);
+
   const events = ['play', 'playing', 'pause', 'ended', 'seeked', 'ratechange', 'durationchange', 'volumechange', 'emptied'];
   const listen = target => events.forEach(e => target.addEventListener(e, look, true));
   listen(document);
@@ -71,6 +76,7 @@
       previous: handlers.has('previoustrack'),
       next: handlers.has('nexttrack'),
       loop: media.loop,
+      short: isShort(location),
       position: media.currentTime,
     };
   }

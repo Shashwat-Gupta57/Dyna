@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dyna audio islands",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "Gives every tab that plays something its own audio island in Dyna, the dynamic island for Windows. Needs Dyna on this PC.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp6+sklUxJC5igNvWaZwtAV3hDyyGFBG5gzgc+JGCwFHpOTiP7I+9ou9dqb1WAHLVpth4CSghOhAfSvwmtP/9hjkdupARB90csT8bQnCnbEWmeGMD5jBRqNAij6ffdBUBgylrPxev+iEsto6/XZctkW3rMdgvT6u6BkVxxeyBmMiAqiR6SNUcjvTu3JrFmmxxs6o2qEZ/dqgy+YpF4cXH305YYba/BCc/3W5MfP7gn/Qh0TKvo++7EGoEASYIFGcEiwJyaESxkgRj4MQC4JI4jXBI5Ck0dM6rM/E9+p6kSmhU+XGrpobN0ZlfyEz0q9+r4srtpVH2TLCeMhzhQMwVXwIDAQAB",
   "minimum_chrome_version": "121",

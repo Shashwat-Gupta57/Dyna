@@ -82,7 +82,7 @@ sealed class ShareView : Grid, IIslandView
             var place = new Border
             {
                 Height = 58, MinWidth = first ? 190 : 92, CornerRadius = new(24), Padding = new(first ? 18 : 13, 0, first ? 18 : 13, 0), Margin = new(first ? 0 : 6, 0, 0, 0),
-                Background = (Brush)FindResource(first ? "Card" : "Tray"), BorderThickness = new(1.5), BorderBrush = Brushes.Transparent, Child = inside, AllowDrop = true,
+                Background = (Brush)FindResource(Settings.Current.IslandLook == IslandLook.Liquid ? "IslandTray" : first ? "Card" : "Tray"), BorderThickness = new(1.5), BorderBrush = Brushes.Transparent, Child = inside, AllowDrop = true,
             };
             AutomationProperties.SetName(place, $"Drop to send to {target.Name} by {target.WayName}");
             void Over(object sender, DragEventArgs e)

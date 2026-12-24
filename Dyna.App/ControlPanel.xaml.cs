@@ -71,7 +71,7 @@ public partial class ControlPanel : StackPanel, IIslandView
         Levels.Margin = look == PanelLook.Dials ? new(0, 2, 0, 2) : new(28, 4, 28, 2);
         (Clock.FontSize, Clock.LineHeight) = look == PanelLook.Slim ? (22, 27) : (32, 38);
         Icons.Margin = look == PanelLook.Slim ? new(0, 5, 4, 0) : new(0, 9, 4, 3);
-        Modes.Background = look == PanelLook.Slim ? Brushes.Transparent : new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1C));
+        Modes.Background = look == PanelLook.Slim ? Brushes.Transparent : Settings.Current.IslandLook == IslandLook.Liquid ? (Brush)FindResource("IslandTray") : new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1C));
         // Round keys without a name; the name is shown under the time while the mouse is on one.
         bool round = look != PanelLook.Lines;
         Switches.HorizontalAlignment = round ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;

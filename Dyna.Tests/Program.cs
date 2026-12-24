@@ -30,6 +30,35 @@ Check(!stay.ShouldLeave(true, 100) && !stay.ShouldLeave(false, 3999) && stay.Sho
 Check(Inbox.IsCopiedCall("Microsoft.YourPhone_8wekyb3d8bbwe!YourPhoneNotifications_org.telegram.messenger", ["Telegram", "Someone", "Incoming call"]), "a call Phone Link copies from the phone is left out");
 Check(!Inbox.IsCopiedCall("Microsoft.YourPhone_8wekyb3d8bbwe!YourPhoneNotifications_org.telegram.messenger", ["Someone", "Missed call"]) && !Inbox.IsCopiedCall("Telegram.Desktop", ["Incoming call"]), "but not its messages, nor the call of an app on the PC");
 
+var unpacked = Path.Combine(Path.GetTempPath(), $"dyna-temp-{Guid.NewGuid():N}");
+foreach (var version in new[] { "now", "old", "used" }) File.WriteAllText(Path.Combine(Directory.CreateDirectory(Path.Combine(unpacked, ".net", "Dyna", version)).FullName, "a.dll"), "");
+Installer.CleanTemp([unpacked, Path.Combine(unpacked, ".net")]);
+bool leftAlone = Directory.GetDirectories(Path.Combine(unpacked, ".net", "Dyna")).Length == 3;
+using (File.OpenRead(Path.Combine(unpacked, ".net", "Dyna", "used", "a.dll"))) Installer.CleanTemp(["", unpacked, Path.Combine(unpacked, ".net", "Dyna", "now") + "\\"]);
+Check(leftAlone && Directory.GetDirectories(Path.Combine(unpacked, ".net", "Dyna")).Select(Path.GetFileName).Order().SequenceEqual(["now", "used"]), "older versions' libraries are cleared out of Temp, but not its own nor those in use, and nothing when it runs from elsewhere");
+Directory.Delete(unpacked, true);
+
+// Liquid glass, on a grey screen with a white half.
+int Grey(int v) => v << 16 | v << 8 | v;
+int Over(int under, int drawn) { int o = 0; for (int s = 0; s <= 16; s += 8) o |= ((under >> s & 255) * (255 - (int)((uint)drawn >> 24)) / 255 + (drawn >> s & 255)) << s; return o; }
+int glassTint = LiquidLens.Tint << 24 | 0x020202;
+Check(new[] { 0, 0x336699, 0xFFFFFF, 0x10F080 }.All(c => { int back = LiquidLens.Without(Over(c, glassTint), glassTint); return new[] { 0, 8, 16 }.All(s => Math.Abs((back >> s & 255) - (c >> s & 255)) <= 2); }), "the island's own tint is taken off the picture of the screen again");
+Check(LiquidLens.Bend(0) == 1 && LiquidLens.Bend(1) == 0 && Enumerable.Range(0, 100).All(i => LiquidLens.Bend(i / 100.0) >= LiquidLens.Bend((i + 1) / 100.0)), "liquid glass bends most at its edge, and not at all inside");
+Check(new[] { 0.0, 0.3, 0.7, 1 }.All(b => b * (1 - LiquidLens.Tint / 255.0) * (1 - LiquidLens.Shade(b)) <= 0.401), "over anything as bright as white, it stays dark enough for white text");
+var lens = new LiquidLens(200, 80);
+var behind = Enumerable.Range(0, 200 * 80).Select(i => Grey(i % 200 < 100 ? 40 : 255)).ToArray();
+Check(lens.Take(behind, 0, 0, 200, 80, null, []) == 200 * 80 && lens.Take(behind, 0, 0, 200, 80, null, []) == 0, "the same picture again is no change, so the glass can rest");
+var letters = new int[200 * 80]; for (int y = 30; y < 50; y++) for (int x = 20; x < 60; x++) letters[y * 200 + x] = unchecked((int)0xFFFFFFFF);
+var withLetters = behind.Select((p, i) => Over(p, letters[i])).ToArray();
+lens.Take(withLetters, 0, 0, 200, 80, null, []); // caught in the picture while the island was moving
+int again = lens.Take(withLetters, 0, 0, 200, 80, letters, [(0, 0, 200, 80)]);
+Check(again > 0 && lens.Take(withLetters, 0, 0, 200, 80, letters, [(0, 0, 200, 80)]) == 0, "the island's own text is taken out again, and then the glass can rest");
+lens.Soften(0, 0, 200, 80, 4);
+var glassy = new int[200 * 80];
+unsafe { fixed (int* to = glassy) lens.Draw(to, 200, 0, 0, 200, 80, 20, 20, 180, 60, 20, 1, 0.3, 1); }
+int Blue(int x, int y) => glassy[y * 200 + x] & 255;
+Check(glassy[0] == 0 && (uint)glassy[40 * 200 + 100] >> 24 == 255 && Blue(45, 40) < 60 && Blue(140, 40) is > 150 and < 190, "it is drawn within its rounded edge, darkened, with what is behind where it belongs");
+
 CallHistory.File = Path.Combine(Path.GetTempPath(), $"dyna-calls-{Guid.NewGuid():N}.json");
 var history = CallHistory.Load();
 var day = new DateTimeOffset(2026, 12, 21, 9, 0, 0, TimeSpan.Zero);
@@ -220,6 +249,9 @@ Check(FromTab($$"""{"title":"{{new string('x', 5000)}}","artist":null,"playing":
 var looped = FromTab("""{"title":"A","artist":"C","playing":true,"length":100,"rate":1,"previous":false,"next":true,"position":10,"loop":true}""");
 looped.Loop!(false);
 Check(looped.Looping && sent[^1] == "loop False" && tab is { Loop: null, Looping: false }, "a tab loops by itself, unless its extension is an older one");
+var aShort = FromTab("""{"title":"A","artist":"C","playing":true,"length":30,"rate":1,"previous":false,"next":true,"position":1,"short":true}""");
+Check(aShort.Short && !tab.Short && BrowserTabs.Wanted([aShort, tab], false).SequenceEqual([tab]) && BrowserTabs.Wanted([aShort, tab], true).Count() == 2 && !new Settings().ShortVideos, "short videos get no island unless they are wanted, and what an older extension tells still does");
+Check(BrowserTabs.Covers((["Chrome"], [aShort]), new("Anything", "", true) { Source = "Chrome 0" }), "a hidden short video doesn't come back through Windows");
 string manifest = new StreamReader(typeof(BrowserSetup).Assembly.GetManifestResourceStream("Browser/manifest.json")!).ReadToEnd();
 var keyHash = System.Security.Cryptography.SHA256.HashData(Convert.FromBase64String(System.Text.Json.JsonDocument.Parse(manifest).RootElement.GetProperty("key").GetString()!));
 Check(string.Concat(Convert.ToHexString(keyHash)[..32].Select(c => (char)('a' + Convert.ToInt32(c.ToString(), 16)))) == BrowserSetup.ExtensionId, "Chrome's number for the extension is the one Dyna lets in");

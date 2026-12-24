@@ -30,13 +30,20 @@ Keep this file true: a change to a feature changes its section here, in the same
 - Settings: `Settings` in `%APPDATA%\Dyna\settings.json`, saved on every change. Everything else Dyna keeps is in `%LOCALAPPDATA%\Dyna`.
 - Never over full-screen apps, games or presentations (`Desktop.DoNotDisturb`), except calls and notifications that Windows itself shows there.
 
+- **Temp:** .NET unpacks a few libraries of `Dyna.exe` into `%TEMP%\.net\Dyna`, into a new folder for each version. At its start Dyna deletes those of
+  older versions, except where a copy still runs from them (`Installer.CleanTemp`).
+
 ## Theme
 
 - Settings > Customisation > Theme (`Theme`, `Settings.Accent`, `Settings.IslandLook`): the accent (Dyna's green, Windows' own accent, blue,
-  purple, pink, orange, red, teal) for switches, chosen buttons and what is in use; and the islands: black, graphite, see-through glass, or a
-  dark tint of the wallpaper's average colour (`Theme.Darkened`, from Windows' `TranscodedWallpaper`). The styles look up `Accent`, `AccentFaint`,
+  purple, pink, orange, red, teal) for switches, chosen buttons and what is in use; and the islands: black, graphite, see-through glass, a
+  dark tint of the wallpaper's average colour (`Theme.Darkened`, from Windows' `TranscodedWallpaper`), or liquid glass. The styles look up `Accent`, `AccentFaint`,
   `IslandBack` and `IslandEdge` as they change (DynamicResource), so islands that are out change at once. No light mode yet: many views
   have their own light text.
+- **Liquid glass** (`IslandLook.Liquid`), modelled on Apple's: what is behind an island is softened, bent at the rim with faint colours, livelier and
+  lit from the top left, and darkened over bright pages so that white text stays readable (`LiquidLens`). It lies in a window of its own under the islands
+  (`LiquidGlass`), looks at the screen about 40 times a second while something changes behind it and 6 times a second otherwise, and keeps nothing.
+  In screenshots the islands are only see-through, without the bending.
 
 ## Status island
 
@@ -73,6 +80,9 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - **Expanded** when the mouse rests on it: title, artist, timeline (click to jump), previous, play or pause, next, loop, hide, and the time (small,
   `SmallClock`) with the status icons, which open the expanded status island in its place. One spring moves size, cover and bars together (`AudioView.SetOpenness`).
 - **Something new** stays sleek (`Settings.ExpandNewAudio` off); on, it expands for a few seconds (`AudioSources.Introduce`).
+- **Short videos** (YouTube Shorts, all of Instagram and TikTok, Facebook Reels) get no island unless `Settings.ShortVideos`. `page.js` knows them by
+  the page's address (`isShort`) and `BrowserTabs.Wanted` drops them, after `Covers` has dropped what Windows tells of the same browser. Without the
+  extension they can't be told apart.
 - **Leaving:** 8 s after pausing (`Presence`), a gap between songs is bridged. The arrow hides one until it stops (`AudioSources.Hide`).
 - **Sources** (`Player` in `Media.cs`): Windows' media sessions; names are also read twice a second because Chrome signals new songs late
   (`Player.Look`). VLC tells Windows nothing, so its window title, its audio session and media keys are used (`Vlc`): no position, no loop.
@@ -197,7 +207,10 @@ Connecting the charger shows the battery while a light runs around the edge of t
   to Dyna through `dynaHost` (`chrome.webview`), so calls, video, calling back all work as with the extension (key `wv.` in `WebCalls`). The
   script reports `state`: loading, sign in (a large square canvas, the QR code) or ready (the search box). About 410 MB held in RAM when signed in (measured
   2026-12-24, before the following). Signed in, out of sight and without a call it rests (`Rests`, `Fit`): WebView2's low memory level, which on the
-  sign-in page took it from 338 to 153 MB with its scripts running on at full speed; normal again for a call or when its window is shown. Its
+  sign-in page took it from 338 to 153 MB with its scripts running on at full speed; normal again for a call or when its window is shown. That level works
+  only at the moment it is set, and mostly moves memory out of RAM; the page then filled up again (447 MB after 47 minutes). So every ten minutes
+  `Tidy` collects its rubbish, which frees memory, and sets the level anew. Tried and left out: a smaller window (saves next to nothing) and
+  blocking pictures while hidden (5 MB, and they stay missing afterwards). Its
   second page process is WhatsApp's service worker, not a spare one: neither `SpareRendererForSitePerProcess` nor a process limit removes it. Asked in the
   setup; those who update get the question once (`WhatsAppAsk`, `Settings.WhatsAppAsked`). Settings > WhatsApp shows its state, memory and
   processor, a switch and Show.

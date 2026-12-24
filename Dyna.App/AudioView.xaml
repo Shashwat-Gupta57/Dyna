@@ -7,7 +7,7 @@
         <Button x:Name="StatusButton" Style="{StaticResource Tool}" Focusable="False" Cursor="Hand" Width="Auto" Height="26" Margin="0,6,16,0" HorizontalAlignment="Right" VerticalAlignment="Top" AutomationProperties.Name="Open the status">
             <StackPanel Orientation="Horizontal" Margin="13,0">
                 <!-- The time, small, so it needn't be looked up in the status island. -->
-                <TextBlock x:Name="SmallClock" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,9,0" />
+                <TextBlock x:Name="SmallClock" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource IslandMuted}" VerticalAlignment="Center" Margin="0,0,9,0" />
                 <local:StatusIcons x:Name="SmallIcons" Gap="9" HasDevices="False">
                     <local:StatusIcons.LayoutTransform><ScaleTransform ScaleX="0.85" ScaleY="0.85" /></local:StatusIcons.LayoutTransform>
                 </local:StatusIcons>
@@ -15,7 +15,7 @@
         </Button>
         <StackPanel VerticalAlignment="Top" Margin="90,30,60,0">
             <local:Marquee x:Name="Song" TextElement.FontSize="15" TextElement.FontWeight="SemiBold" HorizontalAlignment="Left" />
-            <TextBlock x:Name="Artist" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+            <TextBlock x:Name="Artist" Foreground="{DynamicResource IslandMuted}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
         </StackPanel>
         <Grid x:Name="Timeline" VerticalAlignment="Top" Height="20" Margin="20,87,20,0">
             <Grid.ColumnDefinitions>
@@ -23,15 +23,15 @@
                 <ColumnDefinition />
                 <ColumnDefinition Width="Auto" MinWidth="36" />
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="Elapsed" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+            <TextBlock x:Name="Elapsed" FontSize="12" Foreground="{DynamicResource IslandMuted}" VerticalAlignment="Center" />
             <Grid x:Name="Track" Grid.Column="1" Margin="8,0" Background="Transparent" MouseLeftButtonDown="OnSeek" AutomationProperties.Name="Position">
                 <Border Height="6" CornerRadius="3" Background="#40FFFFFF" />
                 <Border x:Name="Played" Height="6" CornerRadius="3" Background="White" HorizontalAlignment="Left" />
             </Grid>
-            <TextBlock x:Name="Remaining" Grid.Column="2" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextAlignment="Right" />
+            <TextBlock x:Name="Remaining" Grid.Column="2" FontSize="12" Foreground="{DynamicResource IslandMuted}" VerticalAlignment="Center" TextAlignment="Right" />
         </Grid>
         <Button x:Name="HideButton" Style="{StaticResource Control}" Margin="0,0,14,9" HorizontalAlignment="Right" VerticalAlignment="Bottom" AutomationProperties.Name="Hide music">
-            <TextBlock x:Name="HideGlyph" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Muted}" />
+            <TextBlock x:Name="HideGlyph" Style="{StaticResource Icon}" FontSize="12" Foreground="{DynamicResource IslandMuted}" />
         </Button>
         <Button x:Name="LoopButton" Style="{StaticResource Control}" Width="34" Height="34" Margin="19,0,0,14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Click="OnLoop">
             <TextBlock x:Name="LoopGlyph" Style="{StaticResource Icon}" FontSize="16" Text="&#xE8ED;" />
@@ -51,7 +51,7 @@
     <local:Marquee x:Name="SmallSong" Width="102" TextElement.FontSize="12.5" TextElement.FontWeight="SemiBold" HorizontalAlignment="Left" VerticalAlignment="Top" />
     <Border x:Name="Cover" HorizontalAlignment="Left" VerticalAlignment="Top">
         <Viewbox x:Name="NoCover" Margin="5">
-            <TextBlock Style="{StaticResource Icon}" Text="&#xE8D6;" Foreground="{StaticResource Muted}" />
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE8D6;" Foreground="{DynamicResource IslandMuted}" />
         </Viewbox>
     </Border>
     <local:Bars x:Name="Sound" HorizontalAlignment="Right" VerticalAlignment="Top" />

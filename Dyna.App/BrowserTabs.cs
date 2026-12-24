@@ -67,6 +67,9 @@ sealed class BrowserTabs(Action changed)
     internal static bool Covers((HashSet<string> Browsers, List<Media> Playing) told, Media fromWindows) =>
         told.Browsers.Any(b => fromWindows.Source.StartsWith(b)) || told.Playing.Any(t => t.Title == fromWindows.Title);
 
+    /// <summary>Without the short videos, unless they are wanted. After <see cref="Covers"/>, or Windows' own word of them would bring them back.</summary>
+    internal static IEnumerable<Media> Wanted(IEnumerable<Media> playing, bool shorts) => playing.Where(m => shorts || !m.Short);
+
     async Task Serve(NamedPipeServerStream pipe)
     {
         int number = Interlocked.Increment(ref links);
@@ -155,6 +158,7 @@ sealed class BrowserTabs(Action changed)
             // A browser keeps the extension of an older Dyna until its next start, and that can't loop.
             Loop = m.TryGetProperty("loop", out var looping) ? loop : null,
             Looping = looping.ValueKind == JsonValueKind.True,
+            Short = m.TryGetProperty("short", out var isShort) && isShort.ValueKind == JsonValueKind.True, // older extensions don't tell
         };
     }
 }

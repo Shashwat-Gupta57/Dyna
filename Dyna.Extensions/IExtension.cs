@@ -2,14 +2,14 @@ namespace Dyna.Extensions;
 
 /// <summary>
 /// What an extension is to Dyna: a public class with an empty constructor, in a DLL in its own folder under "Extensions".
-/// It provides functions; Dyna draws them. Everything is called from background threads, and may throw.
+/// It provides functions; Dyna draws them. Everything may throw. <see cref="ISystemModes.Current"/> and <see cref="ISystemModes.Set"/> are called from background threads.
 /// </summary>
 public interface IExtension
 {
     /// <summary>For the settings, for example "ASUS Armoury Crate".</summary>
     string Name { get; }
 
-    /// <summary>Null when it works on this PC, otherwise why not, in a few words. Must not change anything.</summary>
+    /// <summary>Null when it works on this PC, otherwise why not, in a few words. Must not change anything, and be quick: Dyna waits for it when it starts.</summary>
     string? WhyNot();
 
     /// <summary>The system modes of this PC. Only used when <see cref="WhyNot"/> is null.</summary>

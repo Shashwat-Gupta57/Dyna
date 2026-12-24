@@ -36,6 +36,28 @@ static class Installer
     public static Version? InstalledVersion =>
         File.Exists(Exe) && Version.TryParse(FileVersionInfo.GetVersionInfo(Exe).FileVersion, out var v) ? Three(v) : null;
 
+    /// <summary>
+    /// .NET unpacks a few libraries of Dyna.exe into Temp, into a new folder for every version, and leaves the old ones. Takes those away.
+    /// </summary>
+    /// <param name="libraries">Where this copy has its own. Nothing is done when they aren't in .NET's folder for Dyna.</param>
+    internal static void CleanTemp(IEnumerable<string> libraries)
+    {
+        var own = libraries.Select(Path.TrimEndingDirectorySeparator).FirstOrDefault(d => Path.GetDirectoryName(d) is { } all && Path.GetFileName(all) == "Dyna" && Path.GetFileName(Path.GetDirectoryName(all)) == ".net");
+        if (own is null) return;
+        try
+        {
+            foreach (var old in Directory.GetDirectories(Path.GetDirectoryName(own)!).Where(d => !string.Equals(Path.GetFileName(d), Path.GetFileName(own), StringComparison.OrdinalIgnoreCase)))
+                try
+                {
+                    // Another copy may be running from it: then it keeps all of its files.
+                    foreach (var file in Directory.GetFiles(old, "*", SearchOption.AllDirectories)) using (File.Open(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+                    Directory.Delete(old, recursive: true);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the next time
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
     /// <summary>Takes a moment.</summary>
     public static void Copy()
     {

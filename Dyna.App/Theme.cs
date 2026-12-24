@@ -5,8 +5,8 @@ using System.Windows.Media.Imaging;
 
 namespace Dyna.App;
 
-/// <summary>Of the islands: black as Dyna's icon, a softer graphite, see-through glass, or a dark tint of the wallpaper.</summary>
-public enum IslandLook { Black, Graphite, Glass, Wallpaper }
+/// <summary>Of the islands: black as Dyna's icon, a softer graphite, see-through glass, a dark tint of the wallpaper, or liquid glass (<see cref="LiquidGlass"/>).</summary>
+public enum IslandLook { Black, Graphite, Glass, Wallpaper, Liquid }
 
 /// <summary>
 /// The accent colour and the islands' colour (Settings > Customisation > Theme). The styles look them up as they change (DynamicResource), so
@@ -31,10 +31,14 @@ static class Theme
             IslandLook.Graphite => (Color.FromRgb(0x1C, 0x1C, 0x1E), Color.FromRgb(0x3A, 0x3A, 0x3C)),
             IslandLook.Glass => (Color.FromArgb(0xB8, 0x0B, 0x0B, 0x0C), Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF)),
             IslandLook.Wallpaper when WallpaperColour() is { } tint => (Darkened(tint, 0x30), Darkened(tint, 0x58)),
+            IslandLook.Liquid => (Color.FromArgb(LiquidLens.Tint, 0x08, 0x08, 0x0A), Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF)),
             _ => (Color.FromRgb(0x0B, 0x0B, 0x0C), Color.FromRgb(0x2A, 0x2A, 0x2C)),
         };
         Set("IslandBack", back);
         Set("IslandEdge", edge);
+        bool liquid = Settings.Current.IslandLook == IslandLook.Liquid; // brighter on it, and see-through
+        Set("IslandMuted", liquid ? Color.FromRgb(0xDC, 0xDC, 0xE2) : Color.FromRgb(0xA1, 0xA1, 0xA8));
+        Set("IslandTray", liquid ? Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0x1E, 0x1E, 0x20));
     }
 
     internal static Color AccentOf(string name) => Accents.FirstOrDefault(a => a.Name == name) switch

@@ -63,9 +63,11 @@ public partial class IslandWindow : Window
         {
             MoveToEdge(); // being shown put it above Snipper
             dropped = true;
+            Glaze();
             foreach (var slot in Slots) Motion.Drop(slot.Island, ((IIslandView)slot.View!).Parts, calm: announcing);
         };
         SizeChanged += (_, _) => MoveToEdge();
+        Closed += (_, _) => Unglaze();
         // Landing on a monitor with another scale makes WPF resize the window.
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(() =>
         {
@@ -79,17 +81,36 @@ public partial class IslandWindow : Window
     void MoveToEdge()
     {
         if (Handle != 0) Desktop.PlaceAt(Handle, monitor, place.Edge);
+        glass?.Follow();
     }
 
     internal void KeepOnTop()
     {
         if (Handle != 0) Desktop.KeepOnTop(Handle);
+        glass?.Follow();
     }
 
     void TakeSize()
     {
         var (work, scale) = (monitor.Work, VisualTreeHelper.GetDpi(this).DpiScaleX);
         (Width, Height) = place.IsColumn ? (Widest, (work.Bottom - work.Top) / scale) : ((work.Right - work.Left) / scale, hasFilm ? WithFilm : Highest);
+    }
+
+    LiquidGlass? glass;
+    bool glassTried;
+
+    /// <summary>The look can be changed while islands are out.</summary>
+    void Glaze()
+    {
+        bool liquid = Settings.Current.IslandLook == IslandLook.Liquid;
+        if (liquid && !glassTried && dropped) (glassTried, glass) = (true, LiquidGlass.Under(this, () => Slots.Select(s => (s.Island, s.Opacity * s.Island.Opacity))));
+        else if (!liquid && glassTried) Unglaze();
+    }
+
+    void Unglaze()
+    {
+        glass?.Close();
+        (glassTried, glass) = (false, null);
     }
 
     List<Slot> Slots => [.. Row.Children.OfType<Slot>()];
@@ -116,6 +137,7 @@ public partial class IslandWindow : Window
     /// <summary>Brings in what is new, takes away what is gone, and changes the rest. Asked many times a second, so it does nothing when nothing has changed.</summary>
     internal void Show(IReadOnlyList<IslandItem> items)
     {
+        Glaze();
         if (!hasFilm && items.Any(i => i is CallItem { Open: true, Call.IsVideo: true }))
         {
             hasFilm = true;

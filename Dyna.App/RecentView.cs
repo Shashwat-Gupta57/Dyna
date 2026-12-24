@@ -33,11 +33,11 @@ sealed class RecentView : Grid, IIslandView
     Button Row(Notice notice)
     {
         var at = notice.At.ToLocalTime();
-        var time = new TextBlock { Text = at.ToString(at.Date == DateTime.Today ? "t" : "d MMM"), FontSize = 11, Foreground = (Brush)FindResource("Muted"), Margin = new(8, 2, 0, 0) };
+        var time = new TextBlock { Text = at.ToString(at.Date == DateTime.Today ? "t" : "d MMM"), FontSize = 11, Foreground = (Brush)FindResource("IslandMuted"), Margin = new(8, 2, 0, 0) };
         DockPanel.SetDock(time, Dock.Right);
         FrameworkElement logo = notice.Icon is { } icon
             ? new Image { Source = icon, Width = 22, Height = 22 }
-            : new TextBlock { Style = (Style)FindResource("Icon"), Text = "\uEA8F", FontSize = 15, Width = 22, TextAlignment = TextAlignment.Center, Foreground = (Brush)FindResource("Muted") };
+            : new TextBlock { Style = (Style)FindResource("Icon"), Text = "\uEA8F", FontSize = 15, Width = 22, TextAlignment = TextAlignment.Center, Foreground = (Brush)FindResource("IslandMuted") };
         (logo.VerticalAlignment, logo.Margin) = (VerticalAlignment.Top, new(0, 2, 10, 0));
         DockPanel.SetDock(logo, Dock.Left);
         var words = new StackPanel

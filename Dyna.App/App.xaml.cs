@@ -60,7 +60,7 @@ public partial class App : Application
     Stay? stay, details; // for the status island, and for the expanded audio island
     bool leaving, quiet, panel;
     bool hello; // shows itself once: just installed, or at a new place
-    long opened, nextRead, nextCheck, nextLook;
+    long opened, nextRead, nextCheck, nextLook, nextTidy = Environment.TickCount64 + 60_000;
 
     /// <summary>On screen for a while, in an island of its own.</summary>
     sealed class Live<T>(string key, T what, Stay stay)
@@ -222,6 +222,7 @@ public partial class App : Application
             first.Close();
             drag.Prepare();
             Phone.Dragged.Clean();
+            Task.Run(() => Installer.CleanTemp((AppContext.GetData("NATIVE_DLL_SEARCH_DIRECTORIES") as string ?? "").Split(Path.PathSeparator)));
         }, DispatcherPriority.ApplicationIdle);
         Devices.Changed += () => { if (!leaving) island?.Rearrange(status); };
         Devices.Start();
@@ -294,7 +295,7 @@ public partial class App : Application
                 machine.Activate();
             };
             settings.PlaceChosen += () => hello = true; // shows itself there
-            settings.Closed += (_, _) => settings = null;
+            settings.Closed += (_, _) => (settings, nextTidy) = (null, Environment.TickCount64 + 5000);
         }
         settings.Show();
         settings.Activate();
@@ -335,6 +336,13 @@ public partial class App : Application
         });
     });
 
+    /// <summary>Gives memory back that nothing uses any more. By itself .NET keeps it for later: after the settings were open, 88 MB instead of 47.</summary>
+    static void Tidy()
+    {
+        GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+        WebWhatsApp.Instance.Tidy();
+    }
+
     void Tick(long now)
     {
         var mouse = Desktop.Mouse();
@@ -361,6 +369,12 @@ public partial class App : Application
             nextCheck = now + 1000;
             quiet = Desktop.DoNotDisturb;
             player.Poll();
+        }
+        // About 11 ms, so only while nobody is using an island and nothing large moves.
+        if (now >= nextTidy && over is null && settings is null && Calling is null && !Night.IsGoing)
+        {
+            nextTidy = now + 600_000;
+            Tidy();
         }
         if (now >= nextLook)
         {

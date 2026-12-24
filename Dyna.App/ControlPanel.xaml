@@ -8,7 +8,7 @@
         <StackPanel HorizontalAlignment="Left">
             <TextBlock x:Name="Clock" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Light" FontSize="32" LineHeight="38" LineStackingStrategy="BlockLineHeight" />
             <!-- The date, or what is under the mouse. -->
-            <TextBlock x:Name="Caption" FontSize="12" Foreground="{StaticResource Muted}" Margin="1,0,0,0" />
+            <TextBlock x:Name="Caption" FontSize="12" Foreground="{DynamicResource IslandMuted}" Margin="1,0,0,0" />
         </StackPanel>
         <StackPanel HorizontalAlignment="Right">
             <local:StatusIcons x:Name="Icons" Gap="12" HorizontalAlignment="Right" Margin="0,9,4,3" />

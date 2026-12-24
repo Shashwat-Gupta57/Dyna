@@ -6,17 +6,96 @@ What differs between PCs is in extensions, so that Dyna itself runs on every Win
 
 - Those for brands are carried inside `Dyna.exe`. Dyna uses the one that works on the PC; it can be turned off in the setup and in the settings.
 - Others are a DLL named `Dyna.<Name>.dll` in its own folder, in `%LOCALAPPDATA%\Dyna\Extensions` or under `Extensions` next to `Dyna.exe`. One of these replaces a carried one of the same name.
-- It has a public class that implements `IExtension` from `Dyna.Extensions`. `WhyNot()` says whether it works on this PC; it must not change anything.
+- It has a public class that implements `IExtension` from `Dyna.Extensions`. `WhyNot()` says whether it works on this PC; it must not change anything, and be quick, because Dyna waits for it when it starts.
 - It is loaded when Dyna starts. A failure is shown in the settings and does not stop Dyna.
 - It runs inside Dyna, with the same rights. Install only those you trust.
 - `WhyNot()` may answer with a `Reason`: `OtherBrand` keeps it out of the lists, `NotAllowed` makes Dyna offer its helper.
-- So far there is one function: system modes. The first extension that works on the PC provides them; with several, the settings ask. Without any, Dyna shows the power modes of Windows.
+- So far there is one function: system modes. The first extension that works on the PC provides them; with several, Settings > Extensions > System modes from chooses. Without any, Dyna shows the power modes of Windows.
 
-Example: [`Dyna.Asus/AsusExtension.cs`](../Dyna.Asus/AsusExtension.cs). To carry another one, add it to the two lists in `Dyna.App.csproj`. To try one on a friend's PC without a new Dyna, build it into a folder and copy that to `%LOCALAPPDATA%\Dyna\Extensions`:
+## Write your own
+
+Tried on 2026-12-24 with these files, outside Dyna's folder: it builds, loads and switches.
+
+### 1. Get Dyna's code
+The contract, `Dyna.Extensions`, isn't a package to download, so your project points at it. You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```
-dotnet publish Dyna.Asus -c Release -o Asus
+git clone https://github.com/Shashwat-Gupta57/Dyna
+mkdir MyLaptop
 ```
+
+### 2. `MyLaptop/Dyna.MyLaptop.csproj`
+The name must begin with `Dyna.`, or Dyna doesn't look at the DLL.
+
+```
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Dyna brings this one, so it isn't copied. -->
+    <ProjectReference Include="..\Dyna\Dyna.Extensions\Dyna.Extensions.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>
+```
+
+### 3. `MyLaptop/MyLaptop.cs`
+
+```
+using Dyna.Extensions;
+
+public sealed class MyLaptop : IExtension
+{
+    public string Name => "My laptop";
+
+    // Null when it works on this PC. Only look, change nothing, and be quick: Dyna waits for it when it starts.
+    public string? WhyNot() => Pc.Maker.Contains("My brand", StringComparison.OrdinalIgnoreCase) ? null : Reason.OtherBrand;
+
+    public ISystemModes Modes { get; } = new MyModes();
+}
+
+sealed class MyModes : ISystemModes
+{
+    string now = "balanced";
+
+    // From quiet to strong, up to five.
+    public IReadOnlyList<SystemMode> All { get; } =
+    [
+        new("quiet", "Quiet", ModeLook.Calm),
+        new("balanced", "Balanced", ModeLook.Steady),
+        new("turbo", "Turbo", ModeLook.Power),
+    ];
+
+    // Ask the laptop here. Null when it is in none of them.
+    public string? Current() => now;
+
+    // Tell the laptop here.
+    public void Set(string id) => now = id;
+}
+```
+
+### 4. Build it into Dyna's folder
+In PowerShell, inside `MyLaptop`:
+
+```
+dotnet publish -c Release -o "$env:LOCALAPPDATA\Dyna\Extensions\MyLaptop"
+```
+
+The DLL has to be in a folder of its own there, not in `Extensions` itself. Quit Dyna with its icon in the notification area before you build again, because it keeps the DLL open.
+
+### 5. Start Dyna
+
+It is in Settings > Extensions. If your laptop's brand has one too, choose yours under **System modes from**. It isn't listed when `WhyNot()` answers `Reason.OtherBrand`, so the example shows nothing until "My brand" is part of your PC's maker (`Pc.Maker`; `Pc.Model` names the series). When it throws, the settings show what went wrong.
+
+A library of its own is copied next to it by `publish` and loaded from there. `Current()` and `Set()` are called from background threads. For a mode that needs an administrator, see the helper below.
+
+A real one: [`Dyna.Asus/AsusExtension.cs`](../Dyna.Asus/AsusExtension.cs). To carry another one, add it to the two lists in `Dyna.App.csproj`. To try one on a friend's PC, copy its folder to `%LOCALAPPDATA%\Dyna\Extensions` there.
 
 Snipper is an extension of another kind: a program of its own. The setup runs `Snipper.exe --quiet-install [--desktop] [--autostart]` and reads its exit code.
 

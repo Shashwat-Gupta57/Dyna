@@ -72,6 +72,15 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 The styles look the accent and the islands' colours up while they run (`DynamicResource`). A `StaticResource` brush is frozen with the first use of its style and could never change. There is no light mode yet: many views have their own light text.
 
+### Liquid glass
+
+Two windows. The islands' own has only a light tint and stays in pictures of the screen, so Snipper can capture it. Right below it is `LiquidGlass`, which is left out of them (`SetWindowDisplayAffinity`), or it would see itself. It takes a picture of the screen with `BitBlt`. The islands' text is in that, but Dyna knows what they drew and takes it off again; where text covers too much, the pixels around it fill in. `LiquidLens` then does the optics on the processor.
+
+- The rim bends light as glass of 1.5 with a rounded edge does; blue is bent a little more than red.
+- WPF draws all the time once somebody asks for its frames, so it is asked only while something moves, and a timer looks 6 times a second otherwise.
+- Measured 2026-12-24, in percent of one core, against the black look: 2 more with only the time out, up to 6 more with an audio island and its bars.
+- Didn't work: Windows' Magnification API gives a black picture here. `HostBackdropBrush` gives only its own strong blur, never the picture, so nothing can be bent.
+
 ## Sensor island
 
 `SensorWatch` looks once a second on another thread, which takes about 2 ms. `SensorLog` decides what is news.
@@ -199,7 +208,7 @@ WhatsApp and Telegram have no interface for calls.
 
 Snipper is an extension of Dyna and has priority: it is always above Dyna and can capture it.
 
-- Dyna's islands must not hide themselves from captures (`SetWindowDisplayAffinity`). Only the covers of the sleep animation do, or waking up could not picture what is under them.
+- Dyna's islands must not hide themselves from captures (`SetWindowDisplayAffinity`). Only the covers of the sleep animation do, or waking up could not picture what is under them, and the liquid glass under the islands, or it would see itself.
 - Windows sometimes lets a topmost window sink below normal ones although it keeps its mark. Twice a second, Dyna looks whether a normal window is above the island, and goes back up.
 - When Dyna opens, it goes directly below the lowest topmost window whose title starts with "Snipper". Snipper has to keep such titles.
 - `Motion.cs`, `Island.cs` and the styles are copies, trimmed to what Dyna uses. They should become one shared library when the two are packaged together.
@@ -247,6 +256,8 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
 | `Dyna.App/ClockTimers.cs`, `TimerView.cs` | The Clock app's timers and focus sessions, and their island |
 | `Dyna.App/Theme.cs` | The accent and the colour of the islands |
+| `Dyna.App/LiquidGlass.cs` | The window with the liquid glass under the islands, and its look at the screen |
+| `Dyna.App/LiquidLens.cs` | Its optics, on pixels |
 | `Dyna.App/Ringtone.cs` | The user's own ringtone |
 | `Dyna.App/CallHistory.cs`, `RecentCallsView.cs` | The calls Dyna has seen, and the island of the phone that lists them |
 | `Dyna.App/StanexSetup.cs` | Installs and updates Stanex (the startup animation, its own repository), its options, and tells Dyna's wake animation when to step aside |

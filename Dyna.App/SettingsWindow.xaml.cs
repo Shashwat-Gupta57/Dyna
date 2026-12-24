@@ -167,8 +167,8 @@ public partial class SettingsWindow : CardWindow
         }, "Vertical stands the sleek status, audio and charging islands upright. Those with sentences, such as notifications, stay horizontal.");
         Section("Theme");
         Choice("Accent", [.. Theme.Accents.Select(a => (a.Name, a.Name))], s.Accent, v => { s.Accent = v; Theme.Apply(); }, "For switches, chosen buttons and what is in use. Windows: the accent colour of Windows' own settings.", below: true);
-        Choice("Islands", [("Black", IslandLook.Black), ("Graphite", IslandLook.Graphite), ("Glass", IslandLook.Glass), ("Wallpaper", IslandLook.Wallpaper)], s.IslandLook, v => { s.IslandLook = v; Theme.Apply(); },
-            "Black as Dyna's icon, a softer graphite, see-through glass, or a dark tint of your wallpaper's colour.");
+        Choice("Islands", [("Black", IslandLook.Black), ("Graphite", IslandLook.Graphite), ("Glass", IslandLook.Glass), ("Wallpaper", IslandLook.Wallpaper), ("Liquid glass", IslandLook.Liquid)], s.IslandLook, v => { s.IslandLook = v; Theme.Apply(); },
+            "Black as Dyna's icon, a softer graphite, see-through glass, a dark tint of your wallpaper's colour, or liquid glass, which bends and softens what is behind it. That one takes more of the processor while something moves behind an island.", below: true);
         var status = Status.Read(); // once for all pictures
         Section("Battery");
         Pictures("Looks", s.BatteryLook, v => s.BatteryLook = v, look =>
@@ -265,6 +265,7 @@ public partial class SettingsWindow : CardWindow
         Row("Mute button pauses the music", "What was playing goes on when you press it again, but not when you turn the volume up.", Switch("Mute button pauses the music", s.MutePauses, v => s.MutePauses = v));
         Section("Browsers");
         Row("An island for every tab", "With the extension for your browser, on the page Extensions. Without it, Windows tells of only one tab.");
+        Row("Short videos", "An island also for YouTube Shorts, Instagram, TikTok and Facebook Reels. Only the browser extension can tell them apart from other videos.", Switch("Audio island for short videos", s.ShortVideos, v => s.ShortVideos = v));
     }
 
     void Notifications()

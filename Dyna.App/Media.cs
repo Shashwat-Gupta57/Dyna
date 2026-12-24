@@ -31,6 +31,8 @@ sealed record Media(string Title, string Artist, bool Playing)
     /// <summary>Plays the same one again and again, or no longer. Null if the app can't: see <see cref="AudioSources.Loop"/>.</summary>
     public Action<bool>? Loop { get; init; }
     public bool Looping { get; init; }
+    /// <summary>A short video of a page that plays one after another, such as YouTube Shorts.</summary>
+    public bool Short { get; init; }
 
     /// <summary>Apps report their position only now and then; in between it is counted on.</summary>
     public TimeSpan PositionNow(DateTimeOffset now)
@@ -55,6 +57,7 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
     {
         tabs = new(Refresh);
         tabs.Start();
+        Settings.Changed += Refresh; // short videos may come or go
         try { manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync(); }
         catch (COMException) { return; } // VLC still works
         manager.SessionsChanged += (_, _) => Follow();
@@ -157,7 +160,7 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
         {
             // Windows knows one tab of each browser at most, which is among these.
             found.RemoveAll(m => BrowserTabs.Covers(told, m));
-            found.AddRange(told.Playing);
+            found.AddRange(BrowserTabs.Wanted(told.Playing, Settings.Current.ShortVideos));
         }
         if (vlc is { } v) found.Add(v.ToMedia());
         return found;

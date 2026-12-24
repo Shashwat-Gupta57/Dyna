@@ -10,7 +10,7 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
-    <TextBlock x:Name="Time" FontSize="8.5" Foreground="{StaticResource Muted}" />
+    <TextBlock x:Name="Time" FontSize="8.5" Foreground="{DynamicResource IslandMuted}" />
     <StackPanel x:Name="Message" Grid.Column="1" AutomationProperties.LiveSetting="Polite">
         <TextBlock x:Name="Heading" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
         <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" MaxHeight="210" Focusable="False">
@@ -23,16 +23,16 @@
     <Button x:Name="OpenButton" Grid.Column="3" Style="{StaticResource Control}" Width="34" Height="34">
         <Grid x:Name="From">
             <Image x:Name="Logo" RenderOptions.BitmapScalingMode="HighQuality" />
-            <TextBlock x:Name="NoLogo" Style="{StaticResource Icon}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xEA8F;" Foreground="{StaticResource Muted}" />
+            <TextBlock x:Name="NoLogo" Style="{StaticResource Icon}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xEA8F;" Foreground="{DynamicResource IslandMuted}" />
         </Grid>
     </Button>
     <StackPanel x:Name="Corner" Grid.Column="4" Margin="4,10,14,0" VerticalAlignment="Top">
         <Button x:Name="DismissButton" Style="{StaticResource Control}" Width="28" Height="28" AutomationProperties.Name="Dismiss">
-            <TextBlock Style="{StaticResource Icon}" FontSize="11" Text="&#xE711;" Foreground="{StaticResource Muted}" />
+            <TextBlock Style="{StaticResource Icon}" FontSize="11" Text="&#xE711;" Foreground="{DynamicResource IslandMuted}" />
         </Button>
         <!-- Never again: this app's notifications with this title. Undone in Settings > Notifications. -->
         <Button x:Name="MuteButton" Style="{StaticResource Control}" Width="28" Height="28" Margin="0,4,0,0" AutomationProperties.Name="Mute notifications like this">
-            <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE7ED;" Foreground="{StaticResource Muted}" />
+            <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE7ED;" Foreground="{DynamicResource IslandMuted}" />
         </Button>
     </StackPanel>
 </Grid>

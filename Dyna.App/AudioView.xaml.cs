@@ -41,7 +41,7 @@ public partial class AudioView : Grid, IIslandView
         media = m;
         Song.Text = SmallSong.Text = m.Title;
         Artist.Text = m.Artist;
-        Cover.Background = m.Cover is null ? (Brush)FindResource("Card") : new ImageBrush(m.Cover) { Stretch = Stretch.UniformToFill };
+        Cover.Background = m.Cover is null ? (Brush)FindResource("IslandTray") : new ImageBrush(m.Cover) { Stretch = Stretch.UniformToFill };
         NoCover.Visibility = m.Cover is null ? Visibility.Visible : Visibility.Collapsed;
         if (another) Motion.FadeIn(Cover);
         Sound.Fill = m.Tint;
@@ -50,8 +50,8 @@ public partial class AudioView : Grid, IIslandView
         AutomationProperties.SetName(ToggleButton, m.Playing ? "Pause" : "Play");
         (PreviousButton.IsEnabled, ToggleButton.IsEnabled, NextButton.IsEnabled) = (m.Previous is not null, m.Toggle is not null, m.Next is not null);
         LoopButton.Visibility = m.Loop is null ? Visibility.Collapsed : Visibility.Visible;
-        LoopButton.Background = m.Looping ? (Brush)FindResource("Card") : Brushes.Transparent;
-        LoopGlyph.Foreground = m.Looping ? m.Tint : (Brush)FindResource("Muted");
+        LoopButton.Background = m.Looping ? (Brush)FindResource("IslandTray") : Brushes.Transparent;
+        LoopGlyph.Foreground = m.Looping ? m.Tint : (Brush)FindResource("IslandMuted");
         AutomationProperties.SetName(LoopButton, m.Looping ? "Stop looping" : "Loop");
         Timeline.Visibility = m.Length > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
         Refit(); // it is lower without a timeline
