@@ -2,6 +2,8 @@
 
 A dynamic island for Windows 11. It comes from the edge of the screen, at the top centre or at one of 11 other places, and shows what is playing, notifications, and the time, Wi-Fi and battery.
 
+**[dyna.talken.in](https://dyna.talken.in/)**: see it move, and read the [docs](https://dyna.talken.in/docs.html).
+
 **[Download Dyna](https://github.com/Shashwat-Gupta57/Dyna/releases/latest)** · [Install guide](#install) · [What it does](#what-it-does) · [Privacy](#notifications-and-privacy)
 
 ## Install
