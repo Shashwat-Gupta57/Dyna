@@ -3,26 +3,26 @@ legend: S.=Settings  UIA=UI Automation  !=trap learnt the hard way  ~>=calls/lea
 use: find feature line -> jump. full behaviour text: FEATURES.md same heading. why: ARCHITECTURE.md. all symbols: CODEMAP.md
 
 ## spine
-loop: App.Tick@359 -> List<IslandItem> -> IslandWindow.Show@142 -> IslandWindow.Fill@183 (switch per item type) -> Slot (Slot.Change@119 animates swap, Slot.Swap@111 other view)
-new island kind = record in IslandItem.cs + view : IIslandView@Slot:8 + case in Fill + items.Add in Tick + Clicked/own event wired in App.Create@640 + status refresh in IslandWindow.Update@374
-window: new per opening App.Create@640, App.Leave@770 ends it. !finished animations hold state, never reuse
-timing rules, pure+tested: EdgeTrigger@Triggers:6 50ms rest, Stay@Triggers:18 400ms after mouse / 4s announced, Presence@Triggers:51 8s after pause, Repeats@Triggers:68 10s, Arrivals@Triggers:81 2s, Announcer@Triggers:113, Glance@Triggers:35
+loop: App.Tick@369 -> List<IslandItem> -> IslandWindow.Show@142 -> IslandWindow.Fill@183 (switch per item type) -> Slot (Slot.Change@119 animates swap, Slot.Swap@111 other view)
+new island kind = record in IslandItem.cs + view : IIslandView@Slot:8 + case in Fill + items.Add in Tick + Clicked/own event wired in App.Create@650 + status refresh in IslandWindow.Update@374
+window: new per opening App.Create@650, App.Leave@780 ends it. !finished animations hold state, never reuse
+timing rules, pure+tested: EdgeTrigger@Triggers:6 50ms rest, Stay@Triggers:18 400ms after mouse / 4s announced, Presence@Triggers:51 8s after pause, Repeats@Triggers:68 10s, Arrivals@Triggers:102 2s, Announcer@Triggers:134, Glance@Triggers:35
 where: Place@9 Place.IsAsked@28; !atEdge needs over==null, so an island under the mouse blocks opening by edge
 quiet (game/film/fullscreen): Desktop.DoNotDisturb@42, checked 1/s
 settings: Settings@26 %APPDATA%\Dyna\settings.json; new one = property there + Row in SettingsWindow page. pages: SettingsWindow.General@87 SettingsWindow.Customisation@159 SettingsWindow.AudioPage@275 SettingsWindow.Notifications@287 SettingsWindow.Bluetooth@416 SettingsWindow.Extensions@476 SettingsWindow.WhatsAppPage@624 SettingsWindow.PerformancePage@654 SettingsWindow.Updates@698 ; ScreenTimePage.cs + Phone/PhoneRows.cs are partials
 rows: CardWindow.Row@156 CardWindow.Choice@28 (!>5 options + note => below:true, else the note is squeezed to nothing) CardWindow.Switch@143 CardWindow.Pictures@47
 motion: Motion@40 springs, Motion.Off@49 = Windows' animations off. icons Glyph.Make@43 (E708 moon E7ED bell-off EA8F bell E916 stopwatch E718/E77A pin/unpin)
-exit: App.OnExit@778 must give back: notification box, call windows, Clock's timer, muted ring
+exit: App.OnExit@788 must give back: notification box, call windows, Clock's timer, muted ring
 
 ## islands
-status sleek StatusView@9 StatusIcons@9 ; expanded=ControlPanel@12 ControlPanel.Act@94 (top row) ControlPanel.Key@103 (toggles) ControlPanel.Arrange@65 widths 380/slim 330, PanelEditor.PanelWidth@13 must match; opened by App.OpenPanel@619 closed App.CloseStatus@616 (place=whose place it took)
+status sleek StatusView@9 StatusIcons@9 ; expanded=ControlPanel@12 ControlPanel.Act@94 (top row) ControlPanel.Key@103 (toggles) ControlPanel.Arrange@65 widths 380/slim 330, PanelEditor.PanelWidth@13 must match; opened by App.OpenPanel@629 closed App.CloseStatus@626 (place=whose place it took)
 audio AudioView@10 AudioView.SetOpenness@107 one spring for all; AudioView.SleekFor@87 width; sources AudioSources@4 <- Player@Media:46 (SMTC) + Vlc@Media:304 + BrowserTabs@14 ; shorts/reels: page.js.isShort (by address) -> Media.Short -> BrowserTabs.Wanted, S.ShortVideos off
  !Chrome tells new song up to 20s late => Player.Look@Media:114 polls names 2/s. !VLC: send, never post, WM_APPCOMMAND (crash)
  loop 3 ways AudioView.OnLoop@136 -> page.js / SMTC repeat / AudioSources.Rewind@71. mute key pauses MutePause.Tick@22
 notification NoticeView@9 NoticeView.Show@44 (bubble in focus) <- Inbox@Notices:57 Inbox.Tick@Notices:101 Inbox.Read@Notices:259 ; queue App.waiting@52 ; mute Settings.MuteKey@64 Settings.IsMuted@65 exact app+title ; open like Windows NoticeOpen.Open@21 (wpndatabase.db launch args)
  !box = signal: ShellExperienceHost window uncloaks; hung SEH => nothing arrives, restart it. !listener event needs package identity => poll. buttons only while box open Inbox.Press@Notices:132
  bell list RecentView@9 Inbox.Recent@Notices:311
-timer TimerView@14 <- ClockTimers@31 ClockTimers.Read@90 ClockTimers.Act@176 ; shown rules App.TickTimers@583 Settings.PinTimer@61 Settings.ClockInDyna@57
+timer TimerView@14 <- ClockTimers@31 ClockTimers.Read@90 ClockTimers.Act@176 ; shown rules App.TickTimers@593 Settings.PinTimer@61 Settings.ClockInDyna@57
  !Clock lists timers only on Timer page + not minimised => ClockTimers.remembered@43. English names only ClockTimers.Timer@153 ClockTimers.Duration@168
  !floating mini timer: no UIA, no CoreWindow, untitled frame => ClockTimers.FloatingTimers@131 hidden at -20000. !-32000 = minimised, never park there
  !FocusSessionManager tells only on/off; pause = off; end = pause then ResetButton. registry focusactivesessions blob useless
@@ -34,13 +34,13 @@ size/length per kind: S.IslandSizes S.IslandLengths Settings.ScaleOf@48 Settings
 theme Theme.Apply@24 Theme.Accents@18 keys Accent AccentFaint IslandBack IslandEdge IslandMuted IslandTray. liquid: IslandWindow.Glaze@107 -> LiquidGlass.Look@177 (BitBlt, minus own drawing) -> LiquidLens.Take@34 LiquidLens.Soften@99 LiquidLens.Draw@222 ; !LayoutUpdated wakes it, never subscribe Rendering for good (WPF then draws always). !XAML must use DynamicResource: styles freeze StaticResource brushes. Good(green)=battery/charging, not accent. no light mode: views hold own whites
 
 ## calls
-types Call@Calls:19 CallStage@Calls:11 CallAct@Calls:14 ; current App.CurrentCall@540 App.Calling@35 (ICalls@WebCalls:8 CallWindows@Calls:234 x2, WebCalls@24)
+types Call@Calls:19 CallStage@Calls:11 CallAct@Calls:14 ; current App.CurrentCall@550 App.Calling@35 (ICalls@WebCalls:8 CallWindows@Calls:234 x2, WebCalls@24)
 desktop WhatsApp/Telegram: CallWindows.Tick@Calls:284 CallWindows.Hide@Calls:330 (alpha0 + -20000 + off taskbar) CallWindows.Read@Calls:364 CallWindows.Do@Calls:621 ; readers CallLayout.Read@Calls:82 TelegramLayout.Read@Calls:147 ; per app CallApp@Calls:182
  !WhatsApp may accept End and ignore it => retry x3. !small form lacks hangup => CallWindows.Grow@Calls:611 keep large, CallWindows.PressAt@Calls:763. !Qt: don't move Telegram off screen (CallApp MovesAway)
 view CallView@9 CallScreen@9 LivePicture@12 (DWM thumbnail) ; time from the app itself CallLayout.Duration@Calls:69, words like Connecting CallLayout.IsWaiting@Calls:66
 web: calls.js.callIn@97 calls.js.act@158 calls.js.film@134 (jpeg 12/s) calls.js.dial@199 -> background.js -> DynaLink -> pipe BrowserTabs.Serve@77 -> WebCalls.Update@40 ; WebFilm@WebCalls:132
-background WhatsApp WebWhatsApp@18 WebWhatsApp.Start@48 WebWhatsApp.Take@166 msgs ; memory WebWhatsApp.Fit@129 low level when WebWhatsApp.Rests@126 (338->153MB on sign-in page, scripts full speed) ; App.Tidy every 10min, 1min after start, 5s after settings close: .NET 88->47MB in 11ms + WebWhatsApp.Tidy (page gc, then Normal->Low). !Low acts only when set, setting Low twice does nothing
- !needs autoplay flag or call hangs in Connecting. !2nd renderer = WhatsApp's service worker, can't drop. !suspend kills calls. !one --disable-features list, last wins
+background WhatsApp WebWhatsApp@18 WebWhatsApp.Start@59 WebWhatsApp.Take@180 msgs ; memory WebWhatsApp.Fit@143 low level when WebWhatsApp.Rests@140 (338->153MB on sign-in page, scripts full speed) ; App.Tidy every 10min, 1min after start, 5s after settings close: .NET 88->47MB in 11ms + WebWhatsApp.Tidy (page gc, then Normal->Low). !Low acts only when set, setting Low twice does nothing
+ !needs autoplay flag or call hangs in Connecting. !2nd renderer = WhatsApp's service worker, can't drop. !NotificationReceived lacks service worker ones (calls) => WebWhatsApp.TakeNotices@46 + WebWhatsApp.Tell@217, else own box bottom right. !permission never asked by itself => SetPermissionState. doubles: Copies@Triggers:81: App.Arrive@55. !suspend kills calls. !one --disable-features list, last wins
 ringtone Ringtone.Tick@17 mutes app by ICalls.AppProcess@WebCalls:17 ; browser 0 => never muted
 history CallHistory@16 RecentCallsView@10 LAD\recent-calls.json ; back WebCalls.Dial@82 (WhatsApp); Telegram only opens the app
 phone link calls: deliberately dropped Inbox.IsCopiedCall@Notices:308 ; plan = take its toast's Answer/Decline via Inbox.Press@Notices:132, needs one real call to see it
@@ -57,7 +57,7 @@ StanexSetup@13 StanexSetup.Update@44 StanexSetup.SetShell@27 StanexSetup.Started
 screen time ScreenTime@281 Journal@ScreenTime:148 DayUse@ScreenTime:29 Drain@ScreenTime:249 LAD\screentime 30 days ; !names+places only, never pixels ; time machine DeskHistory@53 DeskView@8 LaneView@13 TimeMachineWindow@13
 brands ExtensionList@Extensions:15 IExtension@7 Dyna.Asus/Lenovo/Hp/Samsung ; admin helper Dyna.Power Firmware@9 PowerHelper@12 ; fallback WindowsModes@7
 quick settings Controls@11 ; Win32 Desktop@13 Desktop.HideBox@132 Desktop.MemoryOf@397 (private RAM; !PrivateMemorySize64 = commit, 2x too much) Meter@SettingsWindow:736
-setup SetupWindow@13 PcCheck@12 Installer@12 ; update Updater.Start@27 Updater.Look@48 GitHub.Latest@25 GitHub.Download@52 sha256 ; browser ext BrowserSetup.Register@24 guide BrowserWindow@11 ; old ext: BrowserTabs.Checked@44 <- BrowserSetup.IsOld@41 -> App.RemindToReload@316 (!bump manifest.json version with every ext change) ; Dyna.Unins
+setup SetupWindow@13 PcCheck@12 Installer@12 ; update Updater.Start@27 Updater.Look@48 GitHub.Latest@25 GitHub.Download@52 sha256 ; browser ext BrowserSetup.Register@24 guide BrowserWindow@11 ; old ext: BrowserTabs.Checked@44 <- BrowserSetup.IsOld@41 -> App.RemindToReload@326 (!bump manifest.json version with every ext change) ; Dyna.Unins
 
 ## work
 test: Dyna.Tests (no args all; `clock` = live Clock app, rings/starts sessions, reset after). !run the built exe with args, dotnet run may drop them

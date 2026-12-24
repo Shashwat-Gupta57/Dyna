@@ -77,6 +77,27 @@ sealed class Repeats
     }
 }
 
+/// <summary>The same message from two places: WhatsApp Web runs in Dyna and also in a browser, or its app does. It is shown once.</summary>
+sealed class Copies
+{
+    const int Window = 15000;
+    readonly List<(string Source, string Title, string Text, long At)> seen = [];
+
+    public bool IsCopy(string source, string title, string text, long now)
+    {
+        (title, text) = (Plain(title), Plain(text));
+        seen.RemoveAll(s => now - s.At >= Window);
+        // One of them may have more below it, such as the page's address.
+        int other = seen.FindIndex(s => s.Source != source && s.Title == title && (s.Text == text || s.Text.Length > 0 && text.Length > 0 && (s.Text.StartsWith(text) || text.StartsWith(s.Text))));
+        if (other < 0) seen.Add((source, title, text, now));
+        else seen.RemoveAt(other); // "ok" twice is two messages, each with its copy
+        return other >= 0;
+    }
+
+    /// <summary>Without spaces and marks nobody sees, which differ.</summary>
+    static string Plain(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c) && char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format));
+}
+
 /// <summary>Which devices have just connected or disconnected. The first ones told are those that were there before.</summary>
 sealed class Arrivals
 {

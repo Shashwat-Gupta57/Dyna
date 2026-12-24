@@ -325,6 +325,10 @@ Check(CallWords.InNotification(Ringer("<action content='x' arguments='a' hint-bu
 Check(CallWords.InNotification(Ringer("<action content='Accept' arguments='1'/><action content='Decline' arguments='2'/>", "reminder")) is null && CallWords.InNotification(Ringer("<action content='Snooze' arguments='1'/><action content='OK' arguments='2'/>")) is null && CallWords.InNotification("nonsense") is null, "and no other one");
 var truecaller = new Notice("Phone Link", null, start, "Truecaller", "156542\nOTP • Aadhaar");
 Check(truecaller.Code == "156542" && truecaller.Sender == "Aadhaar", "Truecaller names the sender in the text");
+var copies = new Copies();
+Check(!copies.IsCopy("dyna.whatsapp", "Ann", " हाय\u200e there", 0) && copies.IsCopy("Chrome", "Ann", "हाय there\nweb.whatsapp.com", 900), "a message that also comes from the browser is shown once");
+Check(!copies.IsCopy("Chrome", "Ann", "ok", 1000) && !copies.IsCopy("Chrome", "Ann", "ok", 2000) && copies.IsCopy("dyna.whatsapp", "Ann", "ok", 2100) && copies.IsCopy("dyna.whatsapp", "Ann", "ok", 2200) && !copies.IsCopy("dyna.whatsapp", "Ann", "ok", 2300), "\"ok\" sent twice is two messages, also with copies");
+Check(!copies.IsCopy("dyna.whatsapp", "Ann", "later", 3000) && !copies.IsCopy("Chrome", "Ben", "later", 3100) && !copies.IsCopy("Chrome", "Ann", "later", 30000), "somebody else's, or one long after, is no copy");
 var repeats = new Repeats();
 Check(!repeats.IsRepeat("a", 0) && repeats.IsRepeat("a", 1000) && repeats.IsRepeat("a", 2000) && !repeats.IsRepeat("b", 2000) && !repeats.IsRepeat("a", 10000), "the same notification within 10 s is shown once");
 Check(OneTimeCode.Call().IsMatch("Mum\nIncoming video call") && !OneTimeCode.Call().IsMatch("Call me when the incoming goods are here"), "recognises a ringing call");

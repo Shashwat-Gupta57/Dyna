@@ -39,6 +39,17 @@ sealed class WebWhatsApp
     internal bool ShowsToSignIn { get; set; } = true;
     /// <summary>On the window thread.</summary>
     public event Action? Changed;
+    /// <summary>
+    /// WebView2 only tells of notifications the page makes itself (<c>new Notification</c>). Those given to the service worker, as WhatsApp does for
+    /// calls, it would show in a box of its own at the bottom right of the screen (seen on 2026-12-24), so they are sent here instead.
+    /// </summary>
+    const string TakeNotices = """
+        ServiceWorkerRegistration.prototype.showNotification = function (title, options) {
+          dynaHost.post({ notice: { title: String(title), text: String(options?.body ?? ''), call: !!options?.data?.callId } });
+          return Promise.resolve();
+        };
+        """;
+
     /// <summary>A notification of WhatsApp Web, with its title and text. On the window thread.</summary>
     public event Action<string, string>? Notified;
 
@@ -71,7 +82,8 @@ sealed class WebWhatsApp
             core.NotificationReceived += (_, e) =>
             {
                 e.Handled = true; // Dyna shows it, not Windows
-                Notified?.Invoke(e.Notification.Title, e.Notification.Body);
+                e.Notification.ReportShown();
+                Notified?.Invoke(e.Notification.Title, e.Notification.Body.Trim());
             };
             core.NewWindowRequested += (_, e) =>
             {
@@ -81,7 +93,9 @@ sealed class WebWhatsApp
             };
             core.WebMessageReceived += (_, e) => Take(e.WebMessageAsJson);
             core.ProcessFailed += (_, _) => Set(State.Failed);
-            await core.AddScriptToExecuteOnDocumentCreatedAsync("globalThis.dynaHost = { post: m => chrome.webview.postMessage(m), listen: f => chrome.webview.addEventListener('message', e => f(e.data)) };\n" + Script());
+            await core.AddScriptToExecuteOnDocumentCreatedAsync("globalThis.dynaHost = { post: m => chrome.webview.postMessage(m), listen: f => chrome.webview.addEventListener('message', e => f(e.data)) };\n" + TakeNotices + "\n" + Script());
+            // WhatsApp asks for it only after a click on its own hint, which nobody sees, and until then it shows nothing.
+            await core.Profile.SetPermissionStateAsync(CoreWebView2PermissionKind.Notifications, Address, CoreWebView2PermissionState.Allow);
             WebCalls.Instance.Browser(Key, message => Post(JsonSerializer.Serialize(message)));
             core.Navigate(Address);
         }
@@ -183,15 +197,32 @@ sealed class WebWhatsApp
             if (m.TryGetProperty("frame", out var frame) && frame.GetString() is { Length: < 400_000 } data) WebCalls.Instance.Frame(Key, Convert.FromBase64String(data));
             if (m.TryGetProperty("notes", out var notes) && notes.GetString() is { Length: < 20_001 } text) CallWindows.NoteWeb(text);
             if (m.TryGetProperty("dialed", out var dialed) && dialed.ValueKind == JsonValueKind.False) Show(); // to be finished by hand
+            if (m.TryGetProperty("notice", out var notice))
+                Tell(notice.GetProperty("title").GetString() ?? "", (notice.GetProperty("text").GetString() ?? "").Trim(), notice.GetProperty("call").ValueKind == JsonValueKind.True);
             if (m.TryGetProperty("call", out var call))
             {
                 calling = call.ValueKind == JsonValueKind.Object;
+                if (calling) called = Environment.TickCount64;
                 Fit();
                 WebCalls.Instance.Update(Key, call, what => Post(JsonSerializer.Serialize(new { what })));
                 if (m.TryGetProperty("photo", out var photo) && photo.GetString() is { } address) Load(address);
             }
         }
-        catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException) { } // not what the script sends
+        catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException or KeyNotFoundException) { } // not what the script sends
+    }
+
+    long called = long.MinValue / 2; // when the page last told of a call
+
+    /// <summary>A call has its own island. Its notification is for when that doesn't come: calls are switched off, or the page isn't understood.</summary>
+    async void Tell(string title, string text, bool isCall)
+    {
+        long since = Environment.TickCount64 - 5000;
+        if (isCall && Settings.Current.Calls)
+        {
+            await Task.Delay(2500);
+            if (called >= since || Now == State.Off) return;
+        }
+        Notified?.Invoke(title, text);
     }
 
     string? photoAddress;

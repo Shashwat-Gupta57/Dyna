@@ -303,7 +303,7 @@ sealed class Inbox(Action<Notice> arrived)
         finally { reading = 0; }
     }
 
-    static bool IsBrowser(string app) => System.Text.RegularExpressions.Regex.IsMatch(app, "chrome|edge|brave|firefox|opera|vivaldi|zen", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    internal static bool IsBrowser(string app) => System.Text.RegularExpressions.Regex.IsMatch(app, "chrome|edge|brave|firefox|opera|vivaldi|zen", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     public static bool IsCopiedCall(string app, IEnumerable<string> texts) => app.Contains("!YourPhoneNotifications_") && OneTimeCode.Call().IsMatch(string.Join("\n", texts));
 

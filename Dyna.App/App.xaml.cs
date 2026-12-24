@@ -50,6 +50,16 @@ public partial class App : Application
     readonly List<Live<Arrival>> arrivals = [];
     Inbox inbox = null!;
     readonly Queue<Notice> waiting = new(); // notifications there is no room for yet
+    readonly Copies copies = new();
+
+    void Arrive(Notice notice)
+    {
+        if (Settings.Current.IsMuted(notice)) return;
+        bool mayBeWhatsApp = notice.App.Contains("WhatsApp") || Inbox.IsBrowser(notice.App);
+        if (mayBeWhatsApp && copies.IsCopy(notice.AppId, notice.Title, notice.Body, Environment.TickCount64)) return;
+        waiting.Enqueue(notice);
+    }
+
     readonly ClockTimers clock = new();
     readonly Ringtone ringtone = new();
     IReadOnlyList<Countdown> countdowns = [];
@@ -205,7 +215,7 @@ public partial class App : Application
         powerButton = new(() => Dispatcher.Invoke(() => Night.Begin(Controls.Sleep)));
         // Covers wait while the screen is off, and it comes back with the animation backwards.
         PowerButton.ScreenChanged += on => Dispatcher.BeginInvoke(() => { if (on) Night.ScreenOn(); else Night.ScreenOff(); });
-        inbox = new(n => Dispatcher.BeginInvoke(() => { if (!Settings.Current.IsMuted(n)) waiting.Enqueue(n); }));
+        inbox = new(n => Dispatcher.BeginInvoke(() => Arrive(n)));
         inbox.Seen += app => Dispatcher.BeginInvoke(() =>
         {
             if (Settings.Current.NoticeApps.Contains(app)) return;
@@ -230,7 +240,7 @@ public partial class App : Application
         Devices.Start();
         SessionEnding += (_, e) => ScreenTime.Stop(e.ReasonSessionEnding == ReasonSessionEnding.Shutdown ? "shutdown" : "signed out");
         Autostart.Refresh();
-        WebWhatsApp.Instance.Notified += (title, body) => waiting.Enqueue(new("WhatsApp", RecentCallsView.LogoOf("WhatsApp"), DateTimeOffset.Now, title, body) { AppId = WebWhatsApp.AppId });
+        WebWhatsApp.Instance.Notified += (title, body) => Arrive(new("WhatsApp", RecentCallsView.LogoOf("WhatsApp"), DateTimeOffset.Now, title, body) { AppId = WebWhatsApp.AppId });
         if (Settings.Current.WhatsAppBackground) WebWhatsApp.Instance.Start();
         Settings.Changed += () =>
         {
