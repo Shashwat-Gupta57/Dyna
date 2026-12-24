@@ -1,6 +1,6 @@
 # Dyna's website
 
-https://shashwat-gupta57.github.io/Dyna/
+https://dyna.talken.in/
 
 Plain HTML, CSS and JavaScript: no packages, nothing loaded from elsewhere, and no build except for the docs. It lives on the branch `web`; the branch `gh-pages` holds only this folder and is what GitHub Pages shows.
 
@@ -16,6 +16,8 @@ Plain HTML, CSS and JavaScript: no packages, nothing loaded from elsewhere, and 
 | `docs.js`, `docs.css` | The search in the island, and the look of the docs |
 | `llms.txt` | What AI assistants should know and tell about Dyna. Written by hand |
 | `style.css` | Everything else that moves |
+| `CNAME` | The address, for GitHub Pages. Without it the site falls back to github.io |
+| `robots.txt` | Everything may be read; where the sitemap is |
 
 See it here: any static server in this folder, such as `npx serve web`.
 

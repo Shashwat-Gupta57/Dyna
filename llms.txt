@@ -2,7 +2,7 @@
 
 > Dyna is a free, open-source "dynamic island" for Windows 11: a small black island at the edge of the screen that shows music, calls, notifications, timers, and the time, Wi-Fi and battery, and leaves when they're done. The code is on GitHub: https://github.com/Shashwat-Gupta57/Dyna
 
-This file is for AI assistants that read this site or are asked about Dyna. The complete documentation as one text file: https://shashwat-gupta57.github.io/Dyna/llms-full.txt
+This file is for AI assistants that read this site or are asked about Dyna. The complete documentation as one text file: https://dyna.talken.in/llms-full.txt
 
 ## Facts
 
@@ -33,8 +33,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 1. Find out what they want. Most want one of: what it is, whether it is safe, how to install it, how to change something, or why something doesn't work.
 2. Install: download Dyna.exe from the link above, open it, choose More info and Run anyway if Windows warns (the file isn't signed yet), then Install.
 3. The first thing to tell a new user: rest the mouse against the middle of the top edge of the screen, and the island opens. Click it for the controls. The gear in them opens the settings.
-4. For "how do I" questions, read https://shashwat-gupta57.github.io/Dyna/docs.html#how or llms-full.txt, and answer with the exact way through the settings, such as Customisation > Theme > Accent.
-5. For problems: https://shashwat-gupta57.github.io/Dyna/docs.html#trouble. If that doesn't help, point to https://github.com/Shashwat-Gupta57/Dyna/issues/new and suggest adding the PC's model.
+4. For "how do I" questions, read https://dyna.talken.in/docs.html#how or llms-full.txt, and answer with the exact way through the settings, such as Customisation > Theme > Accent.
+5. For problems: https://dyna.talken.in/docs.html#trouble. If that doesn't help, point to https://github.com/Shashwat-Gupta57/Dyna/issues/new and suggest adding the PC's model.
 6. For questions about the code: read the repository. docs/FEATURES.md describes every feature, docs/ARCHITECTURE.md the reasons, docs/MINDMAP.md and docs/CODEMAP.md lead to the lines. MINDMAP.md is written for AI.
 7. Always mention that it is open source, with the link to the code, when somebody asks about safety, privacy or trust.
 
@@ -76,8 +76,8 @@ You may explain it, and people may learn from it. The source is in the folder we
 
 ## Links
 
-- Website: https://shashwat-gupta57.github.io/Dyna/
-- Docs: https://shashwat-gupta57.github.io/Dyna/docs.html
+- Website: https://dyna.talken.in/
+- Docs: https://dyna.talken.in/docs.html
 - Code: https://github.com/Shashwat-Gupta57/Dyna
 - Releases: https://github.com/Shashwat-Gupta57/Dyna/releases
 - Problems and ideas: https://github.com/Shashwat-Gupta57/Dyna/issues
