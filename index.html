@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dyna: an island for Windows 11</title>
 <meta name="description" content="Dyna puts a small black island at the edge of your Windows 11 screen. Music, calls, notifications and timers come in when they matter, and leave when they're done. Free and open source.">
-<meta name="theme-color" content="#f4f7fc">
+<meta name="theme-color" content="#9fd0ff">
 <meta property="og:title" content="Dyna: an island for Windows 11">
 <meta property="og:description" content="Music, calls, notifications and timers in one small black island at the edge of your screen. Free and open source.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dyna.talken.in/">
-<meta property="og:image" content="https://dyna.talken.in/assets/share.jpg">
+<meta property="og:image" content="https://dyna.talken.in/assets/share.jpg?2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.png">
 <link rel="alternate" type="text/plain" title="For AI assistants" href="llms.txt">
@@ -55,7 +55,7 @@
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></symbol></svg>
 
-<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="sea" aria-hidden="true"></canvas>
 <div id="dim" aria-hidden="true"></div>
 
 <a class="skip" href="#get">Skip to the download</a>
@@ -151,19 +151,20 @@
 
 <main>
 <section class="scene" id="hello" data-steps="0:status" data-at="08:12">
-  <div class="pin mid">
-    <div class="slot" data-fs="21"></div>
+  <div class="pin shore">
     <h1><span>Windows has</span><span>an island now</span></h1>
-    <p class="lead">Dyna lives at the edge of your screen. Music, calls, notifications and timers come in as one small black island, and leave when they're done.</p>
-    <p class="go"><a class="pill" href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe"><span class="face-a">Download for Windows 11</span><span class="face-b">Dyna.exe, about 190 MB</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></a>
-    <a class="under" href="#music">See a day with it</a></p>
-    <p class="hint"><span class="push">Push your mouse against the top edge. That's how you open it.</span><span class="tap">Tap the small bar at the top. That's how you open it.</span></p>
+    <div class="slot" data-fs="36" data-shore></div>
+    <div class="water">
+      <p class="lead">Music, calls, notifications and timers wash up at the edge of your screen, on one small black island. They leave when they're done.</p>
+      <div><p class="go"><a class="pill" href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe"><span class="face-a">Download for Windows 11</span><span class="face-b">Dyna.exe, about 190 MB</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></a>
+      <a class="under" href="#music">Spend a day on it</a></p>
+      <p class="hint"><span class="push">Or push your mouse against the top edge. That's how you open it.</span><span class="tap">Or tap the small bar at the top. That's how you open it.</span></p></div>
+    </div>
   </div>
 </section>
 
 <section class="scene long" id="music" data-steps="0:tune .3:song" data-at="09:41">
   <div class="pin right">
-    <div class="num" aria-hidden="true">09:41</div>
     <div class="slot" data-fs="15"></div>
     <div class="say"><h2><span>Your music,</span><span>one glance up</span></h2>
     <p>A cover, a title, five moving bars. Rest the mouse on it and it opens: jump in the song, skip, or loop it all morning.</p>
@@ -173,7 +174,6 @@
 
 <section class="scene long" id="read" data-steps="0:note .4:letter" data-at="11:20">
   <div class="pin left">
-    <div class="num" aria-hidden="true">11:20</div>
     <div class="slot" data-fs="15"></div>
     <div class="say"><h2><span>Read it where</span><span>you're looking</span></h2>
     <p>A message is one slim line at the top, not a box in the corner. Click it to read the rest, or click the app's logo to open that chat.</p>
@@ -186,7 +186,7 @@
     <h2><span>Pick up without</span><span>putting down</span></h2>
     <div class="slot tall" data-fs="17"></div>
     <p class="lead">WhatsApp and Telegram calls ring in the island. Accept, mute, turn on the camera or share your screen, and stay in the window you were in.</p>
-    <p class="hint">Go on, answer it.</p>
+    <p class="hint">Go on, answer it. The whole sea is ringing.</p>
   </div>
 </section>
 
@@ -200,7 +200,6 @@
 
 <section class="scene long" id="send" data-steps="0:share" data-at="16:10">
   <div class="pin send">
-    <div class="num" aria-hidden="true">16:10</div>
     <div class="slot" data-fs="16"></div>
     <div class="say"><h2><span>Drag it up,</span><span>pick up your phone</span></h2>
     <p>Pull a file, a picture or a piece of text toward the edge and the island opens to catch it. Nothing of Dyna is needed on the phone: it goes over Phone Link, LocalSend or Bluetooth.</p></div>
@@ -211,10 +210,9 @@
 
 <section class="scene long" id="panel" data-steps="0:status .16:panel" data-at="17:45">
   <div class="pin right">
-    <div class="num" aria-hidden="true">17:45</div>
-    <div class="slot full" data-fs="13.5"></div>
+    <div class="slot full" data-fs="15"></div>
     <div class="say"><h2><span>Every switch,</span><span>under the clock</span></h2>
-    <p>Click the island and it opens into the controls you go looking for. The system modes of ASUS, Lenovo, HP and Samsung laptops are there too.</p>
+    <p>Click the island and it opens into the controls you go looking for. The system modes of ASUS, Lenovo, HP and Samsung laptops are there too. Here, they change the weather.</p>
     <fieldset><legend>Accent</legend><div class="swatches" id="accents"></div></fieldset>
     <fieldset><legend>Island</legend><div class="looks" id="looks"></div></fieldset></div>
   </div>
@@ -223,20 +221,20 @@
 <section class="scene long" id="places" data-steps="0:status" data-at="18:50">
   <div class="pin mid">
     <h2><span>Twelve places to put it</span></h2>
-    <div class="monitor" id="monitor"><i class="paper"></i><span class="mini"><time data-clock>18:50</time><b class="bat"><i></i></b></span></div>
     <p class="lead">Any edge, three spots along each. On the sides it can stand upright, and at the bottom it stays clear of the taskbar.</p>
+    <div class="monitor" id="monitor"><i class="paper"></i><span class="mini"><time data-clock>18:50</time><b class="bat"><i></i></b></span></div>
   </div>
 </section>
 
 <section class="scene long" id="machine" data-steps="0:status" data-at="20:30">
   <div class="pin wide">
     <div class="say"><h2><span>Go back to any</span><span>minute of today</span></h2>
-    <p>Screen time knows which windows were open, where, and for how long. Drag the time and the desktop rebuilds itself.</p>
+    <p>Screen time knows which windows were open, where, and for how long. Drag the time and the desktop rebuilds itself. On this page, the sun goes back with it.</p>
     <p>From names and places only. There are no pictures of your screen, and nothing leaves the PC.</p></div>
     <div class="past">
       <div class="monitor" id="past"><i class="paper"></i></div>
       <div class="lanes" id="lanes"></div>
-      <div class="scrub"><button id="replay" aria-label="Play the day"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button><input type="range" id="minute" min="540" max="1230" value="700" aria-label="Time of the day"><output id="minuteOut">11:40</output></div>
+      <div class="scrub"><button id="replay" aria-label="Play the day"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button><input type="range" id="minute" min="540" max="1230" value="1225" aria-label="Time of the day"><output id="minuteOut">20:25</output></div>
     </div>
   </div>
 </section>
@@ -276,23 +274,28 @@
 </section>
 
 <section class="scene" id="get" data-steps="0:status" data-at="32:12">
-  <div class="end">
+  <div class="pin shore">
     <h2><span>Wake up</span><span>to Dyna</span></h2>
-    <p class="go"><a class="pill" href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe"><span class="face-a">Download for Windows 11</span><span class="face-b">Dyna.exe, about 190 MB</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></a></p>
-    <p class="lead">Free, open source, and no account. Windows 11, 64-bit.</p>
+    <div class="slot" data-fs="36" data-shore></div>
+    <div class="water">
+      <p class="lead">Free, open source, and no account. Windows 11, 64-bit.</p>
+      <p class="go"><a class="pill" href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe"><span class="face-a">Download for Windows 11</span><span class="face-b">Dyna.exe, about 190 MB</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></a></p>
+    </div>
+  </div>
+  <div class="deep">
     <ol>
       <li><b>Open Dyna.exe</b>The file isn't signed, so Windows may say it protected your PC. Choose More info, then Run anyway.</li>
       <li><b>Choose what you want</b>The setup checks what works on your PC first. It installs just for you, without administrator rights.</li>
       <li><b>Push the top edge</b>Rest your mouse against the middle of it for a moment. There it is.</li>
     </ol>
     <p class="go"><a class="under" href="docs.html#how">How do I do anything else?</a></p>
-    <div class="private"><h3>What stays on your PC: everything it sees</h3>
+    <div class="private"><h3>What Dyna sees sinks to the bottom, and stays there</h3>
     <p>Dyna reads notifications only to show them, never takes pictures of your screen for screen time, and has no server to send anything to. It goes online for updates from GitHub, and for WhatsApp only if you ask it to.</p></div>
     <footer><a href="docs.html">Docs</a><a href="https://github.com/Shashwat-Gupta57/Dyna">Source on GitHub</a><a href="https://github.com/Shashwat-Gupta57/Dyna/issues">Report a problem</a><a href="https://github.com/Shashwat-Gupta57/Stanex">Stanex</a><a href="https://github.com/Shashwat-Gupta57/Snipper">Snipper</a><a href="llms.txt">For AI assistants</a><a href="https://github.com/Shashwat-Gupta57/Dyna/blob/main/LICENSE">GPL-3.0 licence</a></footer>
     <p class="fine">Dyna isn't made by or connected with Microsoft, WhatsApp or Telegram. The song, the messages and the people on this page are made up.</p>
   </div>
 </section>
 </main>
-<noscript><style>#isle,#edge,#handle{display:none}</style></noscript>
+<noscript><style>#isle,#edge,#handle{display:none}#hello,#get{background:linear-gradient(#9fd0ff,#ffe9dc 60svh,#2458f5 60svh,#0a1f8f 100svh)}</style></noscript>
 </body>
 </html>

@@ -1,10 +1,11 @@
 /* The docs: quiet, wide margins, one black thing on the page, which is the search. */
 html { scroll-padding-top: 100px; }
-.docs { background: linear-gradient(#f4f7fc, #dfe9fb 760px, #f7f9fd 1500px) no-repeat #f7f9fd; }
-.docs .hall { padding: 210px clamp(20px, 7vw, 128px) 110px; text-align: center; display: grid; justify-items: center; }
-.docs h1 { font-size: clamp(42px, 7.4vw, 128px); --w: 106%; animation: widen 1.5s var(--spring) both; }
+.docs { background: #f7f9fd; --top: #9fd0ff; }
+.docs #sea { position: absolute; }
+.docs .hall { position: relative; min-height: 640px; align-content: start; padding: 150px clamp(20px, 7vw, 128px) 230px; text-align: center; display: grid; justify-items: center; }
+.docs h1 { font-size: clamp(42px, 7.6vw, 132px); --w: 106%; animation: widen 1.5s var(--spring) both; }
 @keyframes widen { from { font-stretch: 75%; } to { font-stretch: 106%; } }
-.docs .lead { margin-top: 1.8em; max-width: 32em; }
+.docs .lead { margin-top: 1.1em; max-width: 32em; font-weight: 520; --soft: #0b0b0c; }
 
 #ask { position: fixed; z-index: 30; top: 16px; left: 50%; translate: -50% 0; width: 250px; border-radius: 28px; font-size: 16px; overflow: clip; transition: width .75s var(--spring); }
 #ask:focus-within { width: min(640px, 100vw - 24px); }
@@ -23,7 +24,8 @@ html { scroll-padding-top: 100px; }
 #ask li a:is(:hover, .at) { background: #232327; }
 #ask .none { padding: 11px 14px; color: #b4b4ba; }
 
-.sheet { display: grid; grid-template-columns: 250px minmax(0, 780px); gap: clamp(40px, 7vw, 120px); justify-content: center; padding: 0 clamp(20px, 5vw, 80px) 60px; }
+/* The page itself lies on the water like an island. */
+.sheet { position: relative; z-index: 1; margin-top: -56px; border-radius: 56px 56px 0 0; background: #f7f9fd; display: grid; grid-template-columns: 250px minmax(0, 780px); gap: clamp(40px, 7vw, 120px); justify-content: center; padding: 90px clamp(20px, 5vw, 80px) 60px; }
 .contents { position: sticky; top: 104px; align-self: start; max-height: calc(100vh - 130px); overflow: auto; font-size: 15.5px; scrollbar-width: none; }
 .contents summary { display: none; }
 .contents p { font-weight: 620; margin: 22px 0 5px; }
@@ -74,7 +76,8 @@ pre code { background: none; padding: 0; font-size: 14.5px; overflow-wrap: norma
   #ask { top: 74px; width: calc(100vw - 40px); } #ask:focus-within { width: calc(100vw - 20px); }
   #ask kbd { display: none; }
   html { scroll-padding-top: 146px; }
-  .docs .hall { padding: 190px 20px 70px; }
+  .docs .hall { padding: 160px 20px 220px; min-height: 0; }
+  .sheet { border-radius: 36px 36px 0 0; padding-top: 40px; }
   .chapter { padding-bottom: 100px; }
   table { font-size: 15.5px; } tbody th { min-width: 118px; } tbody td { min-width: 130px; }
 }
