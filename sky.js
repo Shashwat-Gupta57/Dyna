@@ -15,7 +15,8 @@ const scenes = {
   machine: ["#1b1945", "#4c2f78", "#ff8f8f", "#8f8bff", .60, .70, .10, .8, .46, .9, 0],
   more:    ["#0d0f2c", "#1d2258", "#4cc2ff", "#8f7bff", .60, .60, .12, .8, .46, .8, 0],
   sleep:   ["#04050b", "#0a0e2a", "#3b52d9", "#39305f", .78, .24, .05, .4, .40, 0, 0],
-  get:     ["#030409", "#081133", "#4c7dff", "#ffb08a", .60, .60, .09, .7, .30, 0, 0],
+  wake:    ["#020207", "#1a1540", "#ff9a76", "#6f7bff", .82, .34, .07, .8, .46, .85, 0],
+  get:     ["#f1f5fe", "#ffe6da", "#2f5bff", "#ff8a5c", .66, .60, .08, .9, .19, 0, 0], // the next morning
 };
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const keys = Object.fromEntries(Object.entries(scenes).map(([id, s]) => [id, [...s.slice(0, 4).flatMap(hex), ...s.slice(4)]]));

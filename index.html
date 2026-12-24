@@ -13,6 +13,8 @@
 <meta property="og:image" content="https://shashwat-gupta57.github.io/Dyna/assets/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.png">
+<link rel="alternate" type="text/plain" title="For AI assistants" href="llms.txt">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Dyna","description":"A free, open-source dynamic island for Windows 11.","operatingSystem":"Windows 11","applicationCategory":"DesktopEnhancementApplication","license":"https://www.gnu.org/licenses/gpl-3.0.html","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://shashwat-gupta57.github.io/Dyna/","downloadUrl":"https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe","sameAs":"https://github.com/Shashwat-Gupta57/Dyna"}</script>
 <link rel="preload" href="assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="main.js"></script>
@@ -27,6 +29,8 @@
 <symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></symbol>
 <symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4" /><line x1="10" x2="3" y1="4" y2="4" /><line x1="21" x2="12" y1="12" y2="12" /><line x1="8" x2="3" y1="12" y2="12" /><line x1="21" x2="16" y1="20" y2="20" /><line x1="12" x2="3" y1="20" y2="20" /><line x1="14" x2="14" y1="2" y2="6" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="16" x2="16" y1="18" y2="22" /></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
+<symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M12 2v8" /><path d="m4.93 10.93 1.41 1.41" /><path d="M2 18h2" /><path d="M20 18h2" /><path d="m19.07 10.93-1.41 1.41" /><path d="M22 22H2" /><path d="m8 6 4-4 4 4" /><path d="M16 18a4 4 0 0 0-8 0" /></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
 <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol>
 <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
@@ -59,6 +63,7 @@
 <header class="bar">
   <a class="name" href="#hello" aria-label="Dyna, back to the top"><img src="assets/icon.png" alt="" width="30" height="30">Dyna</a>
   <nav aria-label="Main">
+    <a class="quiet keep" href="docs.html">Docs</a>
     <a class="quiet" href="https://github.com/Shashwat-Gupta57/Dyna">GitHub</a>
     <a class="small" href="#get">Download</a>
   </nav>
@@ -75,6 +80,8 @@
     <a href="#send"><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg><span>Phone</span></a>
     <a href="#panel"><svg class="i" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span>Controls</span></a>
     <a href="#sleep"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span>Sleep</span></a>
+    <a href="#wake"><svg class="i" aria-hidden="true"><use href="#i-sunrise"/></svg><span>Startup</span></a>
+    <a href="docs.html"><svg class="i" aria-hidden="true"><use href="#i-book-open"/></svg><span>Docs</span></a>
   </div>
 </nav>
 
@@ -258,7 +265,17 @@
   </div>
 </section>
 
-<section class="scene" id="get" data-steps="0:status" data-at="23:59">
+<section class="scene long" id="wake" data-steps="0:status" data-at="31:59">
+  <div class="pin wake">
+    <div class="say"><h2><span>Next morning, it</span><span>builds itself</span></h2>
+    <p>That's Stanex, Dyna's sibling. Power on your PC, and eight cursors drag, type and toss your desktop together, until it's yours again.</p>
+    <p>It's an app of its own, free and open source too. Dyna's setup can install it for you, and keeps it up to date.</p>
+    <p class="go"><button class="plain" id="again">Play it again</button><a class="under" href="https://github.com/Shashwat-Gupta57/Stanex/releases/latest">Get Stanex</a><a class="under" href="docs.html#stanex">How it works</a></p></div>
+    <div class="screen"><canvas id="wake-screen" width="960" height="540" role="img" aria-label="Eight coloured cursors build a small desktop on a black screen"></canvas></div>
+  </div>
+</section>
+
+<section class="scene" id="get" data-steps="0:status" data-at="32:12">
   <div class="end">
     <h2><span>Wake up</span><span>to Dyna</span></h2>
     <p class="go"><a class="pill" href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe"><span class="face-a">Download for Windows 11</span><span class="face-b">Dyna.exe, about 190 MB</span><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></a></p>
@@ -268,9 +285,10 @@
       <li><b>Choose what you want</b>The setup checks what works on your PC first. It installs just for you, without administrator rights.</li>
       <li><b>Push the top edge</b>Rest your mouse against the middle of it for a moment. There it is.</li>
     </ol>
+    <p class="go"><a class="under" href="docs.html#how">How do I do anything else?</a></p>
     <div class="private"><h3>What stays on your PC: everything it sees</h3>
     <p>Dyna reads notifications only to show them, never takes pictures of your screen for screen time, and has no server to send anything to. It goes online for updates from GitHub, and for WhatsApp only if you ask it to.</p></div>
-    <footer><a href="https://github.com/Shashwat-Gupta57/Dyna">Source on GitHub</a><a href="https://github.com/Shashwat-Gupta57/Dyna/blob/main/docs/FEATURES.md">Every feature in detail</a><a href="https://github.com/Shashwat-Gupta57/Dyna/issues">Report a problem</a><a href="https://github.com/Shashwat-Gupta57/Stanex">Stanex, for the startup</a><a href="https://github.com/Shashwat-Gupta57/Dyna/blob/main/LICENSE">GPL-3.0 licence</a></footer>
+    <footer><a href="docs.html">Docs</a><a href="https://github.com/Shashwat-Gupta57/Dyna">Source on GitHub</a><a href="https://github.com/Shashwat-Gupta57/Dyna/issues">Report a problem</a><a href="https://github.com/Shashwat-Gupta57/Stanex">Stanex</a><a href="https://github.com/Shashwat-Gupta57/Snipper">Snipper</a><a href="llms.txt">For AI assistants</a><a href="https://github.com/Shashwat-Gupta57/Dyna/blob/main/LICENSE">GPL-3.0 licence</a></footer>
     <p class="fine">Dyna isn't made by or connected with Microsoft, WhatsApp or Telegram. The song, the messages and the people on this page are made up.</p>
   </div>
 </section>

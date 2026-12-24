@@ -2,7 +2,7 @@
 
 https://shashwat-gupta57.github.io/Dyna/
 
-Plain HTML, CSS and JavaScript: no build, no packages, nothing loaded from elsewhere. It lives on the branch `web`; the branch `gh-pages` holds only this folder and is what GitHub Pages shows.
+Plain HTML, CSS and JavaScript: no packages, nothing loaded from elsewhere, and no build except for the docs. It lives on the branch `web`; the branch `gh-pages` holds only this folder and is what GitHub Pages shows.
 
 | File | What it does |
 |---|---|
@@ -10,9 +10,16 @@ Plain HTML, CSS and JavaScript: no build, no packages, nothing loaded from elsew
 | `main.js` | The one island (`frame`, with the app's springs), the menu at the top edge, and what can be clicked |
 | `sky.js` | The background: colours and lines of each scene. The lines must never cross: keep their width factor above 0 |
 | `night.js` | The eleven sleep animations in small |
+| `wake.js` | Stanex' eight cursors, which build the desktop of `night.js` |
+| `docs/*.md` | The chapters of the docs. First line the title, second line its group in the contents. `{Page > Row}` is a way through the settings |
+| `docs/build.mjs`, `docs/page.html` | Make `docs.html`, `llms-full.txt` and `sitemap.xml` from them |
+| `docs.js`, `docs.css` | The search in the island, and the look of the docs |
+| `llms.txt` | What AI assistants should know and tell about Dyna. Written by hand |
 | `style.css` | Everything else that moves |
 
 See it here: any static server in this folder, such as `npx serve web`.
+
+After a change of a chapter or of `llms.txt`: `node web/docs/build.mjs`. It stops at links that lead nowhere.
 
 Publish, after committing on `web`:
 
