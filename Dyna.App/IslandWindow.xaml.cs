@@ -49,9 +49,9 @@ public partial class IslandWindow : Window
         InitializeComponent();
         panel.Icons.SensorsWanted += () => SensorsWanted?.Invoke();
         panel.Icons.CallWanted += () => CallWanted?.Invoke();
-        if (place.IsColumn) (Row.HorizontalAlignment, Row.VerticalAlignment) = (place.Edge == Edge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right, (VerticalAlignment)(int)place.Spot);
-        else (Row.Orientation, Row.VerticalAlignment, Row.HorizontalAlignment) = (Orientation.Horizontal, place.Edge == Edge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom, (HorizontalAlignment)(int)place.Spot);
-        Row.Margin = new(0, place.Free.Top, place.Free.Right, 0);
+        if (place.IsColumn) (Holder.HorizontalAlignment, Holder.VerticalAlignment) = (place.Edge == Edge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right, (VerticalAlignment)(int)place.Spot);
+        else (Row.Orientation, Holder.VerticalAlignment, Holder.HorizontalAlignment) = (Orientation.Horizontal, place.Edge == Edge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom, (HorizontalAlignment)(int)place.Spot);
+        Holder.Margin = new(0, place.Free.Top, place.Free.Right, 0);
         SourceInitialized += (_, _) =>
         {
             Desktop.NeverActivate(Handle);
@@ -90,10 +90,14 @@ public partial class IslandWindow : Window
         glass?.Follow();
     }
 
+    /// <summary>Of the islands there have been in this window, which needs room for the largest. Not of all in the settings: a large window takes more work.</summary>
+    double largest = 1;
+
     void TakeSize()
     {
         var (work, scale) = (monitor.Work, VisualTreeHelper.GetDpi(this).DpiScaleX);
-        (Width, Height) = place.IsColumn ? (Widest, (work.Bottom - work.Top) / scale) : ((work.Right - work.Left) / scale, hasFilm ? WithFilm : Highest);
+        var (wide, high) = ((work.Right - work.Left) / scale, (work.Bottom - work.Top) / scale);
+        (Width, Height) = place.IsColumn ? (Math.Min(wide, Widest * largest), high) : (wide, Math.Min(high, (hasFilm ? WithFilm : Highest) * largest));
     }
 
     LiquidGlass? glass;
@@ -143,6 +147,11 @@ public partial class IslandWindow : Window
             hasFilm = true;
             TakeSize();
         }
+        if (items.Select(i => Settings.Current.ScaleOf(i.Kind)).DefaultIfEmpty(1).Max() is var most && most > largest)
+        {
+            largest = most;
+            TakeSize();
+        }
         var slots = Slots;
         var gone = slots.Where(s => !s.IsLeaving && !items.Any(i => i.Key == s.Key)).ToList();
         foreach (var item in items)
@@ -157,7 +166,7 @@ public partial class IslandWindow : Window
             if (slot is null)
             {
                 slot = new Slot(item.Key, (Style)FindResource("Island"), place);
-                Fill(slot, item);
+                Fill(slot, item, items.Count);
                 slot.Gone += () => Row.Children.Remove(slot);
                 slot.Island.MouseLeftButtonUp += (_, _) => Clicked?.Invoke(slot.Key);
                 Row.Children.Add(slot);
@@ -165,14 +174,16 @@ public partial class IslandWindow : Window
                 continue;
             }
             if (slot.IsLeaving) slot.Show(true);
-            Fill(slot, item);
+            Fill(slot, item, items.Count);
         }
         foreach (var slot in gone) slot.Show(false);
         Fit(items);
     }
 
-    void Fill(Slot slot, IslandItem item)
+    void Fill(Slot slot, IslandItem item, int count)
     {
+        (slot.Zoom, slot.Length, slot.Most) = (Settings.Current.ScaleOf(item.Kind), Settings.Current.LengthOf(item.Kind), place.IsColumn ? Widest : hasFilm ? WithFilm : Highest);
+        slot.Share = Along / count / slot.Zoom - Slot.Gap - 40; // what is round its line
         switch (item)
         {
             case StatusItem s:
@@ -296,7 +307,7 @@ public partial class IslandWindow : Window
             case NoticeItem n:
                 if (slot.Own is not NoticeView notice)
                 {
-                    slot.Own = notice = new NoticeView(n.Notice, LongestNotice);
+                    slot.Own = notice = new NoticeView(n.Notice, LongestNotice / slot.Zoom);
                     notice.Dismissed += () => Dismissed?.Invoke(slot.Key);
                     notice.Muted += () => Muted?.Invoke(slot.Key);
                     notice.Opened += () => Opened?.Invoke(slot.Key);
@@ -307,6 +318,7 @@ public partial class IslandWindow : Window
                 else if (!notice.Shows(n.Open, n.Buttons)) slot.Change(() => notice.Show(n.Open, n.Buttons));
                 break;
         }
+        slot.Settle();
     }
 
     static void Turn(Slot slot, FrameworkElement view, bool calm = false)
@@ -319,14 +331,17 @@ public partial class IslandWindow : Window
     {
         var sleek = Slots.Where(s => !s.IsLeaving && s.View is AudioView { IsOpen: false }).ToList();
         if (sleek.Count == 0 || upright) return;
-        double width = AudioView.SleekFor(place.IsColumn ? Widest : (Room - Others(sleek)) / sleek.Count - Slot.Gap);
+        double width = AudioView.SleekFor(place.IsColumn ? Widest - 20 : (Room - Others(sleek)) / sleek.Count / sleek[0].Zoom - Slot.Gap, sleek[0].Length);
         foreach (var slot in sleek) ((AudioView)slot.View!).SetSleek(width, animate: dropped);
     }
 
     double Room => Width - Margins - place.Free.Right;
 
     double Others(List<Slot> except) => Slots.Where(s => !s.IsLeaving && !except.Contains(s))
-        .Sum(s => Math.Max(s.View is AudioView { IsOpen: true } ? 360 : 0, s.Island.ActualWidth) + Slot.Gap);
+        .Sum(s => s.Taken(least: s.View is AudioView { IsOpen: true } ? 360 : 0));
+
+    /// <summary>The length of the row. Also before the window has its size.</summary>
+    double Along => place.IsColumn ? (monitor.Work.Bottom - monitor.Work.Top) / VisualTreeHelper.GetDpi(this).DpiScaleX - Margins - place.Free.Top : LongestNotice;
 
     /// <summary>Also before the window has its size.</summary>
     double LongestNotice => place.IsColumn ? Widest - 20 : (monitor.Work.Right - monitor.Work.Left) / VisualTreeHelper.GetDpi(this).DpiScaleX - Margins - place.Free.Right;
@@ -335,9 +350,10 @@ public partial class IslandWindow : Window
     internal bool HasRoomFor(Notice notice)
     {
         var size = Settings.Current.SizeFor(notice.App);
-        if (place.IsColumn) return Height - Margins - place.Free.Top - Slots.Where(s => !s.IsLeaving).Sum(s => s.Island.ActualHeight + Slot.Gap) >= NoticeHeight + (size.Lines - 1) * NoticeView.LineHeight;
+        double zoom = Settings.Current.ScaleOf(IslandKind.Notifications);
+        if (place.IsColumn) return Height - Margins - place.Free.Top - Slots.Where(s => !s.IsLeaving).Sum(s => (s.Island.ActualHeight + Slot.Gap) * s.Zoom) >= Math.Min(Height / 2, (NoticeHeight + (size.Lines - 1) * NoticeView.LineHeight) * zoom);
         var sleek = Slots.Where(s => s.View is AudioView { IsOpen: false }).ToList();
-        return Room - Others(sleek) - sleek.Count * (AudioView.Smallest + Slot.Gap) >= Math.Min(LongestNotice, NoticeWidth * size.Length / 100);
+        return Room - Others(sleek) - sleek.Sum(s => (AudioView.Smallest + Slot.Gap) * s.Zoom) >= Math.Min(Room / 2 /* or a long one would never come while music plays; they all shrink to fit */, NoticeWidth * zoom * size.Length / 100);
     }
 
     /// <summary>As small icons in the status island. Asked many times a second.</summary>

@@ -6,7 +6,7 @@ using System.Windows.Controls;
 namespace Dyna.App;
 
 /// <summary>The sleek status island: the time, the day, connected devices, Wi-Fi and battery.</summary>
-public partial class StatusView : StackPanel, IIslandView
+public partial class StatusView : Spread, IIslandView
 {
     readonly bool upright = Settings.Current.Upright;
 

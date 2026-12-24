@@ -68,9 +68,9 @@ sealed class TimerView : Grid, IIslandView
 
     Brush Colour => (Brush)FindResource(countdown.Focus ? "Sky" : "Saver");
 
-    StackPanel Sleek()
+    Spread Sleek()
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 34, Margin = new(6, 0, focusNow ? 12 : 16, 0) };
+        var row = new Spread { Far = focusNow ? -1 : 2, Orientation = Orientation.Horizontal, Height = 34, Margin = new(6, 0, focusNow ? 12 : 16, 0) };
         row.Children.Add(Ring(22, 2.6, countdown.Focus ? "\uE7ED" : "\uE916", 10));
         time = Text("", 14, FontWeights.SemiBold);
         time.Margin = new(8, 0, 0, 1);

@@ -1,7 +1,20 @@
 namespace Dyna.App;
 
 /// <summary>An island that should be on screen. They stand next to each other, and the key tells one from another.</summary>
-abstract record IslandItem(string Key);
+abstract record IslandItem(string Key)
+{
+    public IslandKind Kind => this switch
+    {
+        StatusItem or AudioItem { Panel: true } => IslandKind.Status,
+        AudioItem => IslandKind.Audio,
+        CallItem or RecentCallsItem => IslandKind.Calls,
+        TimerItem => IslandKind.Timers,
+        SensorItem => IslandKind.Sensors,
+        ArrivalItem => IslandKind.Charging,
+        ShareItem => IslandKind.Sharing,
+        _ => IslandKind.Notifications,
+    };
+}
 
 /// <param name="Panel">Expanded: the control panel.</param>
 sealed record StatusItem(bool Panel) : IslandItem(Name)

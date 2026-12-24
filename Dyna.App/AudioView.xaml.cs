@@ -83,7 +83,8 @@ public partial class AudioView : Grid, IIslandView
     static double Usual => Settings.Current.SongName ? WithTitle : WithBars;
 
     /// <summary>How wide a sleek one is when it gets this much room.</summary>
-    internal static double SleekFor(double room) => Settings.FocusNow ? Smallest : room >= Usual ? Usual : room >= ShortestTitle && Settings.Current.SongName ? Math.Floor(room) : room >= WithBars ? WithBars : Smallest;
+    /// <param name="length">From the settings, 1 as usual.</param>
+    internal static double SleekFor(double room, double length = 1) => Settings.FocusNow ? Smallest : room >= Math.Floor(Usual * length) ? Math.Floor(Usual * length) : room >= ShortestTitle && Settings.Current.SongName ? Math.Floor(room) : room >= WithBars ? WithBars : Smallest;
 
     internal void SetSleek(double width, bool animate)
     {
@@ -110,11 +111,12 @@ public partial class AudioView : Grid, IIslandView
         bool upright = Settings.Current.Upright; // the cover with the bars below it
         double small = upright ? 42 : (double)GetValue(SleekProperty) is > 0 and var fitted ? fitted : sleek;
         Width = Between(small, 360);
-        Height = Between(upright ? 78 : 34, Details.Height);
+        double tall = Math.Max(78, Math.Min(78 * (double)GetValue(Slot.LengthProperty), (double)GetValue(Slot.ShareProperty)));
+        Height = Between(upright ? tall : 34, Details.Height);
         Cover.Width = Cover.Height = Between(24, 58);
         Cover.Margin = new(Between(Math.Min(8, (small - 24) / 2), 20), Between(upright ? 9 : 5, 20), 0, 0);
         Cover.CornerRadius = new(Between(7, 13));
-        Sound.Margin = new(0, Between(upright ? 45 : 8, 34), Between(upright ? (small - Sound.Width) / 2 : 13, 24), 0);
+        Sound.Margin = new(0, Between(upright ? tall - 33 : 8, 34), Between(upright ? (small - Sound.Width) / 2 : 13, 24), 0);
         SmallSong.Margin = new(Between(40, 90), Between(8, 30), 0, 0);
         SmallSong.Width = Math.Max(0, small - 86);
         bool focus = Settings.FocusNow && !upright; // only the bars, in the middle

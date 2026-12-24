@@ -40,6 +40,11 @@ Keep this file true: a change to a feature changes its section here, in the same
   dark tint of the wallpaper's average colour (`Theme.Darkened`, from Windows' `TranscodedWallpaper`), or liquid glass. The styles look up `Accent`, `AccentFaint`,
   `IslandBack` and `IslandEdge` as they change (DynamicResource), so islands that are out change at once. No light mode yet: many views
   have their own light text.
+- **Size and length** (Settings > Customisation > Size of the islands): for each kind (`IslandKind`: status, audio, notifications, calls, timers,
+  sensors, charging, sharing) a size from 50% to 500%, of all of it with its text and icons (`Settings.IslandSizes`, `Slot.Zoom`), and a length
+  up to 500% of the sleek one (`Settings.IslandLengths`, `Slot.Length`), from 100%, audio from 50%. −, + or a typed number (`CardWindow.Percent`).
+  In a longer island what is last moves to its end (`Spread`), but no island is stretched beyond its share of the row (`Slot.Share`). When
+  all of them are still too large for the screen, they become smaller together. The length of notifications is the one on their own page.
 - **Liquid glass** (`IslandLook.Liquid`), modelled on Apple's: what is behind an island is softened, bent at the rim with faint colours, livelier and
   lit from the top left, and darkened over bright pages so that white text stays readable (`LiquidLens`). It lies in a window of its own under the islands
   (`LiquidGlass`), looks at the screen about 40 times a second while something changes behind it and 6 times a second otherwise, and keeps nothing.
@@ -148,7 +153,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 
 - Dyna takes Windows' notifications (`Inbox`, `Notices.cs`) and shows them in a notification island (`NoticeView`); Windows' own box is made
   invisible while Dyna runs (`Settings.TakeNotifications`) and given back when it exits.
-- Sleek length up to 350% and up to 3 lines, for all apps or per app (`NoticeSize`, `Settings.NoticeSizes`). Click to read all, again to put
+- Sleek length up to 500% and up to 3 lines, for all apps or per app (`NoticeSize`, `Settings.NoticeSizes`). Click to read all, again to put
   away, ✕ to remove it from Windows' list too. The app's logo does what a click on Windows' own notification does (`NoticeOpen`).
 - **Mute:** an open notification has a bell with a line through it under ✕: notifications from that app with that title aren't shown again
   (`Settings.MutedNotices`, `MuteKey`, checked as they arrive). Listed with Unmute in Settings > Notifications > Muted notifications.
@@ -342,7 +347,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 
 ## Settings window
 
-Pages (`SettingsWindow`): General, Customisation (place, orientation, theme, battery, sleep and its animations, status island design and order),
+Pages (`SettingsWindow`): General, Customisation (place, orientation, theme, size and length of the islands, battery, sleep and its animations, status island design and order),
 Screen time, Audio, Notifications (with Focus, timers, muted ones, calls, the ringtone and sensors), Phone, Bluetooth, WhatsApp, Extensions (brands,
 browsers, Snipper, Stanex), Performance, Updates. Closes when another
 app is clicked (`ClickedAway`), Esc too. Cards and rows: `CardWindow`.

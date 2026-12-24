@@ -5,5 +5,8 @@
         Topmost="True" ShowActivated="False" ShowInTaskbar="False" Focusable="False" Width="980" Height="330" UseLayoutRounding="True"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="{StaticResource Text}">
     <!-- As long as the edge of the screen. Empty parts let clicks through. Every island has a Slot in this row, which is a column at the sides. -->
-    <StackPanel x:Name="Row" />
+    <!-- Together they become smaller when the sizes from the settings are too much for the screen. -->
+    <Viewbox x:Name="Holder" StretchDirection="DownOnly">
+        <StackPanel x:Name="Row" />
+    </Viewbox>
 </Window>

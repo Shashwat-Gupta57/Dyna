@@ -332,6 +332,9 @@ Check(OneTimeCode.Call().IsMatch("Mum\nIncoming video call") && !OneTimeCode.Cal
 Settings.Current.NoticeSizes["Chat"] = new(350, 3);
 Check(Settings.Current.SizeFor("Chat") == new NoticeSize(350, 3) && Settings.Current.SizeFor("Mail") == Settings.Current.NoticeSize, "an app with its own length has it, the others have that of all");
 Settings.Current.NoticeSizes.Remove("Chat");
+var sized = new Settings { IslandSizes = { [IslandKind.Audio] = 125, [IslandKind.Calls] = 9000 }, IslandLengths = { [IslandKind.Audio] = 50, [IslandKind.Status] = 50 } };
+Check(sized.ScaleOf(IslandKind.Audio) == 1.25 && sized.ScaleOf(IslandKind.Status) == 1 && sized.ScaleOf(IslandKind.Calls) == 5 && sized.LengthOf(IslandKind.Audio) == 0.5 && sized.LengthOf(IslandKind.Status) == 1, "each kind of island has its own size, within limits");
+Check(new StatusItem(true).Kind == IslandKind.Status && new NoticeItem(new("", null, default, "", ""), false, []).Kind == IslandKind.Notifications, "and is known by what it shows");
 double up = Orbit.Length(42, 90, 21);
 Check(Enumerable.Range(0, (int)up).All(d => (Orbit.PointAt(d + 1, 42, 90, 21) - Orbit.PointAt(d, 42, 90, 21)).Length < 1.01), "the light goes around an upright island too");
 
@@ -911,6 +914,22 @@ var titleThread = new Thread(() =>
     var picture = new System.Windows.Media.Imaging.RenderTargetBitmap(80, 24, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
     picture.Render(title); picture.CopyPixels(painted, 80 * 4, 0);
 });
+var spread = (Long: 0.0, First: 0.0, Last: 0.0, Usual: 0.0, Shared: 0.0, Narrow: 0.0);
+var spreadThread = new Thread(() =>
+{
+    Spread Line(double length, double share = double.PositiveInfinity)
+    {
+        var line = new Spread { Far = 1, Orientation = System.Windows.Controls.Orientation.Horizontal, Children = { new System.Windows.Controls.Border { Width = 60 }, new System.Windows.Controls.Border { Width = 40 } } };
+        line.SetValue(Slot.LengthProperty, length); line.SetValue(Slot.ShareProperty, share);
+        line.Measure(new(double.PositiveInfinity, 34)); line.Arrange(new(line.DesiredSize));
+        return line;
+    }
+    double At(Spread line, int part) => System.Windows.Media.VisualTreeHelper.GetOffset(line.Children[part] as System.Windows.Media.Visual).X;
+    var three = Line(3);
+    spread = (three.DesiredSize.Width, At(three, 0), At(three, 1), Line(1).DesiredSize.Width, Line(5, 250).DesiredSize.Width, Line(5, 50).DesiredSize.Width);
+});
+spreadThread.SetApartmentState(ApartmentState.STA); spreadThread.Start(); spreadThread.Join();
+Check(spread == (300, 0, 260, 100, 250, 100), $"a longer island keeps its beginning, what is last moves to its end, and it takes no more than its share of the row {spread}");
 titleThread.SetApartmentState(ApartmentState.STA); titleThread.Start(); titleThread.Join();
 Check(painted.Any(p => (uint)p >> 24 > 200) && painted.All(p => Math.Abs((p & 255) - (int)((uint)p >> 24)) <= 2), "a long title fades out by itself, and nothing dark is painted over its end");
 

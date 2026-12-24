@@ -3,34 +3,35 @@ legend: S.=Settings  UIA=UI Automation  !=trap learnt the hard way  ~>=calls/lea
 use: find feature line -> jump. full behaviour text: FEATURES.md same heading. why: ARCHITECTURE.md. all symbols: CODEMAP.md
 
 ## spine
-loop: App.Tick@359 -> List<IslandItem> -> IslandWindow.Show@138 -> IslandWindow.Fill@174 (switch per item type) -> Slot (Slot.Change@60 animates swap, Slot.Swap@52 other view)
-new island kind = record in IslandItem.cs + view : IIslandView@Slot:8 + case in Fill + items.Add in Tick + Clicked/own event wired in App.Create@640 + status refresh in IslandWindow.Update@358
+loop: App.Tick@359 -> List<IslandItem> -> IslandWindow.Show@142 -> IslandWindow.Fill@183 (switch per item type) -> Slot (Slot.Change@119 animates swap, Slot.Swap@111 other view)
+new island kind = record in IslandItem.cs + view : IIslandView@Slot:8 + case in Fill + items.Add in Tick + Clicked/own event wired in App.Create@640 + status refresh in IslandWindow.Update@374
 window: new per opening App.Create@640, App.Leave@770 ends it. !finished animations hold state, never reuse
 timing rules, pure+tested: EdgeTrigger@Triggers:6 50ms rest, Stay@Triggers:18 400ms after mouse / 4s announced, Presence@Triggers:51 8s after pause, Repeats@Triggers:68 10s, Arrivals@Triggers:81 2s, Announcer@Triggers:113, Glance@Triggers:35
 where: Place@9 Place.IsAsked@28; !atEdge needs over==null, so an island under the mouse blocks opening by edge
 quiet (game/film/fullscreen): Desktop.DoNotDisturb@42, checked 1/s
-settings: Settings@23 %APPDATA%\Dyna\settings.json; new one = property there + Row in SettingsWindow page. pages: SettingsWindow.General@87 SettingsWindow.Customisation@159 SettingsWindow.AudioPage@259 SettingsWindow.Notifications@271 SettingsWindow.Bluetooth@400 SettingsWindow.Extensions@460 SettingsWindow.WhatsAppPage@608 SettingsWindow.PerformancePage@638 SettingsWindow.Updates@682 ; ScreenTimePage.cs + Phone/PhoneRows.cs are partials
-rows: CardWindow.Row@115 CardWindow.Choice@28 (!>5 options + note => below:true, else the note is squeezed to nothing) CardWindow.Switch@102 CardWindow.Pictures@47
+settings: Settings@26 %APPDATA%\Dyna\settings.json; new one = property there + Row in SettingsWindow page. pages: SettingsWindow.General@87 SettingsWindow.Customisation@159 SettingsWindow.AudioPage@275 SettingsWindow.Notifications@287 SettingsWindow.Bluetooth@416 SettingsWindow.Extensions@476 SettingsWindow.WhatsAppPage@624 SettingsWindow.PerformancePage@654 SettingsWindow.Updates@698 ; ScreenTimePage.cs + Phone/PhoneRows.cs are partials
+rows: CardWindow.Row@156 CardWindow.Choice@28 (!>5 options + note => below:true, else the note is squeezed to nothing) CardWindow.Switch@143 CardWindow.Pictures@47
 motion: Motion@40 springs, Motion.Off@49 = Windows' animations off. icons Glyph.Make@43 (E708 moon E7ED bell-off EA8F bell E916 stopwatch E718/E77A pin/unpin)
 exit: App.OnExit@778 must give back: notification box, call windows, Clock's timer, muted ring
 
 ## islands
 status sleek StatusView@9 StatusIcons@9 ; expanded=ControlPanel@12 ControlPanel.Act@94 (top row) ControlPanel.Key@103 (toggles) ControlPanel.Arrange@65 widths 380/slim 330, PanelEditor.PanelWidth@13 must match; opened by App.OpenPanel@619 closed App.CloseStatus@616 (place=whose place it took)
-audio AudioView@10 AudioView.SetOpenness@106 one spring for all; AudioView.SleekFor@86 width; sources AudioSources@4 <- Player@Media:46 (SMTC) + Vlc@Media:304 + BrowserTabs@14 ; shorts/reels: page.js.isShort (by address) -> Media.Short -> BrowserTabs.Wanted, S.ShortVideos off
+audio AudioView@10 AudioView.SetOpenness@107 one spring for all; AudioView.SleekFor@87 width; sources AudioSources@4 <- Player@Media:46 (SMTC) + Vlc@Media:304 + BrowserTabs@14 ; shorts/reels: page.js.isShort (by address) -> Media.Short -> BrowserTabs.Wanted, S.ShortVideos off
  !Chrome tells new song up to 20s late => Player.Look@Media:114 polls names 2/s. !VLC: send, never post, WM_APPCOMMAND (crash)
- loop 3 ways AudioView.OnLoop@134 -> page.js / SMTC repeat / AudioSources.Rewind@71. mute key pauses MutePause.Tick@22
-notification NoticeView@9 NoticeView.Show@44 (bubble in focus) <- Inbox@Notices:57 Inbox.Tick@Notices:101 Inbox.Read@Notices:259 ; queue App.waiting@52 ; mute Settings.MuteKey@51 Settings.IsMuted@52 exact app+title ; open like Windows NoticeOpen.Open@21 (wpndatabase.db launch args)
+ loop 3 ways AudioView.OnLoop@136 -> page.js / SMTC repeat / AudioSources.Rewind@71. mute key pauses MutePause.Tick@22
+notification NoticeView@9 NoticeView.Show@44 (bubble in focus) <- Inbox@Notices:57 Inbox.Tick@Notices:101 Inbox.Read@Notices:259 ; queue App.waiting@52 ; mute Settings.MuteKey@64 Settings.IsMuted@65 exact app+title ; open like Windows NoticeOpen.Open@21 (wpndatabase.db launch args)
  !box = signal: ShellExperienceHost window uncloaks; hung SEH => nothing arrives, restart it. !listener event needs package identity => poll. buttons only while box open Inbox.Press@Notices:132
  bell list RecentView@9 Inbox.Recent@Notices:311
-timer TimerView@14 <- ClockTimers@31 ClockTimers.Read@90 ClockTimers.Act@176 ; shown rules App.TickTimers@583 Settings.PinTimer@48 Settings.ClockInDyna@44
+timer TimerView@14 <- ClockTimers@31 ClockTimers.Read@90 ClockTimers.Act@176 ; shown rules App.TickTimers@583 Settings.PinTimer@61 Settings.ClockInDyna@57
  !Clock lists timers only on Timer page + not minimised => ClockTimers.remembered@43. English names only ClockTimers.Timer@153 ClockTimers.Duration@168
  !floating mini timer: no UIA, no CoreWindow, untitled frame => ClockTimers.FloatingTimers@131 hidden at -20000. !-32000 = minimised, never park there
  !FocusSessionManager tells only on/off; pause = off; end = pause then ResetButton. registry focusactivesessions blob useless
-sensor SensorView@13 SensorWatch@Sensors:67 SensorLog@Sensors:45 ; mic stop = session mute, Windows persists it => Settings.Microphones@109
+sensor SensorView@13 SensorWatch@Sensors:67 SensorLog@Sensors:45 ; mic stop = session mute, Windows persists it => Settings.Microphones@122
 charging/devices ArrivalView@10 Orbit@7 Devices@111 (!DeviceWatcher filter IssueInquiry:=False)
 share Phone/: Sharing@23 ShareView@11 DragWatch@20 Dragged@14 Phones@36 LocalSend@20 ObexPush@11
-focus: Settings.FocusNow@42 = own switch || ClockTimers.WindowsFocus@36 ; bell 1.5s, audio bars only, sensors signs only, timer without name
-theme Theme.Apply@24 Theme.Accents@18 keys Accent AccentFaint IslandBack IslandEdge IslandMuted IslandTray. liquid: IslandWindow.Glaze@103 -> LiquidGlass.Look@177 (BitBlt, minus own drawing) -> LiquidLens.Take@34 LiquidLens.Soften@99 LiquidLens.Draw@222 ; !LayoutUpdated wakes it, never subscribe Rendering for good (WPF then draws always). !XAML must use DynamicResource: styles freeze StaticResource brushes. Good(green)=battery/charging, not accent. no light mode: views hold own whites
+focus: Settings.FocusNow@55 = own switch || ClockTimers.WindowsFocus@36 ; bell 1.5s, audio bars only, sensors signs only, timer without name
+size/length per kind: S.IslandSizes S.IslandLengths Settings.ScaleOf@48 Settings.LengthOf@49 -> IslandWindow.Fill@183 -> Slot.Zoom@76 (LayoutTransform) Slot.Length@50 Slot.Share@61 (inherited) -> Spread@11 (Far = first part at the end), AudioView.SleekFor@87 ; Slot.Settle@89 glides ; too large => Viewbox Holder shrinks the row ; CardWindow.Percent@104 ; notifications length = NoticeSize.Length
+theme Theme.Apply@24 Theme.Accents@18 keys Accent AccentFaint IslandBack IslandEdge IslandMuted IslandTray. liquid: IslandWindow.Glaze@107 -> LiquidGlass.Look@177 (BitBlt, minus own drawing) -> LiquidLens.Take@34 LiquidLens.Soften@99 LiquidLens.Draw@222 ; !LayoutUpdated wakes it, never subscribe Rendering for good (WPF then draws always). !XAML must use DynamicResource: styles freeze StaticResource brushes. Good(green)=battery/charging, not accent. no light mode: views hold own whites
 
 ## calls
 types Call@Calls:19 CallStage@Calls:11 CallAct@Calls:14 ; current App.CurrentCall@540 App.Calling@35 (ICalls@WebCalls:8 CallWindows@Calls:234 x2, WebCalls@24)
@@ -55,7 +56,7 @@ StanexSetup@13 StanexSetup.Update@44 StanexSetup.SetShell@27 StanexSetup.Started
 ## data, system
 screen time ScreenTime@281 Journal@ScreenTime:148 DayUse@ScreenTime:29 Drain@ScreenTime:249 LAD\screentime 30 days ; !names+places only, never pixels ; time machine DeskHistory@53 DeskView@8 LaneView@13 TimeMachineWindow@13
 brands ExtensionList@Extensions:15 IExtension@7 Dyna.Asus/Lenovo/Hp/Samsung ; admin helper Dyna.Power Firmware@9 PowerHelper@12 ; fallback WindowsModes@7
-quick settings Controls@11 ; Win32 Desktop@13 Desktop.HideBox@132 Desktop.MemoryOf@397 (private RAM; !PrivateMemorySize64 = commit, 2x too much) Meter@SettingsWindow:720
+quick settings Controls@11 ; Win32 Desktop@13 Desktop.HideBox@132 Desktop.MemoryOf@397 (private RAM; !PrivateMemorySize64 = commit, 2x too much) Meter@SettingsWindow:736
 setup SetupWindow@13 PcCheck@12 Installer@12 ; update Updater.Start@27 Updater.Look@48 GitHub.Latest@25 GitHub.Download@52 sha256 ; browser ext BrowserSetup.Register@24 guide BrowserWindow@11 ; old ext: BrowserTabs.Checked@44 <- BrowserSetup.IsOld@41 -> App.RemindToReload@316 (!bump manifest.json version with every ext change) ; Dyna.Unins
 
 ## work

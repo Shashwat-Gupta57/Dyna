@@ -108,10 +108,10 @@ sealed class ShareView : Grid, IIslandView
 
     // ---- After it was dropped
 
-    StackPanel Line()
+    Spread Line()
     {
         bool sending = state.Stage == ShareStage.Sending;
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 34, Margin = new(16, 0, sending ? 6 : 18, 0) };
+        var row = new Spread { Far = 2, Orientation = Orientation.Horizontal, Height = 34, Margin = new(16, 0, sending ? 6 : 18, 0) };
         row.Children.Add(Coloured(Glyph.Make(sending ? PhoneGlyph : DoneGlyph, 15), sending ? "Accent" : "Good"));
         var name = Text(state.Title, 14, FontWeights.SemiBold);
         (name.MaxWidth, name.Margin) = (200, new(10, 0, 0, 2));

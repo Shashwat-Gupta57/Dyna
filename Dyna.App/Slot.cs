@@ -35,6 +35,65 @@ sealed class Slot : Decorator
         (RenderTransformOrigin, RenderTransform) = (Island.Origin, scale);
     }
 
+    /// <summary>For what is drawn as a picture, so that it is as sharp as the rest.</summary>
+    public static readonly DependencyProperty ZoomProperty = DependencyProperty.RegisterAttached("Zoom", typeof(double), typeof(Slot),
+        new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.Inherits));
+    /// <summary>Of a sleek island, 1 as long as its content.</summary>
+    public static readonly DependencyProperty LengthProperty = DependencyProperty.RegisterAttached("Length", typeof(double), typeof(Slot),
+        new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure));
+    /// <summary>What a stretched island may take of the row, so that a large one isn't made small again to fit.</summary>
+    public static readonly DependencyProperty ShareProperty = DependencyProperty.RegisterAttached("Share", typeof(double), typeof(Slot),
+        new FrameworkPropertyMetadata(double.PositiveInfinity, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure));
+    double grown = 1; // since the last movement
+    bool stretched;
+
+    public double Length
+    {
+        get => (double)GetValue(LengthProperty);
+        set
+        {
+            if (value == Length) return;
+            SetValue(LengthProperty, value);
+            stretched = true;
+        }
+    }
+
+    public double Share
+    {
+        get => (double)GetValue(ShareProperty);
+        set
+        {
+            if (value == Share) return;
+            SetValue(ShareProperty, value);
+            stretched |= Length > 1;
+        }
+    }
+
+    /// <summary>The room for its content across the row.</summary>
+    public double Most { get; set; } = double.PositiveInfinity;
+
+    /// <summary>The size of all of it, from the settings. 1 as it is made.</summary>
+    public double Zoom
+    {
+        get => (double)GetValue(ZoomProperty);
+        set
+        {
+            if (value == Zoom) return;
+            grown *= value / Zoom;
+            SetValue(ZoomProperty, value);
+            LayoutTransform = new ScaleTransform(value, value);
+        }
+    }
+
+    /// <summary>After <see cref="Zoom"/> or <see cref="Length"/>, if nothing else has moved it to its new size.</summary>
+    public void Settle()
+    {
+        if (grown != 1 || stretched) Change(() => (View as AudioView)?.Refit());
+    }
+
+    /// <summary>Along the row, with the gap.</summary>
+    public double Taken(double least = 0) => (Math.Max(least, Island.ActualWidth) + Gap) * Zoom;
+
     /// <summary>Comes in next to islands that are there already, or makes room for them.</summary>
     public void Enter()
     {
@@ -59,7 +118,8 @@ sealed class Slot : Decorator
     /// <summary>Glides from the old content to the new.</summary>
     public void Change(Action change, bool calm = false)
     {
-        var size = new Size(Island.ActualWidth, Island.ActualHeight);
+        var size = new Size(Island.ActualWidth / grown, Island.ActualHeight / grown); // as large on screen as before
+        (grown, stretched) = (1, false);
         static bool IsLarge(Size size) => size.Height > 60 && size.Width > 60;
         bool wasLarge = IsLarge(size);
         change();
@@ -84,7 +144,7 @@ sealed class Slot : Decorator
 
     protected override Size MeasureOverride(Size available)
     {
-        Child.Measure(column ? new(available.Width, double.PositiveInfinity) : new(double.PositiveInfinity, available.Height));
+        Child.Measure(column ? new(Math.Min(Most, available.Width), double.PositiveInfinity) : new(double.PositiveInfinity, Math.Min(Most, available.Height)));
         var (width, height) = (Child.DesiredSize.Width, Child.DesiredSize.Height);
         return column ? new(width, (height + Gap) * Room) : new((width + Gap) * Room, height);
     }

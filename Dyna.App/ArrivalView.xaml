@@ -3,10 +3,10 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:local="clr-namespace:Dyna.App">
     <local:Orbit x:Name="Light" Visibility="Collapsed" Margin="-1" /> <!-- over the border -->
-    <StackPanel x:Name="Line" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Height="34" Margin="16,0,18,0">
+    <local:Spread x:Name="Line" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Height="34" Margin="16,0,18,0">
         <Border x:Name="Icon" VerticalAlignment="Center" />
         <TextBlock x:Name="Device" FontWeight="SemiBold" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0,0,2" AutomationProperties.LiveSetting="Polite" />
         <TextBlock x:Name="State" FontSize="12" Foreground="{DynamicResource IslandMuted}" VerticalAlignment="Center" Margin="12,0,0,1" />
         <local:StatusIcons x:Name="Battery" BatteryOnly="True" Margin="10,0,0,0" VerticalAlignment="Center" />
-    </StackPanel>
+    </local:Spread>
 </Grid>

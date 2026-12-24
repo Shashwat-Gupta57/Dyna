@@ -15,6 +15,9 @@ public enum PanelLook { Lines, Dials, Slim }
 
 /// <summary>How much of a notification its sleek island shows.</summary>
 /// <param name="Length">At most, in percent of the usual one.</param>
+/// <summary>Those that have a size of their own.</summary>
+public enum IslandKind { Status, Audio, Notifications, Calls, Timers, Sensors, Charging, Sharing }
+
 public sealed record NoticeSize(int Length, int Lines);
 
 public /// <summary>How the screen goes dark: see <see cref="Fading"/>.</summary>
@@ -34,6 +37,16 @@ sealed class Settings
     public Dictionary<string, NoticeSize> NoticeSizes { get; set; } = [];
     /// <summary>The names of those that have sent one.</summary>
     public List<string> NoticeApps { get; set; } = [];
+    /// <summary>Of the whole island with its text, in percent. Those that aren't in it have 100.</summary>
+    public Dictionary<IslandKind, int> IslandSizes { get; set; } = [];
+    /// <summary>Of the sleek islands, in percent. Notifications have <see cref="NoticeSize"/>.</summary>
+    public Dictionary<IslandKind, int> IslandLengths { get; set; } = [];
+    public const int SmallestIsland = 50, LargestIsland = 500;
+    /// <summary>Only a song's title can be cut; the others are as short as they get.</summary>
+    internal static int ShortestOf(IslandKind kind) => kind == IslandKind.Audio ? 50 : 100;
+    /// <summary>1 for 100%. The file may have been edited.</summary>
+    internal double ScaleOf(IslandKind kind) => Math.Clamp(IslandSizes.GetValueOrDefault(kind, 100), SmallestIsland, LargestIsland) / 100.0;
+    internal double LengthOf(IslandKind kind) => Math.Clamp(IslandLengths.GetValueOrDefault(kind, 100), ShortestOf(kind), LargestIsland) / 100.0;
     internal NoticeSize SizeFor(string app) => NoticeSizes.GetValueOrDefault(app) ?? NoticeSize;
     public bool AutoUpdate { get; set; } = true;
     /// <summary>Focus, from the expanded status island: notifications only show a bell for a moment, audio islands only the bars, sensors only their signs.</summary>
@@ -144,6 +157,8 @@ sealed class Settings
             s.NoticeSize ??= new(100, 1);
             s.NoticeSizes ??= [];
             s.NoticeApps ??= [];
+            s.IslandSizes ??= [];
+            s.IslandLengths ??= [];
             return s;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }

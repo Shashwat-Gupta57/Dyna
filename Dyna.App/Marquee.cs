@@ -49,13 +49,19 @@ public sealed class Marquee : FrameworkElement
 
     bool Fits => Line.WidthIncludingTrailingWhitespace <= ActualWidth + 1; // its own width may have been rounded down
 
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == Slot.ZoomProperty) strip = null;
+    }
+
     /// <summary>The text with the gap after it, as a picture. Text itself is fitted to the pixels anew at every step, which makes it tremble.</summary>
     BitmapSource Strip
     {
         get
         {
             if (strip is not null) return strip;
-            double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+            double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip * (double)GetValue(Slot.ZoomProperty);
             var visual = new DrawingVisual();
             using (var dc = visual.RenderOpen()) dc.DrawText(Line, new(0, 0));
             var picture = new RenderTargetBitmap((int)Math.Ceiling((Line.WidthIncludingTrailingWhitespace + Gap) * dpi), (int)Math.Ceiling(Line.Height * dpi), 96 * dpi, 96 * dpi, PixelFormats.Pbgra32);

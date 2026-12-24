@@ -4,15 +4,15 @@ App.xaml.cs 797
  App:12 OpenEvent:14 QuitEvent:14 Calling:35 OnStartup:76 OpenSetup:128 Replace:147 CloseRunning:167 Begin:181 OpenSettings:281 OpenSettings:283 GuideThrough:308 RemindToReload:316 OpenBrowserGuide:324 Refresh:342 Tidy:353 Tick:359 InUse:517 ToggleScreen:519 ShowCall:532 CurrentCall:540 PressAt:542 Act:544 TickSensors:570 TickTimers:583 Act:600 Arrive:609 CloseStatus:616 OpenPanel:619 Expand:626 RefreshEverySecond:633 Create:640 Leave:770 OnExit:778
  App.Live:68
  App.Throttling:791
-ArrivalView.xaml.cs 37
+ArrivalView.xaml.cs 39
  ArrivalView:10 Arrival:12 new:14 Parts:16 Update:18 Show:20
 AudioOutputs.cs 43
  AudioOutputs:7 All:9 Use:25
 AudioSources.cs 129
  AudioSources:4 Any:21 All:24 Resume:27 Report:35 Loop:50 Rewind:71 Tick:89 Introduce:103 Hide:112 Bring:118
  AudioSources.Item:6
-AudioView.xaml.cs 139
- AudioView:10 WithTitle:13 WithBars:13 ShortestTitle:13 Smallest:14 HideClicked:17 StatusClicked:17 Source:18 IsOpen:19 Parts:20 new:22 Update:31 Update:37 ShowPosition:61 Format:70 SetOpen:72 Refit:81 Usual:83 SleekFor:86 SetSleek:88 Openness:103 SetOpenness:106 OnPrevious:131 OnToggle:132 OnNext:133 OnLoop:134 OnSeek:136
+AudioView.xaml.cs 141
+ AudioView:10 WithTitle:13 WithBars:13 ShortestTitle:13 Smallest:14 HideClicked:17 StatusClicked:17 Source:18 IsOpen:19 Parts:20 new:22 Update:31 Update:37 ShowPosition:61 Format:70 SetOpen:72 Refit:81 Usual:83 SleekFor:87 SetSleek:89 Openness:104 SetOpenness:107 OnPrevious:133 OnToggle:134 OnNext:135 OnLoop:136 OnSeek:138
 Bars.cs 84
  Pulse:10 Beat:15 OnFrame:30
  Bars:40 Thickness:42 Gap:42 Playing:47 Fill:48 new:50 Move:60 OnRender:75
@@ -35,8 +35,8 @@ CallHistory.cs 66
  CallHistory:16 Most:18 File:19 new:24 All:26 Load:28 Declined:35 Track:38 Save:56
 CallScreen.cs 26
  CallScreen:9 View:11 new:13
-CallView.cs 242
- CallView:9 ToStatus:11 Microphone:11 Silent:11 ItsWindow:11 Screen:11 Speaker:11 Whole:11 Back:11 Header:12 Controls:12 Asked:17 FilmPressed:19 IsFull:22 new:24 Parts:26 Shows:29 ShowsApartFromPhoto:31 Show:34 Show:41 ShowTime:51 Ringing:58 Talking:65 SmallFilm:73 Film:80 WholeScreen:94 Picture:107 Buttons:130 Outputs:145 WithTime:159 Line:167 NameOf:181 Row:183 Face:191 Words:209 Round:217 Text:228 Frozen:235
+CallView.cs 244
+ CallView:9 ToStatus:11 Microphone:11 Silent:11 ItsWindow:11 Screen:11 Speaker:11 Whole:11 Back:11 Header:12 Controls:12 Asked:17 FilmPressed:19 IsFull:22 new:24 Parts:26 Shows:29 ShowsApartFromPhoto:31 Show:34 Show:41 ShowTime:51 Ringing:58 Talking:67 SmallFilm:75 Film:82 WholeScreen:96 Picture:109 Buttons:132 Outputs:147 WithTime:161 Line:169 NameOf:183 Row:185 Face:193 Words:211 Round:219 Text:230 Frozen:237
 Calls.cs 870
  CallStage:11
  CallAct:14
@@ -49,8 +49,8 @@ Calls.cs 870
  CallWindows:234 Away:236 Look:236 PhotoTime:236 Undecided:236 Settled:236 Between:236 Connecting:236 NoAnswer:236 AppProcess:260 new:272 Current:279 Tick:284 Follow:298 Unhook:313 Came:319 Hide:330 Read:364 Open:469 PartsOf:481 PhotoIn:507 IsFilled:547 Taskbar:581 IsOn:596 Learn:599 Grow:611 Do:621 ShowIt:745 PutAway:753 PressAt:763 Press:776 Stop:791 NotesFile:801 LongestNotes:802 Note:805 AppendNotes:819 NoteWeb:827 TitleOf:837 ClassOf:844
  CallWindows.Window:238
  CallWindows.State:267
-CardWindow.cs 130
- CardWindow:10 Cards:15 Changed:18 Section:20 Choice:28 Pictures:47 Glances:78 Switch:102 Brush:113 Row:115
+CardWindow.cs 171
+ CardWindow:10 Cards:15 Changed:18 Section:20 Choice:28 Pictures:47 Glances:78 Percent:104 Switch:143 Brush:154 Row:156
 ClockTimers.cs 247
  Countdown:12 CountsUp:15 SinceStart:16 LeftAt:18 Done:19
  TimerAct:24
@@ -113,21 +113,21 @@ Installer.cs 152
  Shortcuts:140 Shell:142 Create:144
 Island.cs 26
  Island:7 Gap:10 Edge:12 IsUpright:14 Origin:16 new:19
-IslandItem.cs 64
- IslandItem:4
- StatusItem:7 Name:9
- AudioItem:13
- ArrivalItem:15
- NoticeItem:17 KeyOf:19
- ShareItem:23 Name:25
- CallItem:31 Name:33
- RecentItem:37 Name:39
- RecentCallsItem:43 Name:45
- SensorItem:49 Name:51
- TimerItem:55
- Arrival:59 Charger:62
-IslandWindow.xaml.cs 398
- IslandWindow:9 Margins:11 NoticeWidth:11 NoticeHeight:11 Widest:11 Highest:11 WithFilm:11 Clicked:22 Dismissed:22 Opened:22 Muted:22 TimerAsked:23 Pressed:24 HideClicked:26 StatusWanted:26 Dropped:28 Retried:29 ShareCancelled:30 SensorAsked:31 CallAsked:32 RecentOpened:33 CallBack:34 FilmPressed:35 SensorsWanted:37 CallWanted:37 ControlPanel:40 Monitor:41 IsAsChosen:43 new:46 Handle:79 MoveToEdge:81 KeepOnTop:87 TakeSize:93 Glaze:103 Unglaze:110 Slots:116 KeyAt:119 IsOver:121 Show:138 Fill:174 Turn:312 Fit:318 Room:326 Others:328 LongestNotice:332 HasRoomFor:335 ShowUses:344 Update:358 Update:365 Rearrange:374 ShowPosition:387 Leave:392
+IslandItem.cs 77
+ IslandItem:4 Kind:6
+ StatusItem:20 Name:22
+ AudioItem:26
+ ArrivalItem:28
+ NoticeItem:30 KeyOf:32
+ ShareItem:36 Name:38
+ CallItem:44 Name:46
+ RecentItem:50 Name:52
+ RecentCallsItem:56 Name:58
+ SensorItem:62 Name:64
+ TimerItem:68
+ Arrival:72 Charger:75
+IslandWindow.xaml.cs 414
+ IslandWindow:9 Margins:11 NoticeWidth:11 NoticeHeight:11 Widest:11 Highest:11 WithFilm:11 Clicked:22 Dismissed:22 Opened:22 Muted:22 TimerAsked:23 Pressed:24 HideClicked:26 StatusWanted:26 Dropped:28 Retried:29 ShareCancelled:30 SensorAsked:31 CallAsked:32 RecentOpened:33 CallBack:34 FilmPressed:35 SensorsWanted:37 CallWanted:37 ControlPanel:40 Monitor:41 IsAsChosen:43 new:46 Handle:79 MoveToEdge:81 KeepOnTop:87 TakeSize:96 Glaze:107 Unglaze:114 Slots:120 KeyAt:123 IsOver:125 Show:142 Fill:183 Turn:324 Fit:330 Room:338 Others:340 Along:344 LongestNotice:347 HasRoomFor:350 ShowUses:360 Update:374 Update:381 Rearrange:390 ShowPosition:403 Leave:408
 LaneView.cs 244
  LaneView:13 Names:15 Right:15 Ruler:15 Lane:15 Map:15 MapGap:15 Day:16 History:25 IconOf:26 Moved:28 new:30 VisualChildrenCount:39 GetVisualChild:40 Show:42 Now:50 Room:61 Span:62 Bottom:63 Visible:64 X:65 MapX:66 Scroll:68 Follow:75 OnMouseLeftButtonDown:80 OnMouseMove:90 OnMouseLeftButtonUp:95 Drag:97 Move:110 OnMouseWheel:116 OnKeyDown:134 Lit:151 IsIn:153 OnRender:159 DrawHand:215 Of:229 Frozen:230 Words:237
 Level.cs 168
@@ -142,8 +142,8 @@ LivePicture.cs 101
  LivePicture:12 Source:18 Above:20 Below:22 Press:25 new:27 OnRender:36 InSource:38 Release:48 Follow:55 Cut:83
  LivePicture.Size2:91
  LivePicture.Properties:92
-Marquee.cs 109
- Marquee:11 Gap:13 Speed:13 FadeWidth:13 Rest:13 new:20 Text:32 Line:46 Fits:50 Strip:53 Run:68 Move:76 MeasureOverride:84 OnRender:86 Seen:101
+Marquee.cs 115
+ Marquee:11 Gap:13 Speed:13 FadeWidth:13 Rest:13 new:20 Text:32 Line:46 Fits:50 OnPropertyChanged:52 Strip:59 Run:74 Move:82 MeasureOverride:90 OnRender:92 Seen:107
 Media.cs 365
  Media:17 Source:20 Cover:21 Tint:22 Position:23 Length:24 PositionAt:25 Rate:26 Previous:27 Toggle:28 Next:29 Seek:30 Loop:32 Looping:33 Short:35 PositionNow:38
  Player:46 Start:56 Follow:68 OnMedia:89 OnPlayback:90 OnTimeline:91 Poll:94 Look:114 Refresh:139 Read:147 Each:173 Read:185 Do:213 ReadCover:219 Decode:232 TintOf:249
@@ -257,17 +257,18 @@ Sensors.cs 296
  SensorWatch:67 PlaceShown:69 Current:78 Tick:80 Stop:101 Close:109 Microphones:117 Cameras:142 Places:146 AppOf:153 NameOf:155
  LocationWatch:172 Store:174 Settle:175 News:183 News:189 Read:206 SignalName:223 Count:230
  CameraWatch:241 Processes:246 new:248 OnActivitiesReport:258
-Settings.cs 191
+Settings.cs 206
  Section:9
  BatteryLook:11
  PanelLook:14
- NoticeSize:18
- SleepLook:20
- Settings:23 Current:28 Changed:29 TakeNotifications:31 NoticeSize:32 NoticeSizes:34 NoticeApps:36 SizeFor:37 AutoUpdate:38 Focus:40 FocusNow:42 ClockInDyna:44 Ringtone:46 PinTimer:48 MutedNotices:50 MuteKey:51 IsMuted:52 StanexAutoUpdate:54 BatteryPercent:55 BatteryLook:56 PanelLook:57 Accent:59 IslandLook:60 Edge:61 Spot:62 Orientation:64 Upright:65 Calls:67 CallNotes:69 SleepAnimation:71 WakeAnimation:73 SleepLook:74 SleepEverywhere:76 SleepByButton:78 SleepLeftOut:80 ChargingBolt:81 SongName:83 ExpandNewAudio:85 StatusWithAudio:87 WhatsAppBackground:89 WhatsAppAsked:91 GlanceMinutes:93 ShowDevices:94 Devices:96 Order:97 Hidden:98 MutePauses:100 ShortVideos:102 ScreenTime:104 WindowNames:105 ShowSensors:107 Microphones:109 SendToPhone:110 LocalSend:112 Browser:114 BrowserAdded:116 BrowsersAdded:118 BrowsersWanted:120 PhoneFolders:122 PhoneRules:124 ExtensionsOff:126 ModesFrom:128 Load:130 Complete:153 Save:155
- Autostart:163 RunKey:165 Name:165 Argument:166 Enabled:168 Set:178 Refresh:186
-SettingsWindow.xaml.cs 734
- SettingsWindow:12 Cards:21 Changed:22 QuitClicked:24 BrowserClicked:25 PlaceChosen:26 TimeMachineWanted:28 new:31 Open:72 General:87 ShowButton:100 RandomMix:131 Customisation:159 Places:227 AudioPage:259 Notifications:271 Bluetooth:400 Extensions:460 WhatsAppPage:608 PerformancePage:638 Reading:669 Live:672 Updates:682 OnBack:716
- Meter:720 Read:725 Read:727
+ IslandKind:19
+ NoticeSize:21
+ SleepLook:23
+ Settings:26 Current:31 Changed:32 TakeNotifications:34 NoticeSize:35 NoticeSizes:37 NoticeApps:39 IslandSizes:41 IslandLengths:43 SmallestIsland:44 LargestIsland:44 ShortestOf:46 ScaleOf:48 LengthOf:49 SizeFor:50 AutoUpdate:51 Focus:53 FocusNow:55 ClockInDyna:57 Ringtone:59 PinTimer:61 MutedNotices:63 MuteKey:64 IsMuted:65 StanexAutoUpdate:67 BatteryPercent:68 BatteryLook:69 PanelLook:70 Accent:72 IslandLook:73 Edge:74 Spot:75 Orientation:77 Upright:78 Calls:80 CallNotes:82 SleepAnimation:84 WakeAnimation:86 SleepLook:87 SleepEverywhere:89 SleepByButton:91 SleepLeftOut:93 ChargingBolt:94 SongName:96 ExpandNewAudio:98 StatusWithAudio:100 WhatsAppBackground:102 WhatsAppAsked:104 GlanceMinutes:106 ShowDevices:107 Devices:109 Order:110 Hidden:111 MutePauses:113 ShortVideos:115 ScreenTime:117 WindowNames:118 ShowSensors:120 Microphones:122 SendToPhone:123 LocalSend:125 Browser:127 BrowserAdded:129 BrowsersAdded:131 BrowsersWanted:133 PhoneFolders:135 PhoneRules:137 ExtensionsOff:139 ModesFrom:141 Load:143 Complete:168 Save:170
+ Autostart:178 RunKey:180 Name:180 Argument:181 Enabled:183 Set:193 Refresh:201
+SettingsWindow.xaml.cs 750
+ SettingsWindow:12 Cards:21 Changed:22 QuitClicked:24 BrowserClicked:25 PlaceChosen:26 TimeMachineWanted:28 new:31 Open:72 General:87 ShowButton:100 RandomMix:131 Customisation:159 Places:243 AudioPage:275 Notifications:287 Bluetooth:416 Extensions:476 WhatsAppPage:624 PerformancePage:654 Reading:685 Live:688 Updates:698 OnBack:732
+ Meter:736 Read:741 Read:743
 SetupWindow.xaml.cs 208
  SetupWindow:13 Issues:15 Cards:24 Installed:27 RunHere:31 new:33 OfferSnipper:89 ShowFeatures:103 Ask:126 OnLater:134 OnInstall:146
 SleepWatch.cs 246
@@ -277,13 +278,15 @@ SleepWatch.cs 246
  SleepWatch.POINT:220
  SleepWatch.MSG:221
  SleepWatch.GUITHREADINFO:222
-Slot.cs 101
+Slot.cs 161
  IIslandView:8 Parts:11
- Slot:15 Gap:17 Key:21 Island:22 Own:24 View:25 IsLeaving:26 Gone:27 new:29 Enter:39 Show:45 Swap:52 Change:60 Room:83 MeasureOverride:85 ArrangeOverride:92
+ Slot:15 Gap:17 Key:21 Island:22 Own:24 View:25 IsLeaving:26 Gone:27 new:29 Length:50 Share:61 Most:73 Zoom:76 Settle:89 Taken:95 Enter:98 Show:104 Swap:111 Change:119 Room:143 MeasureOverride:145 ArrangeOverride:152
 SmoothScroll.cs 42
  SmoothScroll:6 Apply:9
 SnipperSetup.cs 85
  SnipperSetup:10 IsInstalled:18 Find:21 Choose:33 Install:36 Run:66 Explain:76
+Spread.cs 40
+ Spread:11 Far:16 MeasureOverride:18 ArrangeOverride:26
 Spreadings.cs 277
  Decaying:6 Spread:8 Ill:8 Clean:8 Block:9 Places:9 Length:14 new:16 Average:49 Draw:61 Row:67
  Disco:94 Down:96 Work:96 Wait:96 Up:96 Turn:97 Row:97 LastOn:97 Melt:97 Reach:98 Spot:98 Uneven:98 Mirrors:99 RowsAbove:99 Rows:99 Beams:99 Between:100 Radius:100 Deep:100 Length:106 new:108 Turned:131 When:134 Prepare:137 Soften:171 Draw:187 Wall:201 Beam:238 Ball:245
@@ -380,13 +383,13 @@ Program.cs 244
 SamsungExtension.cs 95
  SamsungExtension:15 Module:17 Engine:17 new:25 new:27 Name:29 WhyNot:31 Check:33 Modes:40 All:42 Current:52 Set:54 Ask:63 Read:89
 ## Dyna.Tests
-Program.cs 1125
- Fake:980 Name:982 WhyNot:983 Modes:984
- Promise:987
- Browser:990 QueryGetData:994 GetData:996 Memory:1018 EnumFormatEtc:1025 GetDataHere:1026 GetCanonicalFormatEtc:1027 SetData:1028 DAdvise:1029 DUnadvise:1030 EnumDAdvise:1031
- FakeButtons:1037 Active:1040 PluggedIn:1041 Set:1043 Of:1044 At:1045 Read:1046 Write:1047 Apply:1048
- ClockCheck:1053 Run:1055 FloatingAway:1111
- ClockCheck.Box:1119
+Program.cs 1144
+ Fake:999 Name:1001 WhyNot:1002 Modes:1003
+ Promise:1006
+ Browser:1009 QueryGetData:1013 GetData:1015 Memory:1037 EnumFormatEtc:1044 GetDataHere:1045 GetCanonicalFormatEtc:1046 SetData:1047 DAdvise:1048 DUnadvise:1049 EnumDAdvise:1050
+ FakeButtons:1056 Active:1059 PluggedIn:1060 Set:1062 Of:1063 At:1064 Read:1065 Write:1066 Apply:1067
+ ClockCheck:1072 Run:1074 FloatingAway:1130
+ ClockCheck.Box:1138
 ## Dyna.Unins
 Program.cs 179
  Program:16 Name:18 Main:23 CloseDyna:79 Running:92 RemoveLink:102 RemoveFromBrowsers:111 RemoveHelper:131 RemoveAutostart:142 DeleteFolder:148 Retry:154 DeleteSelf:164 Same:171 Fail:173

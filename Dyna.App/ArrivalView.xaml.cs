@@ -27,6 +27,8 @@ public partial class ArrivalView : Grid, IIslandView
         AutomationProperties.SetName(Device, $"{arrival.Name} {arrival.State}");
         Device.Visibility = State.Visibility = If(!arrival.Charger);
         Battery.Visibility = Light.Visibility = If(arrival.Charger);
+        Line.Far = arrival.Charger ? 3 : 2; // the battery, or what it did
+        Line.InvalidateMeasure();
         // A name needs its line.
         if (!arrival.Charger || !Settings.Current.Upright) return;
         (Line.Orientation, Line.Height, Line.Width, Line.Margin) = (Orientation.Vertical, double.NaN, 32, new(5, 13, 5, 14));

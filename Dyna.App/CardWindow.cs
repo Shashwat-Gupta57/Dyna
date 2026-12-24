@@ -99,6 +99,47 @@ public abstract partial class CardWindow : Window
         Row(label, "Shows the status island for a few seconds, when no other island is out. Custom is in minutes.", new Segmented { Child = panel }, box);
     }
 
+    /// <summary>Any number of percent: typed, or in steps of ten.</summary>
+    /// <param name="name">For screen readers.</param>
+    protected StackPanel Percent(string? label, string name, int current, int least, int most, Action<int> set)
+    {
+        var box = new TextBox { Text = $"{current}%", Width = 58, TextAlignment = TextAlignment.Center, Margin = new(4, 0, 4, 0), Style = (Style)FindResource("Field") };
+        AutomationProperties.SetName(box, $"{name} in percent, {least} to {most}");
+        void Take(int value)
+        {
+            value = Math.Clamp(value, least, most);
+            box.Text = $"{value}%";
+            if (value == current) return;
+            set(current = value);
+            Changed();
+        }
+        void Read() => Take(int.TryParse(box.Text.Trim().TrimEnd('%'), out var typed) ? typed : current);
+        // Not while typing: on the way to 500 there is 50.
+        box.LostKeyboardFocus += (_, _) => Read();
+        box.GotKeyboardFocus += (_, _) => box.Dispatcher.BeginInvoke(box.SelectAll);
+        box.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter) Read();
+            else if (e.Key is Key.Up or Key.Down) Take(current + (e.Key == Key.Up ? 10 : -10));
+            else return;
+            e.Handled = true;
+        };
+        var all = new StackPanel { Orientation = Orientation.Horizontal };
+        if (label is not null) all.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = Brush("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 8, 0) });
+        all.Children.Add(Step("\u2212", "smaller", -10));
+        all.Children.Add(box);
+        all.Children.Add(Step("+", "larger", 10));
+        return all;
+
+        Button Step(string sign, string how, int by)
+        {
+            var button = new Button { Content = sign, Style = (Style)FindResource("Small"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
+            AutomationProperties.SetName(button, $"{name}: {how}");
+            button.Click += (_, _) => { Read(); Take(current + by); };
+            return button;
+        }
+    }
+
     protected CheckBox Switch(string label, bool current, Action<bool> set)
     {
         var box = new CheckBox { IsChecked = current, Style = (Style)FindResource("Switch") };

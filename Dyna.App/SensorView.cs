@@ -32,11 +32,11 @@ sealed class SensorView : Grid, IIslandView
         Children.Add(open ? Expanded() : Sleek());
     }
 
-    StackPanel Sleek()
+    Spread Sleek()
     {
         var (who, what) = SensorUse.Say(uses);
         bool bubble = Settings.FocusNow; // only the signs
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 34, Margin = bubble ? new(5, 0, 1, 0) : new(5, 0, 18, 0) };
+        var row = new Spread { Orientation = Orientation.Horizontal, Height = 34, Margin = bubble ? new(5, 0, 1, 0) : new(5, 0, 18, 0) };
         foreach (var sensor in uses.Select(u => u.Sensor).Distinct().Order())
             row.Children.Add(Sign(sensor, 24, 13, uses.Any(u => u.Sensor == sensor && !u.Stopped), new(0, 0, 4, 0)));
         if (bubble) return row;
@@ -47,7 +47,7 @@ sealed class SensorView : Grid, IIslandView
         AutomationProperties.SetLiveSetting(name, AutomationLiveSetting.Assertive);
         AutomationProperties.SetName(name, $"{who} {what}");
         row.Children.Add(name);
-        row.Children.Add(words);
+        row.Far = row.Children.Add(words);
         return row;
     }
 

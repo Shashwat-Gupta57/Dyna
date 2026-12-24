@@ -72,6 +72,10 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 The styles look the accent and the islands' colours up while they run (`DynamicResource`). A `StaticResource` brush is frozen with the first use of its style and could never change. There is no light mode yet: many views have their own light text.
 
+### Size and length
+
+An island is made larger by a `LayoutTransform` on its `Slot`, so text stays sharp and no view knows about it. What is drawn as a picture (`Marquee`, the glass) asks for `Slot.Zoom`. The window grows only for the largest kind it has shown, not for all in the settings: software drawing of a large transparent window takes more of the processor. A `Viewbox` round the row makes everything smaller together when it is too much for the screen. Stretching stops at an island's share of the row before that, or a long island would be made small again to fit.
+
 ### Liquid glass
 
 Two windows. The islands' own has only a light tint and stays in pictures of the screen, so Snipper can capture it. Right below it is `LiquidGlass`, which is left out of them (`SetWindowDisplayAffinity`), or it would see itself. It takes a picture of the screen with `BitBlt`. The islands' text is in that, but Dyna knows what they drew and takes it off again; where text covers too much, the pixels around it fill in. `LiquidLens` then does the optics on the processor.
@@ -219,7 +223,8 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 |---|---|
 | `Dyna.App/App.xaml` | Colours and styles |
 | `Dyna.App/App.xaml.cs` | Start, tray icon, opening and leaving |
-| `Dyna.App/IslandWindow`, `IslandItem.cs`, `Slot.cs` | The row of islands, what can be in it, and the room for each |
+| `Dyna.App/IslandWindow`, `IslandItem.cs`, `Slot.cs` | The row of islands, what can be in it, and the room for each with its size and length |
+| `Dyna.App/Spread.cs` | The line of a sleek island, whose last parts move to its end when it is longer than its content |
 | `Dyna.App/StatusView`, `NoticeView`, `ArrivalView` | The sleek status island, a notification, and a device or the charger |
 | `Dyna.App/Island.cs`, `Motion.cs` | The shape, its springs and animations |
 | `Dyna.App/Orbit.cs` | The light that runs around the island when the charger is connected |

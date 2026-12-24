@@ -200,7 +200,7 @@ sealed class LiquidGlass
                 var p = piece.Place;
                 int l = (int)Math.Floor(p.Left) - left, t = (int)Math.Floor(p.Top) - top;
                 covered.Add((l - spare, t - spare, (int)Math.Ceiling(p.Right) - left + spare, (int)Math.Ceiling(p.Bottom) - top + spare));
-                if (drawn is not null) Picture(island, p, scale, drawn, w, h, left, top);
+                if (drawn is not null) Picture(island, p, drawn, w, h, left, top);
             }
             int x = originX + left, y = originY + top;
             int changed = await Task.Run(() =>
@@ -224,7 +224,7 @@ sealed class LiquidGlass
     }
 
     /// <summary>What an island itself draws: its tint, its text, everything.</summary>
-    static void Picture(Island island, Rect place, double scale, int[] to, int w, int h, int left, int top)
+    static void Picture(Island island, Rect place, int[] to, int w, int h, int left, int top)
     {
         int pw = (int)Math.Ceiling(place.Width), ph = (int)Math.Ceiling(place.Height);
         if (pw < 1 || ph < 1) return;
@@ -235,7 +235,7 @@ sealed class LiquidGlass
             var seen = island.TransformToAncestor((Visual)VisualTreeHelper.GetParent(island)).TransformBounds(size); // a brush has it where its parent has it
             dc.DrawRectangle(new VisualBrush(island) { Stretch = Stretch.Fill, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = seen }, null, size);
         }
-        var bitmap = new RenderTargetBitmap(pw, ph, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap(pw, ph, 96 * place.Width / island.ActualWidth, 96 * place.Height / island.ActualHeight, PixelFormats.Pbgra32);
         bitmap.Render(visual);
         var pixels = new int[pw * ph];
         bitmap.CopyPixels(pixels, pw * 4, 0);

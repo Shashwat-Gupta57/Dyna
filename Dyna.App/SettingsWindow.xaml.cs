@@ -169,6 +169,22 @@ public partial class SettingsWindow : CardWindow
         Choice("Accent", [.. Theme.Accents.Select(a => (a.Name, a.Name))], s.Accent, v => { s.Accent = v; Theme.Apply(); }, "For switches, chosen buttons and what is in use. Windows: the accent colour of Windows' own settings.", below: true);
         Choice("Islands", [("Black", IslandLook.Black), ("Graphite", IslandLook.Graphite), ("Glass", IslandLook.Glass), ("Wallpaper", IslandLook.Wallpaper), ("Liquid glass", IslandLook.Liquid)], s.IslandLook, v => { s.IslandLook = v; Theme.Apply(); },
             "Black as Dyna's icon, a softer graphite, see-through glass, a dark tint of your wallpaper's colour, or liquid glass, which bends and softens what is behind it. That one takes more of the processor while something moves behind an island.", below: true);
+        Section("Size of the islands");
+        Row("Size and length", "Size is all of it, with its text and icons. Length is only that of the slim ones. When together they would be too large for the screen, they become smaller. Large ones take more of the processor.");
+        foreach (var (kind, label) in new[]
+        {
+            (IslandKind.Status, "Status"), (IslandKind.Audio, "Audio"), (IslandKind.Notifications, "Notifications"), (IslandKind.Calls, "Calls"), (IslandKind.Timers, "Timers"),
+            (IslandKind.Sensors, "Microphone, camera"), (IslandKind.Charging, "Charging, devices"), (IslandKind.Sharing, "Sharing"),
+        })
+        {
+            bool notices = kind == IslandKind.Notifications;
+            void See() { if (kind == IslandKind.Status) PlaceChosen?.Invoke(); }
+            Row(label, null,
+                Percent("Size", $"{label}, size", (int)Math.Round(s.ScaleOf(kind) * 100), Settings.SmallestIsland, Settings.LargestIsland, v => { s.IslandSizes[kind] = v; See(); }),
+                new Border { Width = 18 },
+                Percent("Length", $"{label}, length", notices ? s.NoticeSize.Length : (int)Math.Round(s.LengthOf(kind) * 100), Settings.ShortestOf(kind), Settings.LargestIsland,
+                    v => { if (notices) s.NoticeSize = s.NoticeSize with { Length = v }; else s.IslandLengths[kind] = v; See(); }));
+        }
         var status = Status.Read(); // once for all pictures
         Section("Battery");
         Pictures("Looks", s.BatteryLook, v => s.BatteryLook = v, look =>
@@ -364,7 +380,7 @@ public partial class SettingsWindow : CardWindow
                 else s.NoticeSizes[app] = change(s.SizeFor(app));
             }
             var size = app is null ? s.NoticeSize : s.SizeFor(app);
-            Choice("Length", [.. new[] { 100, 150, 200, 250, 300, 350 }.Select(l => ($"{l}%", l))], size.Length, v => Set(now => now with { Length = v }), app is null ? "At most, if the text needs it." : null, app ?? "Notifications");
+            Row("Length", app is null ? "At most, if the text needs it. Their size is on the page Customisation." : null, Percent(null, $"{app ?? "Notifications"}, length", size.Length, 100, Settings.LargestIsland, v => Set(now => now with { Length = v })));
             Choice("Lines", [.. new[] { 1, 2, 3 }.Select(l => (l.ToString(), l))], size.Lines, v => Set(now => now with { Lines = v }), app is null ? "When it is longer than that. A click still shows all of it." : null, app ?? "Notifications");
         }
 

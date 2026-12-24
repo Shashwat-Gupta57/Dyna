@@ -55,11 +55,13 @@ sealed class CallView : Grid, IIslandView
         time.Text = passed.ToString(passed.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
     }
 
-    StackPanel Ringing(Call call)
+    Spread Ringing(Call call)
     {
         var words = Words(call, $"{call.App} {(call.IsVideo ? "video" : "voice")} call");
         AutomationProperties.SetLiveSetting(words.Children[1], AutomationLiveSetting.Assertive);
-        return Row(Face(call, 38), words, Round(Glyph.HangUp, "Decline", red, CallAct.Decline, 36, new(20, 0, 0, 0)), Round(call.IsVideo ? Glyph.Camera : Glyph.Answer, "Accept", green, CallAct.Accept, 36, new(10, 0, 0, 0)));
+        var row = Row(Face(call, 38), words, Round(Glyph.HangUp, "Decline", red, CallAct.Decline, 36, new(20, 0, 0, 0)), Round(call.IsVideo ? Glyph.Camera : Glyph.Answer, "Accept", green, CallAct.Accept, 36, new(10, 0, 0, 0)));
+        row.Far = 2;
+        return row;
     }
 
     StackPanel Talking(CallItem now)
@@ -164,9 +166,9 @@ sealed class CallView : Grid, IIslandView
     }
 
     /// <summary>The slimmest one.</summary>
-    StackPanel Line(Call call)
+    Spread Line(Call call)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 34, Margin = new(6, 0, 16, 0), Children = { Face(call, 24), Text(NameOf(call), 13.5, FontWeights.SemiBold, null, new(9, 0, 0, 2)) } };
+        var row = new Spread { Far = 2, Orientation = Orientation.Horizontal, Height = 34, Margin = new(6, 0, 16, 0), Children = { Face(call, 24), Text(NameOf(call), 13.5, FontWeights.SemiBold, null, new(9, 0, 0, 2)) } };
         if (call.Muted == true)
         {
             var silent = Glyph.Make(Silent, 13);
@@ -180,9 +182,9 @@ sealed class CallView : Grid, IIslandView
 
     static string NameOf(Call call) => call.Name.Length > 0 ? call.Name : call.App;
 
-    static StackPanel Row(params UIElement[] parts)
+    static Spread Row(params UIElement[] parts)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 52, Margin = new(7, 0, 9, 0) };
+        var row = new Spread { Orientation = Orientation.Horizontal, Height = 52, Margin = new(7, 0, 9, 0) };
         foreach (var part in parts) row.Children.Add(part);
         return row;
     }
