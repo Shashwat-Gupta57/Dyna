@@ -196,6 +196,8 @@ public partial class SettingsWindow : CardWindow
         Row("Percentage next to the battery", null, Switch("Percentage next to the battery", s.BatteryPercent, v => s.BatteryPercent = v));
         Row("Lightning while charging", "The battery is green then in any case.", Switch("Lightning while charging", s.ChargingBolt, v => s.ChargingBolt = v));
         Section("Status island");
+        Row("Always on the screen", "Pinned: it stays there, also over your windows. Only games, films and presentations have the screen to themselves.", Switch("Status island always on the screen", s.PinStatus, v => s.PinStatus = v));
+        Row("On the empty desktop", "It comes when every window is minimised or closed, and leaves when you open one.", Switch("Status island on the empty desktop", s.StatusOnDesktop, v => s.StatusOnDesktop = v));
         Glances(s.GlanceMinutes, v => s.GlanceMinutes = v);
 
         Section("Sleep");

@@ -104,6 +104,10 @@ sealed class Settings
     public bool WhatsAppAsked { get; set; }
     /// <summary>Minutes between the status island showing itself; 0 is never.</summary>
     public int GlanceMinutes { get; set; }
+    /// <summary>The status island never leaves, except for games, films and presentations.</summary>
+    public bool PinStatus { get; set; }
+    /// <summary>It is there while no window is: everything is minimised or closed.</summary>
+    public bool StatusOnDesktop { get; set; }
     public bool ShowDevices { get; set; } = true;
     /// <summary>By the name of the Bluetooth device.</summary>
     public Dictionary<string, DeviceChoice> Devices { get; set; } = [];

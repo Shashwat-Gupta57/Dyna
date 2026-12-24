@@ -51,6 +51,10 @@ public partial class App : Application
     Inbox inbox = null!;
     readonly Queue<Notice> waiting = new(); // notifications there is no room for yet
     readonly Copies copies = new();
+    bool bare; // only the desktop is seen
+    bool kept; // the status island is out only because the settings keep it there, and nothing else is
+    int minute;
+    long nextStatus;
 
     void Arrive(Notice notice)
     {
@@ -371,7 +375,7 @@ public partial class App : Application
         var mouse = Desktop.Mouse();
         var monitor = Desktop.MonitorAt(mouse);
         var over = Mouse.Captured is not null ? lastOver : leaving ? null : island?.KeyAt(mouse); // a level may be dragged past its end
-        bool atEdge = over is null && (island is null || monitor == island.Monitor) && Place.Chosen.IsAsked(monitor.Bounds, mouse);
+        bool atEdge = over is null && (island is null || kept || monitor == island.Monitor) && Place.Chosen.IsAsked(monitor.Bounds, mouse);
         // Also while it is open, or the time from before would count the next time.
         bool asked = edge.ShouldOpen(atEdge && !Desktop.MouseButtonDown, now);
         bool rested = hover.ShouldOpen(over is not null && over == lastOver && !Desktop.MouseButtonDown, now);
@@ -405,6 +409,7 @@ public partial class App : Application
             nextLook = now + 500;
             player.Look();
             island?.KeepOnTop();
+            bare = Settings.Current is { StatusOnDesktop: true, PinStatus: false } && Desktop.IsBare(island?.Monitor ?? Desktop.MonitorAt((0, 0)));
         }
         bool louder = Desktop.VolumeUpPressed;
         foreach (var media in mute.Tick(Settings.Current.MutePauses ? Loudness.Speaker() : null, louder, audio.All, now))
@@ -434,7 +439,8 @@ public partial class App : Application
             }
         }
         TickSensors(over, now);
-        TickTimers(now, over, asked);
+        bool keeps = Settings.Current.PinStatus || bare;
+        TickTimers(now, over, asked || keeps && over == StatusItem.Name); // it lies on the edge, so the mouse can't get there
         if (callOpen?.ShouldLeave(over == CallItem.Name, now) == true) (callOpen, callOutputs) = (null, false);
         if (recentOpen?.ShouldLeave(over == RecentItem.Name, now) == true) recentOpen = null;
         if (callsOpen?.ShouldLeave(over == RecentCallsItem.Name, now) == true) callsOpen = null;
@@ -467,7 +473,7 @@ public partial class App : Application
         if (!playing.Any(m => m.Source == expanded) || details?.ShouldLeave(over == expanded, now) == true) (details, expanded) = (null, null);
 
         // Windows has already decided that a notification may be shown now. The others keep away from games and films.
-        if (island is null && !quiet && (playing.Count > 0 || stay is not null || arrivals.Count > 0 || sensed is not null || sharing.State is not null)) quiet = Desktop.DoNotDisturb;
+        if (island is null && !quiet && (playing.Count > 0 || stay is not null || keeps || arrivals.Count > 0 || sensed is not null || sharing.State is not null)) quiet = Desktop.DoNotDisturb;
         List<IslandItem> items = [];
         // Also over games and films: its own window would have come there too.
         var call = CurrentCall;
@@ -488,7 +494,7 @@ public partial class App : Application
         if (!quiet)
         {
             items.AddRange(playing.Select(m => new AudioItem(m, m.Source == expanded, panel && m.Source == place)));
-            if (place == StatusItem.Name) items.Add(new StatusItem(panel));
+            if (keeps || place == StatusItem.Name) items.Add(new StatusItem(panel && place == StatusItem.Name));
             if (used.Count > 0) items.Add(new SensorItem(used, sensorsOpen));
             // Pinned, or for a moment as it starts, or with the status island; and while it is open or under the mouse.
             // Pinned, or for a moment as it starts or the mouse is at the edge, or with the status island.
@@ -508,8 +514,15 @@ public partial class App : Application
             else if (Updater.IsReady && settings is null && machine is null && !quiet) Updater.Install();
             return;
         }
-        // Monitors may be rearranged while it is open, or another place chosen.
-        if (island is not null && (!island.IsAsChosen || Desktop.MonitorAt((island.Monitor.Bounds.Left, island.Monitor.Bounds.Top)) != island.Monitor))
+        kept = stay is null && items is [StatusItem];
+        // It would never be gone, so an update comes while nobody uses it.
+        if (kept && over is null && Updater.IsReady && settings is null && machine is null && !quiet)
+        {
+            Updater.Install();
+            return;
+        }
+        // Monitors may be rearranged while it is open, or another place chosen, or it is kept on one monitor and wanted on another.
+        if (island is not null && (asked && monitor != island.Monitor || !island.IsAsChosen || Desktop.MonitorAt((island.Monitor.Bounds.Left, island.Monitor.Bounds.Top)) != island.Monitor))
         {
             Leave(island);
             return;
@@ -522,6 +535,7 @@ public partial class App : Application
         if (opens) island.Show();
         island.ShowPosition();
         if (stay is not null || details is not null) RefreshEverySecond(now);
+        else if (keeps) RefreshNowAndThen(now);
     }
 
     IReadOnlyList<SensorUse> InUse => Settings.Current.ShowSensors ? sensors.Current : [];
@@ -645,6 +659,18 @@ public partial class App : Application
         if (now < nextRead) return;
         nextRead = now + 1000;
         Refresh();
+    }
+
+    /// <summary>For one that is there all day: reading the battery and Wi-Fi takes about 20 ms of the processor, so every second would be 2% of it.</summary>
+    void RefreshNowAndThen(long now)
+    {
+        if (now >= nextStatus)
+        {
+            nextStatus = now + 10_000;
+            Refresh();
+        }
+        else if (DateTime.Now.Minute != minute) island?.Update(status);
+        minute = DateTime.Now.Minute;
     }
 
     IslandWindow Create(Desktop.Monitor monitor, bool announcing, long now)

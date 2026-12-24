@@ -192,6 +192,24 @@ static class Desktop
         !IsIconic(window) && IsBoxShown(window) && DwmGetWindowAttribute(window, 9 /* extended frame bounds */, out RECT r, Marshal.SizeOf<RECT>()) == 0 && r.Right > r.Left && r.Bottom > r.Top
             ? new(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top) : null;
 
+    /// <summary>Only the desktop is seen on this monitor: every window is minimised, closed or elsewhere.</summary>
+    public static bool IsBare(Monitor monitor)
+    {
+        var type = new StringBuilder(64);
+        return !Windows(_ => false).Any(window =>
+        {
+            if (PlaceOf(window) is not { } at || !Meets(at, monitor.Bounds)) return false;
+            // Overlays that let the mouse through or can't be used, such as those of graphics drivers.
+            if ((GetWindowLongW(window, -20) & (0x20 | 0x08000000)) != 0) return false;
+            GetClassNameW(window, type, type.Capacity);
+            return type.ToString() is not ("Windows.UI.Core.CoreWindow" or "XamlExplorerHostIslandWindow"); // the Start menu, search, and Alt+Tab
+        });
+    }
+
+    /// <summary>More than the few pixels a maximised window reaches over to the next monitor.</summary>
+    internal static bool Meets(Area window, RECT screen) =>
+        Math.Min(window.X + window.Width, screen.Right) - Math.Max(window.X, screen.Left) > 16 && Math.Min(window.Y + window.Height, screen.Bottom) - Math.Max(window.Y, screen.Top) > 16;
+
     /// <summary>The window a dialog belongs to, or itself.</summary>
     public static nint OwnerWindow(nint window) => GetAncestor(window, 3 /* root owner */);
 

@@ -338,6 +338,10 @@ Check(CallWords.InNotification(Ringer("<action content='x' arguments='a' hint-bu
 Check(CallWords.InNotification(Ringer("<action content='Accept' arguments='1'/><action content='Decline' arguments='2'/>", "reminder")) is null && CallWords.InNotification(Ringer("<action content='Snooze' arguments='1'/><action content='OK' arguments='2'/>")) is null && CallWords.InNotification("nonsense") is null, "and no other one");
 var truecaller = new Notice("Phone Link", null, start, "Truecaller", "156542\nOTP • Aadhaar");
 Check(truecaller.Code == "156542" && truecaller.Sender == "Aadhaar", "Truecaller names the sender in the text");
+var monitorOne = new Desktop.RECT { Left = 0, Top = 0, Right = 1920, Bottom = 1080 };
+var monitorTwo = new Desktop.RECT { Left = 1920, Top = 0, Right = 3840, Bottom = 1080 };
+Check(Desktop.Meets(new(100, 100, 800, 600), monitorOne) && !Desktop.Meets(new(100, 100, 800, 600), monitorTwo), "a window is on the monitor it is seen on");
+Check(Desktop.Meets(new(-8, -8, 1936, 1096), monitorOne) && !Desktop.Meets(new(-8, -8, 1936, 1096), monitorTwo), "a maximised one that reaches over by a few pixels isn't on the next");
 var copies = new Copies();
 Check(!copies.IsCopy("dyna.whatsapp", "Ann", " हाय\u200e there", 0) && copies.IsCopy("Chrome", "Ann", "हाय there\nweb.whatsapp.com", 900), "a message that also comes from the browser is shown once");
 Check(!copies.IsCopy("Chrome", "Ann", "ok", 1000) && !copies.IsCopy("Chrome", "Ann", "ok", 2000) && copies.IsCopy("dyna.whatsapp", "Ann", "ok", 2100) && copies.IsCopy("dyna.whatsapp", "Ann", "ok", 2200) && !copies.IsCopy("dyna.whatsapp", "Ann", "ok", 2300), "\"ok\" sent twice is two messages, also with copies");

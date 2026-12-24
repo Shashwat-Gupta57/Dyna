@@ -59,6 +59,11 @@ Keep this file true: a change to a feature changes its section here, in the same
   the edge still works. While an audio island is there, the edge doesn't open the status island unless `Settings.StatusWithAudio`.
 - **Announcing**, 4 s: charger connected or disconnected, battery falls to 20% and 10%, Wi-Fi lost for more than a short moment or back
   (`Announcer`).
+- **Always on the screen** (`Settings.PinStatus`) and **on the empty desktop** (`Settings.StatusOnDesktop`, both off; Customisation > Status island): kept
+  out by `App.Tick` (`keeps`), except over games, films and presentations. The desktop is empty when no window with a place on the taskbar is seen on that
+  monitor (`Desktop.IsBare`, twice a second, 0.1 ms); overlays that let the mouse through, the Start menu and Alt+Tab don't count. While nothing
+  else is out (`kept`): the edge of another monitor brings it there, an update installs, and it takes little: a new time each minute, battery and
+  Wi-Fi every 10 s (`RefreshNowAndThen`), as reading them takes 20 ms. Timers, which come at the edge, come with the mouse on it.
 - **Every so often**, 4 s: every 15 min, 30 min, 1 h or a custom number of minutes (`Settings.GlanceMinutes`, 0 = off; set in the setup,
   where it starts at 15, and in Settings > Customisation > Status island). Only when no island is out and no game or film runs; the count starts
   over whenever an island is out (`Glance`).
