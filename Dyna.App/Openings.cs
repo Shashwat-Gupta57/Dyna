@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Threading;
@@ -55,6 +56,10 @@ sealed class Openings
     Shot? beforeStart; // the screen as it was when the Start menu opened, which still covers an app that is started from it
     nint start;
     long startGone;
+    Shot? ahead; // the screen just before the next app shows up
+    long aheadAt;
+    nint expected; // made last, and not shown yet
+    Task looking = Task.CompletedTask; // for that picture
 
     /// <summary>As the settings say, and Windows' own switch for animations.</summary>
     public static void Apply()
@@ -73,7 +78,7 @@ sealed class Openings
         {
             ready.SetResult(Dispatcher.CurrentDispatcher);
             Run();
-        }) { IsBackground = true, Name = "Openings" };
+        }) { IsBackground = true, Name = "Openings", Priority = ThreadPriority.Highest /* the app that starts wants all of the processor */ };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         dispatcher = ready.Task.Result;
@@ -82,12 +87,13 @@ sealed class Openings
     void Run()
     {
         known.UnionWith(Desktop.Windows(_ => true));
-        nint[] hooks = [Hook(0x8001 /* destroyed */, 0x8002 /* shown */), Hook(0x8003 /* hidden */, 0x8003), Hook(0x8017 /* cloaked */, 0x8018 /* uncloaked */)];
-        dispatcher.BeginInvoke(Prepare); // the first app shouldn't have to wait for it
+        nint[] hooks = [Hook(0x8000 /* made */, 0x8002 /* destroyed, shown */), Hook(0x8003 /* hidden */, 0x8003), Hook(0x8017 /* cloaked */, 0x8018 /* uncloaked */)];
+        dispatcher.BeginInvoke(Rehearse); // the first app shouldn't have to wait for it
         var watch = new DispatcherTimer(TimeSpan.FromMilliseconds(300), DispatcherPriority.Background, (_, _) => Watch(), dispatcher);
         Dispatcher.Run();
         watch.Stop();
         beforeStart?.Dispose();
+        ahead?.Dispose();
         foreach (var hook in hooks) UnhookWinEvent(hook);
         foreach (var stage in stages) stage.Dispose();
 
@@ -105,6 +111,26 @@ sealed class Openings
             free.Push(stage);
         }
         catch (Exception e) when (IsOfGraphics(e)) { (failures, card) = (failures + 1, null); } // tried again with the next app, but not for ever
+    }
+
+    /// <summary>All that is done for the first time takes long, so that is done before, where nobody sees it.</summary>
+    void Rehearse()
+    {
+        Prepare();
+        if (!free.TryPeek(out var stage)) return;
+        var nowhere = new Area(-32000, -32000, 400, 300);
+        using var nothing = new Shot(nowhere);
+        using (var first = new Shot(ScreenOf(default))) first.Take();
+        try
+        {
+            foreach (var how in Settings.Current.Opening == Opening.Random ? ForRandom : [Settings.Current.Opening]) Set(stage, how, nothing, nowhere, nowhere, new(Edge.Bottom, Spot.Middle), Edge.Bottom, 1, 1, 8);
+            stage.End();
+        }
+        catch (Exception e) when (IsOfGraphics(e))
+        {
+            free.Pop();
+            Forget(stage);
+        }
     }
 
     /// <summary>The graphics card has let go of everything that was made with it. Those that still play notice it themselves.</summary>
@@ -125,6 +151,11 @@ sealed class Openings
     void OnEvent(nint hook, uint what, nint window, int part, int child, uint thread, uint time)
     {
         if (part != 0 || child != 0 || window == 0) return;
+        if (what == 0x8000)
+        {
+            Expect(window);
+            return;
+        }
         if (what is 0x8001 or 0x8003 && window == front.Window && !(what == 0x8003 && IsWindowVisible(window)))
         {
             var closed = front;
@@ -145,8 +176,39 @@ sealed class Openings
         }
     }
 
+    /// <summary>
+    /// A window is made some time before it is shown. A picture of the screen takes 25 to 60 ms, and that long the app would be seen before its animation.
+    /// So there is one by then, taken anew until the app comes.
+    /// </summary>
+    async void Expect(nint window)
+    {
+        if (GetAncestor(window, 2 /* root */) != window || !HasFrame(GetWindowLongW(window, -16), GetWindowLongW(window, -20)) || GetWindow(window, 4 /* owner */) != 0) return;
+        if (Night.IsGoing || Desktop.DoNotDisturb) return;
+        expected = window;
+        Prepare(); // also when others are playing
+        for (long until = Environment.TickCount64 + 3000; expected == window && Environment.TickCount64 < until; await Task.Delay(200))
+        {
+            await looking; // for a window made just before
+            if (expected != window || Desktop.PlaceOf(window) is not null || !GetWindowRect(window, out var at)) return;
+            var next = new Shot(ScreenOf(new(at.Left, at.Top, at.Right - at.Left, at.Bottom - at.Top)));
+            var taking = Task.Run(next.Take);
+            looking = taking;
+            if (await taking)
+            {
+                ahead?.Dispose();
+                (ahead, aheadAt) = (next, Environment.TickCount64);
+            }
+            else next.Dispose();
+        }
+    }
+
     void Watch()
     {
+        if (ahead is not null && looking.IsCompleted && Environment.TickCount64 - aheadAt > 1000)
+        {
+            ahead.Dispose();
+            ahead = null;
+        }
         nint window = GetForegroundWindow();
         if (IsApp(window) && Desktop.PlaceOf(window) is { } place) front = (window, place, IsZoomed(window));
         if (beforeStart is null || start != 0 || Environment.TickCount64 - startGone < 2000) return;
@@ -232,7 +294,9 @@ sealed class Openings
                 if (was?.Place != screen)
                 {
                     was?.Dispose();
+                    await looking;
                     if (beforeStart?.Place == screen) (was, beforeStart, start) = (beforeStart, null, 0);
+                    else if (ahead?.Place == screen && Environment.TickCount64 - aheadAt < 1000) (was, ahead) = (ahead, null);
                     else
                     {
                         was = new(screen);
@@ -406,6 +470,7 @@ sealed class Openings
     [DllImport("user32")] static extern bool UnhookWinEvent(nint hook);
     [DllImport("dwmapi")] static extern int DwmFlush();
     [DllImport("user32")] static extern int GetWindowThreadProcessId(nint window, out int process);
+    [DllImport("user32")] static extern bool GetWindowRect(nint window, out Desktop.RECT at);
     [DllImport("user32")] static extern nint GetForegroundWindow();
     [DllImport("user32")] static extern bool IsZoomed(nint window);
     [DllImport("user32")] static extern bool IsWindowVisible(nint window);
@@ -433,6 +498,7 @@ sealed unsafe class Shot : IDisposable
     }
 
     /// <summary>False when the screen can't be read now.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)] // or it is slow for the first pictures
     public bool Take()
     {
         if (bitmap == 0) return false;

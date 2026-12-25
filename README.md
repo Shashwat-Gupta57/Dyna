@@ -36,7 +36,7 @@ You need Windows 11, 64-bit. Nothing else: .NET and everything Dyna needs is ins
 
 ### After installing
 
-- **Updates:** an installed Dyna looks for a newer version every hour, downloads it at once, checks it against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app is running. Not on metered connections. **Update automatically** in the settings turns it off; the button above it updates by hand.
+- **Updates:** an installed Dyna looks for a newer version every hour, downloads it at once (about 10 MB; about 85 MB when it also brings a newer .NET), checks it against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app is running. Not on metered connections. **Update automatically** in the settings turns it off; the button above it updates by hand.
 - **Snipper** is downloaded from its GitHub releases and checked against GitHub's checksum before it runs. It needs Snipper 2.5.0 or newer.
 - **Browser extension:** offered for each browser in the setup, which then guides through the last step in each one. Windows hears of only one playing tab per browser. With the extension, every tab that plays something has its own audio island, with its own controls. Dyna finds all browsers of the PC and guides through the last step, because browsers let only you add an extension: in the settings under Extensions.
   - **Chrome, Edge, Brave, Vivaldi, Opera** and every other browser of the Chromium family: works now. Tested with the first three.
@@ -113,10 +113,10 @@ For the sensor island, Dyna asks Windows which apps use the microphone, the came
 
 ## Build
 
-Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Needs the [.NET SDK](https://dotnet.microsoft.com/download) of the version in `global.json`. The first line makes both files of a release: `Dyna.exe`, which holds everything, and the small update for a Dyna that is already installed.
 
 ```
-dotnet publish Dyna.App -c Release -o dist
+dotnet publish Dyna.Setup -c Release -o dist
 dotnet run --project Dyna.Tests
 ```
 

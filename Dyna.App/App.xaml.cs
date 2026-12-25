@@ -99,7 +99,7 @@ public partial class App : Application
         // Started with Windows from where it is, it has been told before not to install.
         bool install = Installer.NeedsInstall && !e.Args.Contains(Autostart.Argument);
         var installedVersion = install ? Installer.InstalledVersion : null;
-        if (installedVersion >= Installer.Current)
+        if (installedVersion > Installer.Current || installedVersion == Installer.Current && Installer.IsWhole)
         {
             // A downloaded exe opened again: the installed one does the work.
             AllowSetForegroundWindow(-1);

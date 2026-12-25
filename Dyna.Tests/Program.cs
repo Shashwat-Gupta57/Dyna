@@ -703,6 +703,18 @@ const string from = "https://github.com/Shashwat-Gupta57/Snipper/releases/downlo
 Check(Take(Json("v2.5.0", "Snipper.exe", from, "sha256:ab")) is { Sha256: "ab", Size: 188 } && Take(Json("v3.0.1", "Snipper.exe", from, "sha256:ab")) is not null, "takes Snipper 2.5.0 and newer");
 Check(Take(Json("v2.4.0", "Snipper.exe", from, "sha256:ab")) is null, "not an older one, which would open its windows");
 Check(Take(Json("v2.5.0", "Snipper.exe", from, "")) is null && Take(Json("v2.5.0", "Snipper.exe", "https://example.com/Snipper.exe", "sha256:ab")) is null && Take(Json("v2.5.0", "Other.exe", from, "sha256:ab")) is null, "nor one without a checksum, from elsewhere, or still being built");
+Release? Update(string? rather, params string[] names) => GitHub.Read($$"""{"tag_name":"v7.0.0","assets":[{{string.Join(",", names.Select(n => $$"""{"name":"{{n}}","browser_download_url":"https://github.com/Shashwat-Gupta57/Dyna/releases/download/v7.0.0/{{n}}","digest":"sha256:ab","size":1}"""))}}]}""", "Dyna", rather);
+Check(Update("Dyna-update-10.0.15.zip", "Dyna.exe", "Dyna-update-10.0.15.zip")!.Url.EndsWith("/Dyna-update-10.0.15.zip"), "an update is the small file where it fits the installed .NET");
+Check(Update("Dyna-update-10.0.15.zip", "Dyna-update-10.0.16.zip", "Dyna.exe")!.Url.EndsWith("/Dyna.exe") && Update(null, "Dyna-update-10.0.15.zip", "Dyna.exe")!.Url.EndsWith("/Dyna.exe"), "and the complete one for another .NET, and for all versions that don't know the small one");
+var halves = Directory.CreateTempSubdirectory("dyna-net-").FullName;
+foreach (var (file, text) in new[] { (@"from\same", "1234"), (@"from\deep\cut", "1234"), (@"from\deep\gone", "1"), (@"to\same", "1234"), (@"to\deep\cut", "12"), (@"to\more", "") }) { Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(halves, file))!); File.WriteAllText(Path.Combine(halves, file), text); }
+Check(Installer.Missing(Path.Combine(halves, "from"), Path.Combine(halves, "to")).Order().SequenceEqual([@"deep\cut", @"deep\gone"]) && Installer.Missing(Path.Combine(halves, "from"), Path.Combine(halves, "none")).Count() == 3, "a .NET that was copied halfway is made whole");
+Directory.Delete(halves, true);
+var strange = Settings.Read("""{"Opening":"Teleport","OpeningLeftOut":["Dust","Teleport","Build"],"OpeningSpeed":140,"Closing":false,"FromTheFuture":{"a":1}}""");
+Check(strange is { OpeningSpeed: 140, Closing: false } && strange.Opening == new Settings().Opening && strange.OpeningLeftOut.SequenceEqual([Opening.Dust, Opening.Build]), "a choice this version doesn't know costs only itself, not all settings");
+bool broken = false;
+try { Settings.Read("{ \"Opening\": "); } catch (System.Text.Json.JsonException) { broken = true; }
+Check(broken, "a file cut short is still told apart");
 Check(Updater.IsNewer(new(new(0, 10, 0), "", "", 0), new(0, 9, 1)) && !Updater.IsNewer(new(new(0, 9, 1), "", "", 0), new(0, 9, 1)) && !Updater.IsNewer(new(new(0, 9, 0), "", "", 0), new(0, 9, 1)) && !Updater.IsNewer(null, new(0, 9, 1)), "only a newer Dyna is an update");
 var shell = Path.Combine(Environment.SystemDirectory, "cmd.exe");
 Check(SnipperSetup.Explain(await SnipperSetup.Run(shell, ["/c", "exit 0"])) is null, "exit code 0 is success");

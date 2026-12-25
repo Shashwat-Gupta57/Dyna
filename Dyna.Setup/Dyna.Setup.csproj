@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    dotnet publish Dyna.Setup -c Release -o dist  gives both files of a release:
+    Dyna.exe                    everything: Dyna and the .NET it runs on. Every version since 0.9.0 updates to it, so it is in each release, by this name.
+    Dyna-update-<.NET>.zip      Dyna alone, for an installed Dyna that already has this .NET.
+    The .NET is the one of the SDK in global.json. A new one there means that the next update is the large file for everybody.
+    On .NET Framework, which is part of Windows, so it runs before there is any other.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>Dyna</AssemblyName>
+    <RootNamespace>Dyna.Setup</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <DebugType>none</DebugType>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <ApplicationIcon>..\Dyna.App\Dyna.ico</ApplicationIcon>
+    <ApplicationManifest>..\Dyna.Unins\app.manifest</ApplicationManifest>
+    <AssemblyTitle>Dyna</AssemblyTitle>
+    <Product>Dyna</Product>
+    <Inside>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)$(Configuration)\inside\</Inside>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <ProjectReference Include="..\Dyna.App\Dyna.App.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="RuntimeIdentifier;SelfContained;TargetFramework" />
+  </ItemGroup>
+
+  <Target Name="PutInside" AfterTargets="ResolveProjectReferences" BeforeTargets="AssignTargetPaths">
+    <PropertyGroup>
+      <Net>$(BundledNETCoreAppPackageVersion)</Net>
+      <Small>$(MSBuildProjectDirectory)\$(OutputPath)Dyna-update-$(Net).zip</Small>
+      <Large>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)Dyna.zip</Large>
+    </PropertyGroup>
+    <RemoveDir Directories="$(Inside)" />
+    <MSBuild Projects="..\Dyna.App\Dyna.App.csproj" Targets="Publish" Properties="DebugType=none;PublishDir=$(Inside)" RemoveProperties="RuntimeIdentifier;SelfContained;TargetFramework;OutputPath" />
+    <ItemGroup>
+      <Stray Include="$(Inside)**\*" Exclude="$(Inside)Dyna.exe" />
+      <NetFile Include="$(NetCoreRoot)\host\fxr\$(Net)\**\*;$(NetCoreRoot)\shared\Microsoft.NETCore.App\$(Net)\**\*;$(NetCoreRoot)\shared\Microsoft.WindowsDesktop.App\$(Net)\**\*" />
+      <NetFile Condition="$([System.String]::Copy('%(FullPath)').Contains('\host\fxr\'))" Part="host\fxr" />
+      <NetFile Condition="$([System.String]::Copy('%(FullPath)').Contains('\Microsoft.NETCore.App\'))" Part="shared\Microsoft.NETCore.App" />
+      <NetFile Condition="$([System.String]::Copy('%(FullPath)').Contains('\Microsoft.WindowsDesktop.App\'))" Part="shared\Microsoft.WindowsDesktop.App" />
+    </ItemGroup>
+    <Error Condition="'@(Stray)' != ''" Text="Dyna.exe should be one file, but there is also @(Stray)" />
+    <Error Condition="!Exists('$(NetCoreRoot)\host\fxr\$(Net)\hostfxr.dll') or !Exists('$(NetCoreRoot)\shared\Microsoft.WindowsDesktop.App\$(Net)')" Text="The SDK has no .NET $(Net) for the desktop." />
+    <MakeDir Directories="$(OutputPath);$(IntermediateOutputPath)" />
+    <ZipDirectory SourceDirectory="$(Inside)" DestinationFile="$(Small)" Overwrite="true" CompressionLevel="SmallestSize" />
+    <Copy SourceFiles="@(NetFile)" DestinationFiles="@(NetFile->'$(Inside)runtime\$(Net)\%(Part)\$(Net)\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <ZipDirectory SourceDirectory="$(Inside)" DestinationFile="$(Large)" Overwrite="true" CompressionLevel="SmallestSize" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(Large)" LogicalName="Dyna.zip" />
+      <ResolvedFileToPublish Include="$(Small)" RelativePath="Dyna-update-$(Net).zip" />
+    </ItemGroup>
+  </Target>
+
+</Project>

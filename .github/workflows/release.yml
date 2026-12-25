@@ -1,8 +1,10 @@
-# Push a tag such as v0.8.0 to build Dyna.exe and publish it. Installed copies update themselves to it within an hour.
+# Push a tag such as v0.8.0 to build Dyna and publish it. Installed copies update themselves to it within an hour.
+# Before that, old versions are updated to it here. If one can't be, nothing is published. A branch test/... does all of it but publish.
 name: Release
 on:
   push:
     tags: ['v*.*.*']
+    branches: ['test/**']
 
 permissions:
   contents: write
@@ -10,20 +12,32 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
-      - name: Build one exe
+          global-json-file: global.json
+      - name: Build the complete exe and the small update
         shell: pwsh
-        run: dotnet publish Dyna.App -c Release -p:DebugType=none -p:Version=$($env:GITHUB_REF_NAME.TrimStart('v')) -o dist
-      # A draft until the exe is attached, so there is never a release without one.
-      - name: Publish release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create $env:GITHUB_REF_NAME dist/Dyna.exe LICENSE THIRD-PARTY-NOTICES.md --draft --title "Dyna $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes
+          $version = $env:GITHUB_REF_TYPE -eq 'tag' ? $env:GITHUB_REF_NAME.TrimStart('v') : (dotnet msbuild Dyna.App -getProperty:Version)
+          "VERSION=$version" >> $env:GITHUB_ENV
+          dotnet publish Dyna.Setup -c Release -p:Version=$version -o dist
+      - name: Build a version after it, to update to
+        shell: pwsh
+        run: dotnet publish Dyna.Setup -c Release -p:Version=99.0.0 -o next
+      - name: Jump from old versions
+        shell: pwsh
+        run: |
+          $last = (gh release view --json tagName -q .tagName).TrimStart('v')
+          ./tools/jump.ps1 -New dist -Version $env:VERSION -Next next -From 0.9.0, 4.0.0, $last
+      # A draft until the files are attached, so there is never a release without them.
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          gh release create $env:GITHUB_REF_NAME dist/Dyna.exe (Get-Item dist/Dyna-update-*.zip) LICENSE THIRD-PARTY-NOTICES.md --draft --title "Dyna $env:VERSION" --generate-notes
           if ($LASTEXITCODE) { exit 1 }
           gh release edit $env:GITHUB_REF_NAME --draft=false --latest

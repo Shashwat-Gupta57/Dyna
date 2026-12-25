@@ -332,6 +332,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
   (`Openings.Way`), also with the same random place or side.
 - **Closing** (`Settings.Closing`, on; `Openings.Leave`): the same animation backwards when the app in front is closed or goes to the notification area. Build and Blueprint at twice
   the speed, Build without the right-click. Not for apps closed while others are in front, minimised ones, nor Store apps, which Windows only cloaks.
+- The app isn't seen before its animation: the picture that covers it is taken when its window is made (`Openings.Expect`), and all is done once at the start, unseen (`Openings.Rehearse`).
 - Several at once, up to four, each with a stage of its own (`Openings.Prepare`); the newest is above. One that is covered by a newer one keeps its last picture.
 - Counted as an app: a window with a title bar or frame, no owner, at least 200 x 120 (`IsApp`, `HasFrame`, `IsLarge`), seen in its middle (`IsSeen`) within 800 ms: browsers started anew come to the front about 50 ms after
   they are shown, and the Start menu covers the whole screen until it has gone. Until then the place is covered by how it was. Also one
@@ -390,8 +391,12 @@ Connecting the charger shows the battery while a light runs around the edge of t
   administrator rights, to `%LOCALAPPDATA%\Programs\Dyna` (`Installer`). Both helpers are installed with one question of Windows when both are
   wanted (`PowerSetup.InstallBoth`).
 - **Opening a newer Dyna.exe** replaces the installed one and keeps the settings; the same or an older one only opens the settings.
-- **Updates** (`Updater`, `GitHub`): every hour from GitHub's latest release, checked against GitHub's checksum, installed when nothing of Dyna is on
+- **The download** (`Dyna.Setup`, 84 MB) unpacks Dyna and its .NET to `%LOCALAPPDATA%\Dyna\update\<version>` and starts it from there; Dyna then sets
+  up, updates, or runs without being installed. Opening it again repairs an installed copy whose .NET lost files (`Installer.IsWhole`).
+- **Updates** (`Updater`, `GitHub`): the small file (10 MB, `Installer.SmallUpdate`) when the installed .NET fits, otherwise or when that fails the
+  complete `Dyna.exe`. Any version can be skipped: see "Updates and old versions" in ARCHITECTURE. Every hour from GitHub's latest release, checked against GitHub's checksum, installed when nothing of Dyna is on
   screen and no full-screen app runs; not on metered connections (`Settings.AutoUpdate`).
+- **Settings from another version** (`Settings.Read`): a choice this version doesn't know costs only itself; all others stay.
 - **Uninstall** (`Dyna.Unins`): from Windows' Installed apps; keeps settings, deletes screen time, removes browser registrations and asks to remove
   the helper services.
 - **Snipper** (`SnipperSetup`): installed from its GitHub release and checked, 2.5.0 or newer.

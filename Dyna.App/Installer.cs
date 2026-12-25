@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Reflection;
 using Microsoft.Win32;
 
@@ -14,6 +15,12 @@ static class Installer
     public const string AfterArgument = "--after", InstalledArgument = "--installed", FailedArgument = "--update-failed";
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Dyna");
     public static readonly string Exe = Path.Combine(Folder, "Dyna.exe");
+    /// <summary>Where a small update waits: next to the installed one, because it needs the same .NET.</summary>
+    static readonly string Next = Path.Combine(Folder, "Dyna.new.exe");
+    /// <summary>The .NET this copy runs on, from the folder of the exe. The build tells the exe the same path (Dyna.App.csproj).</summary>
+    static readonly string Runtime = Path.Combine("runtime", Environment.Version.ToString(3));
+    /// <summary>The small update that fits the .NET of the installed copy, or null when only the complete one does.</summary>
+    public static string? SmallUpdate => Directory.Exists(Path.Combine(Folder, Runtime)) ? $"Dyna-update-{Environment.Version.ToString(3)}.zip" : null;
     const string Entry = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Dyna";
     static readonly string Unins = Path.Combine(Folder, "unins.exe");
 
@@ -58,10 +65,45 @@ static class Installer
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
-    /// <summary>Takes a moment.</summary>
+    /// <summary>What a folder lacks of another: files that aren't there, or were cut short.</summary>
+    internal static IEnumerable<string> Missing(string from, string to) => Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories)
+        .Select(f => Path.GetRelativePath(from, f)).Where(f => new FileInfo(Path.Combine(to, f)) is var there && (!there.Exists || there.Length != new FileInfo(Path.Combine(from, f)).Length));
+
+    static string OwnRuntime => Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, Runtime);
+
+    /// <summary>Whether the installed copy of this version has all of its .NET. If not, opening the download again repairs it.</summary>
+    public static bool IsWhole => !Directory.Exists(OwnRuntime) || !Missing(OwnRuntime, Path.Combine(Folder, Runtime)).Any();
+
+    /// <summary>Unpacks a small update to where it can run. Returns the exe.</summary>
+    public static string Unpack(string zip)
+    {
+        using var from = ZipFile.OpenRead(zip);
+        (from.GetEntry("Dyna.exe") ?? throw new InvalidDataException("The update has no Dyna in it.")).ExtractToFile(Next, overwrite: true);
+        return Next;
+    }
+
+    /// <summary>Takes away what an update leaves: the version before, the downloads, and .NET that nothing uses any more.</summary>
+    public static void CleanUp(string downloads)
+    {
+        File.Delete(Exe + ".old");
+        File.Delete(Next);
+        if (Directory.Exists(downloads)) Directory.Delete(downloads, recursive: true);
+        var own = Path.Combine(Folder, Runtime);
+        if (!Directory.Exists(own)) return;
+        foreach (var other in Directory.GetDirectories(Path.GetDirectoryName(own)!).Where(d => !d.Equals(own, StringComparison.OrdinalIgnoreCase))) Directory.Delete(other, recursive: true);
+    }
+
+    /// <summary>Takes a moment. The exe comes last: until then the version before is whole and works.</summary>
     public static void Copy()
     {
         Directory.CreateDirectory(Folder);
+        var runtime = Path.Combine(Folder, Runtime);
+        foreach (var file in Missing(OwnRuntime, runtime).ToList())
+        {
+            var to = Path.Combine(runtime, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+            Retry(() => File.Copy(Path.Combine(OwnRuntime, file), to, overwrite: true));
+        }
         Replace(Environment.ProcessPath!, Exe);
     }
 
@@ -93,7 +135,7 @@ static class Installer
         key.SetValue("InstallLocation", Folder);
         key.SetValue("UninstallString", $"\"{Unins}\"");
         key.SetValue("QuietUninstallString", $"\"{Unins}\" /quiet");
-        key.SetValue("EstimatedSize", (int)(new FileInfo(Exe).Length / 1024), RegistryValueKind.DWord);
+        key.SetValue("EstimatedSize", (int)(new DirectoryInfo(Folder).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) / 1024), RegistryValueKind.DWord);
         key.SetValue("NoModify", 1, RegistryValueKind.DWord);
         key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
     }

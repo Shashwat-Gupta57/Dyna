@@ -22,24 +22,26 @@ static class GitHub
     }
 
     /// <summary>The newest release of "Dyna" or "Snipper", or null when there is none with a file that can be checked.</summary>
-    public static async Task<Release?> Latest(string program, CancellationToken stop)
+    /// <param name="rather">A file to take instead of the program itself, where the release has it.</param>
+    public static async Task<Release?> Latest(string program, CancellationToken stop, string? rather = null)
     {
         using var response = await http.GetAsync($"https://api.github.com/repos/Shashwat-Gupta57/{program}/releases/latest", stop);
         if (response.StatusCode == HttpStatusCode.NotFound) return null; // nothing released yet
         response.EnsureSuccessStatusCode();
-        return Read(await response.Content.ReadAsStringAsync(stop), program);
+        return Read(await response.Content.ReadAsStringAsync(stop), program, rather);
     }
 
     /// <summary>GitHub didn't answer, or not with a release.</summary>
     public static bool IsUnreachable(Exception e) => e is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or InvalidOperationException;
 
-    internal static Release? Read(string json, string program)
+    internal static Release? Read(string json, string program, string? rather = null)
     {
         using var release = JsonDocument.Parse(json);
         if (!Version.TryParse(release.RootElement.GetProperty("tag_name").GetString()?.TrimStart('v'), out var version)) return null;
+        foreach (var name in new[] { rather, program + ".exe" })
         foreach (var asset in release.RootElement.GetProperty("assets").EnumerateArray())
         {
-            if (asset.GetProperty("name").GetString() != program + ".exe") continue;
+            if (asset.GetProperty("name").GetString() != name) continue;
             var url = asset.GetProperty("browser_download_url").GetString() ?? "";
             var digest = asset.TryGetProperty("digest", out var d) ? d.GetString() ?? "" : "";
             // Never run a file that can't be checked, or that comes from anywhere else.

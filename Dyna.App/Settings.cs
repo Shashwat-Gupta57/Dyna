@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Microsoft.Win32;
 
@@ -181,7 +182,7 @@ sealed class Settings
     {
         try
         {
-            var s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), Json) ?? new();
+            var s = Read(File.ReadAllText(FilePath));
             s.Order = Complete(s.Order);
             s.Hidden ??= [];
             s.ExtensionsOff ??= [];
@@ -199,6 +200,29 @@ sealed class Settings
             return s;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }
+    }
+
+    /// <summary>A choice this version doesn't know, from a newer one or a removed animation, costs only itself and not all the others.</summary>
+    internal static Settings Read(string json)
+    {
+        try { return JsonSerializer.Deserialize<Settings>(json, Json) ?? new(); }
+        catch (JsonException)
+        {
+            if (JsonNode.Parse(json) is not JsonObject all) throw; // Parse throws too when it isn't even JSON
+            foreach (var (name, value) in all.ToList())
+            {
+                if (Fits(name, value)) continue;
+                if (value is JsonArray list) foreach (var item in list.Where(i => !Fits(name, new JsonArray(i?.DeepClone()))).ToList()) list.Remove(item);
+                if (!Fits(name, value)) all.Remove(name);
+            }
+            return all.Deserialize<Settings>(Json) ?? new();
+        }
+
+        static bool Fits(string name, JsonNode? value)
+        {
+            try { return new JsonObject { [name] = value?.DeepClone() }.Deserialize<Settings>(Json) is not null; }
+            catch (JsonException) { return false; }
+        }
     }
 
     /// <summary>The file may come from another version, or have been edited.</summary>

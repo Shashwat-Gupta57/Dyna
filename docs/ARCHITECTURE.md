@@ -94,6 +94,7 @@ Two windows. The islands' own has only a light tint and stays in pictures of the
 The blur runs in Windows' compositor (`Windows.UI.Composition`), not in WPF: Dyna draws in software, and while an app starts the processor is busy. The compositor needs the blur described through `IGraphicsEffectD2D1Interop`, which only Win2D has ready made; `Blur` does it in a few lines instead of that package. Numbers in it must be boxed by Windows' own `PropertyValue`, .NET's boxes are refused.
 
 - Other programs' windows can't be blurred or hidden without changing them, and one left hidden by a crash would be lost. So a window above shows a picture of the same place, taken with `BitBlt`, about every 30 ms. It is left out of pictures of the screen, or it would see itself; so it isn't in the user's own screenshots either.
+- That window has to be there before the app is seen, and the first picture is what takes long: 25 to 60 ms, everything else 5 to 10. Windows tells of a window when it is made, mostly long before it is shown, so `Openings.Expect` takes the picture then and every 200 ms until the app comes. An app that is shown at once, such as Edge, still waits for the rest of its picture, about 20 ms.
 - It lies above every normal window and below all that stays on top: taskbar, islands, Snipper.
 - Pull out: the compositor can only move, turn and stretch whole pictures, so `Warp` draws with Direct3D itself, one call for each frame: 256 lines, whose places `PullOut.Lines` works out. Edges and corners are made smooth in the shader. It is worked out as if it always came from the bottom; for another edge the screen is turned (`PullOut.Turn`), and the shader turns it back. It draws into one of the compositor's surfaces, which shares a texture with others, so only its own part may be touched.
 - The picture of how it was is taken once, of the whole monitor: many apps move just after they have shown up, and would be in a second one.
@@ -237,6 +238,27 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 - When Dyna opens, it goes directly below the lowest topmost window whose title starts with "Snipper". Snipper has to keep such titles.
 - `Motion.cs`, `Island.cs` and the styles are copies, trimmed to what Dyna uses. They should become one shared library when the two are packaged together.
 
+## Updates and old versions
+
+Every update is a whole Dyna, never "the changes since the last one", so people may skip as many versions as they like. An old version knows only this: ask GitHub for the newest release, take `Dyna.exe` from it, check it, start it without arguments. All that comes after is the work of the new one.
+
+Old versions can't be changed any more, so these stay as they are for good:
+
+- the GitHub account and the name of the repository, which every version has built in and checks
+- a file named exactly `Dyna.exe` in the newest release, under a tag like `v5.9.0`, that works on its own
+- started without arguments, it takes the place of any older version
+- the place, `%LOCALAPPDATA%\Programs\Dyna\Dyna.exe`, and the signals `Local\Dyna.Quit` and `Local\Dyna.Settings`
+
+Since 5.9.0 Dyna's .NET is a folder next to it, `runtime\<version>`, and not inside the exe. `Dyna.exe` in a release is `Dyna.Setup`: it carries both and unpacks them. `Dyna-update-<version of .NET>.zip` is Dyna alone, for those who have that .NET. Each .NET has a folder of its own and the exe is copied last, so an update that is interrupted leaves the version before whole. Which .NET it is comes from the SDK in `global.json`. Changing it makes the next update the large one for everybody, so do it for security fixes and not with every release.
+
+Saved data, for whoever comes from an old version:
+
+- Only add, with a default. Never use a name again for something else.
+- Look what is there instead of assuming which version was before: `Installer.Register`, `Installer.CleanUp` and `BrowserSetup.Register` run at every start.
+- Where a format has to change, keep the code that reads the old one for good, as `ScreenTime` does with its first files. `Settings` has no number of its format yet; a file without one would be the first.
+
+`tools/jump.ps1` tries it before each release, on a machine of GitHub: from 0.9.0, 4.0.0 and the last version, the small update, uninstalling, a PC without Dyna, and a repair. If one fails, nothing is published. A branch named `test/...` runs it without publishing.
+
 ## Files
 
 | File | What it holds |
@@ -261,9 +283,11 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/SetupWindow`, `PcCheck.cs` | The setup, and what works on this PC |
 | `Dyna.App/BrowserTabs.cs`, `Browsers.cs`, `BrowserSetup.cs`, `BrowserWindow` | What browser tabs play; putting the extension in place; the guide for adding it |
 | `Dyna.Browser/`, `Dyna.Link/Program.cs` | The browser extension, and its connection to Dyna |
+| `Dyna.Setup/` | The `Dyna.exe` people download: unpacks Dyna and its .NET and starts it. Its project makes both files of a release |
 | `Dyna.App/Installer.cs`, `Dyna.Unins/Program.cs` | Installing and uninstalling, the same way as Snipper |
+| `tools/jump.ps1` | Tries updating from old versions, only on a machine of GitHub |
 | `Dyna.App/GitHub.cs` | Finding the newest release of Dyna or Snipper, downloading and checking it |
-| `Dyna.App/Updater.cs` | Dyna's own updates: the downloaded exe replaces the installed one through the setup |
+| `Dyna.App/Updater.cs` | Dyna's own updates: the small file or the complete one; the new exe takes the place of the installed one itself |
 | `Dyna.App/SnipperSetup.cs` | Installing Snipper without its windows |
 | `Dyna.App/Glyph.cs`, `SmoothScroll.cs` | Icons that are not in Windows' font; calmer scrolling |
 | `Dyna.App/CardWindow.cs` | Cards and rows, for the settings and the setup |

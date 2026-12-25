@@ -8,12 +8,14 @@ namespace Dyna.App;
 
 /// <summary>
 /// Updates the installed copy from GitHub. The downloaded exe does the rest when it is started, as if it had been opened by hand:
-/// it asks this copy to quit, takes its place and starts it again. Everything here runs on the window thread.
+/// it asks this copy to quit, takes its place and starts it again. Usually that is a small file with Dyna alone, and the complete one
+/// when the new version needs another .NET, or when the small one didn't work. Everything here runs on the window thread.
 /// </summary>
 static class Updater
 {
     static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Dyna", "update");
     static string? downloaded;
+    static bool onlyComplete; // the small one didn't work
     static Version? failed; // in a way that would repeat itself
 
     public static Release? Found { get; private set; }
@@ -32,8 +34,7 @@ static class Updater
             // Left by the last update.
             try
             {
-                File.Delete(Installer.Exe + ".old");
-                if (Directory.Exists(Folder)) Directory.Delete(Folder, recursive: true);
+                Installer.CleanUp(Folder);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // next start
         }
@@ -51,7 +52,7 @@ static class Updater
         Show("Checking…", busy: true);
         try
         {
-            var newest = await GitHub.Latest("Dyna", CancellationToken.None);
+            var newest = await GitHub.Latest("Dyna", CancellationToken.None, onlyComplete ? null : Installer.SmallUpdate);
             Found = IsNewer(newest, Installer.Current) ? newest : null;
         }
         catch (Exception e) when (GitHub.IsUnreachable(e))
@@ -76,16 +77,25 @@ static class Updater
         }
     }
 
+    static bool IsSmall(Release release) => release.Url.EndsWith(".zip", StringComparison.Ordinal);
+
     static async Task Download(Release release)
     {
         Show("Connecting…", busy: true);
         try
         {
             var percent = new Progress<int>(p => { if (IsBusy) Show($"Downloading {p}%", busy: true); });
-            downloaded = await GitHub.Download(release, Path.Combine(Folder, "Dyna.exe"), percent, CancellationToken.None);
+            var file = await GitHub.Download(release, Path.Combine(Folder, IsSmall(release) ? "Dyna.zip" : "Dyna.exe"), percent, CancellationToken.None);
+            downloaded = IsSmall(release) ? await Task.Run(() => Installer.Unpack(file)) : file;
             Show($"{release.Version} is ready");
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or HttpIOException) { Show("The download was interrupted."); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException && IsSmall(release))
+        {
+            (onlyComplete, Found) = (true, null);
+            Show("");
+            Look();
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             failed = release.Version;
@@ -104,7 +114,9 @@ static class Updater
         // Not signed yet, so Windows or an antivirus may not let it run.
         catch (Win32Exception e)
         {
-            (failed, downloaded) = (Found?.Version, null);
+            if (Found is { } small && IsSmall(small)) (onlyComplete, Found) = (true, null); // at the next look
+            else failed = Found?.Version;
+            downloaded = null;
             Show($"Windows didn't start it: {e.Message}");
         }
     }

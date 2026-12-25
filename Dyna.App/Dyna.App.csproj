@@ -6,7 +6,6 @@
     <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
     <AssemblyName>Dyna</AssemblyName>
     <RootNamespace>Dyna.App</RootNamespace>
-    <Version>5.8.0</Version>
     <Product>Dyna</Product>
     <AssemblyTitle>Dyna</AssemblyTitle>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -19,10 +18,13 @@
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
 
-  <!-- dotnet publish Dyna.App -o dist  gives one Dyna.exe that needs no .NET installed -->
+  <!-- One Dyna.exe, which finds its .NET in a folder next to it. Dyna.Setup puts both together: publish that one. -->
   <PropertyGroup>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <PublishSelfContained>true</PublishSelfContained>
+    <SelfContained>false</SelfContained>
+    <!-- A folder of its own for every .NET, so an update never touches the one the version before runs on. Installer.Runtime is the same path. -->
+    <AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch>
+    <AppHostRelativeDotNet>runtime\$(BundledNETCoreAppPackageVersion)</AppHostRelativeDotNet>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>

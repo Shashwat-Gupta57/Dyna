@@ -43,6 +43,7 @@ static class Program
             // The program first: if it can't be deleted, everything else stays and this can be run again.
             Retry(() => File.Delete(Exe));
             Retry(() => File.Delete(Exe + ".old"));
+            Retry(() => File.Delete(Path.Combine(Dir, Name + ".new.exe"))); // an update that was about to be installed
             RemoveLink(Environment.SpecialFolder.Programs);
             RemoveLink(Environment.SpecialFolder.DesktopDirectory);
             RemoveAutostart();
@@ -53,6 +54,7 @@ static class Program
             return Fail(quiet, "Dyna could not be removed completely: " + e.Message + "\n\nTry again after restarting Windows.");
         }
 
+        DeleteFolder(Path.Combine(Dir, "runtime"));
         DeleteFolder(Path.Combine(Local, Name, "setup"));
         DeleteFolder(Path.Combine(Local, Name, "power"));
         if (!quiet) RemoveHelper();

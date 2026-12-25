@@ -8,5 +8,6 @@
   <Project Path="Dyna.Link/Dyna.Link.csproj" />
   <Project Path="Dyna.Extensions/Dyna.Extensions.csproj" />
   <Project Path="Dyna.Tests/Dyna.Tests.csproj" />
+  <Project Path="Dyna.Setup/Dyna.Setup.csproj" />
   <Project Path="Dyna.Unins/Dyna.Unins.csproj" />
 </Solution>
