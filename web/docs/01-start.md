@@ -5,7 +5,7 @@ Dyna puts a small black island at the edge of your Windows 11 screen. Music, cal
 
 ### What you need
 - Windows 11, 64-bit
-- About 190 MB for the download. Nothing else: .NET and all it needs is inside the one file.
+- About 84 MB for the download, and about 220 MB on your disk. Nothing else: .NET and all it needs is inside the one file.
 
 ### Install Dyna
 1. Download [Dyna.exe](https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe). If your browser asks whether to keep the file, choose **Keep**.
@@ -14,7 +14,7 @@ Dyna puts a small black island at the edge of your Windows 11 screen. Music, cal
 4. Choose what you want. The table below explains each choice.
 5. Click **Install**. If you chose the power and sleep buttons, or your laptop needs a helper for its modes, Windows asks once for permission. If you say no, everything else still works.
 
-Dyna installs for you only, without administrator rights. **Run without installing** uses it from where the file is and changes nothing, but then it can't update itself.
+Dyna installs for you only, without administrator rights. **Run without installing** starts it without that, but then it can't update itself.
 
 ### What the setup offers
 

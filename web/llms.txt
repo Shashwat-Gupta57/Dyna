@@ -9,11 +9,11 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - For: Windows 11, 64-bit. Not for Windows 10, macOS, Linux or phones.
 - Price: free. No account, no ads, no server.
 - Licence: GPL-3.0. Anyone may use, study, share and change it; changed versions that are shared stay under the same licence.
-- Download, always the newest version: https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe (about 190 MB, everything is inside)
+- Download, always the newest version: https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe (about 84 MB, everything is inside)
 - Made by: Shashwat Gupta (https://github.com/Shashwat-Gupta57). Not made by or connected with Microsoft, WhatsApp or Telegram.
 - Built with: C# on .NET 10 and WPF. Packages: NAudio.Wasapi, WebView2, EventLog. No Electron.
 - Installs for the user only, without administrator rights. Small helper services that need permission are optional.
-- Updates itself every hour from GitHub, when nothing of it is on screen.
+- Looks for updates on GitHub every hour and installs them when nothing of it is on screen. An update is about 10 MB, and about 84 MB when it brings a newer .NET. Any old version updates straight to the newest one.
 
 ## What it does
 

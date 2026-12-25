@@ -49,10 +49,10 @@
 <section id="start" class="chapter"><h2>Get started</h2>
 <p>Dyna puts a small black island at the edge of your Windows 11 screen. Music, calls, notifications and timers come in when they matter and leave when they're done. It is free, open source, and needs no account.</p>
 <h3 id="start-what-you-need"><a href="#start-what-you-need">What you need</a></h3>
-<ul><li>Windows 11, 64-bit</li><li>About 190 MB for the download. Nothing else: .NET and all it needs is inside the one file.</li></ul>
+<ul><li>Windows 11, 64-bit</li><li>About 84 MB for the download, and about 220 MB on your disk. Nothing else: .NET and all it needs is inside the one file.</li></ul>
 <h3 id="start-install-dyna"><a href="#start-install-dyna">Install Dyna</a></h3>
 <ol><li>Download <a href="https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe">Dyna.exe</a>. If your browser asks whether to keep the file, choose <b>Keep</b>.</li><li>Open it. The file isn't signed, so Windows may say <em>Windows protected your PC</em>. Click <b>More info</b>, then <b>Run anyway</b>.</li><li>The setup checks what works on your PC, with a green tick for each feature.</li><li>Choose what you want. The table below explains each choice.</li><li>Click <b>Install</b>. If you chose the power and sleep buttons, or your laptop needs a helper for its modes, Windows asks once for permission. If you say no, everything else still works.</li></ol>
-<p>Dyna installs for you only, without administrator rights. <b>Run without installing</b> uses it from where the file is and changes nothing, but then it can't update itself.</p>
+<p>Dyna installs for you only, without administrator rights. <b>Run without installing</b> starts it without that, but then it can't update itself.</p>
 <h3 id="start-what-the-setup-offers"><a href="#start-what-the-setup-offers">What the setup offers</a></h3>
 <div class="table"><table><thead><tr><th scope="col">Choice</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Your laptop's brand</th><td>Its system modes, such as Silent or Turbo, in the island</td><td>On</td></tr>
 <tr><th scope="row">Snipper</th><td>Also installs our app for screenshots and screen recording</td><td>On</td></tr>
@@ -289,7 +289,7 @@
 <p>Build and Blueprint take two to four seconds. A click on the app skips them.</p>
 <h3 id="apps-when-it-doesn-t-play"><a href="#apps-when-it-doesn-t-play">When it doesn't play</a></h3>
 <ul><li>During games, films and presentations in full screen</li><li>For small windows, dialogs and menus, and when you bring back a minimised window</li><li>When closing an app that isn't in front</li><li>When animation effects are off in Windows</li></ul>
-<p>Dyna never touches the app itself. It shows the animation in a window above it that lets your clicks through. Screenshots don't have it. The picture of the screen that is needed for this is only in memory, and never saved.</p>
+<p>Dyna never touches the app itself. It shows the animation in a window above it that lets your clicks through. Screenshots and videos of the screen don't have it. The picture of the screen that is needed for this is only in memory, and never saved.</p>
 </section>
 
 <section id="sleep" class="chapter"><h2>Sleep, hibernate, shut down</h2>
@@ -477,7 +477,10 @@
 <section id="updates" class="chapter"><h2>Update and uninstall</h2>
 <h3 id="updates-updates"><a href="#updates-updates">Updates</a></h3>
 <p>An installed Dyna looks for a new version every hour, checks the file against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app runs. It doesn't do so on metered connections. <span class="path"><span>Updates</span><span>Update automatically</span></span> turns it off, and <b>Check for updates</b> looks right away.</p>
+<p>An update is about 10 MB. Only when it brings a newer .NET, which Dyna runs on, it is the complete file of about 84 MB. The same goes for the update from any version before 5.9.0.</p>
+<p>It doesn't matter how old your version is: each update is a whole Dyna, so it goes straight to the newest one and your settings stay. We try that with old versions before each release.</p>
 <p>Opening a newer <code>Dyna.exe</code> by hand works too. Your settings stay. What older versions left in Windows' Temp folder is cleared at the next start.</p>
+<p>If Dyna doesn't start any more, because files of it are missing, download <code>Dyna.exe</code> and open it. It puts back what is missing.</p>
 <h3 id="updates-uninstall"><a href="#updates-uninstall">Uninstall</a></h3>
 <ol><li>In <span class="path"><span>Notifications</span></span>, allow every app again whose microphone you stopped.</li><li>Open Windows' settings, <b>Apps</b>, <b>Installed apps</b>, find Dyna and choose <b>Uninstall</b>.</li><li>Remove the extension in your browser, if you added it.</li></ol>
 <p>Your settings are kept in case you come back. Your screen time and recent calls are deleted.</p>
@@ -559,14 +562,15 @@
 <section id="build" class="chapter"><h2>Build and change it</h2>
 <p>Dyna is open source under GPL-3.0. You may use, study, share and change it. If you share a changed version, it has to stay under the same licence.</p>
 <h3 id="build-build-it"><a href="#build-build-it">Build it</a></h3>
-<p>You need Windows 11 and the <a href="https://dotnet.microsoft.com/download">.NET 10 SDK</a>.</p>
+<p>You need Windows 11 and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET SDK</a> in exactly the version that is in <code>global.json</code>.</p>
 <pre tabindex="0"><code>git clone https://github.com/Shashwat-Gupta57/Dyna
 cd Dyna
-dotnet publish Dyna.App -c Release -o dist
+dotnet publish Dyna.Setup -c Release -o dist
 dotnet run --project Dyna.Tests</code></pre>
-<p>The first command after <code>cd</code> makes <code>dist\Dyna.exe</code>. The second runs about 200 checks. Quit the installed Dyna before you start your own, because only one runs at a time.</p>
+<p>The first command after <code>cd</code> makes <code>dist\Dyna.exe</code>, which holds everything, and the small file for updates. The second runs about 200 checks. Quit the installed Dyna before you start your own, because only one runs at a time.</p>
 <h3 id="build-find-your-way"><a href="#build-find-your-way">Find your way</a></h3>
 <div class="table"><table><thead><tr><th scope="col">Folder</th><th scope="col">What is in it</th></tr></thead><tbody><tr><th scope="row"><code>Dyna.App</code></th><td>The app itself</td></tr>
+<tr><th scope="row"><code>Dyna.Setup</code></th><td>The file people download. It unpacks Dyna and its .NET and starts it</td></tr>
 <tr><th scope="row"><code>Dyna.Browser</code>, <code>Dyna.Link</code></th><td>The browser extension, and the small program it talks to</td></tr>
 <tr><th scope="row"><code>Dyna.Extensions</code></th><td>What an extension has to provide</td></tr>
 <tr><th scope="row"><code>Dyna.Asus</code>, <code>Dyna.Lenovo</code>, <code>Dyna.Hp</code>, <code>Dyna.Samsung</code></th><td>The brands</td></tr>
