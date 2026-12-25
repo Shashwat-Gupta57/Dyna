@@ -40,6 +40,10 @@ Keep this file true: a change to a feature changes its section here, in the same
   dark tint of the wallpaper's average colour (`Theme.Darkened`, from Windows' `TranscodedWallpaper`), or liquid glass. The styles look up `Accent`, `AccentFaint`,
   `IslandBack` and `IslandEdge` as they change (DynamicResource), so islands that are out change at once. No light mode yet: many views
   have their own light text.
+- **One island** (`Settings.OneIsland`, off; Customisation > Islands at once): the time, music, notifications, calls and the rest are parts of one shape. It gets
+  longer when something joins, and goes on in another line when the edge of the screen is reached (`Lines.Pack`, tested). Beside an open part, such as the controls,
+  the small ones stand below each other. One spring moves the shape and its parts (`Lines`). The time is always first, and comes at the edge also while music
+  plays. What is open stays open while the mouse is anywhere on it, and a song that slides under a resting mouse doesn't open. Always horizontal.
 - **Size and length** (Settings > Customisation > Size of the islands): for each kind (`IslandKind`: status, audio, notifications, calls, timers,
   sensors, charging, sharing) a size from 50% to 500%, of all of it with its text and icons (`Settings.IslandSizes`, `Slot.Zoom`), and a length
   up to 500% of the sleek one (`Settings.IslandLengths`, `Slot.Length`), from 100%, audio from 50%. −, + or a typed number (`CardWindow.Percent`).
@@ -360,7 +364,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 
 ## Settings window
 
-Pages (`SettingsWindow`): General, Customisation (place, orientation, theme, size and length of the islands, battery, sleep and its animations, status island design and order),
+Pages (`SettingsWindow`): General, Customisation (place, one island or several, orientation, theme, size and length of the islands, battery, sleep and its animations, status island design and order),
 Screen time, Audio, Notifications (with Focus, timers, muted ones, calls, the ringtone and sensors), Phone, Bluetooth, WhatsApp, Extensions (brands,
 browsers, Snipper, Stanex), Performance, Updates. Closes when another
 app is clicked (`ClickedAway`), Esc too. Cards and rows: `CardWindow`.

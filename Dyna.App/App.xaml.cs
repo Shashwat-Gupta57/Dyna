@@ -26,6 +26,8 @@ public partial class App : Application
     Player player = null!;
     string? expanded; // the source of the expanded audio island
     string? lastOver; // the key of the island the mouse was on
+    (int, int) lastMouse;
+    bool slid;
     string? place; // where the status is: its own island, or the audio island it was opened from
     readonly MutePause mute = new();
     readonly Phone.DragWatch drag = new();
@@ -381,8 +383,13 @@ public partial class App : Application
         bool atEdge = over is null && (island is null || kept || monitor == island.Monitor) && Place.Chosen.IsAsked(monitor.Bounds, mouse);
         // Also while it is open, or the time from before would count the next time.
         bool asked = edge.ShouldOpen(atEdge && !Desktop.MouseButtonDown, now);
-        bool rested = hover.ShouldOpen(over is not null && over == lastOver && !Desktop.MouseButtonDown, now);
-        lastOver = over;
+        // In the one island its parts move, and one that comes under a mouse that rests wasn't pointed at.
+        if (mouse != lastMouse) slid = false;
+        else if (Settings.Current.OneIsland && over != lastOver) slid = true;
+        bool rested = hover.ShouldOpen(over is not null && over == lastOver && !slid && !Desktop.MouseButtonDown, now);
+        (lastOver, lastMouse) = (over, mouse);
+        // There, what is open stays open while the mouse is anywhere on it.
+        bool On(string? key) => over is not null && (over == key || Settings.Current.OneIsland);
 
         bool news = announcer.IsNews(status, now) | (hello && !leaving);
         hello &= leaving;
@@ -445,11 +452,11 @@ public partial class App : Application
         TickSensors(over, now);
         bool keeps = Settings.Current.PinStatus || bare;
         TickTimers(now, over, asked || keeps && over == StatusItem.Name); // it lies on the edge, so the mouse can't get there
-        if (callOpen?.ShouldLeave(over == CallItem.Name, now) == true) (callOpen, callOutputs) = (null, false);
-        if (recentOpen?.ShouldLeave(over == RecentItem.Name, now) == true) recentOpen = null;
-        if (callsOpen?.ShouldLeave(over == RecentCallsItem.Name, now) == true) callsOpen = null;
+        if (callOpen?.ShouldLeave(On(CallItem.Name), now) == true) (callOpen, callOutputs) = (null, false);
+        if (recentOpen?.ShouldLeave(On(RecentItem.Name), now) == true) recentOpen = null;
+        if (callsOpen?.ShouldLeave(On(RecentCallsItem.Name), now) == true) callsOpen = null;
         arrivals.RemoveAll(a => a.Stay.ShouldLeave(over == a.Key, now));
-        notices.RemoveAll(n => n.Stay.ShouldLeave(over == n.Key, now));
+        notices.RemoveAll(n => n.Stay.ShouldLeave(n.Open ? On(n.Key) : over == n.Key, now));
         // Next to the others, as long as there is room.
         if (waiting.Count > 0 && (notices.Count == 0 || island?.HasRoomFor(waiting.Peek()) == true))
         {
@@ -462,19 +469,19 @@ public partial class App : Application
 
         if (glance.IsDue(Settings.Current.GlanceMinutes, island is null && !quiet, now)) news = true;
         // What is told by itself, such as a low battery, comes in any case.
-        if (news || asked && (Settings.Current.StatusWithAudio || playing.Count == 0))
+        if (news || asked && (Settings.Current.StatusWithAudio || Settings.Current.OneIsland || playing.Count == 0))
         {
             stay ??= new(now, announced: news);
             place ??= StatusItem.Name;
             if (news) stay.Announce(now);
         }
-        if (stay?.ShouldLeave(over == place || place == StatusItem.Name && atEdge, now) == true) CloseStatus();
+        if (stay?.ShouldLeave(On(place) || place == StatusItem.Name && atEdge, now) == true) CloseStatus();
         // The audio island it was opened from has gone.
         if (place is not null && place != StatusItem.Name && !playing.Any(m => m.Source == place)) place = StatusItem.Name;
 
         if (Settings.Current.ExpandNewAudio && stay is null && details is null && island is not null && now - opened >= 700 && audio.Introduce(now) is { } another) Expand(another, announced: true, now);
         else if (rested && over != place && playing.Any(m => m.Source == over) && (details is null || over != expanded)) Expand(over!, announced: false, now);
-        if (!playing.Any(m => m.Source == expanded) || details?.ShouldLeave(over == expanded, now) == true) (details, expanded) = (null, null);
+        if (!playing.Any(m => m.Source == expanded) || details?.ShouldLeave(On(expanded), now) == true) (details, expanded) = (null, null);
 
         // Windows has already decided that a notification may be shown now. The others keep away from games and films.
         if (island is null && !quiet && (playing.Count > 0 || stay is not null || keeps || arrivals.Count > 0 || sensed is not null || sharing.State is not null)) quiet = Desktop.DoNotDisturb;
@@ -602,7 +609,7 @@ public partial class App : Application
         var current = InUse;
         // Not used up while a game or film is in front: then it is told afterwards, if it still goes on.
         if (!quiet && sensorLog.IsNews(current, now)) (sensed ??= new(now, announced: true)).Announce(now, 6000);
-        if (sensed?.ShouldLeave(over == SensorItem.Name, now) == true) (sensed, sensorsOpen) = (null, false);
+        if (sensed?.ShouldLeave(over == SensorItem.Name || sensorsOpen && Settings.Current.OneIsland && over is not null, now) == true) (sensed, sensorsOpen) = (null, false);
         used = sensed is not null ? SensorUse.Join(used, current) : [];
         if (used.Count == 0) (sensed, sensorsOpen) = (null, false); // switched off
     }
@@ -614,7 +621,7 @@ public partial class App : Application
         // Also at the edge while music plays, when the status island doesn't come: the time is what one looks for then.
         if (asked && countdowns.Count > 0) (timerShown ??= new(now, announced: false)).Announce(now);
         if (timerShown?.ShouldLeave(onTimer, now) == true) timerShown = null;
-        if (timerOpenStay?.ShouldLeave(over == timerOpen, now) == true) (timerOpen, timerOpenStay) = (null, null);
+        if (timerOpenStay?.ShouldLeave(over == timerOpen || Settings.Current.OneIsland && over is not null, now) == true) (timerOpen, timerOpenStay) = (null, null);
         clock.Tick(now, Settings.Current.ClockInDyna);
         var current = clock.Running;
         if (ReferenceEquals(current, countdowns)) return;
@@ -650,6 +657,7 @@ public partial class App : Application
     {
         long now = Environment.TickCount64;
         (stay, place, panel, nextRead) = (stay ?? new(now, announced: false), where, true, now);
+        if (Settings.Current.OneIsland) stay.Announce(now, 2500); // the island may move away from under the mouse as it opens
     }
 
     /// <summary>One audio island at a time.</summary>

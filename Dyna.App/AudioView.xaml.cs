@@ -77,6 +77,9 @@ public partial class AudioView : Grid, IIslandView
         else Motion.Slide(this, OpennessProperty, open ? 1 : 0, animate: false);
     }
 
+    /// <summary>The size it has, or is on its way to.</summary>
+    internal Size Final => IsOpen ? new(360, Details.Height) : new(sleek, 34);
+
     /// <summary>Takes the size that fits its content and the settings.</summary>
     internal void Refit() => SetOpenness(Openness);
 

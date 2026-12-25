@@ -160,11 +160,13 @@ public partial class SettingsWindow : CardWindow
     {
         Section("Place on the screen");
         Places();
+        Choice("Islands at once", [("Several", false), ("One", true)], s.OneIsland, v => s.OneIsland = v,
+            "One: the time, music, notifications, calls and everything else share one island. It gets longer when something joins, and taller when the screen isn't wide enough.");
         Choice("Orientation", [("Horizontal", Orientation.Horizontal), ("Vertical", Orientation.Vertical)], s.Orientation, v =>
         {
             s.Orientation = v;
             PlaceChosen?.Invoke();
-        }, "Vertical stands the sleek status, audio and charging islands upright. Those with sentences, such as notifications, stay horizontal.");
+        }, "Vertical stands the sleek status, audio and charging islands upright. Those with sentences, such as notifications, stay horizontal, and so does one island for everything.");
         Section("Theme");
         Choice("Accent", [.. Theme.Accents.Select(a => (a.Name, a.Name))], s.Accent, v => { s.Accent = v; Theme.Apply(); }, "For switches, chosen buttons and what is in use. Windows: the accent colour of Windows' own settings.", below: true);
         Choice("Islands", [("Black", IslandLook.Black), ("Graphite", IslandLook.Graphite), ("Glass", IslandLook.Glass), ("Wallpaper", IslandLook.Wallpaper), ("Liquid glass", IslandLook.Liquid)], s.IslandLook, v => { s.IslandLook = v; Theme.Apply(); },

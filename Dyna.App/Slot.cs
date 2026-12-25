@@ -26,14 +26,32 @@ sealed class Slot : Decorator
     public bool IsLeaving { get; private set; }
     public event Action? Gone;
 
-    public Slot(string key, Style style, Place place)
+    readonly bool part;
+
+    /// <param name="part">In the one island, which has the shape and the place at the edge.</param>
+    public Slot(string key, Style style, Place place, bool part = false)
     {
-        (Key, column) = (key, place.IsColumn);
+        (Key, column, this.part) = (key, place.IsColumn, part);
         Child = Island = new Island(place.Edge) { Style = style };
         if (column) HorizontalAlignment = place.Edge == Edge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right;
         else VerticalAlignment = place.Edge == Edge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
         (RenderTransformOrigin, RenderTransform) = (Island.Origin, scale);
+        if (!part) return;
+        (Island.Margin, Island.BorderThickness, Island.Background) = (default, default, Brushes.Transparent);
+        (HorizontalAlignment, VerticalAlignment, RenderTransformOrigin) = (HorizontalAlignment.Center, VerticalAlignment.Top, new(0.5, 0.5));
     }
+
+    /// <summary>The size it has, or is on its way to.</summary>
+    public Size Final
+    {
+        get
+        {
+            var size = View is AudioView audio ? audio.Final : Motion.GoesTo(Island) ?? Island.DesiredSize;
+            return new(size.Width * Zoom, size.Height * Zoom);
+        }
+    }
+
+    public bool IsTall => Final.Height / Zoom > 80;
 
     /// <summary>For what is drawn as a picture, so that it is as sharp as the rest.</summary>
     public static readonly DependencyProperty ZoomProperty = DependencyProperty.RegisterAttached("Zoom", typeof(double), typeof(Slot),
@@ -146,12 +164,18 @@ sealed class Slot : Decorator
     {
         Child.Measure(column ? new(Math.Min(Most, available.Width), double.PositiveInfinity) : new(double.PositiveInfinity, Math.Min(Most, available.Height)));
         var (width, height) = (Child.DesiredSize.Width, Child.DesiredSize.Height);
+        if (part) return new(width, height);
         return column ? new(width, (height + Gap) * Room) : new((width + Gap) * Room, height);
     }
 
     protected override Size ArrangeOverride(Size size)
     {
         var (width, height) = (Child.DesiredSize.Width, Child.DesiredSize.Height);
+        if (part)
+        {
+            Child.Arrange(new(0, 0, width, height));
+            return size;
+        }
         Child.Arrange(column ? new(0, Start(height), width, height) : new(Start(width), 0, width, height));
         return size;
 

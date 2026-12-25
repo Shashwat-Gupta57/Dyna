@@ -75,7 +75,9 @@ sealed class Settings
     public Spot Spot { get; set; } = Spot.Middle;
     /// <summary>Of the sleek islands that have no sentences.</summary>
     public System.Windows.Controls.Orientation Orientation { get; set; }
-    internal bool Upright => Orientation == System.Windows.Controls.Orientation.Vertical;
+    internal bool Upright => Orientation == System.Windows.Controls.Orientation.Vertical && !OneIsland;
+    /// <summary>Everything is in one island, which gets longer and then taller, instead of several next to each other.</summary>
+    public bool OneIsland { get; set; }
     /// <summary>Calls come in the island, and the window of WhatsApp for them is hidden.</summary>
     public bool Calls { get; set; } = true;
     /// <summary>Notes how a call window is built, to find out why one isn't understood.</summary>

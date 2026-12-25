@@ -8,10 +8,14 @@ namespace Dyna.App;
 /// <summary>All islands that are on screen, next to each other. It leaves with the last one, and the next one gets a new window.</summary>
 public partial class IslandWindow : Window
 {
-    const double Margins = 40, NoticeWidth = 440 /* with buttons */, NoticeHeight = 60, Widest = 600, Highest = 330, WithFilm = 520;
+    const double Margins = 40, NoticeWidth = 440 /* with buttons */, NoticeHeight = 60, Widest = 600, Highest = 330, WithFilm = 520, MoreLines = 110 /* below an open one */;
     bool hasFilm; // until it leaves, or the film would be cut off while it closes
     readonly Place place = Place.Chosen;
     readonly bool upright = Settings.Current.Upright;
+    /// <summary>All in one: its shape, and what is in it. Null when each has its own island.</summary>
+    readonly Island? hull;
+    readonly Lines? lines;
+    readonly Panel row;
     readonly Desktop.Monitor monitor;
     readonly bool announcing;
     readonly ControlPanel panel = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
@@ -40,7 +44,7 @@ public partial class IslandWindow : Window
     internal ControlPanel ControlPanel => panel;
     internal Desktop.Monitor Monitor => monitor;
     /// <summary>Where and how the settings want it.</summary>
-    internal bool IsAsChosen => place == Place.Chosen && upright == Settings.Current.Upright;
+    internal bool IsAsChosen => place == Place.Chosen && upright == Settings.Current.Upright && hull is not null == Settings.Current.OneIsland;
 
     /// <param name="announcing">It opens by itself, so it comes in more slowly.</param>
     internal IslandWindow(Desktop.Monitor monitor, Status status, bool announcing)
@@ -52,6 +56,19 @@ public partial class IslandWindow : Window
         if (place.IsColumn) (Holder.HorizontalAlignment, Holder.VerticalAlignment) = (place.Edge == Edge.Left ? HorizontalAlignment.Left : HorizontalAlignment.Right, (VerticalAlignment)(int)place.Spot);
         else (Row.Orientation, Holder.VerticalAlignment, Holder.HorizontalAlignment) = (Orientation.Horizontal, place.Edge == Edge.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom, (HorizontalAlignment)(int)place.Spot);
         Holder.Margin = new(0, place.Free.Top, place.Free.Right, 0);
+        row = Row;
+        if (Settings.Current.OneIsland)
+        {
+            row = lines = new Lines { FromBottom = place.Edge == Edge.Bottom,  HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = place.Edge == Edge.Bottom ? VerticalAlignment.Bottom : VerticalAlignment.Top };
+            Holder.Child = hull = new Island(place.Edge) { Style = (Style)FindResource("Island"), Child = lines };
+            // It may still be dropping, with a size of its own.
+            lines.Moving += () => Dispatcher.BeginInvoke(() =>
+            {
+                if (Motion.GoesTo(hull) is null) return;
+                lines.From(hull.ActualWidth - 2, hull.ActualHeight - 2);
+                Motion.Follow(hull);
+            });
+        }
         SourceInitialized += (_, _) =>
         {
             Desktop.NeverActivate(Handle);
@@ -64,7 +81,8 @@ public partial class IslandWindow : Window
             MoveToEdge(); // being shown put it above Snipper
             dropped = true;
             Glaze();
-            foreach (var slot in Slots) Motion.Drop(slot.Island, ((IIslandView)slot.View!).Parts, calm: announcing);
+            if (hull is not null) Motion.Drop(hull, Slots.SelectMany(s => ((IIslandView)s.View!).Parts), calm: announcing);
+            else foreach (var slot in Slots) Motion.Drop(slot.Island, ((IIslandView)slot.View!).Parts, calm: announcing);
         };
         SizeChanged += (_, _) => MoveToEdge();
         Closed += (_, _) => Unglaze();
@@ -97,7 +115,8 @@ public partial class IslandWindow : Window
     {
         var (work, scale) = (monitor.Work, VisualTreeHelper.GetDpi(this).DpiScaleX);
         var (wide, high) = ((work.Right - work.Left) / scale, (work.Bottom - work.Top) / scale);
-        (Width, Height) = place.IsColumn ? (Math.Min(wide, Widest * largest), high) : (wide, Math.Min(high, (hasFilm ? WithFilm : Highest) * largest));
+        (Width, Height) = place.IsColumn ? (Math.Min(wide, Widest * largest), high) : (wide, Math.Min(high, ((hasFilm ? WithFilm : Highest) + (hull is null ? 0 : MoreLines)) * largest));
+        if (lines is not null) lines.Most = (place.IsColumn ? Width : Room) - 10;
     }
 
     LiquidGlass? glass;
@@ -107,7 +126,7 @@ public partial class IslandWindow : Window
     void Glaze()
     {
         bool liquid = Settings.Current.IslandLook == IslandLook.Liquid;
-        if (liquid && !glassTried && dropped) (glassTried, glass) = (true, LiquidGlass.Under(this, () => Slots.Select(s => (s.Island, s.Opacity * s.Island.Opacity))));
+        if (liquid && !glassTried && dropped) (glassTried, glass) = (true, LiquidGlass.Under(this, () => hull is not null ? [(hull, hull.Opacity)] : Slots.Select(s => (s.Island, s.Opacity * s.Island.Opacity))));
         else if (!liquid && glassTried) Unglaze();
     }
 
@@ -117,10 +136,20 @@ public partial class IslandWindow : Window
         (glassTried, glass) = (false, null);
     }
 
-    List<Slot> Slots => [.. Row.Children.OfType<Slot>()];
+    List<Slot> Slots => [.. row.Children.OfType<Slot>()];
 
     /// <summary>The key of the island the mouse is on, or over which it is at the edge of the screen.</summary>
-    internal string? KeyAt((int X, int Y) mouse) => Slots.Find(s => !s.IsLeaving && IsOver(s.Island, mouse))?.Key;
+    internal string? KeyAt((int X, int Y) mouse)
+    {
+        if (hull is null) return Slots.Find(s => !s.IsLeaving && IsOver(s.Island, mouse))?.Key;
+        if (!IsOver(hull, mouse)) return null;
+        // Also between its parts, and beside the last one: the nearest.
+        return Slots.Where(s => !s.IsLeaving && PresentationSource.FromVisual(s.Island) is not null).MinBy(s =>
+        {
+            var (from, to) = (s.Island.PointToScreen(new(0, 0)), s.Island.PointToScreen(new(s.Island.ActualWidth, s.Island.ActualHeight)));
+            return Math.Max(0, Math.Max(from.X - mouse.X, mouse.X - to.X)) + Math.Max(0, Math.Max(from.Y - mouse.Y, mouse.Y - to.Y));
+        })?.Key;
+    }
 
     bool IsOver(Island island, (int X, int Y) mouse)
     {
@@ -165,25 +194,27 @@ public partial class IslandWindow : Window
             }
             if (slot is null)
             {
-                slot = new Slot(item.Key, (Style)FindResource("Island"), place);
+                slot = new Slot(item.Key, (Style)FindResource("Island"), place, part: hull is not null);
                 Fill(slot, item, items.Count);
-                slot.Gone += () => Row.Children.Remove(slot);
+                slot.Gone += () => row.Children.Remove(slot);
                 slot.Island.MouseLeftButtonUp += (_, _) => Clicked?.Invoke(slot.Key);
-                Row.Children.Add(slot);
-                if (dropped) slot.Enter(); else Motion.BeforeDrop(slot.Island);
+                // In the one island the time is always at its beginning.
+                row.Children.Insert(hull is not null && item is StatusItem ? 0 : row.Children.Count, slot);
+                if (dropped) slot.Enter(); else Motion.BeforeDrop(hull ?? slot.Island);
                 continue;
             }
             if (slot.IsLeaving) slot.Show(true);
             Fill(slot, item, items.Count);
         }
         foreach (var slot in gone) slot.Show(false);
+        if (gone.Count > 0) lines?.InvalidateMeasure();
         Fit(items);
     }
 
     void Fill(Slot slot, IslandItem item, int count)
     {
         (slot.Zoom, slot.Length, slot.Most) = (Settings.Current.ScaleOf(item.Kind), Settings.Current.LengthOf(item.Kind), place.IsColumn ? Widest : hasFilm ? WithFilm : Highest);
-        slot.Share = Along / count / slot.Zoom - Slot.Gap - 40; // what is round its line
+        slot.Share = Along / (hull is null ? count : 1) / slot.Zoom - Slot.Gap - 40; // what is round its line
         switch (item)
         {
             case StatusItem s:
@@ -331,7 +362,7 @@ public partial class IslandWindow : Window
     {
         var sleek = Slots.Where(s => !s.IsLeaving && s.View is AudioView { IsOpen: false }).ToList();
         if (sleek.Count == 0 || upright) return;
-        double width = AudioView.SleekFor(place.IsColumn ? Widest - 20 : (Room - Others(sleek)) / sleek.Count / sleek[0].Zoom - Slot.Gap, sleek[0].Length);
+        double width = AudioView.SleekFor(hull is not null || place.IsColumn ? Widest - 20 : (Room - Others(sleek)) / sleek.Count / sleek[0].Zoom - Slot.Gap, sleek[0].Length);
         foreach (var slot in sleek) ((AudioView)slot.View!).SetSleek(width, animate: dropped);
     }
 
@@ -351,6 +382,7 @@ public partial class IslandWindow : Window
     {
         var size = Settings.Current.SizeFor(notice.App);
         double zoom = Settings.Current.ScaleOf(IslandKind.Notifications);
+        if (hull is not null) return hull.ActualHeight + NoticeHeight * zoom < Height * 0.7; // there is always another line
         if (place.IsColumn) return Height - Margins - place.Free.Top - Slots.Where(s => !s.IsLeaving).Sum(s => (s.Island.ActualHeight + Slot.Gap) * s.Zoom) >= Math.Min(Height / 2, (NoticeHeight + (size.Lines - 1) * NoticeView.LineHeight) * zoom);
         var sleek = Slots.Where(s => s.View is AudioView { IsOpen: false }).ToList();
         return Room - Others(sleek) - sleek.Sum(s => (AudioView.Smallest + Slot.Gap) * s.Zoom) >= Math.Min(Room / 2 /* or a long one would never come while music plays; they all shrink to fit */, NoticeWidth * zoom * size.Length / 100);
@@ -407,7 +439,7 @@ public partial class IslandWindow : Window
 
     public async Task Leave()
     {
-        await Task.WhenAll(Slots.Select(s => Motion.Retract(s.Island)));
+        await Task.WhenAll((hull is not null ? [hull] : Slots.Select(s => s.Island)).Select(Motion.Retract));
         Close();
     }
 }

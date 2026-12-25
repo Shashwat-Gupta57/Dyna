@@ -72,6 +72,10 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 The styles look the accent and the islands' colours up while they run (`DynamicResource`). A `StaticResource` brush is frozen with the first use of its style and could never change. There is no light mode yet: many views have their own light text.
 
+### One island
+
+With `Settings.OneIsland` the window has one `Island` (its shape, its movement over the edge, its glass) around a `Lines` panel, and every `Slot` in it is only a part, without a shape of its own. Everything else, the views, their clicks and `IslandWindow.Fill`, is the same for both. `Lines` works out the places for the sizes the parts are going to have (`Slot.Final`), not those they have in the middle of a movement, or a part would jump to the next line while its neighbour is still growing. Then each place, and the size of the shape, is a spring of its own that can turn back at any moment.
+
 ### Size and length
 
 An island is made larger by a `LayoutTransform` on its `Slot`, so text stays sharp and no view knows about it. What is drawn as a picture (`Marquee`, the glass) asks for `Slot.Zoom`. The window grows only for the largest kind it has shown, not for all in the settings: software drawing of a large transparent window takes more of the processor. A `Viewbox` round the row makes everything smaller together when it is too much for the screen. Stretching stops at an island's share of the row before that, or a long island would be made small again to fit.
@@ -224,6 +228,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/App.xaml` | Colours and styles |
 | `Dyna.App/App.xaml.cs` | Start, tray icon, opening and leaving |
 | `Dyna.App/IslandWindow`, `IslandItem.cs`, `Slot.cs` | The row of islands, what can be in it, and the room for each with its size and length |
+| `Dyna.App/Lines.cs` | Where the parts of the one island are, and its movement |
 | `Dyna.App/Spread.cs` | The line of a sleek island, whose last parts move to its end when it is longer than its content |
 | `Dyna.App/StatusView`, `NoticeView`, `ArrivalView` | The sleek status island, a notification, and a device or the charger |
 | `Dyna.App/Island.cs`, `Motion.cs` | The shape, its springs and animations |

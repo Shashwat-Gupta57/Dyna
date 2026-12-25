@@ -180,9 +180,16 @@ static class Motion
         Follow(island);
         island.UpdateLayout();
         var to = new Size(island.ActualWidth, island.ActualHeight);
+        island.SetValue(GoalProperty, to);
         if (Math.Abs(to.Width - from.Width) > 1) Resize(island, FrameworkElement.WidthProperty, from.Width, to.Width, calm ? CalmGlide : Glide, 0);
         if (Math.Abs(to.Height - from.Height) > 1) Resize(island, FrameworkElement.HeightProperty, from.Height, to.Height, calm ? CalmGlide : Glide, 0);
     }
+
+    static readonly DependencyProperty GoalProperty = DependencyProperty.RegisterAttached("Goal", typeof(Size), typeof(Motion));
+
+    /// <summary>The size it glides to. Null when it doesn't.</summary>
+    public static Size? GoesTo(Island island) =>
+        island.ReadLocalValue(FrameworkElement.WidthProperty) == DependencyProperty.UnsetValue && island.ReadLocalValue(FrameworkElement.HeightProperty) == DependencyProperty.UnsetValue ? null : (Size)island.GetValue(GoalProperty);
 
     /// <summary>Springs to 1 or back to 0, from wherever it is.</summary>
     public static void Spring(UIElement element, DependencyProperty property, bool open)
