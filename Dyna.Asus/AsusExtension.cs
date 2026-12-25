@@ -9,7 +9,7 @@ namespace Dyna.Asus;
 /// The modes of Armoury Crate on ASUS laptops. It does the switching itself, with its power plans and fan curves:
 /// this only sends the signal of the Fn+F5 key, which goes to the next mode, until the wanted one is reached.
 /// </summary>
-public sealed class AsusExtension : IExtension, ISystemModes
+public sealed class AsusExtension : IExtension, ISystemModes, IHeat
 {
     const string Key = @"SOFTWARE\ASUS\Armoury Crate Service\ThrottlePlugin\External";
 
@@ -56,6 +56,23 @@ public sealed class AsusExtension : IExtension, ISystemModes
             mode = next;
             if (mode == start) return; // all the way round: not available now, for example on battery
         }
+    }
+
+    // The numbers are those of ASUS' driver, as in G-Helper. It counts the turns of fans in hundreds.
+    public int? CpuDegrees() => Sense(0x00120094) is > 0 and <= 120 and var degrees ? degrees : null;
+
+    public IReadOnlyList<int> FanSpeeds() => [.. new uint[] { 0x00110013 /* processor */, 0x00110014 /* graphics */, 0x00110031 /* middle */ }.Select(Sense).OfType<int>().Where(s => s <= 120).Select(s => s * 100)];
+
+    /// <summary>Only reads. Null for what this laptop doesn't have.</summary>
+    static int? Sense(uint what)
+    {
+        nint driver = OpenDriver();
+        if (driver == -1) return null;
+        uint[] call = [0x53545344 /* "DSTS", get */, 8 /* bytes follow */, what, 0];
+        var answer = new uint[4];
+        bool sent = DeviceIoControl(driver, 0x0022240C, call, 16, answer, 16, out _, 0);
+        CloseHandle(driver);
+        return sent && (answer[0] & 0xFFFF0000) == 0x10000 /* it is there */ ? (int)(answer[0] & 0xFFFF) : null;
     }
 
     static nint OpenDriver() => CreateFileW(@"\\.\ATKACPI", 0xC0000000 /* read and write */, 3 /* shared */, 0, 3 /* existing */, 0, 0);

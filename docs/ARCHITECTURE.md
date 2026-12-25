@@ -259,6 +259,7 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Triggers.cs` | When to open, leave and announce; no Windows calls, so it can be tested |
 | `Dyna.App/Place.cs` | The 12 places at the edges of the screen |
 | `Dyna.App/Sensors.cs`, `SensorView.cs` | Who uses the microphone, the camera and the location, and the island for it |
+| `Dyna.App/Heat.cs` | When the processor is hot or the fans are at full speed |
 | `Dyna.App/ClockTimers.cs`, `TimerView.cs` | The Clock app's timers and focus sessions, and their island |
 | `Dyna.App/Theme.cs` | The accent and the colour of the islands |
 | `Dyna.App/LiquidGlass.cs` | The window with the liquid glass under the islands, and its look at the screen |

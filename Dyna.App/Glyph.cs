@@ -10,7 +10,7 @@ namespace Dyna.App;
 /// <summary>An icon: a character of Windows' icon font, or one that is drawn here. It takes the colour of the text around it.</summary>
 static class Glyph
 {
-    public const string Earbuds = "earbuds", Pin = "pin", Snowflake = "snowflake";
+    public const string Earbuds = "earbuds", Pin = "pin", Snowflake = "snowflake", Heat = "heat", Fan = "fan";
     /// <summary>Solid ones for calls, in a field of 24.</summary>
     public const string Answer = "answer", HangUp = "hang up", Camera = "camera", Person = "person";
     static readonly Dictionary<string, Geometry> solid = Solid();
@@ -35,6 +35,13 @@ static class Glyph
             // One arm with its two twigs, six times around.
             string At(double far, double turn) => FormattableString.Invariant($"{8 + far * Math.Sin(i * Math.PI / 3 + turn):0.00},{8 - far * Math.Cos(i * Math.PI / 3 + turn):0.00}");
             return $"M 8,8 L {At(6.8, 0)} M {At(6.2, 0.35)} L {At(4.2, 0)} L {At(6.2, -0.35)}";
+        }))),
+        [Heat] = Geometry.Parse("M 6,9.4 L 6,3.4 A 2,2 0 0 1 10,3.4 L 10,9.4 A 3.2,3.2 0 1 1 6,9.4 M 8,12 L 8,6"),
+        [Fan] = Geometry.Parse("M 6.7,8 A 1.3,1.3 0 1 0 9.3,8 A 1.3,1.3 0 1 0 6.7,8 " + string.Join(' ', Enumerable.Range(0, 3).Select(i =>
+        {
+            // One blade, three times around.
+            string At(double far, double turn) => FormattableString.Invariant($"{8 + far * Math.Sin(i * Math.PI * 2 / 3 + turn):0.00},{8 - far * Math.Cos(i * Math.PI * 2 / 3 + turn):0.00}");
+            return $"M {At(1.3, -0.2)} C {At(4, -0.75)} {At(7.4, -0.5)} {At(6.7, 0.15)} C {At(6.2, 0.75)} {At(3.8, 0.75)} {At(1.3, 0.7)}";
         }))),
         [Earbuds] = Geometry.Parse("M 5,13.2 L 5,7.9 A 2.5,2.5 0 1 1 7.1,5.2 M 11,13.2 L 11,7.9 A 2.5,2.5 0 1 0 8.9,5.2"),
         [Pin] = Geometry.Parse("M 8,15 C 5.2,11.6 3.2,9 3.2,6.3 A 4.8,4.8 0 0 1 12.8,6.3 C 12.8,9 10.8,11.6 8,15 Z M 6.2,6.3 A 1.8,1.8 0 1 0 9.8,6.3 A 1.8,1.8 0 1 0 6.2,6.3"),

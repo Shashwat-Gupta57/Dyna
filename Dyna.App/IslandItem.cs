@@ -10,6 +10,7 @@ abstract record IslandItem(string Key)
         CallItem or RecentCallsItem => IslandKind.Calls,
         TimerItem => IslandKind.Timers,
         SensorItem => IslandKind.Sensors,
+        ArrivalItem { Arrival.IsAlert: true } => IslandKind.Sensors,
         ArrivalItem => IslandKind.Charging,
         ShareItem => IslandKind.Sharing,
         _ => IslandKind.Notifications,
@@ -69,7 +70,8 @@ sealed record TimerItem(Countdown Countdown, bool Open) : IslandItem(Countdown.K
 
 /// <summary>What the island says for a moment.</summary>
 /// <param name="State">"Connected" or "Disconnected". Null for the charger, which shows the battery, with a light around the island.</param>
-sealed record Arrival(string Glyph, string Name, string? State)
+/// <param name="IsAlert">Of a sensor, such as a hot processor.</param>
+sealed record Arrival(string Glyph, string Name, string? State, bool IsAlert = false)
 {
     public static readonly Arrival Power = new("\uE945", "", null);
     public bool Charger => State is null;

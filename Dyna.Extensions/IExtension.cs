@@ -28,6 +28,19 @@ public interface ISystemModes
     void Set(string id);
 }
 
+/// <summary>
+/// For an extension that can also read the sensors of this PC: its class has this next to <see cref="IExtension"/>. Asked every 15 s from a
+/// background thread, so it must be quick and change nothing.
+/// </summary>
+public interface IHeat
+{
+    /// <summary>Of the processor, in °C. Null when it isn't known.</summary>
+    int? CpuDegrees();
+
+    /// <summary>Of each fan, in turns a minute, always in the same order. 0 when it rests, empty when they aren't known.</summary>
+    IReadOnlyList<int> FanSpeeds();
+}
+
 /// <param name="Id">Stays the same between versions.</param>
 public sealed record SystemMode(string Id, string Name, ModeLook Look);
 

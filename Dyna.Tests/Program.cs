@@ -338,6 +338,23 @@ Check(CallWords.InNotification(Ringer("<action content='x' arguments='a' hint-bu
 Check(CallWords.InNotification(Ringer("<action content='Accept' arguments='1'/><action content='Decline' arguments='2'/>", "reminder")) is null && CallWords.InNotification(Ringer("<action content='Snooze' arguments='1'/><action content='OK' arguments='2'/>")) is null && CallWords.InNotification("nonsense") is null, "and no other one");
 var truecaller = new Notice("Phone Link", null, start, "Truecaller", "156542\nOTP • Aadhaar");
 Check(truecaller.Code == "156542" && truecaller.Sender == "Aadhaar", "Truecaller names the sender in the text");
+var hot = new HeatLog();
+Check(!hot.IsNews(80, 75, true, 0) && hot.IsNear && hot.IsNews(80, 75, true, 5_000) && !hot.IsNews(81, 75, true, 20_000), "a processor at 80 °C is told at the second look, and once");
+Check(!hot.IsNews(97, 75, true, 35_000) && hot.IsNews(97, 75, true, 40_000), "then at 95 again");
+Check(!hot.IsNews(70, 75, true, 50_000) && !hot.IsNews(76, 75, true, 65_000) && !hot.IsNews(76, 75, true, 70_000), "around a step it isn't told over and over");
+Check(!hot.IsNews(50, 75, true, 80_000) && !hot.IsNews(78, 75, true, 900_000) && hot.IsNews(78, 75, true, 905_000), "but it is after it was cool for a while");
+var burst = new HeatLog();
+Check(!burst.IsNews(96, 75, true, 0) && !burst.IsNews(60, 75, true, 5_000) && !burst.IsNews(96, 95, true, 20_000) && !burst.IsNews(null, 75, true, 25_000), "a jump of a second isn't told");
+var inGame = new HeatLog();
+Check(!inGame.IsNews(88, 85, false, 0) && !inGame.IsNews(88, 85, false, 5_000) && inGame.IsNews(88, 85, true, 20_000), "during a game it waits, and is told afterwards");
+var fanLog = new FanLog([]);
+long fanTime = 0;
+bool FanNews(int minutes, params int[] speeds) { bool news = false; for (int i = 0; i < minutes * 4; i++) news |= fanLog.IsNews(speeds, true, fanTime += 15_000); return news; }
+Check(!FanNews(30, 3700, 3900) && !FanNews(1, 7000, 7100), "fans in an everyday mode are never full, and a new highest speed isn't yet");
+Check(FanNews(5, 7000, 7100) && fanLog.TakeLearned() is [7000, 7100] && !FanNews(30, 7000, 7100), "but once it has stood for a few minutes, once");
+Check(!FanNews(15, 3000, 3000) && !FanNews(2, 6300, 6400) && FanNews(1, 7000, 7000), "later at once, and not when they are only fast");
+var knownFans = new FanLog([7000, 7100]);
+Check(!knownFans.IsNews([7000, 0], true, 0) && knownFans.IsNews([7000, 0], true, 5_000) && !new FanLog([7000]).IsNews([], true, 0), "a fan that rests doesn't matter, and what was learned is kept");
 var monitorOne = new Desktop.RECT { Left = 0, Top = 0, Right = 1920, Bottom = 1080 };
 var monitorTwo = new Desktop.RECT { Left = 1920, Top = 0, Right = 3840, Bottom = 1080 };
 Check(Desktop.Meets(new(100, 100, 800, 600), monitorOne) && !Desktop.Meets(new(100, 100, 800, 600), monitorTwo), "a window is on the monitor it is seen on");

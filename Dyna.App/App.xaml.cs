@@ -51,6 +51,7 @@ public partial class App : Application
     Inbox inbox = null!;
     readonly Queue<Notice> waiting = new(); // notifications there is no room for yet
     readonly Copies copies = new();
+    readonly HeatWatch heat = new();
     bool bare; // only the desktop is seen
     bool kept; // the status island is out only because the settings keep it there, and nothing else is
     int minute;
@@ -390,6 +391,7 @@ public partial class App : Application
         }
         if (!status.PluggedIn) arrivals.RemoveAll(a => a.What.Charger);
         foreach (var arrival in Devices.News(now)) Arrive(arrival, now);
+        foreach (var alert in heat.Tick(now, may: !quiet && !leaving)) Arrive(alert, now);
 
         if (now >= nextCheck)
         {
@@ -634,7 +636,9 @@ public partial class App : Application
     {
         var key = new ArrivalItem(arrival).Key;
         arrivals.RemoveAll(a => a.Key == key); // it connected a moment ago, and its island now says the new state
-        arrivals.Add(new(key, arrival, new(now, announced: true)));
+        var stay = new Stay(now, announced: true);
+        if (arrival.IsAlert) stay.Announce(now, 6000);
+        arrivals.Add(new(key, arrival, stay));
     }
 
     void CloseStatus() => (stay, place, panel) = (null, null, false);

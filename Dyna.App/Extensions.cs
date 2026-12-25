@@ -29,6 +29,9 @@ static class ExtensionList
     /// <summary>Those that can provide the system modes. Windows is always the last.</summary>
     public static IEnumerable<IExtension> ModeSources => All.Where(e => e.IsOn).Select(e => e.Itself!).Append(windows);
 
+    /// <summary>The one that can read the temperature and the fans of this PC, if any.</summary>
+    public static IHeat? Heat => All.Where(e => e.IsOn).Select(e => e.Itself).OfType<IHeat>().FirstOrDefault();
+
     /// <summary>The chosen one, or else the first: an extension made for this PC knows it better than Windows.</summary>
     public static IExtension ModeSource => Choose([.. ModeSources], Settings.Current.ModesFrom);
 

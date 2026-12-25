@@ -356,6 +356,14 @@ public partial class SettingsWindow : CardWindow
         var apps = card;
         string? choosing = null; // the app whose choices are open
         ShowApps();
+        Section("Sensor alerts");
+        if (ExtensionList.Heat is { } heat)
+        {
+            var now = ExtensionList.Ask(heat.CpuDegrees) is { } degrees ? $" Now it is at {degrees} °C." : "";
+            Choice("CPU temperature", [("Off", 0), .. HeatLog.Steps.Select(d => ($"{d} °C", d))], s.HotCpu, v => s.HotCpu = v, "The sensor island tells when it gets that hot, and again at each step above." + now);
+            Row("Fans at full speed", "The highest speed Dyna has seen on this PC counts as full. It learns that by itself, the first time takes a few minutes.", Switch("Say when the fans are at full speed", s.FansFull, v => s.FansFull = v));
+        }
+        else Row("CPU temperature and fans", "This PC doesn't tell Dyna about them. So far it works on ASUS laptops with Armoury Crate.");
         Section("Microphone, camera and location");
         Row("Say when an app uses them", "The sensor island comes once when an app starts. Click it to stop the app.", Switch("Say when an app uses the microphone, the camera or the location", s.ShowSensors, v => s.ShowSensors = v));
         foreach (var app in s.Microphones.Where(m => m.Value).Select(m => m.Key).ToList())

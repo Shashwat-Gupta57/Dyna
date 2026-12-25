@@ -99,6 +99,10 @@ A real one: [`Dyna.Asus/AsusExtension.cs`](../Dyna.Asus/AsusExtension.cs). To ca
 
 Snipper is an extension of another kind: a program of its own. The setup runs `Snipper.exe --quiet-install [--desktop] [--autostart]` and reads its exit code.
 
+## Temperature and fans
+
+An extension that can read them has `IHeat` next to `IExtension` on the same class: `CpuDegrees()` and `FanSpeeds()`. Dyna then offers the sensor alerts in its settings. So far only the one for ASUS does, through the same driver as the modes (`DSTS`, which only reads: `0x00120094` temperature, `0x00110013`, `0x00110014` and `0x00110031` fans in hundreds).
+
 ## Brands
 
 Only ASUS has been tried on a real laptop. The others are built from the sources below and tested against imitations of their firmware and services (`Dyna.Tests`), so the first run on such a PC is still a test. Where nothing is found, Windows' own modes are used.

@@ -122,6 +122,12 @@ sealed class Settings
     public bool WindowNames { get; set; } = true;
     /// <summary>Say when an app uses the microphone, the camera or the location.</summary>
     public bool ShowSensors { get; set; } = true;
+    /// <summary>The sensor island says when the fans are at full speed.</summary>
+    public bool FansFull { get; set; } = true;
+    /// <summary>And when the processor reaches this many °C, and each step above it (<see cref="HeatLog.Steps"/>). 0 is never.</summary>
+    public int HotCpu { get; set; }
+    /// <summary>The fastest each fan was seen at, in turns a minute.</summary>
+    public List<int> FanTops { get; set; } = [];
     /// <summary>By program: true for apps that may not hear, false for those that may again, until they have been told.</summary>
     public Dictionary<string, bool> Microphones { get; set; } = [];
     public bool SendToPhone { get; set; } = true;

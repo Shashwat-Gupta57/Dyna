@@ -22,7 +22,7 @@ public partial class ArrivalView : Grid, IIslandView
         Arrival = arrival;
         static Visibility If(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
         Icon.Child = Glyph.Make(arrival.Glyph, 16);
-        TextElement.SetForeground(Icon, (Brush)FindResource(arrival.Charger ? "Good" : arrival.State == "Connected" ? "Accent" : "Muted"));
+        TextElement.SetForeground(Icon, (Brush)FindResource(arrival.IsAlert ? "Danger" : arrival.Charger ? "Good" : arrival.State == "Connected" ? "Accent" : "Muted"));
         (Device.Text, State.Text) = (arrival.Name, arrival.State ?? "");
         AutomationProperties.SetName(Device, $"{arrival.Name} {arrival.State}");
         Device.Visibility = State.Visibility = If(!arrival.Charger);
