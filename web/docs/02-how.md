@@ -78,6 +78,8 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | see a sleep animation without sleeping | {Customisation > Sleep > Try it} |
 | stop an app from hearing me | Click the microphone island, then **Stop** |
 | see what uses my microphone | Click the green icon in the island |
+| know when my laptop gets hot | {Notifications > Sensor alerts > CPU temperature} |
+| know when the fans are at full speed | {Notifications > Sensor alerts > Fans at full speed} |
 | see how much memory Dyna uses | {Performance} |
 | update now | {Updates > Check for updates} |
 | uninstall it | Windows' settings: Apps, Installed apps, Dyna, Uninstall |

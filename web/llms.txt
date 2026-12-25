@@ -18,6 +18,7 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 ## What it does
 
 - Status island: time, Wi-Fi, battery. Expanded: brightness, volume, laptop modes (ASUS, Lenovo, HP, Samsung), Wi-Fi, Bluetooth, airplane mode, Focus, sleep, hibernate.
+- Sensor alerts: when the CPU reaches 75, 85 or 95 °C and when the fans are at full speed (Notifications > Sensor alerts). ASUS laptops so far.
 - Audio islands: one for every app that plays, and with the browser extension one for every tab. Skip, jump, loop.
 - Notifications in the island instead of Windows' box, with mute, one-time passwords and buttons.
 - WhatsApp and Telegram calls in the island: answer, mute, camera, share the screen, own ringtone.
