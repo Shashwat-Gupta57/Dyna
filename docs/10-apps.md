@@ -29,4 +29,4 @@ Build and Blueprint take two to four seconds. A click on the app skips them.
 - When closing an app that isn't in front
 - When animation effects are off in Windows
 
-Dyna never touches the app itself. It shows the animation in a window above it that lets your clicks through. Screenshots don't have it. The picture of the screen that is needed for this is only in memory, and never saved.
+Dyna never touches the app itself. It shows the animation in a window above it that lets your clicks through. Screenshots and videos of the screen don't have it. The picture of the screen that is needed for this is only in memory, and never saved.

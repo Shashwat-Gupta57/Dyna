@@ -4,22 +4,23 @@ group: For developers
 Dyna is open source under GPL-3.0. You may use, study, share and change it. If you share a changed version, it has to stay under the same licence.
 
 ### Build it
-You need Windows 11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+You need Windows 11 and the [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) in exactly the version that is in `global.json`.
 
 ```
 git clone https://github.com/Shashwat-Gupta57/Dyna
 cd Dyna
-dotnet publish Dyna.App -c Release -o dist
+dotnet publish Dyna.Setup -c Release -o dist
 dotnet run --project Dyna.Tests
 ```
 
-The first command after `cd` makes `dist\Dyna.exe`. The second runs about 200 checks. Quit the installed Dyna before you start your own, because only one runs at a time.
+The first command after `cd` makes `dist\Dyna.exe`, which holds everything, and the small file for updates. The second runs about 200 checks. Quit the installed Dyna before you start your own, because only one runs at a time.
 
 ### Find your way
 
 | Folder | What is in it |
 |---|---|
 | `Dyna.App` | The app itself |
+| `Dyna.Setup` | The file people download. It unpacks Dyna and its .NET and starts it |
 | `Dyna.Browser`, `Dyna.Link` | The browser extension, and the small program it talks to |
 | `Dyna.Extensions` | What an extension has to provide |
 | `Dyna.Asus`, `Dyna.Lenovo`, `Dyna.Hp`, `Dyna.Samsung` | The brands |

@@ -9,11 +9,11 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - For: Windows 11, 64-bit. Not for Windows 10, macOS, Linux or phones.
 - Price: free. No account, no ads, no server.
 - Licence: GPL-3.0. Anyone may use, study, share and change it; changed versions that are shared stay under the same licence.
-- Download, always the newest version: https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe (about 190 MB, everything is inside)
+- Download, always the newest version: https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe (about 84 MB, everything is inside)
 - Made by: Shashwat Gupta (https://github.com/Shashwat-Gupta57). Not made by or connected with Microsoft, WhatsApp or Telegram.
 - Built with: C# on .NET 10 and WPF. Packages: NAudio.Wasapi, WebView2, EventLog. No Electron.
 - Installs for the user only, without administrator rights. Small helper services that need permission are optional.
-- Updates itself every hour from GitHub, when nothing of it is on screen.
+- Looks for updates on GitHub every hour and installs them when nothing of it is on screen. An update is about 10 MB, and about 84 MB when it brings a newer .NET. Any old version updates straight to the newest one.
 
 ## What it does
 
@@ -101,7 +101,7 @@ Dyna puts a small black island at the edge of your Windows 11 screen. Music, cal
 
 ### What you need
 - Windows 11, 64-bit
-- About 190 MB for the download. Nothing else: .NET and all it needs is inside the one file.
+- About 84 MB for the download, and about 220 MB on your disk. Nothing else: .NET and all it needs is inside the one file.
 
 ### Install Dyna
 1. Download [Dyna.exe](https://github.com/Shashwat-Gupta57/Dyna/releases/latest/download/Dyna.exe). If your browser asks whether to keep the file, choose **Keep**.
@@ -110,7 +110,7 @@ Dyna puts a small black island at the edge of your Windows 11 screen. Music, cal
 4. Choose what you want. The table below explains each choice.
 5. Click **Install**. If you chose the power and sleep buttons, or your laptop needs a helper for its modes, Windows asks once for permission. If you say no, everything else still works.
 
-Dyna installs for you only, without administrator rights. **Run without installing** uses it from where the file is and changes nothing, but then it can't update itself.
+Dyna installs for you only, without administrator rights. **Run without installing** starts it without that, but then it can't update itself.
 
 ### What the setup offers
 
@@ -502,7 +502,7 @@ Build and Blueprint take two to four seconds. A click on the app skips them.
 - When closing an app that isn't in front
 - When animation effects are off in Windows
 
-Dyna never touches the app itself. It shows the animation in a window above it that lets your clicks through. Screenshots don't have it. The picture of the screen that is needed for this is only in memory, and never saved.
+Dyna never touches the app itself. It shows the animation in a window above it that lets your clicks through. Screenshots and videos of the screen don't have it. The picture of the screen that is needed for this is only in memory, and never saved.
 
 ## Sleep, hibernate, shut down
 https://dyna.talken.in/docs.html#sleep
@@ -803,7 +803,13 @@ https://dyna.talken.in/docs.html#updates
 ### Updates
 An installed Dyna looks for a new version every hour, checks the file against GitHub's checksum, and installs it when nothing of Dyna is on screen and no full-screen app runs. It doesn't do so on metered connections. {Updates > Update automatically} turns it off, and **Check for updates** looks right away.
 
+An update is about 10 MB. Only when it brings a newer .NET, which Dyna runs on, it is the complete file of about 84 MB. The same goes for the update from any version before 5.9.0.
+
+It doesn't matter how old your version is: each update is a whole Dyna, so it goes straight to the newest one and your settings stay. We try that with old versions before each release.
+
 Opening a newer `Dyna.exe` by hand works too. Your settings stay. What older versions left in Windows' Temp folder is cleared at the next start.
+
+If Dyna doesn't start any more, because files of it are missing, download `Dyna.exe` and open it. It puts back what is missing.
 
 ### Uninstall
 1. In {Notifications}, allow every app again whose microphone you stopped.
@@ -943,22 +949,23 @@ https://dyna.talken.in/docs.html#build
 Dyna is open source under GPL-3.0. You may use, study, share and change it. If you share a changed version, it has to stay under the same licence.
 
 ### Build it
-You need Windows 11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+You need Windows 11 and the [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) in exactly the version that is in `global.json`.
 
 ```
 git clone https://github.com/Shashwat-Gupta57/Dyna
 cd Dyna
-dotnet publish Dyna.App -c Release -o dist
+dotnet publish Dyna.Setup -c Release -o dist
 dotnet run --project Dyna.Tests
 ```
 
-The first command after `cd` makes `dist\Dyna.exe`. The second runs about 200 checks. Quit the installed Dyna before you start your own, because only one runs at a time.
+The first command after `cd` makes `dist\Dyna.exe`, which holds everything, and the small file for updates. The second runs about 200 checks. Quit the installed Dyna before you start your own, because only one runs at a time.
 
 ### Find your way
 
 | Folder | What is in it |
 |---|---|
 | `Dyna.App` | The app itself |
+| `Dyna.Setup` | The file people download. It unpacks Dyna and its .NET and starts it |
 | `Dyna.Browser`, `Dyna.Link` | The browser extension, and the small program it talks to |
 | `Dyna.Extensions` | What an extension has to provide |
 | `Dyna.Asus`, `Dyna.Lenovo`, `Dyna.Hp`, `Dyna.Samsung` | The brands |
