@@ -126,7 +126,7 @@
 <tr><th scope="row">stop an app from hearing me</th><td>Click the microphone island, then <b>Stop</b></td></tr>
 <tr><th scope="row">see what uses my microphone</th><td>Click the green icon in the island</td></tr>
 <tr><th scope="row">know when my laptop gets hot</th><td><span class="path"><span>Notifications</span><span>Sensor alerts</span><span>CPU temperature</span></span></td></tr>
-<tr><th scope="row">know when the fans are at full speed</th><td><span class="path"><span>Notifications</span><span>Sensor alerts</span><span>Fans at full speed</span></span></td></tr>
+<tr><th scope="row">know when the fans are fast</th><td><span class="path"><span>Notifications</span><span>Sensor alerts</span><span>Tell me when the fans are fast</span></span></td></tr>
 <tr><th scope="row">see how much memory Dyna uses</th><td><span class="path"><span>Performance</span></span></td></tr>
 <tr><th scope="row">update now</th><td><span class="path"><span>Updates</span><span>Check for updates</span></span></td></tr>
 <tr><th scope="row">uninstall it</th><td>Windows' settings: Apps, Installed apps, Dyna, Uninstall</td></tr></tbody></table></div>
@@ -140,7 +140,7 @@
 <tr><th scope="row">Call</th><td>WhatsApp or Telegram rings</td><td>It rings large; click the slim line while talking</td></tr>
 <tr><th scope="row">Timer</th><td>A timer or focus session starts in the Clock app</td><td>Click</td></tr>
 <tr><th scope="row">Sensor</th><td>An app starts to use the microphone, camera or location</td><td>Click</td></tr>
-<tr><th scope="row">Sensor alert</th><td>The CPU gets hot, or the fans are at full speed. ASUS laptops so far</td><td></td></tr>
+<tr><th scope="row">Sensor alert</th><td>The CPU gets hot, or the fans reach the speed you chose. ASUS laptops so far</td><td></td></tr>
 <tr><th scope="row">Charging</th><td>You plug in the charger</td><td></td></tr>
 <tr><th scope="row">Device</th><td>A Bluetooth device connects or disconnects</td><td></td></tr>
 <tr><th scope="row">Share</th><td>You drag a file, picture or text</td><td>Drop on it</td></tr></tbody></table></div>
@@ -360,7 +360,7 @@
 <tr><th scope="row">Sleek notifications</th><td>Length, 100% to 500%, and 1 to 3 lines</td><td>100%, 1 line</td></tr>
 <tr><th scope="row">Apps with their own length</th><td>The same for single apps</td><td></td></tr>
 <tr><th scope="row">CPU temperature</th><td>Tells when the CPU reaches 75, 85 or 95 °C, and again at each step above</td><td>Off</td></tr>
-<tr><th scope="row">Fans at full speed</th><td>Tells when they reach the highest speed Dyna has seen on this PC</td><td>On</td></tr>
+<tr><th scope="row">Tell me when the fans are fast</th><td>From the RPM you choose. The setup asks too, and Dyna asks once after the update</td><td>Off</td></tr>
 <tr><th scope="row">Say when an app uses them</th><td>The microphone, camera and location island</td><td>On</td></tr></tbody></table></div>
 <h3 id="settings-phone"><a href="#settings-phone">Phone</a></h3>
 <div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">What it does</th><th scope="col">At first</th></tr></thead><tbody><tr><th scope="row">Send files by dragging</th><td>The island comes when you drag</td><td>On</td></tr>
@@ -413,8 +413,8 @@
 <p>Only ASUS has been tried on a real laptop so far. The others are built from what is known about them, so the first run on yours is still a test. If something is off, <a href="https://github.com/Shashwat-Gupta57/Dyna/issues">tell us</a> with your model.</p>
 <p>Where permission is needed, Dyna installs a small helper that can do nothing but read and set the mode. Dyna itself stays a normal program without administrator rights.</p>
 <h3 id="laptops-temperature-and-fans"><a href="#laptops-temperature-and-fans">Temperature and fans</a></h3>
-<p>On ASUS laptops with Armoury Crate, Dyna can also read how hot the CPU is and how fast the fans turn. It looks every 15 seconds, and the sensor island tells you when the CPU reaches the temperature you chose in <span class="path"><span>Notifications</span><span>Sensor alerts</span></span>, or when the fans are at full speed.</p>
-<p>No laptop says how fast its fans can turn. So the highest speed Dyna has ever seen on yours counts as full, once it has lasted a few minutes. During games and films in full screen it waits, and tells you afterwards if it is still so.</p>
+<p>On ASUS laptops with Armoury Crate, Dyna can also read how hot the CPU is and how fast the fans turn. It looks every 15 seconds, and the sensor island tells you when the CPU reaches the temperature, or a fan the speed, that you chose in <span class="path"><span>Notifications</span><span>Sensor alerts</span></span>.</p>
+<p>Armoury Crate shows how fast your fans can get. Choose a little less than that, such as 6500 RPM for fans that reach 6600, because the speed goes up and down a bit. During games and films in full screen Dyna waits, and tells you afterwards if it is still so.</p>
 </section>
 
 <section id="stanex" class="chapter"><h2>Stanex</h2>

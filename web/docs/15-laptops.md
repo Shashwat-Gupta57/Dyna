@@ -16,6 +16,6 @@ Only ASUS has been tried on a real laptop so far. The others are built from what
 Where permission is needed, Dyna installs a small helper that can do nothing but read and set the mode. Dyna itself stays a normal program without administrator rights.
 
 ### Temperature and fans
-On ASUS laptops with Armoury Crate, Dyna can also read how hot the CPU is and how fast the fans turn. It looks every 15 seconds, and the sensor island tells you when the CPU reaches the temperature you chose in {Notifications > Sensor alerts}, or when the fans are at full speed.
+On ASUS laptops with Armoury Crate, Dyna can also read how hot the CPU is and how fast the fans turn. It looks every 15 seconds, and the sensor island tells you when the CPU reaches the temperature, or a fan the speed, that you chose in {Notifications > Sensor alerts}.
 
-No laptop says how fast its fans can turn. So the highest speed Dyna has ever seen on yours counts as full, once it has lasted a few minutes. During games and films in full screen it waits, and tells you afterwards if it is still so.
+Armoury Crate shows how fast your fans can get. Choose a little less than that, such as 6500 RPM for fans that reach 6600, because the speed goes up and down a bit. During games and films in full screen Dyna waits, and tells you afterwards if it is still so.
