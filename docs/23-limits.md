@@ -10,6 +10,7 @@ What we know is missing or untried, so that nobody has to find out alone.
 - Firefox and Zen can't take the extension yet.
 - Lenovo, HP and Samsung laptops haven't been tried on real hardware.
 - Sleep animations and calls haven't been tried with several monitors.
+- The opening animations haven't been tried with several monitors. Store apps may close without one.
 - Regular phone calls through Phone Link aren't answered in Dyna.
 - Dyna's file isn't signed.
 

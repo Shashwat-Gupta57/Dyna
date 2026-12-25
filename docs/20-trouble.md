@@ -5,7 +5,7 @@ group: Reference
 - Rest the mouse at the edge for a moment; passing by isn't enough.
 - It stays away over full-screen apps, games and presentations.
 - While music plays, the edge doesn't open it. Turn that on with {Audio > Status island next to it}.
-- Look in {Customisation > Place on the screen} where it is. Between two monitors there is no edge to push against, so choose another place.
+- Look in {Customisation > Place and layout} where it is. Between two monitors there is no edge to push against, so choose another place.
 - Is Dyna running? Open it from the Start menu.
 
 ### Notifications still come in Windows' box

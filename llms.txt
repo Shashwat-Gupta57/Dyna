@@ -18,7 +18,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 ## What it does
 
 - Status island: time, Wi-Fi, battery. Expanded: brightness, volume, laptop modes (ASUS, Lenovo, HP, Samsung), Wi-Fi, Bluetooth, airplane mode, Focus, sleep, hibernate.
-- Sensor alerts: when the CPU reaches 75, 85 or 95 °C and when the fans reach the RPM the user chose (Notifications > Sensor alerts). ASUS laptops so far.
+- Sensor alerts (Notifications > Sensor alerts): when 75, 90, 95 or 100% of the RAM is used, and when 50, 30 or 10% of the battery is left. On ASUS laptops also when the CPU reaches 75, 85 or 95 °C and when the fans reach the RPM the user chose.
+- Apps open with an animation, and close with it backwards: Deblur, Pull out, Build, Dust, Blueprint or Random. Off at first (Customisation > Opening apps).
 - Audio islands: one for every app that plays, and with the browser extension one for every tab. Skip, jump, loop.
 - Notifications in the island instead of Windows' box, with mute, one-time passwords and buttons.
 - WhatsApp and Telegram calls in the island: answer, mute, camera, share the screen, own ringtone.
@@ -28,8 +29,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - Screen time with a "time machine" that rebuilds the desktop of any moment from names and places, never from screenshots.
 - A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.
 - Twelve places on the screen, eight accent colours, five looks, among them liquid glass (Customisation > Theme > Islands).
-- Each kind of island has its own size, 50% to 500%, and length, up to 500% (Customisation > Size of the islands).
-- Several islands side by side, or one for everything that gets longer and then taller (Customisation > Islands at once).
+- Each kind of island has its own size, 50% to 500%, and length, up to 500% (Customisation > Size and length).
+- Several islands side by side, or one for everything that gets longer and then taller (Customisation > Place and layout > Islands at once).
 - The status island can stay on the screen, or come whenever only the desktop is seen (Customisation > Status island).
 - Short videos (YouTube Shorts, Instagram, TikTok, Facebook Reels) get no island unless Audio > Short videos is on.
 
@@ -54,7 +55,7 @@ Please don't:
 - Is it safe? The code is open, it has no server, and what it sees stays on the PC. Windows warns because the file has no paid signature.
 - How much memory does it use? Settings > Performance shows it live. WhatsApp in the background, which is off unless chosen, takes a few hundred MB more, and rests while WhatsApp Web is open in a browser with the extension.
 - Does it work in games? It stays away over full-screen apps, games and presentations.
-- Can I move it? Yes, Customisation > Place on the screen: 4 edges with 3 spots each.
+- Can I move it? Yes, Customisation > Place and layout: 4 edges with 3 spots each.
 - Does it have a light mode? Not yet.
 - Does it replace the taskbar? No. It changes nothing in Windows for good, and gives Windows its notification box back when it closes.
 - Which browsers? Chrome, Edge, Brave and others of the Chromium family. Firefox not yet.

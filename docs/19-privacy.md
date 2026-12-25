@@ -8,7 +8,7 @@ Dyna has no account and no server. What it sees stays on your PC.
 | Notifications, to show them | The names of the apps that sent one, and the titles you muted |
 | Names, titles and places of windows, if you switch on screen time | 30 days, on this PC |
 | Which app uses the microphone, camera or location | Only which microphones you stopped. It never opens any of them itself |
-| The picture of the screen, for the sleep animation and the liquid glass look | Nothing. It is only in memory |
+| The picture of the screen, for the sleep animation, the opening animations and the liquid glass look | Nothing. It is only in memory |
 | Calls, to show them | The last 50, on this PC |
 
 ### When it goes online
