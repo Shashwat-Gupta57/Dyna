@@ -29,6 +29,7 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.
 - Twelve places on the screen, eight accent colours, five looks, among them liquid glass (Customisation > Theme > Islands).
 - Each kind of island has its own size, 50% to 500%, and length, up to 500% (Customisation > Size of the islands).
+- Several islands side by side, or one for everything that gets longer and then taller (Customisation > Islands at once).
 - The status island can stay on the screen, or come whenever only the desktop is seen (Customisation > Status island).
 - Short videos (YouTube Shorts, Instagram, TikTok, Facebook Reels) get no island unless Audio > Short videos is on.
 
@@ -160,6 +161,7 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | I want to… | Do this |
 |---|---|
 | move the island to another edge | {Customisation > Place on the screen} |
+| have one island instead of several | {Customisation > Islands at once > One} |
 | stand it upright at the side | {Customisation > Orientation > Vertical} |
 | change the colour | {Customisation > Theme > Accent} |
 | make it see-through | {Customisation > Theme > Islands > Glass} |
@@ -252,6 +254,11 @@ With two monitors, push the edge of the other one, and the pinned island moves t
 
 ### Several at once
 Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.
+
+### One island for everything
+If several islands are too many for you, choose {Customisation > Islands at once > One}. The time, music, notifications, calls and everything else then share one island. It gets longer when something joins, and goes on in another line when the screen isn't wide enough. When you open one part, such as a song, the others stand below each other beside it.
+
+What you opened stays open while the mouse is anywhere on the island. The edge shows the time there also while music plays, and the island is always horizontal.
 
 ### Liquid glass
 {Customisation > Theme > Islands} has five looks. **Liquid glass** bends and softens what is behind an island, like a thick piece of glass, and turns darker over bright pages so that you can still read it. It takes more of the processor while something moves behind it. In screenshots the islands are see-through, but nothing is bent.
@@ -555,6 +562,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Setting | What it does | At first |
 |---|---|---|
 | Place on the screen | One of 12 places: 4 edges with 3 spots each | Top, centre |
+| Islands at once | Several, or one that everything shares | Several |
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
 | Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
