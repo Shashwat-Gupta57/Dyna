@@ -248,8 +248,10 @@ public partial class App : Application
         SessionEnding += (_, e) => ScreenTime.Stop(e.ReasonSessionEnding == ReasonSessionEnding.Shutdown ? "shutdown" : "signed out");
         Autostart.Refresh();
         WebWhatsApp.Instance.Notified += (title, body) => Arrive(new("WhatsApp", RecentCallsView.LogoOf("WhatsApp"), DateTimeOffset.Now, title, body) { AppId = WebWhatsApp.AppId });
+        Openings.Apply();
         Settings.Changed += () =>
         {
+            Openings.Apply();
             if (WebWhatsApp.Instance.Now == WebWhatsApp.State.Failed) WebWhatsApp.Instance.Stop(); // tried again
             inbox.TurnOn(Settings.Current.TakeNotifications);
             if (!leaving) island?.Rearrange(status);
@@ -399,7 +401,7 @@ public partial class App : Application
         }
         if (!status.PluggedIn) arrivals.RemoveAll(a => a.What.Charger);
         foreach (var arrival in Devices.News(now)) Arrive(arrival, now);
-        foreach (var alert in heat.Tick(now, may: !quiet && !leaving)) Arrive(alert, now);
+        foreach (var alert in heat.Tick(now, may: !quiet && !leaving, status)) Arrive(alert, now);
 
         if (now >= nextCheck)
         {

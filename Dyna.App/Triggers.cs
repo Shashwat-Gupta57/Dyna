@@ -133,7 +133,8 @@ sealed class Arrivals
 /// <summary>Finds the changes worth showing without being asked.</summary>
 sealed class Announcer(Status first)
 {
-    static readonly int[] LowLevels = [20, 10];
+    /// <summary>At 10% the sensor island says it, if it may.</summary>
+    static int[] LowLevels => Settings.Current.BatteryAlerts ? [20] : [20, 10];
     bool pluggedIn = first.PluggedIn, wifi = first.Wifi is not null;
     int warned = Level(first);
     long? wifiChanged;

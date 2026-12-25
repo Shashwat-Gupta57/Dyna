@@ -28,7 +28,12 @@
             </DockPanel>
         </Border>
         <DockPanel Grid.Column="1">
-            <TextBlock x:Name="PageTitle" DockPanel.Dock="Top" FontSize="20" FontWeight="SemiBold" Margin="34,19,24,4" />
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="34,19,24,4">
+                <Button x:Name="ToOverview" Style="{StaticResource Tool}" Visibility="Collapsed" Margin="-12,-6,4,-6" Click="OnOverview" AutomationProperties.Name="Back to Customisation">
+                    <TextBlock Style="{StaticResource Icon}" FontSize="14" Text="&#xE76B;" />
+                </Button>
+                <TextBlock x:Name="PageTitle" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
             <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" Focusable="False" />
         </DockPanel>
     </Grid>

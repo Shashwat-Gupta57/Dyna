@@ -88,6 +88,39 @@ static class Desktop
         if (IsBuried(window)) SetWindowPos(window, LowestOfSnipper() ?? -1 /* topmost */, 0, 0, 0, 0, 0x0013 /* keep place and size, no activate */);
     }
 
+    /// <summary>In percent, rounded up, so that it is 100 when nearly nothing is left.</summary>
+    public static int MemoryUsed
+    {
+        get
+        {
+            var about = new MEMORYSTATUSEX { Size = Marshal.SizeOf<MEMORYSTATUSEX>() };
+            return GlobalMemoryStatusEx(ref about) && about.Total > 0 ? (int)Math.Ceiling(100.0 * (about.Total - about.Free) / about.Total) : 0;
+        }
+    }
+
+    struct MEMORYSTATUSEX
+    {
+        public int Size, Load;
+        public ulong Total, Free, TotalPaged, FreePaged, TotalVirtual, FreeVirtual, Extended;
+    }
+
+    [DllImport("kernel32")] static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX about);
+
+    /// <summary>After it comes what is above every normal window, but below the taskbar, the islands and all else that stays on top.</summary>
+    /// <param name="but">These don't count.</param>
+    public static nint LowestTopmost(IReadOnlyCollection<nint> but)
+    {
+        nint lowest = -1; // topmost
+        EnumWindows((window, _) =>
+        {
+            if (!IsWindowVisible(window) || but.Contains(window)) return true;
+            if (!IsTopmost(window)) return false;
+            lowest = window;
+            return true;
+        }, 0);
+        return lowest;
+    }
+
     /// <summary>Snipper stays above Dyna, so that it can capture it. One that has sunk itself doesn't count.</summary>
     static nint? LowestOfSnipper()
     {

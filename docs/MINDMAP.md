@@ -3,41 +3,45 @@ legend: S.=Settings  UIA=UI Automation  !=trap learnt the hard way  ~>=calls/lea
 use: find feature line -> jump. full behaviour text: FEATURES.md same heading. why: ARCHITECTURE.md. all symbols: CODEMAP.md
 
 ## spine
-loop: App.Tick@376 -> List<IslandItem> -> IslandWindow.Show@171 -> IslandWindow.Fill@214 (switch per item type) -> Slot (Slot.Change@137 animates swap, Slot.Swap@129 other view)
-new island kind = record in IslandItem.cs + view : IIslandView@Slot:8 + case in Fill + items.Add in Tick + Clicked/own event wired in App.Create@689 + status refresh in IslandWindow.Update@406
-window: new per opening App.Create@689, App.Leave@819 ends it. !finished animations hold state, never reuse
+loop: App.Tick@378 -> List<IslandItem> -> IslandWindow.Show@171 -> IslandWindow.Fill@214 (switch per item type) -> Slot (Slot.Change@137 animates swap, Slot.Swap@129 other view)
+new island kind = record in IslandItem.cs + view : IIslandView@Slot:8 + case in Fill + items.Add in Tick + Clicked/own event wired in App.Create@691 + status refresh in IslandWindow.Update@406
+window: new per opening App.Create@691, App.Leave@821 ends it. !finished animations hold state, never reuse
 timing rules, pure+tested: EdgeTrigger@Triggers:6 50ms rest, Stay@Triggers:18 400ms after mouse / 4s announced, Presence@Triggers:51 8s after pause, Repeats@Triggers:68 10s, Arrivals@Triggers:102 2s, Announcer@Triggers:134, Glance@Triggers:35
 where: Place@9 Place.IsAsked@28; !atEdge needs over==null, so an island under the mouse blocks opening by edge
 quiet (game/film/fullscreen): Desktop.DoNotDisturb@42, checked 1/s
-settings: Settings@26 %APPDATA%\Dyna\settings.json; new one = property there + Row in SettingsWindow page. pages: SettingsWindow.General@87 SettingsWindow.Customisation@159 SettingsWindow.AudioPage@279 SettingsWindow.Notifications@291 SettingsWindow.Bluetooth@428 SettingsWindow.Extensions@488 SettingsWindow.WhatsAppPage@636 SettingsWindow.PerformancePage@667 SettingsWindow.Updates@711 ; ScreenTimePage.cs + Phone/PhoneRows.cs are partials
+!button in top 52px of a frameless window drags it unless named in Frameless.Apply@28
+settings: Settings@31 %APPDATA%\Dyna\settings.json; new one = property there + Row in SettingsWindow page. pages: SettingsWindow.General@93 SettingsWindow.Customisation@181 (list) -> SettingsWindow.Parts@171 SettingsWindow.AudioPage@412 SettingsWindow.Notifications@424 SettingsWindow.Bluetooth@563 SettingsWindow.Extensions@623 SettingsWindow.WhatsAppPage@771 SettingsWindow.PerformancePage@802 SettingsWindow.Updates@846 ; ScreenTimePage.cs + Phone/PhoneRows.cs are partials
 rows: CardWindow.Row@179 CardWindow.Choice@28 (!>5 options + note => below:true, else the note is squeezed to nothing) CardWindow.Switch@166 CardWindow.Pictures@47
-motion: Motion@40 springs, Motion.Off@49 = Windows' animations off. icons Glyph.Make@50 (E708 moon E7ED bell-off EA8F bell E916 stopwatch E718/E77A pin/unpin)
-exit: App.OnExit@827 must give back: notification box, call windows, Clock's timer, muted ring
+motion: Motion@40 springs, Motion.Off@49 = Windows' animations off. icons Glyph.Make@55 (E708 moon E7ED bell-off EA8F bell E916 stopwatch E718/E77A pin/unpin)
+exit: App.OnExit@829 must give back: notification box, call windows, Clock's timer, muted ring
 
 ## islands
-status sleek StatusView@9 StatusIcons@9 ; expanded=ControlPanel@12 ControlPanel.Act@94 (top row) ControlPanel.Key@103 (toggles) ControlPanel.Arrange@65 widths 380/slim 330, PanelEditor.PanelWidth@13 must match; opened by App.OpenPanel@655 closed App.CloseStatus@652 (place=whose place it took)
+status sleek StatusView@9 StatusIcons@9 ; expanded=ControlPanel@12 ControlPanel.Act@94 (top row) ControlPanel.Key@103 (toggles) ControlPanel.Arrange@65 widths 380/slim 330, PanelEditor.PanelWidth@13 must match; opened by App.OpenPanel@657 closed App.CloseStatus@654 (place=whose place it took)
 audio AudioView@10 AudioView.SetOpenness@110 one spring for all; AudioView.SleekFor@90 width; sources AudioSources@4 <- Player@Media:46 (SMTC) + Vlc@Media:304 + BrowserTabs@14 ; shorts/reels: page.js.isShort (by address) -> Media.Short -> BrowserTabs.Wanted, S.ShortVideos off
  !Chrome tells new song up to 20s late => Player.Look@Media:114 polls names 2/s. !VLC: send, never post, WM_APPCOMMAND (crash)
  loop 3 ways AudioView.OnLoop@139 -> page.js / SMTC repeat / AudioSources.Rewind@71. mute key pauses MutePause.Tick@22
-notification NoticeView@9 NoticeView.Show@44 (bubble in focus) <- Inbox@Notices:57 Inbox.Tick@Notices:101 Inbox.Read@Notices:259 ; queue App.waiting@54 ; mute Settings.MuteKey@64 Settings.IsMuted@65 exact app+title ; open like Windows NoticeOpen.Open@21 (wpndatabase.db launch args)
+notification NoticeView@9 NoticeView.Show@44 (bubble in focus) <- Inbox@Notices:57 Inbox.Tick@Notices:101 Inbox.Read@Notices:259 ; queue App.waiting@54 ; mute Settings.MuteKey@69 Settings.IsMuted@70 exact app+title ; open like Windows NoticeOpen.Open@21 (wpndatabase.db launch args)
  !box = signal: ShellExperienceHost window uncloaks; hung SEH => nothing arrives, restart it. !listener event needs package identity => poll. buttons only while box open Inbox.Press@Notices:132
  bell list RecentView@9 Inbox.Recent@Notices:311
-timer TimerView@14 <- ClockTimers@31 ClockTimers.Read@90 ClockTimers.Act@176 ; shown rules App.TickTimers@617 Settings.PinTimer@61 Settings.ClockInDyna@57
+timer TimerView@14 <- ClockTimers@31 ClockTimers.Read@90 ClockTimers.Act@176 ; shown rules App.TickTimers@619 Settings.PinTimer@66 Settings.ClockInDyna@62
  !Clock lists timers only on Timer page + not minimised => ClockTimers.remembered@43. English names only ClockTimers.Timer@153 ClockTimers.Duration@168
  !floating mini timer: no UIA, no CoreWindow, untitled frame => ClockTimers.FloatingTimers@131 hidden at -20000. !-32000 = minimised, never park there
  !FocusSessionManager tells only on/off; pause = off; end = pause then ResetButton. registry focusactivesessions blob useless
-sensor SensorView@13 SensorWatch@Sensors:67 SensorLog@Sensors:45 ; mic stop = session mute, Windows persists it => Settings.Microphones@134
-heat/fans HeatWatch@Heat:9: StepLog@Heat:46: <- IHeat@IExtension:35: (ASUS AsusExtension.Sense@67) S.HotCpu S.FanAlert ; asked: SetupWindow, FansAsk@8 ; !no laptop tells max rpm => user types it, never learn or guess it
+sensor SensorView@13 SensorWatch@Sensors:67 SensorLog@Sensors:45 ; mic stop = session mute, Windows persists it => Settings.Microphones@159
+ram/battery alerts HeatWatch.Tick@Heat:24 S.MemoryAlerts S.BatteryAlerts Desktop.MemoryUsed@92 (battery steps as 100-left)
+heat/fans HeatWatch@Heat:10: StepLog@Heat:58: <- IHeat@IExtension:35: (ASUS AsusExtension.Sense@67) S.HotCpu S.FanAlert ; asked: SetupWindow, FansAsk@8 ; !no laptop tells max rpm => user types it, never learn or guess it
 charging/devices ArrivalView@10 Orbit@7 Devices@111 (!DeviceWatcher filter IssueInquiry:=False)
 share Phone/: Sharing@23 ShareView@11 DragWatch@20 Dragged@14 Phones@36 LocalSend@20 ObexPush@11
-focus: Settings.FocusNow@55 = own switch || ClockTimers.WindowsFocus@36 ; bell 1.5s, audio bars only, sensors signs only, timer without name
-pinned/on empty desktop: S.PinStatus S.StatusOnDesktop -> Desktop.IsBare@196 -> App.Tick@376 keeps/kept ; App.RefreshNowAndThen@678 (Status.Read = 20ms cpu, never 1/s all day). !kept island never gone => update + other monitor handled by kept
+focus: Settings.FocusNow@60 = own switch || ClockTimers.WindowsFocus@36 ; bell 1.5s, audio bars only, sensors signs only, timer without name
+pinned/on empty desktop: S.PinStatus S.StatusOnDesktop -> Desktop.IsBare@229 -> App.Tick@378 keeps/kept ; App.RefreshNowAndThen@680 (Status.Read = 20ms cpu, never 1/s all day). !kept island never gone => update + other monitor handled by kept
 one island: S.OneIsland -> IslandWindow hull + Lines@10 (Lines.Pack@31 places, pure+tested) ; Slot part=true: no shape ; Slot.Final@45 Motion.GoesTo@191 ; App.Tick On()/slid mouse rules ; KeyAt nearest part. !pack final sizes, never the moving ones
-size/length per kind: S.IslandSizes S.IslandLengths Settings.ScaleOf@48 Settings.LengthOf@49 -> IslandWindow.Fill@214 -> Slot.Zoom@94 (LayoutTransform) Slot.Length@68 Slot.Share@79 (inherited) -> Spread@11 (Far = first part at the end), AudioView.SleekFor@90 ; Slot.Settle@107 glides ; too large => Viewbox Holder shrinks the row ; CardWindow.Percent@103 ; notifications length = NoticeSize.Length
+size/length per kind: S.IslandSizes S.IslandLengths Settings.ScaleOf@53 Settings.LengthOf@54 -> IslandWindow.Fill@214 -> Slot.Zoom@94 (LayoutTransform) Slot.Length@68 Slot.Share@79 (inherited) -> Spread@11 (Far = first part at the end), AudioView.SleekFor@90 ; Slot.Settle@107 glides ; too large => Viewbox Holder shrinks the row ; CardWindow.Percent@103 ; notifications length = NoticeSize.Length
 theme Theme.Apply@24 Theme.Accents@18 keys Accent AccentFaint IslandBack IslandEdge IslandMuted IslandTray. liquid: IslandWindow.Glaze@126 -> LiquidGlass.Look@177 (BitBlt, minus own drawing) -> LiquidLens.Take@34 LiquidLens.Soften@99 LiquidLens.Draw@222 ; !LayoutUpdated wakes it, never subscribe Rendering for good (WPF then draws always). !XAML must use DynamicResource: styles freeze StaticResource brushes. Good(green)=battery/charging, not accent. no light mode: views hold own whites
 
+app opening: S.Opening -> Openings.Apply@60 own thread, Openings.OnEvent@125 (WinEvent shown/uncloaked) -> Openings.Play@213 loop Shot.Take@Openings:436 -> BlurStage BlurStage.Show@215 (blur = BlurStage.Deblur@104, cloth = BlurStage.Pull@142 BlurStage.Move@195 -> PullOut.Lines@Warp:50 pure+tested, always as from the bottom, PullOut.Turn@Warp:24 for other edges = Turned() in the shader, keep both alike; PullOut.Next@Warp:21 which place S.PullEdge S.PullSpot S.PullRandom S.PullLeftOut, Warp.Draw@211 D3D by vtable number) ; random: Openings.Next@27 S.OpeningLeftOut, Openings.cameBy = same way back ; S.OpeningSpeed Openings.LengthAt@397 ; new look = value in Opening + other PullOut.Lines or visuals ; dust = BlurStage.Dust@178 Warp.DrawDust@223 (grains in shader) ; build/blueprint = BlurStage.Play@164 -> Scene@19: Building@15 Drafting@10 <- Parts.Read@BuildPlan:24 (pixels only) Parts.IsSettled@BuildPlan:13 BuildPlan.Make@188 pure+tested ; closing = Openings.Leave@327 (hidden event of the front app, shot within 30ms), Scene.TakeApart@67 then time runs down: every Move must work backwards ; !fresh browsers shown behind others 50ms, Start menu covers all: wait IsSeen 800ms, Openings.OnStart@158 picture before menu ; several at once: Openings.Prepare@98 stage per app, share BlurStage.Card ; !fullscreen stage = quiet mode unless NonRudeHWND ; !WPF alias Wpf, Media is Dyna's class ; !Warp texture shared with others: never clear it ; !BlurStage capture-excluded: test with isSecret:false. !PropertyValue boxed by Windows only. !one DispatcherQueue per thread
+
 ## calls
-types Call@Calls:19 CallStage@Calls:11 CallAct@Calls:14 ; current App.CurrentCall@574 App.Calling@37 (ICalls@WebCalls:8 CallWindows@Calls:234 x2, WebCalls@24)
+types Call@Calls:19 CallStage@Calls:11 CallAct@Calls:14 ; current App.CurrentCall@576 App.Calling@37 (ICalls@WebCalls:8 CallWindows@Calls:234 x2, WebCalls@24)
 desktop WhatsApp/Telegram: CallWindows.Tick@Calls:284 CallWindows.Hide@Calls:330 (alpha0 + -20000 + off taskbar) CallWindows.Read@Calls:364 CallWindows.Do@Calls:621 ; readers CallLayout.Read@Calls:82 TelegramLayout.Read@Calls:147 ; per app CallApp@Calls:182
  !WhatsApp may accept End and ignore it => retry x3. !small form lacks hangup => CallWindows.Grow@Calls:611 keep large, CallWindows.PressAt@Calls:763. !Qt: don't move Telegram off screen (CallApp MovesAway)
 view CallView@9 CallScreen@9 LivePicture@12 (DWM thumbnail) ; time from the app itself CallLayout.Duration@Calls:69, words like Connecting CallLayout.IsWaiting@Calls:66
@@ -50,17 +54,17 @@ phone link calls: deliberately dropped Inbox.IsCopiedCall@Notices:308 ; plan = t
 diagnose: S.CallNotes -> LAD\calls.txt
 
 ## sleep, power, stanex
-Night.Begin@120 covers + IFading@Dust:6 ; ways Fading.Make@Fadings:30 Nightfall Dust Fadings Movings Spreadings ; Night.Darken@213 !stop drawing when dark, else standby drains
-wake Night.ScreenOff@139 Night.ScreenOn@153 Night.Wake@246 ; covers capture-excluded 0x11 ; after hibernation Night.HandOver@267 waits event Local\Stanex.Covering max 8s
+Night.Begin@122 covers + IFading@Dust:6 ; ways Fading.Make@Fadings:35 Nightfall Dust Fadings Movings Spreadings ; Night.Darken@215 !stop drawing when dark, else standby drains
+wake (same look+seed backwards) Night.ScreenOff@141 Night.ScreenOn@155 Night.Wake@248 ; covers capture-excluded 0x11 ; after hibernation Night.HandOver@268 waits event Local\Stanex.Covering max 8s
 real Controls.Sleep@102 (!modern standby: SetSuspendState hibernates => monitor off) Controls.Hibernate@160 Controls.ShutDown@128
 Windows' own entries SleepWatch@16 hooks only while Start/Win+X/Alt+F4 in front ; buttons PowerButton@15 <-> service ButtonService@16 ButtonActions@Buttons:24 (!must give buttons back always)
 StanexSetup@13 StanexSetup.Update@44 StanexSetup.SetShell@27 StanexSetup.StartedSince@103 (Kernel-Boot 27: 0 cold 1 fast startup 2 hibernate; sleep none)
 
 ## data, system
-screen time ScreenTime@281 Journal@ScreenTime:148 DayUse@ScreenTime:29 Drain@ScreenTime:249 LAD\screentime 30 days ; !names+places only, never pixels ; time machine DeskHistory@53 DeskView@8 LaneView@13 TimeMachineWindow@13
+screen time ScreenTime@281 Journal@ScreenTime:148 DayUse@ScreenTime:29 Drain@ScreenTime:249 LAD\screentime 30 days ; !names+places only, never pixels ; time machine DeskHistory@55 DeskView@8 LaneView@13 TimeMachineWindow@13
 brands ExtensionList@Extensions:15 IExtension@7 Dyna.Asus/Lenovo/Hp/Samsung ; admin helper Dyna.Power Firmware@9 PowerHelper@12 ; fallback WindowsModes@7
-quick settings Controls@11 ; Win32 Desktop@13 Desktop.HideBox@132 Desktop.MemoryOf@415 (private RAM; !PrivateMemorySize64 = commit, 2x too much) Meter@SettingsWindow:749
-setup SetupWindow@13 PcCheck@12 Installer@12 ; update Updater.Start@27 Updater.Look@48 GitHub.Latest@25 GitHub.Download@52 sha256 ; browser ext BrowserSetup.Register@24 guide BrowserWindow@11 ; old ext: BrowserTabs.Checked@44 <- BrowserSetup.IsOld@41 -> App.RemindToReload@333 (!bump manifest.json version with every ext change) ; Dyna.Unins
+quick settings Controls@11 ; Win32 Desktop@13 Desktop.HideBox@165 Desktop.MemoryOf@448 (private RAM; !PrivateMemorySize64 = commit, 2x too much) Meter@SettingsWindow:884
+setup SetupWindow@13 PcCheck@12 Installer@12 ; update Updater.Start@27 Updater.Look@48 GitHub.Latest@25 GitHub.Download@52 sha256 ; browser ext BrowserSetup.Register@24 guide BrowserWindow@11 ; old ext: BrowserTabs.Checked@44 <- BrowserSetup.IsOld@41 -> App.RemindToReload@335 (!bump manifest.json version with every ext change) ; Dyna.Unins
 
 ## work
 test: Dyna.Tests (no args all; `clock` = live Clock app, rings/starts sessions, reset after). !run the built exe with args, dotnet run may drop them

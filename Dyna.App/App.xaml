@@ -206,6 +206,26 @@
             </Setter>
         </Style>
         <!-- Coloured means clickable. -->
+        <!-- A whole row that opens a page. -->
+        <Style x:Key="Link" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="12" Padding="12,7">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="#12FFFFFF" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Back" Property="Background" Value="#1FFFFFFF" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource Accent}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="Tinted" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource Accent}" />
             <Setter Property="Background" Value="{DynamicResource AccentFaint}" />
@@ -376,12 +396,12 @@
             </Setter>
         </Style>
         <!-- A place at the edge of the small screen in the settings. -->
-        <Style x:Key="Spot" TargetType="RadioButton">
+        <Style x:Key="Spot" TargetType="ToggleButton">
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
+                    <ControlTemplate TargetType="ToggleButton">
                         <Border Background="Transparent" Padding="6">
                             <Border x:Name="Pill" Width="44" Height="12" CornerRadius="6" Background="#FF3E3E42" />
                         </Border>

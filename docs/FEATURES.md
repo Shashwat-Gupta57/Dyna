@@ -40,11 +40,11 @@ Keep this file true: a change to a feature changes its section here, in the same
   dark tint of the wallpaper's average colour (`Theme.Darkened`, from Windows' `TranscodedWallpaper`), or liquid glass. The styles look up `Accent`, `AccentFaint`,
   `IslandBack` and `IslandEdge` as they change (DynamicResource), so islands that are out change at once. No light mode yet: many views
   have their own light text.
-- **One island** (`Settings.OneIsland`, off; Customisation > Islands at once): the time, music, notifications, calls and the rest are parts of one shape. It gets
+- **One island** (`Settings.OneIsland`, off; Customisation > Place and layout > Islands at once): the time, music, notifications, calls and the rest are parts of one shape. It gets
   longer when something joins, and goes on in another line when the edge of the screen is reached (`Lines.Pack`, tested). Beside an open part, such as the controls,
   the small ones stand below each other. One spring moves the shape and its parts (`Lines`). The time is always first, and comes at the edge also while music
   plays. What is open stays open while the mouse is anywhere on it, and a song that slides under a resting mouse doesn't open. Always horizontal.
-- **Size and length** (Settings > Customisation > Size of the islands): for each kind (`IslandKind`: status, audio, notifications, calls, timers,
+- **Size and length** (Settings > Customisation > Size and length): for each kind (`IslandKind`: status, audio, notifications, calls, timers,
   sensors, charging, sharing) a size from 50% to 500%, of all of it with its text and icons (`Settings.IslandSizes`, `Slot.Zoom`), and a length
   up to 500% of the sleek one (`Settings.IslandLengths`, `Slot.Length`), from 100%, audio from 50%. −, + or a typed number (`CardWindow.Percent`).
   In a longer island what is last moves to its end (`Spread`), but no island is stretched beyond its share of the row (`Slot.Share`). When
@@ -61,7 +61,7 @@ Keep this file true: a change to a feature changes its section here, in the same
 - **Opening:** the mouse rests against the chosen place at the edge (`Place.IsAsked`, `EdgeTrigger`): seen there at two looks in a row
   (every 60 ms, 50 ms of rest), so it opens 60 to 120 ms after the mouse arrives, and passing doesn't open it. Not while a button is held, so dragging windows to
   the edge still works. While an audio island is there, the edge doesn't open the status island unless `Settings.StatusWithAudio`.
-- **Announcing**, 4 s: charger connected or disconnected, battery falls to 20% and 10%, Wi-Fi lost for more than a short moment or back
+- **Announcing**, 4 s: charger connected or disconnected, battery falls to 20% (and 10% without `Settings.BatteryAlerts`, or both islands would say it), Wi-Fi lost for more than a short moment or back
   (`Announcer`).
 - **Always on the screen** (`Settings.PinStatus`) and **on the empty desktop** (`Settings.StatusOnDesktop`, both off; Customisation > Status island): kept
   out by `App.Tick` (`keeps`), except over games, films and presentations. The desktop is empty when no window with a place on the taskbar is seen on that
@@ -275,7 +275,10 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - Click for details per app. Microphone: **Stop** mutes that app's audio session at once, and Windows remembers it until Allow
   (`Settings.Microphones`). Camera and location: **Block in Windows** opens the right settings page, **Close app** ends it.
 - While something is in use, the status island has a small green icon for it. Newer Insider builds don't name the app for location: "An app".
-- **Sensor alerts** (`HeatWatch`, Settings > Notifications > Sensor alerts): only where an extension can read them (`IHeat`, so far ASUS). The CPU at 75, 85 or
+- **RAM and battery** (`HeatWatch`, Settings > Notifications > Sensor alerts, both on at first): the sensor island at 75, 90, 95 and 100% of the memory used
+  (`Settings.MemoryAlerts`, `Desktop.MemoryUsed`, rounded up), and at 50, 30 and 10% of the battery left (`Settings.BatteryAlerts`; not while charging, and not for a level it
+  already was below when Dyna started). Looked at every 15 s, told at the second look; again only after falling 5% (battery: rising 3%), and at most every 10 min for each step.
+- **CPU and fans** (`HeatWatch`, the same page): only where an extension can read them (`IHeat`, so far ASUS). The CPU at 75, 85 or
   95 °C (`Settings.HotCpu`, off at first; the chosen step and those above it), and a fan at the speed the user chose (`Settings.FanAlert`, 0 = off), asked in the
   setup and once of those who update (`FansAsk`, `Settings.FansAsked`). Looked at every 15 s and 5 s after something was near, as it takes two looks in a row
   (`StepLog`). The same is told again after 10 minutes at the earliest. During games and films it waits.
@@ -310,6 +313,33 @@ Connecting the charger shows the battery while a light runs around the edge of t
   `ArrivalView`). Kinds from the Bluetooth class and the name (`DeviceKind`); many sound devices call themselves headsets, so the kind and one of
   15 icons can be chosen (`Settings.Devices`, page Bluetooth).
 
+## Opening apps
+
+- `Settings.Opening` (off; Customisation > Opening apps): **Deblur** lets every app come out of a blur, only within its own edges; **Pull out** pulls it out of the edge of the screen like a cloth (`PullOut`, `Warp`). 650 ms at 100% of `Settings.OpeningSpeed` (25 to 300%). `Openings` is told by Windows
+  (`SetWinEventHook`, shown and uncloaked) on a thread of its own, and lays `BlurStage` over the app: the place as it was, and above it a live picture (`Shot`)
+  that fades in and gets sharp, or takes its way from the bottom. The app itself isn't touched.
+- Pull out comes from one of the twelve places at the edge (`Settings.PullEdge`, `PullSpot`; bottom centre at first), in the middle of the thirds of that edge.
+  With `PullRandom` from another one each time, never the same twice in a row, but not from those in `PullLeftOut` (`PullOut.Next`, `PullOut.ForRandom`). The
+  settings only show them while Pull out is chosen (`SettingsWindow.PullPlaces`).
+- Pull out: the app's place with 90 px for its shadow is covered by how it was. At the end that gives way within 90 ms, so the shadow comes softly.
+- **Build** (`Building`, `BuildPlan`): 4 to 8 cursors drag the window and its panes out, type its writing, put in its icons, and one adds the shadow with a right-click, as in
+  Stanex. `Parts.Read` finds panes, writing and icons in the picture alone, once it has stopped changing (`Parts.IsSettled`), at the latest after 1.5 s. The live picture is there from
+  the start, under patches that are taken away. The plan takes at most 1.7 s, all of it 2.5 to 4 s.
+- **Blueprint** (`Drafting`): a blue sheet with a grid, the same parts on it as plain bars, then the app square by square, and the lines get shorter until they are gone. About 2.3 s.
+- **Dust** (`BlurStage.Dust`, `Warp.DrawDust`): up to 140,000 grains fly in, those at the chosen side first (`Settings.DustFrom`: left, right, top, bottom or random), 1.3 s.
+- Build and Blueprint end with a click on the app, or when another program's window comes to the front that isn't opening itself.
+- **Random** (`Openings.Next`): another one each time, never the same twice in a row, not from those in `Settings.OpeningLeftOut`. An app closes with the one it opened with
+  (`Openings.Way`), also with the same random place or side.
+- **Closing** (`Settings.Closing`, on; `Openings.Leave`): the same animation backwards when the app in front is closed or goes to the notification area. Build and Blueprint at twice
+  the speed, Build without the right-click. Not for apps closed while others are in front, minimised ones, nor Store apps, which Windows only cloaks.
+- Several at once, up to four, each with a stage of its own (`Openings.Prepare`); the newest is above. One that is covered by a newer one keeps its last picture.
+- Counted as an app: a window with a title bar or frame, no owner, at least 200 x 120 (`IsApp`, `HasFrame`, `IsLarge`), seen in its middle (`IsSeen`) within 800 ms: browsers started anew come to the front about 50 ms after
+  they are shown, and the Start menu covers the whole screen until it has gone. Until then the place is covered by how it was. Also one
+  that comes back from the notification area; not one that was minimised or comes back with another virtual desktop.
+- Moved within 250 ms, as many apps do: it starts anew at the new place. Later, or when closed: it ends. Not during games, films, presentations and the
+  sleep animation, nor when Windows' own animations are off. After three failures of the graphics card it gives up until switched on again.
+- Pictures stay in memory and are gone with the animation. A full HD one takes 18 ms on another thread (measured 2026-12-25).
+
 ## Sleep
 
 - **Sleep from Dyna:** `Night.Begin(Controls.Sleep)`, from Windows' own Sleep (below), the buttons, or Try it in the settings. The snowflake runs
@@ -323,8 +353,8 @@ Connecting the charger shows the battery while a light runs around the edge of t
   15 s with the screen off, and Windows logged "Austerity Battery Drain Budget Exceeded" during such a standby (seen on 2026-12-22).
 - **Waking up** (`Settings.WakeAnimation`, on; Customisation > Sleep): when the screen goes off (`PowerButton.ScreenChanged`, from
   GUID_CONSOLE_DISPLAY_STATE) the covers stay; after the lid or the timeout Dyna puts black ones up (`Night.ScreenOff`, `blackOnly`). When it comes on
-  (`ScreenOn`), each cover takes a fresh picture of what is under it (covers are left out of screen pictures, `SetWindowDisplayAffinity`), and a
-  new animation runs backwards at 1.4 times its speed (`Wake`, `Cover.Renew`). A locked PC waits for the sign-in. A key or the mouse after sleep
+  (`ScreenOn`), each cover takes a fresh picture of what is under it (covers are left out of screen pictures, `SetWindowDisplayAffinity`), and
+  the animation it went with, also a random one, runs backwards at 1.4 times its speed (`Wake`, `Cover.Renew`). A locked PC waits for the sign-in. A key or the mouse after sleep
   also wakes it, should Windows not tell. Covers that were never shown, with the screen off, just go.
 - **Stanex** (github.com/Shashwat-Gupta57/Stanex, its own app): after a power-on your desktop builds itself. When the screen comes on and
   Windows started anew meanwhile (Kernel-Boot event 27 newer than the screen going off: waking from hibernation), Dyna's wake animation steps
@@ -368,7 +398,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 
 ## Settings window
 
-Pages (`SettingsWindow`): General, Customisation (place, one island or several, orientation, theme, size and length of the islands, battery, sleep and its animations, status island design and order),
+Pages (`SettingsWindow`): General, Customisation (a list that opens pages of its own, `SettingsWindow.Parts`: Place and layout, Theme, Size and length, Status island with its battery, design and order, Opening apps, Sleep; the arrow by the title or the tab leads back),
 Screen time, Audio, Notifications (with Focus, timers, muted ones, calls, the ringtone and sensors), Phone, Bluetooth, WhatsApp, Extensions (brands,
 browsers, Snipper, Stanex), Performance, Updates. Closes when another
 app is clicked (`ClickedAway`), Esc too. Cards and rows: `CardWindow`.

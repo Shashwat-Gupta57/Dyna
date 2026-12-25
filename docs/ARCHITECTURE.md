@@ -89,6 +89,22 @@ Two windows. The islands' own has only a light tint and stays in pictures of the
 - Measured 2026-12-24, in percent of one core, against the black look: 2 more with only the time out, up to 6 more with an audio island and its bars.
 - Didn't work: Windows' Magnification API gives a black picture here. `HostBackdropBrush` gives only its own strong blur, never the picture, so nothing can be bent.
 
+## Opening apps
+
+The blur runs in Windows' compositor (`Windows.UI.Composition`), not in WPF: Dyna draws in software, and while an app starts the processor is busy. The compositor needs the blur described through `IGraphicsEffectD2D1Interop`, which only Win2D has ready made; `Blur` does it in a few lines instead of that package. Numbers in it must be boxed by Windows' own `PropertyValue`, .NET's boxes are refused.
+
+- Other programs' windows can't be blurred or hidden without changing them, and one left hidden by a crash would be lost. So a window above shows a picture of the same place, taken with `BitBlt`, about every 30 ms. It is left out of pictures of the screen, or it would see itself; so it isn't in the user's own screenshots either.
+- It lies above every normal window and below all that stays on top: taskbar, islands, Snipper.
+- Pull out: the compositor can only move, turn and stretch whole pictures, so `Warp` draws with Direct3D itself, one call for each frame: 256 lines, whose places `PullOut.Lines` works out. Edges and corners are made smooth in the shader. It is worked out as if it always came from the bottom; for another edge the screen is turned (`PullOut.Turn`), and the shader turns it back. It draws into one of the compositor's surfaces, which shares a texture with others, so only its own part may be touched.
+- The picture of how it was is taken once, of the whole monitor: many apps move just after they have shown up, and would be in a second one.
+- An app that is started from the Start menu would have the menu in the picture of how it was. So that picture is taken when the menu is uncloaked, before it is drawn (`Openings.OnStart`), and kept until two seconds after it has gone.
+- Closing: Windows tells of it when the window is already hidden, but fades it out; 18 and 29 ms after, a picture still shows all of it (measured 2026-12-25). Where it was is noted three times a second (`Openings.Watch`), as a closed window can't be asked.
+- Dust is drawn in one call too: the shader works out each grain from its number, so nothing is sent to the graphics card but the time.
+- Build and Blueprint are visuals of the compositor, moved every frame by one clock (`Scene.Move`). What the app consists of is read from its pixels: UI Automation is slow while an app starts, and makes browsers build their whole tree. The way of finding writing is that of Stanex; the panes are regions of one colour.
+- A stage that covers the whole screen is taken for a game by Windows, and Dyna would hide its islands: the window property `NonRudeHWND` prevents it (checked 2026-12-25).
+- Compositor and Direct3D device are shared by all stages (`BlurStage.Card`).
+- One dispatcher queue per thread: making a second one fails, also after the first stage is gone.
+
 ## Sensor island
 
 `SensorWatch` looks once a second on another thread, which takes about 2 ms. `SensorLog` decides what is news.
@@ -269,6 +285,13 @@ Snipper is an extension of Dyna and has priority: it is always above Dyna and ca
 | `Dyna.App/Theme.cs` | The accent and the colour of the islands |
 | `Dyna.App/LiquidGlass.cs` | The window with the liquid glass under the islands, and its look at the screen |
 | `Dyna.App/LiquidLens.cs` | Its optics, on pixels |
+| `Dyna.App/Openings.cs` | Which windows are apps that open, and the live picture for their animation |
+| `Dyna.App/BlurStage.cs` | The window above them, drawn by Windows' compositor, with its blur |
+| `Dyna.App/Warp.cs` | Pull out: the way of each line; drawing it and Dust with Direct3D |
+| `Dyna.App/Scene.cs` | What Build and Blueprint share: the app's window, its pieces, labels |
+| `Dyna.App/Building.cs` | Build: the cursors, and what they do on the screen |
+| `Dyna.App/BuildPlan.cs` | Finding an app's parts in its picture, and who builds which when |
+| `Dyna.App/Drafting.cs` | Blueprint: the grid, the sketch, and the app square by square |
 | `Dyna.App/Ringtone.cs` | The user's own ringtone |
 | `Dyna.App/CallHistory.cs`, `RecentCallsView.cs` | The calls Dyna has seen, and the island of the phone that lists them |
 | `Dyna.App/StanexSetup.cs` | Installs and updates Stanex (the startup animation, its own repository), its options, and tells Dyna's wake animation when to step aside |

@@ -18,6 +18,11 @@ public enum PanelLook { Lines, Dials, Slim }
 /// <summary>Those that have a size of their own.</summary>
 public enum IslandKind { Status, Audio, Notifications, Calls, Timers, Sensors, Charging, Sharing }
 
+/// <summary>Where the first of the dust comes together. As <see cref="Edge"/>.</summary>
+public enum DustEdge { Top, Bottom, Left, Right, Random }
+/// <summary>How the apps open: see <see cref="Openings"/>.</summary>
+public enum Opening { Off, Deblur, PullOut, Build, Dust, Blueprint, Random }
+
 public sealed record NoticeSize(int Length, int Lines);
 
 public /// <summary>How the screen goes dark: see <see cref="Fading"/>.</summary>
@@ -93,6 +98,23 @@ sealed class Settings
     public bool SleepByButton { get; set; }
     /// <summary>Those that Random never takes.</summary>
     public List<SleepLook> SleepLeftOut { get; set; } = [];
+    /// <summary>The animation over every app that opens.</summary>
+    public Opening Opening { get; set; }
+    /// <summary>Those that Random never takes.</summary>
+    public List<Opening> OpeningLeftOut { get; set; } = [];
+    /// <summary>In percent.</summary>
+    public int OpeningSpeed { get; set; } = 100;
+    public const int SlowestOpening = 25, FastestOpening = 300;
+    /// <summary>The same animation backwards when an app is closed.</summary>
+    public bool Closing { get; set; } = true;
+    public DustEdge DustFrom { get; set; } = DustEdge.Left;
+    /// <summary>Where Pull out comes from.</summary>
+    public Edge PullEdge { get; set; } = Edge.Bottom;
+    public Spot PullSpot { get; set; } = Spot.Middle;
+    /// <summary>From another place each time.</summary>
+    public bool PullRandom { get; set; }
+    /// <summary>The names of those that Random never takes (<see cref="Place.Name"/>).</summary>
+    public List<string> PullLeftOut { get; set; } = [];
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;
@@ -130,6 +152,9 @@ sealed class Settings
     public bool FansAsked { get; set; }
     /// <summary>And when the processor reaches this many °C, and each step above it (<see cref="HeatWatch.Steps"/>). 0 is never.</summary>
     public int HotCpu { get; set; }
+    /// <summary>The sensor island says when the memory fills up, and when the battery runs low (<see cref="HeatWatch.Memory"/>, <see cref="HeatWatch.Battery"/>).</summary>
+    public bool MemoryAlerts { get; set; } = true;
+    public bool BatteryAlerts { get; set; } = true;
     /// <summary>By program: true for apps that may not hear, false for those that may again, until they have been told.</summary>
     public Dictionary<string, bool> Microphones { get; set; } = [];
     public bool SendToPhone { get; set; } = true;

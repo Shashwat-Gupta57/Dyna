@@ -20,9 +20,14 @@ static class Fading
     public static SleepLook Next()
     {
         if (Settings.Current.SleepLook != SleepLook.Random) return Settings.Current.SleepLook;
-        var some = ForRandom;
-        if (some.Count > 1 && last is { } before) some.Remove(before);
-        return (last = some[Random.Shared.Next(some.Count)]).Value;
+        return (last = Another(ForRandom, last)).Value;
+    }
+
+    /// <summary>A random one, but not the one before, unless there is no other.</summary>
+    internal static T Another<T>(List<T> some, T? before) where T : struct
+    {
+        if (some.Count > 1 && before is { } not) some.Remove(not);
+        return some[Random.Shared.Next(some.Count)];
     }
 
     /// <param name="picture">Blue, green, red and an unused byte for each pixel.</param>

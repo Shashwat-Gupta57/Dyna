@@ -51,16 +51,18 @@ sealed class Night
         readonly WriteableBitmap image;
         readonly Area place;
         readonly double scale;
+        readonly SleepLook look;
+        readonly int seed = Random.Shared.Next(1 << 20);
 
         public double Length => fall.Length;
         public Area Place => place;
 
         public Cover(Area place, int[] picture, double scale, SleepLook look)
         {
-            (this.place, this.scale) = (place, scale);
+            (this.place, this.scale, this.look) = (place, scale, look);
             (WindowStyle, ResizeMode, ShowInTaskbar, Topmost, WindowStartupLocation, Title) = (WindowStyle.None, ResizeMode.NoResize, false, true, WindowStartupLocation.Manual, "Dyna");
             (Background, Cursor) = (Brushes.Black, Cursors.None);
-            fall = Fading.Make(look, picture, place.Width, place.Height, scale, Random.Shared.Next(1 << 20));
+            fall = Fading.Make(look, picture, place.Width, place.Height, scale, seed);
             image = new(place.Width, place.Height, 96, 96, PixelFormats.Bgr32, null);
             image.WritePixels(new(0, 0, place.Width, place.Height), picture, place.Width * 4, 0);
             var shown = new Image { Source = image, Stretch = Stretch.Fill };
@@ -86,10 +88,10 @@ sealed class Night
 
         public void Uncover() => Set(13, 0);
 
-        /// <summary>A fresh picture and a new animation, dark at first: for waking up, backwards.</summary>
-        public void Renew(int[] picture, SleepLook look)
+        /// <summary>A fresh picture for the same animation, dark at first: for waking up, backwards.</summary>
+        public void Renew(int[] picture)
         {
-            fall = Fading.Make(look, picture, place.Width, place.Height, scale, Random.Shared.Next(1 << 20));
+            fall = Fading.Make(look, picture, place.Width, place.Height, scale, seed);
             image.WritePixels(new(0, 0, place.Width, place.Height), picture, place.Width * 4, 0);
             Draw(fall.Length);
         }
@@ -242,7 +244,7 @@ sealed class Night
         CompositionTarget.Rendering += Move;
     }
 
-    /// <summary>After sleep: a fresh picture of the screen comes back, with the animation backwards; or at once, if that is switched off.</summary>
+    /// <summary>After sleep: a fresh picture of the screen comes back, with the animation it went with backwards; or at once, if that is switched off.</summary>
     void Wake()
     {
         asleep = false;
@@ -255,8 +257,7 @@ sealed class Night
         }
         try
         {
-            var look = Fading.Next();
-            foreach (var cover in covers) cover.Renew(Capture(cover.Place), look);
+            foreach (var cover in covers) cover.Renew(Capture(cover.Place));
             time = covers.Max(c => c.Length);
             Return(Waking);
         }

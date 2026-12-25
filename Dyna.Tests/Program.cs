@@ -160,6 +160,7 @@ Check(!glance.IsDue(15, false, 1_700_000) && !glance.IsDue(15, true, 1_800_000) 
 Check(!glance.IsDue(1, true, 2_600_001) && glance.IsDue(1, true, 2_660_001), "a new period counts from the change");
 
 var normal = new Status(50, false, 4);
+Settings.Current.BatteryAlerts = false;
 var a = new Announcer(normal);
 Check(!a.IsNews(normal, 0), "nothing changed");
 Check(a.IsNews(normal with { PluggedIn = true }, 1) && !a.IsNews(normal with { PluggedIn = true }, 2), "charger connected, once");
@@ -171,6 +172,9 @@ a.IsNews(normal with { PluggedIn = true }, 10);
 a.IsNews(normal, 11);
 Check(a.IsNews(normal with { Battery = 20 }, 12), "announced again after charging");
 Check(!new Announcer(normal with { Battery = 15 }).IsNews(normal with { Battery = 15 }, 0), "starting with a low battery is not news");
+Settings.Current.BatteryAlerts = true;
+a = new Announcer(normal);
+Check(a.IsNews(normal with { Battery = 20 }, 0) && !a.IsNews(normal with { Battery = 9 }, 1), "at 10% only the sensor island says it, if it may");
 
 a = new Announcer(normal);
 var offline = normal with { Wifi = null };
@@ -356,6 +360,14 @@ Check(!hot.IsNews(80, degrees, true, 0) && hot.IsNear && hot.IsNews(80, degrees,
 Check(!hot.IsNews(97, degrees, true, 35_000) && hot.IsNews(97, degrees, true, 40_000), "then at 95 again");
 Check(!hot.IsNews(70, degrees, true, 50_000) && !hot.IsNews(76, degrees, true, 65_000) && !hot.IsNews(76, degrees, true, 70_000), "around a step it isn't told over and over");
 Check(!hot.IsNews(50, degrees, true, 80_000) && !hot.IsNews(78, degrees, true, 900_000) && hot.IsNews(78, degrees, true, 905_000), "but it is after it was cool for a while");
+var battery = new StepLog(cooler: 3, startsQuietly: true); // as what is gone: 50, 70 and 90%
+int[] gone = [50, 70, 90];
+bool First(int left, long at) => battery.IsNews(100 - left, gone, true, at);
+Check(!First(48, 0) && !First(47, 15_000) && !First(30, 30_000) && First(30, 35_000) && !First(29, 50_000), "the battery is told at 30%, but not that it was below 50% at the start");
+Check(!battery.IsNews(null, gone, true, 60_000) && !First(80, 9_000_000) && !First(80, 9_015_000) && !First(50, 9_030_000) && First(50, 9_035_000), "after charging it starts anew");
+var memory = new StepLog(cooler: 5);
+Check(!memory.IsNews(76, HeatWatch.Memory, true, 0) && memory.IsNews(77, HeatWatch.Memory, true, 5_000) && !memory.IsNews(92, HeatWatch.Memory, true, 20_000) && memory.IsNews(92, HeatWatch.Memory, true, 25_000) && !memory.IsNews(100, HeatWatch.Memory, true, 40_000) && memory.IsNews(100, HeatWatch.Memory, true, 45_000), "full memory is told at each step");
+Check(Desktop.MemoryUsed is > 1 and <= 100, "and Windows knows how full it is");
 var burst = new StepLog(cooler: 8);
 Check(!burst.IsNews(96, degrees, true, 0) && !burst.IsNews(60, degrees, true, 5_000) && !burst.IsNews(null, degrees, true, 25_000), "a jump of a second isn't told");
 var inGame = new StepLog(cooler: 8);
@@ -380,6 +392,75 @@ var monitorOne = new Desktop.RECT { Left = 0, Top = 0, Right = 1920, Bottom = 10
 var monitorTwo = new Desktop.RECT { Left = 1920, Top = 0, Right = 3840, Bottom = 1080 };
 Check(Desktop.Meets(new(100, 100, 800, 600), monitorOne) && !Desktop.Meets(new(100, 100, 800, 600), monitorTwo), "a window is on the monitor it is seen on");
 Check(Desktop.Meets(new(-8, -8, 1936, 1096), monitorOne) && !Desktop.Meets(new(-8, -8, 1936, 1096), monitorTwo), "a maximised one that reaches over by a few pixels isn't on the next");
+Check(Openings.HasFrame(0x10CF0000, 0x100) && !Openings.HasFrame(unchecked((int)0x90000000), 0) && !Openings.HasFrame(0x10CF0000, 0x80) && !Openings.HasFrame(0x10CF0000, 0x08000000), "an app has a frame; a menu, a splash screen, a tool window and an island are none");
+Check(Openings.IsLarge(new(0, 0, 200, 120)) && !Openings.IsLarge(new(0, 0, 1900, 40)), "and it isn't only a strip");
+Check(Openings.Around(new(100, 100, 400, 300), new(0, 0, 1920, 1080), 40) == new Area(60, 60, 480, 380) && Openings.Around(new(-8, -8, 1936, 1096), new(0, 0, 1920, 1080), 40) == new Area(0, 0, 1920, 1080), "the app's shadow has room around it, but never on another monitor");
+Check(Openings.LengthAt(100) == 650 && Openings.LengthAt(200) == 325 && Openings.LengthAt(0) == 2600 && Openings.LengthAt(9999) == 216, "the opening animation has the chosen speed, also when the file says nonsense");
+{
+    var (cloth, end, bottom) = (new System.Numerics.Vector4[Warp.Count], new Area(300, 40, 800, 600), new System.Numerics.Vector3(900, 1000, 70));
+    PullOut.Lines(cloth, 0, end, bottom, 1000);
+    Check(cloth[1..^1].All(l => l.X == 1000 && l.Y == 900 && l.Z == 70), "an app is pulled out of the bottom centre");
+    PullOut.Lines(cloth, 1, end, bottom, 1000);
+    Check(cloth[1] == new System.Numerics.Vector4(40, 700, 800, 0) && cloth[^2] == new System.Numerics.Vector4(640, 700, 800, 1), "and ends exactly where it really is");
+    bool isCloth = true;
+    for (int t = 0; t <= 50; t++)
+    {
+        PullOut.Lines(cloth, t / 50.0, end, bottom, 1000);
+        for (int i = 1; i < cloth.Length; i++) isCloth &= cloth[i].X >= cloth[i - 1].X && cloth[i].Z <= cloth[i - 1].Z;
+    }
+    Check(isCloth, "on the way it never folds, and is never wider below than above");
+
+    var (screen, app) = (new Area(1920, -200, 1000, 600), new Area(2000, 100, 300, 250)); // on another monitor
+    bool returns = Enum.GetValues<Edge>().All(e => PullOut.TurnBack(PullOut.Turn(app, screen, e), screen, e) == app);
+    Check(returns && PullOut.Turn(app, screen, Edge.Bottom) == new Area(80, 300, 300, 250) && PullOut.Turn(app, screen, Edge.Top) == new Area(80, 50, 300, 250)
+        && PullOut.Turn(app, screen, Edge.Left) == new Area(300, 620, 250, 300) && PullOut.Turn(app, screen, Edge.Right) == new Area(300, 80, 250, 300), "it can come out of every edge, which is turned to the bottom for it");
+    var set = Settings.Current;
+    (set.PullEdge, set.PullSpot, set.PullRandom) = (new Settings().PullEdge, new Settings().PullSpot, false); // the user's own may be another
+    Check(PullOut.Next() == new Place(Edge.Bottom, Spot.Middle), "out of the bottom centre, unless another place is chosen");
+    (set.PullRandom, set.PullLeftOut) = (true, [.. Place.All.Where(p => p.Edge != Edge.Left).Select(p => p.Name)]);
+    var pulls = Enumerable.Range(0, 100).Select(_ => PullOut.Next()).ToList();
+    Check(pulls.Distinct().Count() == 3 && pulls.All(p => p.Edge == Edge.Left) && pulls.Zip(pulls.Skip(1)).All(p => p.First != p.Second), "Random takes only the places that aren't left out, and never the same twice in a row");
+    set.PullLeftOut = [.. Place.All.Select(p => p.Name)];
+    Check(PullOut.ForRandom.Count == 12, "with none left it takes them all");
+    (set.PullRandom, set.PullLeftOut) = (false, []);
+    (set.Opening, set.OpeningLeftOut) = (Opening.Random, [Opening.Build, Opening.Dust, Opening.Blueprint]);
+    var tried = Enumerable.Range(0, 60).Select(_ => Openings.Next()).ToList();
+    Check(tried.Distinct().Count() == 2 && tried.All(w => w is Opening.Deblur or Opening.PullOut) && tried.Zip(tried.Skip(1)).All(w => w.First != w.Second), "a random opening is one of those that aren't left out, and never the same twice in a row");
+    var came = new Openings.Way(Opening.Deblur, new(Edge.Left, Spot.End), Edge.Top);
+    bool sameBack = came.Back().How == Opening.Deblur;
+    set.OpeningLeftOut = [.. Openings.All];
+    Check(sameBack && Openings.ForRandom.Count == 5, "an app that came by chance leaves the same way; with all left out, all are in");
+    (set.Opening, set.OpeningLeftOut) = (Opening.Dust, []);
+    Check(Openings.Next() == Opening.Dust && came.Back() is { How: Opening.Dust, From: { Edge: Edge.Bottom, Spot: Spot.Middle } }, "but with what is chosen now, if something is chosen");
+    set.Opening = Opening.Off;
+}
+{
+    // An app painted by hand: a darker sidebar with an icon and a line, and two lines on white.
+    const int wide = 800, high = 500;
+    var app = new int[wide * high];
+    void Fill(int x, int y, int w, int h, int colour) { for (int j = y; j < y + h; j++) app.AsSpan(j * wide + x, w).Fill(colour); }
+    void Write(int x, int y, int letters) { for (int i = 0; i < letters; i++) Fill(x + i * 7, y, 4, 12, 0x202020); }
+    Fill(0, 0, wide, high, 0xFFFFFF);
+    Fill(0, 0, 196, high, 0xEAEEF6);
+    Fill(20, 40, 20, 20, 0x008080);
+    Write(60, 44, 12);
+    Write(300, 100, 30);
+    Write(300, 140, 20);
+    var found = Parts.Read(app, wide, high, 1);
+    Check(found.Colour == 0xFFFFFF && found.Panes is [{ Box: (0, 0, 196, 500), Colour: 0xEAEEF6 }], "an app's sidebar is found by its colour");
+    Check(found.Icons is [{ Box: (20, 40, 20, 20), Layer: 1, Colour: 0xEAEEF6 }] && found.Texts is [{ Box: (60, 44, 81, 12), Layer: 1 }, { Box: (300, 100, 207, 12), Layer: 0 }, { Layer: 0 }], "and its writing and icons, each in its pane");
+    Check(!found.IsSettled(null, 1) && found.IsSettled(Parts.Read(app, wide, high, 1), 1), "it is built once it has stopped changing");
+    Fill(0, 0, wide, high, 0xFFFFFF);
+    Check(!Parts.Read(app, wide, high, 1).IsSettled(Parts.Read(app, wide, high, 1), 1) && Parts.Read(app, wide, high, 1) is { Panes: [], Texts: [], Icons: [] }, "but not while it is still empty");
+
+    var agents = Enumerable.Range(0, 6).Select(i => new System.Numerics.Vector2(i * 200, 0)).ToArray();
+    var plan = BuildPlan.Make(found, new(100, 50), agents, 1);
+    bool follows = plan.Ways.Zip(agents).All(w => w.First.Count == 0 || w.First[0].From == w.Second && w.First.Zip(w.First.Skip(1)).All(p => p.First.To == p.Second.From && p.First.End <= p.Second.Start + 0.001));
+    Check(follows && plan.Ways.Sum(w => w.Count) > 4, "an agent does one thing after the other, and never jumps");
+    Check(plan.Texts[0].Start >= plan.Panes[0].End && plan.Icons[0] >= plan.Panes[0].End && plan.Texts.All(t => t.End <= plan.Length), "a pane is there before what is in it");
+    var page = found with { Texts = [.. Enumerable.Range(0, 600).Select(i => new Part(new(20 + i % 4 * 180, 20 + i / 4 * 3, 170, 10), 0, 0))] };
+    Check(BuildPlan.Make(page, default, agents, 1).Length <= 1700.001, "a full page doesn't take longer");
+}
 var copies = new Copies();
 Check(!copies.IsCopy("dyna.whatsapp", "Ann", " हाय\u200e there", 0) && copies.IsCopy("Chrome", "Ann", "हाय there\nweb.whatsapp.com", 900), "a message that also comes from the browser is shown once");
 Check(!copies.IsCopy("Chrome", "Ann", "ok", 1000) && !copies.IsCopy("Chrome", "Ann", "ok", 2000) && copies.IsCopy("dyna.whatsapp", "Ann", "ok", 2100) && copies.IsCopy("dyna.whatsapp", "Ann", "ok", 2200) && !copies.IsCopy("dyna.whatsapp", "Ann", "ok", 2300), "\"ok\" sent twice is two messages, also with copies");

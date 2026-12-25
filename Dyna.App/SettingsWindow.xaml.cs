@@ -31,7 +31,7 @@ public partial class SettingsWindow : CardWindow
     public SettingsWindow(string? open = null)
     {
         InitializeComponent();
-        Frameless.Apply(this, BackButton);
+        Frameless.Apply(this, BackButton, ToOverview);
         Motion.Appear(this);
         SmoothScroll.Apply(Page);
         ClickedAway.Watch(this, Close);
@@ -63,9 +63,14 @@ public partial class SettingsWindow : CardWindow
                 Motion.Slide(Here, Canvas.TopProperty, top, animate: IsLoaded);
                 Open(name, build);
             };
+            if (name == Overview) tab.Click += (_, _) => { if (lastPage != name) Open(name, build); }; // from one of its pages
             tab.Unchecked += (_, _) => sign.ClearValue(TextBlock.ForegroundProperty);
             Tabs.Children.Add(tab);
-            if (name == (open ?? lastPage)) tab.IsChecked = true;
+            var wanted = open ?? lastPage;
+            bool isPart = name == Overview && Parts.Any(p => p.Name == wanted);
+            if (name != wanted && !isPart) continue;
+            tab.IsChecked = true;
+            if (isPart) OpenPart(wanted);
         }
     }
 
@@ -77,6 +82,7 @@ public partial class SettingsWindow : CardWindow
             pages[name] = page = known = new StackPanel { Margin = new(20, 0, 20, 20) };
             build();
         }
+        ToOverview.Visibility = Parts.Any(p => p.Name == name) ? Visibility.Visible : Visibility.Collapsed;
         Page.Content = page = known;
         Page.ScrollToTop();
         Motion.FadeIn(known);
@@ -128,27 +134,30 @@ public partial class SettingsWindow : CardWindow
     }
 
     /// <summary>Which animations Random chooses from.</summary>
-    StackPanel RandomMix()
+    /// <param name="mixed">Those that are in now.</param>
+    StackPanel RandomMix<T>(IEnumerable<T> every, Func<List<T>> mixed, List<T> leftOut, Action? changed = null) where T : struct, Enum
     {
         var all = new WrapPanel { Margin = new(10, 4, 10, 8) };
-        foreach (var look in Fading.All)
+        foreach (var look in every)
         {
+            var name = look is Opening.PullOut ? "Pull out" : look.ToString();
             var button = new Button { Style = (Style)FindResource("Small"), FontSize = 12, Margin = new(4, 0, 4, 8) };
             void Show()
             {
-                bool isIn = Fading.ForRandom.Contains(look);
+                bool isIn = mixed().Contains(look);
                 var sign = new TextBlock { Style = (Style)FindResource("Icon"), FontSize = 10, Text = isIn ? "\uE73E" : "\uE711", VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 6, 0), Foreground = Brush(isIn ? "Accent" : "Muted") };
-                button.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { sign, new TextBlock { Text = look.ToString(), Foreground = Brush(isIn ? "Text" : "Muted") } } };
-                AutomationProperties.SetName(button, isIn ? $"{look}, chosen. Leave it out" : $"{look}, left out. Choose it");
+                button.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { sign, new TextBlock { Text = name, Foreground = Brush(isIn ? "Text" : "Muted") } } };
+                AutomationProperties.SetName(button, isIn ? $"{name}, chosen. Leave it out" : $"{name}, left out. Choose it");
             }
             Show();
             button.Click += (_, _) =>
             {
-                var chosen = Fading.ForRandom;
-                if (!chosen.Contains(look)) s.SleepLeftOut.Remove(look);
-                else if (chosen.Count > 1) s.SleepLeftOut.Add(look);
+                var chosen = mixed();
+                if (!chosen.Contains(look)) leftOut.Remove(look);
+                else if (chosen.Count > 1) leftOut.Add(look);
                 else return; // one has to be left
                 Show();
+                changed?.Invoke();
                 Changed();
             };
             all.Children.Add(button);
@@ -156,7 +165,77 @@ public partial class SettingsWindow : CardWindow
         return new() { Children = { new TextBlock { Text = "Random chooses from", Margin = new(14, 0, 14, 6) }, all } };
     }
 
+    const string Overview = "Customisation";
+
+    /// <summary>The pages under Customisation, which would be too long as one.</summary>
+    (string Name, string Icon, string What, Action Build)[] Parts =>
+    [
+        ("Place and layout", "\uE7F4", "Where the islands are, one or several, upright or not", PlacePart),
+        ("Theme", "\uE771", "Accent colour, and what the islands are made of", ThemePart),
+        ("Size and length", "\uE740", "For each kind of island", SizePart),
+        ("Status island", "\uE823", "When it shows, its battery, and its controls when expanded", StatusPart),
+        ("Opening apps", "\uE8A7", "An animation for every app you open", OpeningPart),
+        ("Sleep", "\uE708", "The animations before sleep and when waking up", SleepPart),
+    ];
+
     void Customisation()
+    {
+        card = new StackPanel();
+        Cards.Children.Add(new Border { Background = Brush("Card"), CornerRadius = new(12), Child = card, Margin = new(0, 12, 0, 0) });
+        foreach (var (name, icon, what, _) in Parts)
+        {
+            if (card.Children.Count > 0) card.Children.Add(new Border { Height = 1, Background = Brush("Separator"), Margin = new(52, 0, 0, 0) });
+            TextBlock Sign(string sign, double size, string colour) => new() { Style = (Style)FindResource("Icon"), Text = sign, FontSize = size, Foreground = Brush(colour), VerticalAlignment = VerticalAlignment.Center };
+            var (left, right) = (Sign(icon, 18, "Accent"), Sign("\uE76C", 11, "Muted"));
+            left.Width = 38;
+            DockPanel.SetDock(left, Dock.Left);
+            DockPanel.SetDock(right, Dock.Right);
+            var words = new StackPanel { Children = { new TextBlock { Text = name }, new TextBlock { Text = what, FontSize = 11.5, Foreground = Brush("Muted"), Margin = new(0, 2, 0, 0) } } };
+            var link = new Button { Style = (Style)FindResource("Link"), Content = new DockPanel { Children = { left, right, words } } };
+            AutomationProperties.SetName(link, $"{name}: {what}");
+            link.Click += (_, _) =>
+            {
+                OpenPart(name);
+                ToOverview.Focus();
+            };
+            card.Children.Add(link);
+        }
+    }
+
+    void OpenPart(string name) => Open(name, Parts.First(p => p.Name == name).Build);
+
+    void OnOverview(object sender, RoutedEventArgs e) => Open(Overview, Customisation);
+
+    void OpeningPart()
+    {
+        List<UIElement> places = [], dust = [];
+        StackPanel? mix = null;
+        mix = RandomMix(Openings.All, () => Openings.ForRandom, s.OpeningLeftOut, () => ShowPlaces());
+        Section("When an app opens");
+        Choice("Animation", [("Off", Opening.Off), ("Deblur", Opening.Deblur), ("Pull out", Opening.PullOut), ("Build", Opening.Build), ("Dust", Opening.Dust), ("Blueprint", Opening.Blueprint), ("Random", Opening.Random)], s.Opening, v => { s.Opening = v; ShowPlaces(); },
+            "Deblur: out of a blur. Pull out: out of the edge of the screen like a cloth, from the place you choose. Build: cursors put it together, as Stanex does with your desktop. Dust: it comes together out of dust. Blueprint: it is drawn on a grid first. Random: another one each time. Open any app to see it; a click skips the long ones. Games, films and presentations are left alone. The picture of your screen that it needs is never saved.", below: true);
+        card.Children.Add(mix);
+        Row("Speed", "Above 100% it is faster, below it is slower.", Percent(null, "Speed of the opening animation", Math.Clamp(s.OpeningSpeed, Settings.SlowestOpening, Settings.FastestOpening), Settings.SlowestOpening, Settings.FastestOpening, v => s.OpeningSpeed = v));
+        Row("Also when an app closes", "The same animation, backwards.", Switch("Animation also when an app closes", s.Closing, v => s.Closing = v));
+        if (Motion.Off) Row("Windows' animations are off", "So Dyna plays none either. They are in Windows' settings under Accessibility, Visual effects.");
+        int before = Cards.Children.Count;
+        Section("Where apps are pulled out of");
+        PullPlaces();
+        places = Cards.Children.Cast<UIElement>().Skip(before).ToList();
+        Section("Where the dust begins");
+        Choice("Direction", [("Left", DustEdge.Left), ("Right", DustEdge.Right), ("Top", DustEdge.Top), ("Bottom", DustEdge.Bottom), ("Random", DustEdge.Random)], s.DustFrom, v => s.DustFrom = v, "The side of the app that comes together first.", below: true);
+        dust = Cards.Children.Cast<UIElement>().Skip(before + places.Count).ToList();
+        ShowPlaces();
+        void ShowPlaces()
+        {
+            Visibility If(Opening how) => s.Opening == how || s.Opening == Opening.Random && Openings.ForRandom.Contains(how) ? Visibility.Visible : Visibility.Collapsed;
+            places.ForEach(p => p.Visibility = If(Opening.PullOut));
+            dust.ForEach(p => p.Visibility = If(Opening.Dust));
+            mix!.Visibility = s.Opening == Opening.Random ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    void PlacePart()
     {
         Section("Place on the screen");
         Places();
@@ -167,11 +246,19 @@ public partial class SettingsWindow : CardWindow
             s.Orientation = v;
             PlaceChosen?.Invoke();
         }, "Vertical stands the sleek status, audio and charging islands upright. Those with sentences, such as notifications, stay horizontal, and so does one island for everything.");
-        Section("Theme");
+    }
+
+    void ThemePart()
+    {
+        Section("Colours");
         Choice("Accent", [.. Theme.Accents.Select(a => (a.Name, a.Name))], s.Accent, v => { s.Accent = v; Theme.Apply(); }, "For switches, chosen buttons and what is in use. Windows: the accent colour of Windows' own settings.", below: true);
         Choice("Islands", [("Black", IslandLook.Black), ("Graphite", IslandLook.Graphite), ("Glass", IslandLook.Glass), ("Wallpaper", IslandLook.Wallpaper), ("Liquid glass", IslandLook.Liquid)], s.IslandLook, v => { s.IslandLook = v; Theme.Apply(); },
             "Black as Dyna's icon, a softer graphite, see-through glass, a dark tint of your wallpaper's colour, or liquid glass, which bends and softens what is behind it. That one takes more of the processor while something moves behind an island.", below: true);
-        Section("Size of the islands");
+    }
+
+    void SizePart()
+    {
+        Section("Each kind of island");
         Row("Size and length", "Size is all of it, with its text and icons. Length is only that of the slim ones. When together they would be too large for the screen, they become smaller. Large ones take more of the processor.");
         foreach (var (kind, label) in new[]
         {
@@ -187,6 +274,14 @@ public partial class SettingsWindow : CardWindow
                 Percent("Length", $"{label}, length", notices ? s.NoticeSize.Length : (int)Math.Round(s.LengthOf(kind) * 100), Settings.ShortestOf(kind), Settings.LargestIsland,
                     v => { if (notices) s.NoticeSize = s.NoticeSize with { Length = v }; else s.IslandLengths[kind] = v; See(); }));
         }
+    }
+
+    void StatusPart()
+    {
+        Section("When it shows");
+        Row("Always on the screen", "Pinned: it stays there, also over your windows. Only games, films and presentations have the screen to themselves.", Switch("Status island always on the screen", s.PinStatus, v => s.PinStatus = v));
+        Row("On the empty desktop", "It comes when every window is minimised or closed, and leaves when you open one.", Switch("Status island on the empty desktop", s.StatusOnDesktop, v => s.StatusOnDesktop = v));
+        Glances(s.GlanceMinutes, v => s.GlanceMinutes = v);
         var status = Status.Read(); // once for all pictures
         Section("Battery");
         Pictures("Looks", s.BatteryLook, v => s.BatteryLook = v, look =>
@@ -197,31 +292,7 @@ public partial class SettingsWindow : CardWindow
         }, 34);
         Row("Percentage next to the battery", null, Switch("Percentage next to the battery", s.BatteryPercent, v => s.BatteryPercent = v));
         Row("Lightning while charging", "The battery is green then in any case.", Switch("Lightning while charging", s.ChargingBolt, v => s.ChargingBolt = v));
-        Section("Status island");
-        Row("Always on the screen", "Pinned: it stays there, also over your windows. Only games, films and presentations have the screen to themselves.", Switch("Status island always on the screen", s.PinStatus, v => s.PinStatus = v));
-        Row("On the empty desktop", "It comes when every window is minimised or closed, and leaves when you open one.", Switch("Status island on the empty desktop", s.StatusOnDesktop, v => s.StatusOnDesktop = v));
-        Glances(s.GlanceMinutes, v => s.GlanceMinutes = v);
-
-        Section("Sleep");
-        var preview = new Button { Content = "Try it", Style = (Style)FindResource("Tinted"), Margin = new(0, 0, 12, 0) };
-        AutomationProperties.SetName(preview, "Show the animation without sleeping");
-        preview.Click += (_, _) => Night.Begin(null);
-        Row("Animation", "Before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Animation before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
-        Row("Animation when waking up", "The screen comes back the way it went: the animation backwards, over what is on it now. Also after closing the lid. After signing in, if the PC was locked.", Switch("Animation when waking up", s.WakeAnimation, v => s.WakeAnimation = v));
-        Row("Also for Windows' own Sleep and Shut down", "When you choose Sleep, Hibernate or Shut down in the Start menu, or in the window that Alt+F4 opens on the desktop. Restart is left alone, and closing the lid goes straight to sleep.", Switch("Animation also for Windows' own Sleep, Hibernate and Shut down", s.SleepEverywhere, v => s.SleepEverywhere = v));
-        var button = new StackPanel();
-        card.Children.Add(button);
-        ShowButton(button);
-        var mix = RandomMix();
-        Pictures("Style", s.SleepLook, v =>
-        {
-            s.SleepLook = v;
-            mix.Visibility = v == SleepLook.Random ? Visibility.Visible : Visibility.Collapsed;
-        }, look => new FadingPreview(look), 94, columns: 3);
-        mix.Visibility = s.SleepLook == SleepLook.Random ? Visibility.Visible : Visibility.Collapsed;
-        card.Children.Add(mix);
-
-        Section("Status island, expanded");
+        Section("Expanded");
         Pictures("Design", s.PanelLook, v =>
         {
             s.PanelLook = v;
@@ -243,8 +314,81 @@ public partial class SettingsWindow : CardWindow
         order();
     }
 
-    /// <summary>A small screen with the places at its edges.</summary>
+    void SleepPart()
+    {
+        Section("Animations");
+        var preview = new Button { Content = "Try it", Style = (Style)FindResource("Tinted"), Margin = new(0, 0, 12, 0) };
+        AutomationProperties.SetName(preview, "Show the animation without sleeping");
+        preview.Click += (_, _) => Night.Begin(null);
+        Row("Animation", "Before the PC sleeps. Any key or click stops it. The picture of your screen is never saved.", preview, Switch("Animation before sleep", s.SleepAnimation, v => s.SleepAnimation = v));
+        Row("Animation when waking up", "The screen comes back the way it went: the animation backwards, over what is on it now. Also after closing the lid. After signing in, if the PC was locked.", Switch("Animation when waking up", s.WakeAnimation, v => s.WakeAnimation = v));
+        Row("Also for Windows' own Sleep and Shut down", "When you choose Sleep, Hibernate or Shut down in the Start menu, or in the window that Alt+F4 opens on the desktop. Restart is left alone, and closing the lid goes straight to sleep.", Switch("Animation also for Windows' own Sleep, Hibernate and Shut down", s.SleepEverywhere, v => s.SleepEverywhere = v));
+        var button = new StackPanel();
+        card.Children.Add(button);
+        ShowButton(button);
+        var mix = RandomMix(Fading.All, () => Fading.ForRandom, s.SleepLeftOut);
+        Pictures("Style", s.SleepLook, v =>
+        {
+            s.SleepLook = v;
+            mix.Visibility = v == SleepLook.Random ? Visibility.Visible : Visibility.Collapsed;
+        }, look => new FadingPreview(look), 94, columns: 3);
+        mix.Visibility = s.SleepLook == SleepLook.Random ? Visibility.Visible : Visibility.Collapsed;
+        card.Children.Add(mix);
+    }
+
     void Places()
+    {
+        (TextBlock Name, TextBlock How) words = (null!, null!);
+        words = Screen(place =>
+        {
+            var spot = new RadioButton { GroupName = "Place", IsChecked = place == Place.Chosen };
+            spot.Checked += (_, _) =>
+            {
+                (s.Edge, s.Spot) = (place.Edge, place.Spot);
+                Changed();
+                Show();
+                PlaceChosen?.Invoke();
+            };
+            return spot;
+        });
+        Show();
+
+        void Show() => (words.Name.Text, words.How.Text) = (Place.Chosen.Name, $"Push the mouse against this part of the {Place.Chosen.Edge.ToString().ToLowerInvariant()} edge to open it.");
+    }
+
+    /// <summary>One place for Pull out, or for Random as many as are wanted.</summary>
+    void PullPlaces()
+    {
+        var spots = new Dictionary<Place, CheckBox>();
+        (TextBlock Name, TextBlock How) words = (null!, null!);
+        Choice("Place", [("Always the same", false), ("Random", true)], s.PullRandom, v => { s.PullRandom = v; Show(); }, "Random: from another place each time.");
+        words = Screen(place =>
+        {
+            var spot = spots[place] = new CheckBox();
+            spot.Click += (_, _) =>
+            {
+                if (!s.PullRandom) (s.PullEdge, s.PullSpot) = (place.Edge, place.Spot);
+                else if (!PullOut.ForRandom.Contains(place)) s.PullLeftOut.Remove(place.Name);
+                else if (PullOut.ForRandom.Count > 1) s.PullLeftOut.Add(place.Name); // one has to be left
+                Show();
+                Changed();
+            };
+            return spot;
+        });
+        Show();
+
+        void Show()
+        {
+            var chosen = s.PullRandom ? PullOut.ForRandom : [new(s.PullEdge, s.PullSpot)];
+            foreach (var (place, spot) in spots) spot.IsChecked = chosen.Contains(place);
+            (words.Name.Text, words.How.Text) = s.PullRandom
+                ? ($"Random, from {chosen.Count} of {spots.Count}", "Click a place to leave it out, or to take it in again.")
+                : (chosen[0].Name, "Click the place your apps should come from.");
+        }
+    }
+
+    /// <summary>A small screen with the places at its edges, and two texts in its middle.</summary>
+    (TextBlock Name, TextBlock How) Screen(Func<Place, System.Windows.Controls.Primitives.ToggleButton> make)
     {
         var screen = new Grid { Width = 400, Height = 208 };
         var name = new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center };
@@ -253,27 +397,16 @@ public partial class SettingsWindow : CardWindow
         screen.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { name, how } });
         foreach (var place in Place.All)
         {
-            var spot = new RadioButton
-            {
-                Style = (Style)FindResource("Spot"), GroupName = "Place", IsChecked = place == Place.Chosen,
-                HorizontalAlignment = place.Edge switch { Edge.Left => HorizontalAlignment.Left, Edge.Right => HorizontalAlignment.Right, _ => (HorizontalAlignment)(int)place.Spot },
-                VerticalAlignment = place.Edge switch { Edge.Top => VerticalAlignment.Top, Edge.Bottom => VerticalAlignment.Bottom, _ => (VerticalAlignment)(int)place.Spot },
-                Margin = place.IsColumn ? new(0, 34, 0, 34) : new(14, 0, 14, 0), // the sides start below the corners
-            };
+            var spot = make(place);
+            spot.Style = (Style)FindResource("Spot");
+            spot.HorizontalAlignment = place.Edge switch { Edge.Left => HorizontalAlignment.Left, Edge.Right => HorizontalAlignment.Right, _ => (HorizontalAlignment)(int)place.Spot };
+            spot.VerticalAlignment = place.Edge switch { Edge.Top => VerticalAlignment.Top, Edge.Bottom => VerticalAlignment.Bottom, _ => (VerticalAlignment)(int)place.Spot };
+            spot.Margin = place.IsColumn ? new(0, 34, 0, 34) : new(14, 0, 14, 0); // the sides start below the corners
             AutomationProperties.SetName(spot, place.Name);
-            spot.Checked += (_, _) =>
-            {
-                (s.Edge, s.Spot) = (place.Edge, place.Spot);
-                Changed();
-                Show();
-                PlaceChosen?.Invoke();
-            };
             screen.Children.Add(spot);
         }
-        Show();
         card.Children.Add(new Border { Child = screen, Background = Brush("Page"), BorderBrush = Brush("Separator"), BorderThickness = new(2), CornerRadius = new(16), HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 16, 0, 16) });
-
-        void Show() => (name.Text, how.Text) = (Place.Chosen.Name, $"Push the mouse against this part of the {Place.Chosen.Edge.ToString().ToLowerInvariant()} edge to open it.");
+        return (name, how);
     }
 
     void AudioPage()
@@ -359,6 +492,8 @@ public partial class SettingsWindow : CardWindow
         string? choosing = null; // the app whose choices are open
         ShowApps();
         Section("Sensor alerts");
+        Row("RAM is filling up", $"The sensor island tells at 75, 90, 95 and 100%. Now {Desktop.MemoryUsed}% is used.", Switch("Tell when the RAM is filling up", s.MemoryAlerts, v => s.MemoryAlerts = v));
+        Row("Battery is running low", "The sensor island tells when 50, 30 and 10% are left.", Switch("Tell when the battery is running low", s.BatteryAlerts, v => s.BatteryAlerts = v));
         if (ExtensionList.Heat is { } heat)
         {
             var now = ExtensionList.Ask(heat.CpuDegrees) is { } degrees ? $" Now it is at {degrees} °C." : "";

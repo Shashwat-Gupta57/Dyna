@@ -5,6 +5,8 @@ readonly record struct Area(int X, int Y, int Width, int Height)
 {
     public override string ToString() => $"{X},{Y},{Width},{Height}";
 
+    public bool Meets(Area other) => X < other.X + other.Width && other.X < X + Width && Y < other.Y + other.Height && other.Y < Y + Height;
+
     public static Area? Read(string text) =>
         text.Split(',') is [var x, var y, var w, var h] && int.TryParse(x, out int left) && int.TryParse(y, out int top) && int.TryParse(w, out int width) && int.TryParse(h, out int height) && width > 0 && height > 0
             ? new(left, top, width, height) : null;

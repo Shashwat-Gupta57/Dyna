@@ -266,17 +266,17 @@ sealed class LiquidGlass
         }
     }
 
-    struct BITMAPINFO { public int Size, Width, Height; public short Planes, Bits; public int Compression, ImageSize, X, Y, Used, Important, Colours; }
+    internal struct BITMAPINFO { public int Size, Width, Height; public short Planes, Bits; public int Compression, ImageSize, X, Y, Used, Important, Colours; }
 
     [DllImport("user32")] static extern bool SetWindowDisplayAffinity(nint window, uint affinity);
     [DllImport("user32")] static extern bool GetWindowRect(nint window, out Desktop.RECT rect);
     [DllImport("user32")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
-    [DllImport("user32")] static extern nint GetDC(nint window);
-    [DllImport("user32")] static extern int ReleaseDC(nint window, nint dc);
-    [DllImport("gdi32")] static extern nint CreateCompatibleDC(nint dc);
-    [DllImport("gdi32")] static extern nint CreateDIBSection(nint dc, ref BITMAPINFO about, uint usage, out nint pixels, nint section, uint offset);
-    [DllImport("gdi32")] static extern nint SelectObject(nint dc, nint thing);
-    [DllImport("gdi32")] static extern bool BitBlt(nint to, int x, int y, int w, int h, nint from, int fromX, int fromY, uint how);
-    [DllImport("gdi32")] static extern bool DeleteObject(nint thing);
-    [DllImport("gdi32")] static extern bool DeleteDC(nint dc);
+    [DllImport("user32")] internal static extern nint GetDC(nint window);
+    [DllImport("user32")] internal static extern int ReleaseDC(nint window, nint dc);
+    [DllImport("gdi32")] internal static extern nint CreateCompatibleDC(nint dc);
+    [DllImport("gdi32")] internal static extern nint CreateDIBSection(nint dc, ref BITMAPINFO about, uint usage, out nint pixels, nint section, uint offset);
+    [DllImport("gdi32")] internal static extern nint SelectObject(nint dc, nint thing);
+    [DllImport("gdi32")] internal static extern bool BitBlt(nint to, int x, int y, int w, int h, nint from, int fromX, int fromY, uint how);
+    [DllImport("gdi32")] internal static extern bool DeleteObject(nint thing);
+    [DllImport("gdi32")] internal static extern bool DeleteDC(nint dc);
 }

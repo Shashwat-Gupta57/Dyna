@@ -10,7 +10,11 @@ namespace Dyna.App;
 /// <summary>An icon: a character of Windows' icon font, or one that is drawn here. It takes the colour of the text around it.</summary>
 static class Glyph
 {
-    public const string Earbuds = "earbuds", Pin = "pin", Snowflake = "snowflake", Heat = "heat", Fan = "fan";
+    public const string Earbuds = "earbuds", Pin = "pin", Snowflake = "snowflake", Heat = "heat", Fan = "fan", Memory = "memory";
+
+    /// <summary>A battery that is so full, from Windows' font.</summary>
+    public static string BatteryAt(int percent) => ((char)(0xE850 + Math.Clamp(percent / 10, 0, 9))).ToString();
+
     /// <summary>Solid ones for calls, in a field of 24.</summary>
     public const string Answer = "answer", HangUp = "hang up", Camera = "camera", Person = "person";
     static readonly Dictionary<string, Geometry> solid = Solid();
@@ -37,6 +41,7 @@ static class Glyph
             return $"M 8,8 L {At(6.8, 0)} M {At(6.2, 0.35)} L {At(4.2, 0)} L {At(6.2, -0.35)}";
         }))),
         [Heat] = Geometry.Parse("M 6,9.4 L 6,3.4 A 2,2 0 0 1 10,3.4 L 10,9.4 A 3.2,3.2 0 1 1 6,9.4 M 8,12 L 8,6"),
+        [Memory] = Geometry.Parse("M 1.6,4.2 H 14.4 V 11 H 1.6 Z M 4.4,6.4 V 8.6 M 8,6.4 V 8.6 M 11.6,6.4 V 8.6 M 3.6,11 V 13 M 6.5,11 V 13 M 9.5,11 V 13 M 12.4,11 V 13"),
         [Fan] = Geometry.Parse("M 6.7,8 A 1.3,1.3 0 1 0 9.3,8 A 1.3,1.3 0 1 0 6.7,8 " + string.Join(' ', Enumerable.Range(0, 3).Select(i =>
         {
             // One blade, three times around.
