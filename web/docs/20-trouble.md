@@ -20,7 +20,7 @@ Add the extension in {Extensions > Browsers}. If it's there, restart the browser
 ### WhatsApp messages don't come to the island
 - With WhatsApp kept running in Dyna, open {WhatsApp > Its window}, click **Show**, and see in WhatsApp's own settings that notifications are on. Dyna switches them on once by itself, since version 5.4.2.
 - With WhatsApp Web in your browser, allow notifications for it there, and switch them on in WhatsApp's own settings too.
-- With both, a message is shown once. The sound comes from the browser then, if [the extension](#browser) is there.
+- With both, messages come through the browser, if [the extension](#browser) is there.
 
 ### WhatsApp rings twice
 - With WhatsApp Web open in your browser, reload [Dyna's extension](#browser) when Dyna asks for it. Since version 5.7.1, Dyna's own WhatsApp then rests. {WhatsApp > State} says so.

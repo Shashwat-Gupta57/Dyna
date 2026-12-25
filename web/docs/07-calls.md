@@ -34,9 +34,9 @@ Dyna can keep WhatsApp Web running where you don't see it. Calls ring at once an
 
 1. Switch on {WhatsApp > Keep WhatsApp Web running}.
 2. A window shows a QR code. On your phone open WhatsApp, **Linked devices**, **Link a device**, and scan it.
+3. The window goes away. That's it, once.
 
 While WhatsApp Web is open in a browser with [Dyna's extension](#browser), Dyna's own rests, so nothing rings twice. It starts again about 20 seconds after you close it there.
-3. The window goes away. That's it, once.
 
 It takes a few hundred MB of memory and gives part of it back while nothing happens. The same page shows how much it uses.
 
