@@ -654,12 +654,13 @@ public partial class SettingsWindow : CardWindow
             {
                 WebWhatsApp.State.Off => "Off",
                 WebWhatsApp.State.Starting => "Starting…",
+                WebWhatsApp.State.InBrowser => "Resting: WhatsApp Web is open in your browser. Starts again when you close it there.",
                 WebWhatsApp.State.SignIn => "Waiting for you to sign in: scan the code with your phone",
                 WebWhatsApp.State.Ready => "Signed in, calls and notifications come",
                 _ => "Couldn't start. Edge WebView2 may be missing.",
             };
             usage.Text = meter.Read();
-            show.IsEnabled = WebWhatsApp.Instance.Now != WebWhatsApp.State.Off;
+            show.IsEnabled = WebWhatsApp.Instance.Now is not (WebWhatsApp.State.Off or WebWhatsApp.State.InBrowser);
         });
     }
 

@@ -32,8 +32,8 @@ sealed class WebCalls : ICalls
 
     public static WebCalls Instance { get; } = new();
     readonly ConcurrentDictionary<string, Known> calls = new();
-    /// <summary>The browsers with the extension, and whether WhatsApp Web is open in one.</summary>
-    readonly ConcurrentDictionary<string, (Action<object> Send, bool WhatsApp)> browsers = new();
+    /// <summary>The browsers with the extension, whether WhatsApp Web is open and signed in there, and whether its messages come as notifications.</summary>
+    readonly ConcurrentDictionary<string, (Action<object> Send, bool WhatsApp, bool Notices)> browsers = new();
     /// <summary>Who called last in each tab. The page tells of a picture only when its address changes, so not again when the same person calls again.</summary>
     readonly ConcurrentDictionary<string, (string Name, BitmapSource Photo)> faces = new();
     bool isOn = true;
@@ -75,20 +75,23 @@ sealed class WebCalls : ICalls
         if (photo is not null) faces[key] = (known.Name, photo);
     }
 
-    public void Browser(string browser, Action<object> send) => browsers[browser] = (send, false);
+    public void Browser(string browser, Action<object> send) => browsers[browser] = (send, false, false);
 
     /// <summary>On any thread.</summary>
     public event Action? BrowsersChanged;
 
-    public void HasWhatsApp(string browser, bool open = true)
+    public void HasWhatsApp(string browser, bool open = true, bool notices = true)
     {
-        if (!browsers.TryGetValue(browser, out var known) || known.WhatsApp == open) return;
-        browsers[browser] = (known.Send, open);
+        if (!browsers.TryGetValue(browser, out var known) || (known.WhatsApp, known.Notices) == (open, notices)) return;
+        browsers[browser] = (known.Send, open, notices);
         BrowsersChanged?.Invoke();
     }
 
     /// <summary>Whether WhatsApp Web is open in a browser that has the extension, other than this one.</summary>
     public bool IsInBrowser(string except) => browsers.Any(b => b.Key != except && b.Value.WhatsApp);
+
+    /// <summary>And its messages come from there too, so that nothing is missed without Dyna's own.</summary>
+    public bool TellsInBrowser(string except) => browsers.Any(b => b.Key != except && b.Value is { WhatsApp: true, Notices: true });
 
     /// <summary>Calls someone by the name they have in WhatsApp, through WhatsApp Web. False when no browser has the extension.</summary>
     public bool Dial(string name, bool video)

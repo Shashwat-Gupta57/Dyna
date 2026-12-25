@@ -221,9 +221,13 @@ Connecting the charger shows the battery while a light runs around the edge of t
   calls ring at once, and sound allowed without a click (`--autoplay-policy=no-user-gesture-required`): nobody clicks in that page, Dyna's Accept
   is a script's click, and a call stayed in Connecting without it. Signed in once with the QR code (the window comes up while WhatsApp asks for it), kept in `%LOCALAPPDATA%\Dyna\whatsapp`
   (deleted by the uninstaller). Microphone, camera and notifications are allowed only for web.whatsapp.com; its notifications come to the
-  notification island as WhatsApp (a click shows its window). Dyna gives that permission itself, as WhatsApp asks for it only after a click on its own
+  notification island as WhatsApp (a click shows its window), with WhatsApp's sign, drawn when its app isn't installed (`LogoOf`). Dyna gives that permission itself, as WhatsApp asks for it only after a click on its own
   hint. WhatsApp's own switch for messages, which it puts off for good when it starts without the permission, is put on once (`TurnOn`). While
-  WhatsApp Web is also open in a browser with the extension, Dyna's page makes no sound except in a call (`IsInBrowser`). Messages come by `NotificationReceived`; those given to the service worker, as for calls, WebView2 would show in its own box at the bottom
+  WhatsApp Web is also open in a browser with the extension, Dyna's own is ended (`State.InBrowser`; `Tick`, `Next`), as both would ring; not during a
+  call or while its window is shown. It starts again 20 s after the browser's is gone (`Patience`: a page loaded anew takes some seconds). The extension
+  sends `webwhatsapp` with `open` (signed in, and the tab not put to sleep by the browser) and `notices` (the browser may notify and WhatsApp's own
+  switch is on, `givesNotices`). Without `notices`, or from an extension before 1.10, Dyna's keeps running for the messages, silent except while talking
+  (`IsInBrowser`). Messages come by `NotificationReceived`; those given to the service worker, as for calls, WebView2 would show in its own box at the bottom
   right, so `TakeNotices` sends them to Dyna. A call's is only shown if no call island comes within 2.5 s. A message that also comes
   from a browser or WhatsApp's app is shown once (`Copies`, 15 s). Links open in the default browser. It runs the extension's `calls.js`, which talks
   to Dyna through `dynaHost` (`chrome.webview`), so calls, video, calling back all work as with the extension (key `wv.` in `WebCalls`). The

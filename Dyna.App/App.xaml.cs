@@ -248,11 +248,9 @@ public partial class App : Application
         SessionEnding += (_, e) => ScreenTime.Stop(e.ReasonSessionEnding == ReasonSessionEnding.Shutdown ? "shutdown" : "signed out");
         Autostart.Refresh();
         WebWhatsApp.Instance.Notified += (title, body) => Arrive(new("WhatsApp", RecentCallsView.LogoOf("WhatsApp"), DateTimeOffset.Now, title, body) { AppId = WebWhatsApp.AppId });
-        if (Settings.Current.WhatsAppBackground) WebWhatsApp.Instance.Start();
         Settings.Changed += () =>
         {
-            if (Settings.Current.WhatsAppBackground) WebWhatsApp.Instance.Start();
-            else WebWhatsApp.Instance.Stop();
+            if (WebWhatsApp.Instance.Now == WebWhatsApp.State.Failed) WebWhatsApp.Instance.Stop(); // tried again
             inbox.TurnOn(Settings.Current.TakeNotifications);
             if (!leaving) island?.Rearrange(status);
         };
@@ -377,6 +375,7 @@ public partial class App : Application
 
     void Tick(long now)
     {
+        WebWhatsApp.Instance.Tick(now);
         var mouse = Desktop.Mouse();
         var monitor = Desktop.MonitorAt(mouse);
         var over = Mouse.Captured is not null ? lastOver : leaving ? null : island?.KeyAt(mouse); // a level may be dragged past its end

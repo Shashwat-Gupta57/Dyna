@@ -1,7 +1,7 @@
 // Collects what the tabs play and passes it to Dyna on this PC, through the small program Dyna installed for that.
 // Nothing is sent anywhere else. Only the covers are loaded, from where the page has them.
 const pages = new Map(); // id -> { port, state, tab, frame, art: the cover Dyna has }
-const calls = new Map(); // tab id -> { port, call, photo }: WhatsApp Web's calls
+const calls = new Map(); // tab id -> { port, call, photo, ready: signed in and awake, notices: it tells of messages }: WhatsApp Web's tabs
 let dialing = null; // { name, video }: to be called once a WhatsApp Web tab is there
 let dyna = null, waiting = null;
 
@@ -18,6 +18,7 @@ function connect() {
         page.art = undefined;
         tell(id);
       }
+      tellWhatsApp();
       for (const [tab, known] of calls) tellCall(tab, known);
     } else if (m.type === 'do') pages.get(m.id)?.port.postMessage({ what: m.what, to: m.to });
     else if (m.type === 'webdial') {
@@ -40,7 +41,7 @@ function connect() {
   dyna.onDisconnect.addListener(() => {
     void chrome.runtime.lastError; // Dyna isn't installed, or was removed
     dyna = null;
-    if (pages.size > 0) waiting = setTimeout(connect, 10000);
+    if (pages.size > 0 || calls.size > 0) waiting = setTimeout(connect, 10000);
   });
 }
 
@@ -50,7 +51,7 @@ function rest() {
   clearTimeout(waiting);
   waiting = setTimeout(() => {
     waiting = null;
-    if (pages.size > 0) return;
+    if (pages.size > 0 || calls.size > 0) return;
     dyna?.disconnect(); // doesn't call onDisconnect
     dyna = null;
   }, 5000);
@@ -73,6 +74,34 @@ async function tell(id) {
   page.art = art;
   const cover = await picture(art);
   if (pages.get(id) === page && page.art === art) dyna?.postMessage({ type: 'cover', id, data: cover });
+}
+
+/** Whether WhatsApp Web runs in this browser. Dyna's own rests meanwhile, or everything would ring twice. */
+function tellWhatsApp() {
+  const ready = [...calls.values()].filter(c => c.ready);
+  dyna?.postMessage({ type: 'webwhatsapp', open: ready.length > 0, notices: ready.some(c => c.notices) });
+}
+
+/** Runs in the page: whether its messages come as notifications, by the browser's permission and WhatsApp's own switch. */
+async function givesNotices() {
+  if (Notification.permission !== 'granted') return false;
+  for (let i = 0; i < 10; i++) {
+    try {
+      const mute = require('WAWebMuteCollection').MuteCollection;
+      if (mute.isGlobalSettingsRestored()) return mute.getGlobalNotificationsEnabled() !== false;
+    } catch { return true; } // WhatsApp has changed: the permission has to do
+    await new Promise(done => setTimeout(done, 1000));
+  }
+  return true;
+}
+
+/** The page says it is ready, wants a code from the phone, or is put to sleep. "loading" after "ready" is only another view in it. */
+async function sign(tab, known, state) {
+  if (state === 'loading') return;
+  known.ready = state === 'ready';
+  // shortcut: read when the page gets ready, so the switch changed later counts after a reload of the page
+  if (known.ready) known.notices = await chrome.scripting.executeScript({ target: { tabId: tab }, world: 'MAIN', func: givesNotices }).then(([r]) => r.result !== false, () => true);
+  if (calls.get(tab) === known) tellWhatsApp();
 }
 
 /** The call of a WhatsApp Web tab, and the caller's picture once it is known. */
@@ -112,6 +141,7 @@ chrome.runtime.onConnect.addListener(port => {
     port.onMessage.addListener(m => {
       connect();
       if (typeof m?.frame === 'string') return dyna?.postMessage({ type: 'webcallframe', id: String(tab), data: m.frame.slice(0, 400000) });
+      if (typeof m?.state === 'string') sign(tab, known, m.state);
       if (typeof m?.notes === 'string') dyna?.postMessage({ type: 'callnotes', text: m.notes.slice(0, 20000) });
       // It couldn't be done there, so the tab is shown, with the search as far as it got.
       if (m.dialed === false) chrome.tabs.update(tab, { active: true }).then(t => chrome.windows.update(t.windowId, { focused: true })).catch(() => { });
@@ -125,7 +155,7 @@ chrome.runtime.onConnect.addListener(port => {
     port.onDisconnect.addListener(() => {
       if (calls.get(tab)?.port !== port) return;
       calls.delete(tab);
-      if (calls.size === 0) dyna?.postMessage({ type: 'webwhatsapp', open: false }); // Dyna's own WhatsApp makes the sounds again
+      tellWhatsApp(); // with the last one gone, Dyna's own starts again
       if (known.call) dyna?.postMessage({ type: 'webcall', id: String(tab), call: null });
       rest();
     });
@@ -164,6 +194,7 @@ chrome.runtime.onInstalled.addListener(async () => {
     try {
       await chrome.scripting.executeScript({ target, files: ['relay.js'] });
       await chrome.scripting.executeScript({ target, files: ['page.js'], world: 'MAIN' });
+      if (tab.url?.startsWith('https://web.whatsapp.com/')) await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['calls.js'] });
     } catch { } // pages no extension may touch
   }
 });

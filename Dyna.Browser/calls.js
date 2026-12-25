@@ -231,7 +231,10 @@
     if (!port) {
       port = chrome.runtime.connect({ name: 'call' });
       port.onMessage.addListener(m => typeof m.dial === 'string' ? dial(m.dial, !!m.video) : act(m.what));
-      port.onDisconnect.addListener(() => { port = null; });
+      port.onDisconnect.addListener(() => {
+        [port, lastSign, lastCall] = [null, '', 'nullnull']; // the browser ended the extension to save memory: it has to be told anew
+        waiting ||= setTimeout(look, 1000);
+      });
     }
     port.postMessage(message);
   }
@@ -274,6 +277,9 @@
     history.replaceState(null, '', location.pathname + location.search);
     dial(decodeURIComponent(asked[1]), false);
   }
+  // A browser may put a tab to sleep: then nothing rings there.
+  document.addEventListener('freeze', () => send({ state: lastSign = 'asleep' }));
+  document.addEventListener('resume', () => { waiting ||= setTimeout(look, 300); });
   // Its own document, which the extension's scripts don't run in, so it is watched from here.
   globalThis.documentPictureInPicture?.addEventListener('enter', event => {
     const pip = event.window;

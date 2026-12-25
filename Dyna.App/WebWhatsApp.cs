@@ -17,7 +17,8 @@ namespace Dyna.App;
 /// </summary>
 sealed class WebWhatsApp
 {
-    public enum State { Off, Starting, SignIn, Ready, Failed }
+    /// <summary>InBrowser: not running, as WhatsApp Web is open in a browser, and both would ring.</summary>
+    public enum State { Off, Starting, SignIn, Ready, Failed, InBrowser }
 
     const string Key = "wv.", Address = "https://web.whatsapp.com/";
     /// <summary>For its notifications in Dyna, which have no app in Windows.</summary>
@@ -32,7 +33,8 @@ sealed class WebWhatsApp
     public static WebWhatsApp Instance { get; } = new();
     Window? window;
     WebView2? view;
-    bool shown, calling;
+    bool shown, calling, talking, creating;
+    long lastElsewhere = Environment.TickCount64; // a browser gets the time to say what it has, also after Dyna's own start
 
     public State Now { get; private set; }
     /// <summary>Its window comes up when the code has to be scanned. Not in tests.</summary>
@@ -82,15 +84,36 @@ sealed class WebWhatsApp
     /// <summary>Its browser and the browser's helpers, for the memory and processor they use.</summary>
     public int BrowserProcess { get; private set; }
 
+    /// <summary>A page that is loaded anew is gone for a moment, and takes some seconds until it is ready.</summary>
+    const int Patience = 20_000;
+
+    /// <summary>What it should become: running, resting for the browser, off, or null for as it is.</summary>
+    internal static State? Next(State now, bool wanted, bool inBrowser, bool busy, long sinceElsewhere) =>
+        !wanted ? now == State.Off ? null : State.Off
+        : inBrowser ? now == State.InBrowser || busy ? null : State.InBrowser
+        : now is State.Off or State.InBrowser && sinceElsewhere >= Patience ? State.Starting : null;
+
+    /// <summary>Runs it while it is wanted and no browser does the same.</summary>
+    public void Tick(long now)
+    {
+        if (creating) return;
+        bool inBrowser = WebCalls.Instance.TellsInBrowser(except: Key);
+        if (inBrowser) lastElsewhere = now;
+        if (Next(Now, Settings.Current.WhatsAppBackground, inBrowser, shown || calling, now - lastElsewhere) is not { } next) return;
+        if (next == State.Starting) Start();
+        else Stop(next);
+    }
+
     public async void Start()
     {
-        if (Now is not (State.Off or State.Failed)) return;
+        if (Now is not (State.Off or State.Failed or State.InBrowser)) return;
+        creating = true;
         Set(State.Starting);
         try
         {
             // Far off the screen, never in front, nowhere in the taskbar or Alt+Tab; shown only to sign in.
             window = new Window { Title = "WhatsApp in Dyna", Width = 1000, Height = 760, Left = -32000, Top = 0, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.ToolWindow, ResizeMode = ResizeMode.CanResize };
-            window.Closing += (_, e) => { if (Now != State.Off) { e.Cancel = true; Hide(); } }; // closing it only puts it away
+            window.Closing += (_, e) => { if (Now is not (State.Off or State.InBrowser)) { e.Cancel = true; Hide(); } }; // closing it only puts it away
             window.Content = view = new WebView2();
             window.Show();
             // So that a call rings at once, also while the window is out of sight; and its sound may start, as nobody ever clicks in this page
@@ -131,17 +154,18 @@ sealed class WebWhatsApp
         {
             Set(State.Failed);
         }
+        finally { creating = false; }
     }
 
     /// <summary>Everything ends: its window, its browser and its calls. It stays signed in for the next time.</summary>
-    public void Stop()
+    public void Stop(State to = State.Off)
     {
-        if (Now == State.Off) return;
-        Set(State.Off);
+        if (Now == to) return;
+        Set(to);
         WebCalls.Instance.Gone(Key);
         view?.Dispose();
         window?.Close();
-        (window, view, BrowserProcess, shown, calling) = (null, null, 0, false, false);
+        (window, view, BrowserProcess, shown, calling, talking) = (null, null, 0, false, false, false);
     }
 
     /// <summary>To sign in, or to look at it.</summary>
@@ -170,10 +194,10 @@ sealed class WebWhatsApp
     /// <summary>WebView2's low memory level drops caches and lets go of what isn't used. Its scripts run on as before (measured), so calls still ring.</summary>
     void Fit()
     {
-        if (Now is State.Off or State.Failed || view?.CoreWebView2 is not { } core) return;
+        if (Now is State.Off or State.Failed or State.InBrowser || view?.CoreWebView2 is not { } core) return;
         var level = Rests(Now, shown, calling) ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal;
         if (core.MemoryUsageTargetLevel != level) core.MemoryUsageTargetLevel = level;
-        core.IsMuted = !calling && WebCalls.Instance.IsInBrowser(except: Key); // each would make WhatsApp's sound for a message
+        core.IsMuted = !talking && WebCalls.Instance.IsInBrowser(except: Key); // it runs only for the messages then, and the browser rings
     }
 
     /// <summary>From any thread.</summary>
@@ -235,6 +259,7 @@ sealed class WebWhatsApp
             if (m.TryGetProperty("call", out var call))
             {
                 calling = call.ValueKind == JsonValueKind.Object;
+                talking = calling && call.TryGetProperty("stage", out var stage) && stage.GetString() == "talking";
                 if (calling) called = Environment.TickCount64;
                 Fit();
                 WebCalls.Instance.Update(Key, call, what => Post(JsonSerializer.Serialize(new { what })));

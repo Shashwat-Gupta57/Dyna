@@ -21,7 +21,7 @@ sealed class BrowserTabs(Action changed)
         readonly SemaphoreSlim writing = new(1);
         /// <summary>The program of the browser.</summary>
         public string? Program;
-        public bool Told;
+        public bool Told, IsOld;
         public readonly ConcurrentDictionary<string, Media> Tabs = new();
 
         public async void Send(object message)
@@ -103,8 +103,8 @@ sealed class BrowserTabs(Action changed)
 
     static void Check(Link link, string? version)
     {
-        link.Told = true;
-        if (link.Program is { } browser) Checked?.Invoke(browser, BrowserSetup.IsOld(version));
+        (link.Told, link.IsOld) = (true, BrowserSetup.IsOld(version));
+        if (link.Program is { } browser) Checked?.Invoke(browser, link.IsOld);
     }
 
     static async Task<byte[]?> ReadMessage(Stream pipe)
@@ -124,8 +124,9 @@ sealed class BrowserTabs(Action changed)
         using var json = JsonDocument.Parse(message);
         var m = json.RootElement;
         var type = m.GetProperty("type").GetString();
-        if (type is "callnotes" or "webcall") WebCalls.Instance.HasWhatsApp($"{number}.");
-        if (type == "webwhatsapp") WebCalls.Instance.HasWhatsApp($"{number}.", m.GetProperty("open").ValueKind == JsonValueKind.True);
+        // Extensions before 1.10 only say when it is closed, and don't know whether its messages come.
+        if (type is "callnotes" or "webcall" && link.IsOld) WebCalls.Instance.HasWhatsApp($"{number}.", notices: false);
+        if (type == "webwhatsapp") WebCalls.Instance.HasWhatsApp($"{number}.", m.GetProperty("open").ValueKind == JsonValueKind.True, m.TryGetProperty("notices", out var tells) && tells.ValueKind == JsonValueKind.True);
         if (type == "callnotes" && m.GetProperty("text").GetString() is { Length: < 20_001 } notes) CallWindows.NoteWeb(notes);
         if (type == "browser") Check(link, m.TryGetProperty("version", out var version) ? version.GetString() : null);
         if (!m.TryGetProperty("id", out var tab)) return false; // only says that it is there

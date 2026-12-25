@@ -132,7 +132,17 @@ var browserChanges = 0; web.BrowsersChanged += () => browserChanges++;
 Check(web.IsInBrowser(except: "wv.") && !web.IsInBrowser(except: "3."), "Dyna's own WhatsApp is silent for messages while a browser has it open");
 web.HasWhatsApp("3."); web.HasWhatsApp("3.", false);
 Check(!web.IsInBrowser(except: "wv.") && browserChanges == 1, "and not any more when its last tab is closed");
+web.HasWhatsApp("3.", notices: false);
+Check(web.IsInBrowser(except: "wv.") && !web.TellsInBrowser(except: "wv."), "a browser whose WhatsApp may not notify isn't enough for the messages");
+web.HasWhatsApp("3.");
+Check(web.TellsInBrowser(except: "wv."), "one that may, is");
 web.Gone("2."); web.Gone("3.");
+Check(!web.TellsInBrowser(except: "wv."), "and not once it is closed");
+WebWhatsApp.State? Then(WebWhatsApp.State now, bool wanted = true, bool inBrowser = false, bool busy = false, long since = 60000) => WebWhatsApp.Next(now, wanted, inBrowser, busy, since);
+Check(Then(WebWhatsApp.State.Ready, inBrowser: true) == WebWhatsApp.State.InBrowser && Then(WebWhatsApp.State.InBrowser, inBrowser: true) is null && Then(WebWhatsApp.State.Ready, inBrowser: true, busy: true) is null, "Dyna's own WhatsApp rests while a browser has it open, but never leaves a call");
+Check(Then(WebWhatsApp.State.InBrowser, since: 5000) is null && Then(WebWhatsApp.State.InBrowser) == WebWhatsApp.State.Starting && Then(WebWhatsApp.State.Off) == WebWhatsApp.State.Starting, "it starts again when the browser's is gone, not when that is only loaded anew");
+Check(Then(WebWhatsApp.State.Ready, wanted: false) == WebWhatsApp.State.Off && Then(WebWhatsApp.State.Off, wanted: false) is null && Then(WebWhatsApp.State.Ready) is null && Then(WebWhatsApp.State.Failed) is null, "off when not wanted, and what failed isn't started over and over");
+Check(RecentCallsView.LogoOf("WhatsApp") is { PixelWidth: > 0 }, "WhatsApp has its icon, also without its app");
 
 using (var self = System.Diagnostics.Process.GetCurrentProcess())
     Check(Desktop.MemoryOf(self) is > 1_000_000 and var held && held <= self.WorkingSet64 * 1.1, "the memory shown is what is held in RAM, not what is only reserved");
