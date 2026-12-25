@@ -20,7 +20,7 @@ Click the status island and it opens into the controls: the expanded status isla
 | Red | 20% or less |
 
 ### Change what is in it
-In {Customisation > Status island, expanded} you can choose one of three designs, *Lines*, *Dials* and *Slim*, drag the parts into another order, and switch off those you don't need.
+In {Customisation > Status island > Expanded} you can choose one of three designs, *Lines*, *Dials* and *Slim*, drag the parts into another order, and switch off those you don't need.
 
 ### Make hibernate appear
 If the snowflake is missing, hibernation is off in Windows. Open Terminal as administrator and run:

@@ -12,6 +12,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | This PC | Your PC's model and Dyna's version | |
 
 ### Customisation
+A list of six pages: Place and layout, Theme, Size and length, Status island, Opening apps, and Sleep. The arrow at the top leads back to it.
 
 | Setting | What it does | At first |
 |---|---|---|
@@ -20,19 +21,24 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
 | Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
-| Size of the islands | Size, 50% to 500%, and length, 100% to 500% (audio from 50%), for each kind of island | 100% |
+| Size and length | Size, 50% to 500%, and length, 100% to 500% (audio from 50%), for each kind of island | 100% |
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
 | Lightning while charging | | Off |
 | Always on the screen | Pins the status island, except over games, films and presentations | Off |
 | On the empty desktop | The status island is there while every window is minimised or closed | Off |
 | Every so often | Shows the island every 15 min, 30 min, 1 h or your own number of minutes | As chosen in the setup |
-| Animation | The animation before sleep, with **Try it** | On |
+| Opening apps: Animation | How apps open: Deblur, Pull out, Build, Dust, Blueprint or Random | Off |
+| Speed | Of that animation, 25% to 300% | 100% |
+| Also when an app closes | The same animation, backwards | On |
+| Where apps are pulled out of | For Pull out: one of 12 places, or random ones | Bottom, centre |
+| Where the dust begins | For Dust: left, right, top, bottom or random | Left |
+| Sleep: Animation | The animation before sleep, with **Try it** | On |
 | Animation when waking up | The same backwards | On |
 | Also for Windows' own Sleep and Shut down | From the Start menu and Alt+F4 | On |
 | Also for the power and sleep buttons | Needs your permission once | As chosen in the setup |
 | Style | One of eleven animations, or Random | Letters |
-| Status island, expanded | Its design, and the order of its parts | Lines |
+| Expanded | The design of the expanded status island, and the order of its parts | Lines |
 
 ### Screen time
 
@@ -65,6 +71,8 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Note how call windows are built | Only for finding out why a call isn't recognised. Never who calls | Off |
 | Sleek notifications | Length, 100% to 500%, and 1 to 3 lines | 100%, 1 line |
 | Apps with their own length | The same for single apps | |
+| RAM is filling up | Tells at 75, 90, 95 and 100% | On |
+| Battery is running low | Tells when 50, 30 and 10% are left, not while charging | On |
 | CPU temperature | Tells when the CPU reaches 75, 85 or 95 °C, and again at each step above | Off |
 | Tell me when the fans are fast | From the RPM you choose. The setup asks too, and Dyna asks once after the update | Off |
 | Say when an app uses them | The microphone, camera and location island | On |

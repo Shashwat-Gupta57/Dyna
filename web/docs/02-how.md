@@ -21,16 +21,16 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 
 | I want to… | Do this |
 |---|---|
-| move the island to another edge | {Customisation > Place on the screen} |
-| have one island instead of several | {Customisation > Islands at once > One} |
-| stand it upright at the side | {Customisation > Orientation > Vertical} |
+| move the island to another edge | {Customisation > Place and layout} |
+| have one island instead of several | {Customisation > Place and layout > Islands at once > One} |
+| stand it upright at the side | {Customisation > Place and layout > Orientation > Vertical} |
 | change the colour | {Customisation > Theme > Accent} |
 | make it see-through | {Customisation > Theme > Islands > Glass} |
 | match my wallpaper | {Customisation > Theme > Islands > Wallpaper} |
-| make an island larger or longer | {Customisation > Size of the islands} |
-| show the battery percentage | {Customisation > Battery > Percentage next to the battery} |
-| choose another battery | {Customisation > Battery} |
-| change or reorder the controls | {Customisation > Status island, expanded} |
+| make an island larger or longer | {Customisation > Size and length} |
+| show the battery percentage | {Customisation > Status island > Battery > Percentage next to the battery} |
+| choose another battery | {Customisation > Status island > Battery} |
+| change or reorder the controls | {Customisation > Status island > Expanded} |
 | keep the status island on the screen | {Customisation > Status island > Always on the screen} |
 | see it whenever I look at the desktop | {Customisation > Status island > On the empty desktop} |
 | see the island every 30 minutes | {Customisation > Status island > Every so often} |
@@ -75,10 +75,14 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | start a timer | Start it in Windows' Clock app; Dyna shows it |
 | keep the timer on the screen | Open it and click the pin |
 | send a file to my phone | Drag it: the island comes to drop it on |
+| have my apps open with an animation | {Customisation > Opening apps > Animation} |
+| change how fast it is | {Customisation > Opening apps > Speed} |
 | change the sleep animation | {Customisation > Sleep > Style} |
 | see a sleep animation without sleeping | {Customisation > Sleep > Try it} |
 | stop an app from hearing me | Click the microphone island, then **Stop** |
 | see what uses my microphone | Click the green icon in the island |
+| know when my RAM is full | {Notifications > Sensor alerts > RAM is filling up} |
+| know when my battery runs low | {Notifications > Sensor alerts > Battery is running low} |
 | know when my laptop gets hot | {Notifications > Sensor alerts > CPU temperature} |
 | know when the fans are fast | {Notifications > Sensor alerts > Tell me when the fans are fast} |
 | see how much memory Dyna uses | {Performance} |

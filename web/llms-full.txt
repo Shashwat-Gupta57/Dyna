@@ -18,7 +18,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 ## What it does
 
 - Status island: time, Wi-Fi, battery. Expanded: brightness, volume, laptop modes (ASUS, Lenovo, HP, Samsung), Wi-Fi, Bluetooth, airplane mode, Focus, sleep, hibernate.
-- Sensor alerts: when the CPU reaches 75, 85 or 95 °C and when the fans reach the RPM the user chose (Notifications > Sensor alerts). ASUS laptops so far.
+- Sensor alerts (Notifications > Sensor alerts): when 75, 90, 95 or 100% of the RAM is used, and when 50, 30 or 10% of the battery is left. On ASUS laptops also when the CPU reaches 75, 85 or 95 °C and when the fans reach the RPM the user chose.
+- Apps open with an animation, and close with it backwards: Deblur, Pull out, Build, Dust, Blueprint or Random. Off at first (Customisation > Opening apps).
 - Audio islands: one for every app that plays, and with the browser extension one for every tab. Skip, jump, loop.
 - Notifications in the island instead of Windows' box, with mute, one-time passwords and buttons.
 - WhatsApp and Telegram calls in the island: answer, mute, camera, share the screen, own ringtone.
@@ -28,8 +29,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - Screen time with a "time machine" that rebuilds the desktop of any moment from names and places, never from screenshots.
 - A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.
 - Twelve places on the screen, eight accent colours, five looks, among them liquid glass (Customisation > Theme > Islands).
-- Each kind of island has its own size, 50% to 500%, and length, up to 500% (Customisation > Size of the islands).
-- Several islands side by side, or one for everything that gets longer and then taller (Customisation > Islands at once).
+- Each kind of island has its own size, 50% to 500%, and length, up to 500% (Customisation > Size and length).
+- Several islands side by side, or one for everything that gets longer and then taller (Customisation > Place and layout > Islands at once).
 - The status island can stay on the screen, or come whenever only the desktop is seen (Customisation > Status island).
 - Short videos (YouTube Shorts, Instagram, TikTok, Facebook Reels) get no island unless Audio > Short videos is on.
 
@@ -54,7 +55,7 @@ Please don't:
 - Is it safe? The code is open, it has no server, and what it sees stays on the PC. Windows warns because the file has no paid signature.
 - How much memory does it use? Settings > Performance shows it live. WhatsApp in the background, which is off unless chosen, takes a few hundred MB more, and rests while WhatsApp Web is open in a browser with the extension.
 - Does it work in games? It stays away over full-screen apps, games and presentations.
-- Can I move it? Yes, Customisation > Place on the screen: 4 edges with 3 spots each.
+- Can I move it? Yes, Customisation > Place and layout: 4 edges with 3 spots each.
 - Does it have a light mode? Not yet.
 - Does it replace the taskbar? No. It changes nothing in Windows for good, and gives Windows its notification box back when it closes.
 - Which browsers? Chrome, Edge, Brave and others of the Chromium family. Firefox not yet.
@@ -160,16 +161,16 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 
 | I want to… | Do this |
 |---|---|
-| move the island to another edge | {Customisation > Place on the screen} |
-| have one island instead of several | {Customisation > Islands at once > One} |
-| stand it upright at the side | {Customisation > Orientation > Vertical} |
+| move the island to another edge | {Customisation > Place and layout} |
+| have one island instead of several | {Customisation > Place and layout > Islands at once > One} |
+| stand it upright at the side | {Customisation > Place and layout > Orientation > Vertical} |
 | change the colour | {Customisation > Theme > Accent} |
 | make it see-through | {Customisation > Theme > Islands > Glass} |
 | match my wallpaper | {Customisation > Theme > Islands > Wallpaper} |
-| make an island larger or longer | {Customisation > Size of the islands} |
-| show the battery percentage | {Customisation > Battery > Percentage next to the battery} |
-| choose another battery | {Customisation > Battery} |
-| change or reorder the controls | {Customisation > Status island, expanded} |
+| make an island larger or longer | {Customisation > Size and length} |
+| show the battery percentage | {Customisation > Status island > Battery > Percentage next to the battery} |
+| choose another battery | {Customisation > Status island > Battery} |
+| change or reorder the controls | {Customisation > Status island > Expanded} |
 | keep the status island on the screen | {Customisation > Status island > Always on the screen} |
 | see it whenever I look at the desktop | {Customisation > Status island > On the empty desktop} |
 | see the island every 30 minutes | {Customisation > Status island > Every so often} |
@@ -214,10 +215,14 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | start a timer | Start it in Windows' Clock app; Dyna shows it |
 | keep the timer on the screen | Open it and click the pin |
 | send a file to my phone | Drag it: the island comes to drop it on |
+| have my apps open with an animation | {Customisation > Opening apps > Animation} |
+| change how fast it is | {Customisation > Opening apps > Speed} |
 | change the sleep animation | {Customisation > Sleep > Style} |
 | see a sleep animation without sleeping | {Customisation > Sleep > Try it} |
 | stop an app from hearing me | Click the microphone island, then **Stop** |
 | see what uses my microphone | Click the green icon in the island |
+| know when my RAM is full | {Notifications > Sensor alerts > RAM is filling up} |
+| know when my battery runs low | {Notifications > Sensor alerts > Battery is running low} |
 | know when my laptop gets hot | {Notifications > Sensor alerts > CPU temperature} |
 | know when the fans are fast | {Notifications > Sensor alerts > Tell me when the fans are fast} |
 | see how much memory Dyna uses | {Performance} |
@@ -237,7 +242,7 @@ Everything Dyna shows is an island. Most of them are **sleek**, a slim line, unt
 | Call | WhatsApp or Telegram rings | It rings large; click the slim line while talking |
 | Timer | A timer or focus session starts in the Clock app | Click |
 | Sensor | An app starts to use the microphone, camera or location | Click |
-| Sensor alert | The CPU gets hot, or the fans reach the speed you chose. ASUS laptops so far | |
+| Sensor alert | The RAM fills up (75, 90, 95 and 100%) or the battery runs low (50, 30 and 10%). On ASUS laptops also when the CPU gets hot, or the fans reach the speed you chose | |
 | Charging | You plug in the charger | |
 | Device | A Bluetooth device connects or disconnects | |
 | Share | You drag a file, picture or text | Drop on it |
@@ -256,7 +261,7 @@ With two monitors, push the edge of the other one, and the pinned island moves t
 Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.
 
 ### One island for everything
-If several islands are too many for you, choose {Customisation > Islands at once > One}. The time, music, notifications, calls and everything else then share one island. It gets longer when something joins, and goes on in another line when the screen isn't wide enough. When you open one part, such as a song, the others stand below each other beside it.
+If several islands are too many for you, choose {Customisation > Place and layout > Islands at once > One}. The time, music, notifications, calls and everything else then share one island. It gets longer when something joins, and goes on in another line when the screen isn't wide enough. When you open one part, such as a song, the others stand below each other beside it.
 
 What you opened stays open while the mouse is anywhere on the island. The edge shows the time there also while music plays, and the island is always horizontal.
 
@@ -264,14 +269,14 @@ What you opened stays open while the mouse is anywhere on the island. The edge s
 {Customisation > Theme > Islands} has five looks. **Liquid glass** bends and softens what is behind an island, like a thick piece of glass, and turns darker over bright pages so that you can still read it. It takes more of the processor while something moves behind it. In screenshots the islands are see-through, but nothing is bent.
 
 ### Size and length
-In {Customisation > Size of the islands}, each kind of island has its own size and length. **Size** is all of it, with its text and icons, from 50% to 500%. **Length** is only that of the sleek one, from 100% to 500%, and for audio from 50%. Press − or +, or type a number and press Enter.
+In {Customisation > Size and length}, each kind of island has its own size and length. **Size** is all of it, with its text and icons, from 50% to 500%. **Length** is only that of the sleek one, from 100% to 500%, and for audio from 50%. Press − or +, or type a number and press Enter.
 
 An island is never stretched beyond its share of the edge. When all of them together are still too large for the screen, they become smaller to fit. Large islands take more of the processor.
 
 ### When it comes by itself
 For about 4 seconds, when:
 - the charger is disconnected
-- the battery falls to 20% and to 10%
+- the battery falls to 20% (at 10%, the sensor alert comes instead)
 - Wi-Fi is lost for more than a short moment, or comes back
 
 ### When it stays away
@@ -299,7 +304,7 @@ Click the status island and it opens into the controls: the expanded status isla
 | Red | 20% or less |
 
 ### Change what is in it
-In {Customisation > Status island, expanded} you can choose one of three designs, *Lines*, *Dials* and *Slim*, drag the parts into another order, and switch off those you don't need.
+In {Customisation > Status island > Expanded} you can choose one of three designs, *Lines*, *Dials* and *Slim*, drag the parts into another order, and switch off those you don't need.
 
 ### Make hibernate appear
 If the snowflake is missing, hibernation is off in Windows. Open Terminal as administrator and run:
@@ -466,10 +471,43 @@ The app has to be open on the phone each time you send.
 ### Send text
 Select text, drag it, and drop it on **Copy to phone**. Windows then passes its clipboard on. That needs **Sync across your devices** in Windows' settings under Clipboard, and on the phone the Microsoft SwiftKey keyboard with clipboard sync and the same Microsoft account. With some phones, Phone Link does it alone.
 
+## Opening and closing apps
+https://dyna.talken.in/docs.html#apps
+
+Your apps can open with an animation, and close with the same one backwards. It is off until you choose one in {Customisation > Opening apps > Animation}. Then open any app to see it.
+
+### Five ways
+
+| Name | What happens |
+|---|---|
+| Deblur | The app comes out of a blur |
+| Pull out | It is pulled out of the edge of the screen like a cloth |
+| Build | Coloured cursors put it together: they drag out the window, type its texts, put in the icons and add the shadow, as [Stanex](https://dyna.talken.in/docs.html#stanex) does with your desktop |
+| Dust | It comes together out of dust |
+| Blueprint | It is drawn on a grid first, then it appears, and the lines of the grid withdraw |
+
+**Random** takes another one each time. Click the names below it to leave some out.
+
+### Fine-tuning
+- **Speed** goes from 25% to 300%, for all of them.
+- **Pull out** can come from 12 places at the edge of the screen: always the same one, or a random one from those you choose.
+- **Dust** can begin at the left, right, top or bottom, or at a random side.
+- **Also when an app closes** plays it backwards. An app that came by chance leaves the way it came.
+
+Build and Blueprint take two to four seconds. A click on the app skips them.
+
+### When it doesn't play
+- During games, films and presentations in full screen
+- For small windows, dialogs and menus, and when you bring back a minimised window
+- When closing an app that isn't in front
+- When animation effects are off in Windows
+
+Dyna never touches the app itself. It shows the animation in a window above it that lets your clicks through. Screenshots don't have it. The picture of the screen that is needed for this is only in memory, and never saved.
+
 ## Sleep, hibernate, shut down
 https://dyna.talken.in/docs.html#sleep
 
-Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. Any key or click stops it. When the PC wakes up, the same animation runs backwards.
+Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. Any key or click stops it. When the PC wakes up, the same animation runs backwards, also a random one.
 
 ### When it plays
 - The moon and the snowflake in the controls
@@ -560,6 +598,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | This PC | Your PC's model and Dyna's version | |
 
 ### Customisation
+A list of six pages: Place and layout, Theme, Size and length, Status island, Opening apps, and Sleep. The arrow at the top leads back to it.
 
 | Setting | What it does | At first |
 |---|---|---|
@@ -568,19 +607,24 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
 | Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
-| Size of the islands | Size, 50% to 500%, and length, 100% to 500% (audio from 50%), for each kind of island | 100% |
+| Size and length | Size, 50% to 500%, and length, 100% to 500% (audio from 50%), for each kind of island | 100% |
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
 | Lightning while charging | | Off |
 | Always on the screen | Pins the status island, except over games, films and presentations | Off |
 | On the empty desktop | The status island is there while every window is minimised or closed | Off |
 | Every so often | Shows the island every 15 min, 30 min, 1 h or your own number of minutes | As chosen in the setup |
-| Animation | The animation before sleep, with **Try it** | On |
+| Opening apps: Animation | How apps open: Deblur, Pull out, Build, Dust, Blueprint or Random | Off |
+| Speed | Of that animation, 25% to 300% | 100% |
+| Also when an app closes | The same animation, backwards | On |
+| Where apps are pulled out of | For Pull out: one of 12 places, or random ones | Bottom, centre |
+| Where the dust begins | For Dust: left, right, top, bottom or random | Left |
+| Sleep: Animation | The animation before sleep, with **Try it** | On |
 | Animation when waking up | The same backwards | On |
 | Also for Windows' own Sleep and Shut down | From the Start menu and Alt+F4 | On |
 | Also for the power and sleep buttons | Needs your permission once | As chosen in the setup |
 | Style | One of eleven animations, or Random | Letters |
-| Status island, expanded | Its design, and the order of its parts | Lines |
+| Expanded | The design of the expanded status island, and the order of its parts | Lines |
 
 ### Screen time
 
@@ -613,6 +657,8 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Note how call windows are built | Only for finding out why a call isn't recognised. Never who calls | Off |
 | Sleek notifications | Length, 100% to 500%, and 1 to 3 lines | 100%, 1 line |
 | Apps with their own length | The same for single apps | |
+| RAM is filling up | Tells at 75, 90, 95 and 100% | On |
+| Battery is running low | Tells when 50, 30 and 10% are left, not while charging | On |
 | CPU temperature | Tells when the CPU reaches 75, 85 or 95 °C, and again at each step above | Off |
 | Tell me when the fans are fast | From the RPM you choose. The setup asks too, and Dyna asks once after the update | Off |
 | Say when an app uses them | The microphone, camera and location island | On |
@@ -789,7 +835,7 @@ Dyna has no account and no server. What it sees stays on your PC.
 | Notifications, to show them | The names of the apps that sent one, and the titles you muted |
 | Names, titles and places of windows, if you switch on screen time | 30 days, on this PC |
 | Which app uses the microphone, camera or location | Only which microphones you stopped. It never opens any of them itself |
-| The picture of the screen, for the sleep animation and the liquid glass look | Nothing. It is only in memory |
+| The picture of the screen, for the sleep animation, the opening animations and the liquid glass look | Nothing. It is only in memory |
 | Calls, to show them | The last 50, on this PC |
 
 ### When it goes online
@@ -809,7 +855,7 @@ https://dyna.talken.in/docs.html#trouble
 - Rest the mouse at the edge for a moment; passing by isn't enough.
 - It stays away over full-screen apps, games and presentations.
 - While music plays, the edge doesn't open it. Turn that on with {Audio > Status island next to it}.
-- Look in {Customisation > Place on the screen} where it is. Between two monitors there is no edge to push against, so choose another place.
+- Look in {Customisation > Place and layout} where it is. Between two monitors there is no edge to push against, so choose another place.
 - Is Dyna running? Open it from the Start menu.
 
 ### Notifications still come in Windows' box
@@ -1023,6 +1069,7 @@ What we know is missing or untried, so that nobody has to find out alone.
 - Firefox and Zen can't take the extension yet.
 - Lenovo, HP and Samsung laptops haven't been tried on real hardware.
 - Sleep animations and calls haven't been tried with several monitors.
+- The opening animations haven't been tried with several monitors. Store apps may close without one.
 - Regular phone calls through Phone Link aren't answered in Dyna.
 - Dyna's file isn't signed.
 
