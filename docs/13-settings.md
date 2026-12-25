@@ -64,6 +64,8 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Note how call windows are built | Only for finding out why a call isn't recognised. Never who calls | Off |
 | Sleek notifications | Length, 100% to 500%, and 1 to 3 lines | 100%, 1 line |
 | Apps with their own length | The same for single apps | |
+| CPU temperature | Tells when the CPU reaches 75, 85 or 95 °C, and again at each step above | Off |
+| Fans at full speed | Tells when they reach the highest speed Dyna has seen on this PC | On |
 | Say when an app uses them | The microphone, camera and location island | On |
 
 ### Phone
