@@ -29,6 +29,11 @@ With two monitors, push the edge of the other one, and the pinned island moves t
 ### Several at once
 Islands stand side by side and make room for each other. At the left and right edge they stand below each other. When it gets tight, songs lose their title first, then their bars.
 
+### One island for everything
+If several islands are too many for you, choose {Customisation > Islands at once > One}. The time, music, notifications, calls and everything else then share one island. It gets longer when something joins, and goes on in another line when the screen isn't wide enough. When you open one part, such as a song, the others stand below each other beside it.
+
+What you opened stays open while the mouse is anywhere on the island. The edge shows the time there also while music plays, and the island is always horizontal.
+
 ### Liquid glass
 {Customisation > Theme > Islands} has five looks. **Liquid glass** bends and softens what is behind an island, like a thick piece of glass, and turns darker over bright pages so that you can still read it. It takes more of the processor while something moves behind it. In screenshots the islands are see-through, but nothing is bent.
 

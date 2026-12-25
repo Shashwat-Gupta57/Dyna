@@ -22,6 +22,7 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | I want to… | Do this |
 |---|---|
 | move the island to another edge | {Customisation > Place on the screen} |
+| have one island instead of several | {Customisation > Islands at once > One} |
 | stand it upright at the side | {Customisation > Orientation > Vertical} |
 | change the colour | {Customisation > Theme > Accent} |
 | make it see-through | {Customisation > Theme > Islands > Glass} |

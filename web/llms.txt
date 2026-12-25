@@ -29,6 +29,7 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.
 - Twelve places on the screen, eight accent colours, five looks, among them liquid glass (Customisation > Theme > Islands).
 - Each kind of island has its own size, 50% to 500%, and length, up to 500% (Customisation > Size of the islands).
+- Several islands side by side, or one for everything that gets longer and then taller (Customisation > Islands at once).
 - The status island can stay on the screen, or come whenever only the desktop is seen (Customisation > Status island).
 - Short videos (YouTube Shorts, Instagram, TikTok, Facebook Reels) get no island unless Audio > Short videos is on.
 

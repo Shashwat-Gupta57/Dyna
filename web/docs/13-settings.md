@@ -16,6 +16,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Setting | What it does | At first |
 |---|---|---|
 | Place on the screen | One of 12 places: 4 edges with 3 spots each | Top, centre |
+| Islands at once | Several, or one that everything shares | Several |
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
 | Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
