@@ -18,7 +18,7 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 ## What it does
 
 - Status island: time, Wi-Fi, battery. Expanded: brightness, volume, laptop modes (ASUS, Lenovo, HP, Samsung), Wi-Fi, Bluetooth, airplane mode, Focus, sleep, hibernate.
-- Sensor alerts: when the CPU reaches 75, 85 or 95 °C and when the fans are at full speed (Notifications > Sensor alerts). ASUS laptops so far.
+- Sensor alerts: when the CPU reaches 75, 85 or 95 °C and when the fans reach the RPM the user chose (Notifications > Sensor alerts). ASUS laptops so far.
 - Audio islands: one for every app that plays, and with the browser extension one for every tab. Skip, jump, loop.
 - Notifications in the island instead of Windows' box, with mute, one-time passwords and buttons.
 - WhatsApp and Telegram calls in the island: answer, mute, camera, share the screen, own ringtone.
@@ -217,7 +217,7 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | stop an app from hearing me | Click the microphone island, then **Stop** |
 | see what uses my microphone | Click the green icon in the island |
 | know when my laptop gets hot | {Notifications > Sensor alerts > CPU temperature} |
-| know when the fans are at full speed | {Notifications > Sensor alerts > Fans at full speed} |
+| know when the fans are fast | {Notifications > Sensor alerts > Tell me when the fans are fast} |
 | see how much memory Dyna uses | {Performance} |
 | update now | {Updates > Check for updates} |
 | uninstall it | Windows' settings: Apps, Installed apps, Dyna, Uninstall |
@@ -235,7 +235,7 @@ Everything Dyna shows is an island. Most of them are **sleek**, a slim line, unt
 | Call | WhatsApp or Telegram rings | It rings large; click the slim line while talking |
 | Timer | A timer or focus session starts in the Clock app | Click |
 | Sensor | An app starts to use the microphone, camera or location | Click |
-| Sensor alert | The CPU gets hot, or the fans are at full speed. ASUS laptops so far | |
+| Sensor alert | The CPU gets hot, or the fans reach the speed you chose. ASUS laptops so far | |
 | Charging | You plug in the charger | |
 | Device | A Bluetooth device connects or disconnects | |
 | Share | You drag a file, picture or text | Drop on it |
@@ -604,7 +604,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | Sleek notifications | Length, 100% to 500%, and 1 to 3 lines | 100%, 1 line |
 | Apps with their own length | The same for single apps | |
 | CPU temperature | Tells when the CPU reaches 75, 85 or 95 °C, and again at each step above | Off |
-| Fans at full speed | Tells when they reach the highest speed Dyna has seen on this PC | On |
+| Tell me when the fans are fast | From the RPM you choose. The setup asks too, and Dyna asks once after the update | Off |
 | Say when an app uses them | The microphone, camera and location island | On |
 
 ### Phone
@@ -698,9 +698,9 @@ Only ASUS has been tried on a real laptop so far. The others are built from what
 Where permission is needed, Dyna installs a small helper that can do nothing but read and set the mode. Dyna itself stays a normal program without administrator rights.
 
 ### Temperature and fans
-On ASUS laptops with Armoury Crate, Dyna can also read how hot the CPU is and how fast the fans turn. It looks every 15 seconds, and the sensor island tells you when the CPU reaches the temperature you chose in {Notifications > Sensor alerts}, or when the fans are at full speed.
+On ASUS laptops with Armoury Crate, Dyna can also read how hot the CPU is and how fast the fans turn. It looks every 15 seconds, and the sensor island tells you when the CPU reaches the temperature, or a fan the speed, that you chose in {Notifications > Sensor alerts}.
 
-No laptop says how fast its fans can turn. So the highest speed Dyna has ever seen on yours counts as full, once it has lasted a few minutes. During games and films in full screen it waits, and tells you afterwards if it is still so.
+Armoury Crate shows how fast your fans can get. Choose a little less than that, such as 6500 RPM for fans that reach 6600, because the speed goes up and down a bit. During games and films in full screen Dyna waits, and tells you afterwards if it is still so.
 
 ## Stanex
 https://dyna.talken.in/docs.html#stanex

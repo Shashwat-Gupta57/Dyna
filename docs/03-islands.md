@@ -11,7 +11,7 @@ Everything Dyna shows is an island. Most of them are **sleek**, a slim line, unt
 | Call | WhatsApp or Telegram rings | It rings large; click the slim line while talking |
 | Timer | A timer or focus session starts in the Clock app | Click |
 | Sensor | An app starts to use the microphone, camera or location | Click |
-| Sensor alert | The CPU gets hot, or the fans are at full speed. ASUS laptops so far | |
+| Sensor alert | The CPU gets hot, or the fans reach the speed you chose. ASUS laptops so far | |
 | Charging | You plug in the charger | |
 | Device | A Bluetooth device connects or disconnects | |
 | Share | You drag a file, picture or text | Drop on it |
