@@ -52,7 +52,7 @@ Please don't:
 ## Answers to the most common questions
 
 - Is it safe? The code is open, it has no server, and what it sees stays on the PC. Windows warns because the file has no paid signature.
-- How much memory does it use? Settings > Performance shows it live. WhatsApp in the background, which is off unless chosen, takes a few hundred MB more.
+- How much memory does it use? Settings > Performance shows it live. WhatsApp in the background, which is off unless chosen, takes a few hundred MB more, and rests while WhatsApp Web is open in a browser with the extension.
 - Does it work in games? It stays away over full-screen apps, games and presentations.
 - Can I move it? Yes, Customisation > Place on the screen: 4 edges with 3 spots each.
 - Does it have a light mode? Not yet.
@@ -406,6 +406,8 @@ Dyna can keep WhatsApp Web running where you don't see it. Calls ring at once an
 
 1. Switch on {WhatsApp > Keep WhatsApp Web running}.
 2. A window shows a QR code. On your phone open WhatsApp, **Linked devices**, **Link a device**, and scan it.
+
+While WhatsApp Web is open in a browser with [Dyna's extension](https://dyna.talken.in/docs.html#browser), Dyna's own rests, so nothing rings twice. It starts again about 20 seconds after you close it there.
 3. The window goes away. That's it, once.
 
 It takes a few hundred MB of memory and gives part of it back while nothing happens. The same page shows how much it uses.
@@ -823,6 +825,10 @@ Add the extension in {Extensions > Browsers}. If it's there, restart the browser
 - With WhatsApp kept running in Dyna, open {WhatsApp > Its window}, click **Show**, and see in WhatsApp's own settings that notifications are on. Dyna switches them on once by itself, since version 5.4.2.
 - With WhatsApp Web in your browser, allow notifications for it there, and switch them on in WhatsApp's own settings too.
 - With both, a message is shown once. The sound comes from the browser then, if [the extension](https://dyna.talken.in/docs.html#browser) is there.
+
+### WhatsApp rings twice
+- With WhatsApp Web open in your browser, reload [Dyna's extension](https://dyna.talken.in/docs.html#browser) when Dyna asks for it. Since version 5.7.1, Dyna's own WhatsApp then rests. {WhatsApp > State} says so.
+- If it still runs, allow notifications for WhatsApp Web in your browser, and reload its page. Until then Dyna keeps its own running silently, so that no message is missed.
 
 ### A WhatsApp call isn't shown in the island
 - Check {Notifications > Calls in Dyna}.
