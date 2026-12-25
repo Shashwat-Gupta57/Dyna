@@ -52,7 +52,7 @@ Please don't:
 ## Answers to the most common questions
 
 - Is it safe? The code is open, it has no server, and what it sees stays on the PC. Windows warns because the file has no paid signature.
-- How much memory does it use? Settings > Performance shows it live. WhatsApp in the background, which is off unless chosen, takes a few hundred MB more.
+- How much memory does it use? Settings > Performance shows it live. WhatsApp in the background, which is off unless chosen, takes a few hundred MB more, and rests while WhatsApp Web is open in a browser with the extension.
 - Does it work in games? It stays away over full-screen apps, games and presentations.
 - Can I move it? Yes, Customisation > Place on the screen: 4 edges with 3 spots each.
 - Does it have a light mode? Not yet.
