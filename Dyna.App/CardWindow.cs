@@ -100,42 +100,65 @@ public abstract partial class CardWindow : Window
     }
 
     /// <summary>Any number of percent: typed, or in steps of ten.</summary>
-    /// <param name="name">For screen readers.</param>
-    protected StackPanel Percent(string? label, string name, int current, int least, int most, Action<int> set)
+    protected StackPanel Percent(string? label, string name, int current, int least, int most, Action<int> set) => Number(label, name, current, least, most, 10, "%", set);
+
+    protected const int UsualFanAlert = 6000, LeastFanAlert = 1000, MostFanAlert = 12000;
+
+    protected static string FansNote() =>
+        (ExtensionList.Heat is { } heat && ExtensionList.Ask(heat.FanSpeeds) is { Count: > 0 } speeds ? $"Right now they turn at {string.Join(" and ", speeds.Select(s => $"{s:N0}"))} RPM. " : "")
+        + "Your laptop's own app, such as Armoury Crate, shows how fast they can get.";
+
+    /// <summary>Whether the fans are worth telling, and from which speed. 0 is off.</summary>
+    protected void Fans(int current, Action<int> set)
     {
-        var box = new TextBox { Text = $"{current}%", Width = 58, TextAlignment = TextAlignment.Center, Margin = new(4, 0, 4, 0), Style = (Style)FindResource("Field") };
-        AutomationProperties.SetName(box, $"{name} in percent, {least} to {most}");
+        int rpm = current > 0 ? current : UsualFanAlert;
+        var number = Number(null, "Tell me from this fan speed", rpm, LeastFanAlert, MostFanAlert, 100, " RPM", v => set(rpm = v));
+        number.Visibility = current > 0 ? Visibility.Visible : Visibility.Collapsed;
+        number.Margin = new(0, 0, 12, 0);
+        Row("Tell me when the fans are fast", FansNote(), number, Switch("Tell me when the fans are fast", current > 0, on =>
+        {
+            number.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+            set(on ? rpm : 0);
+        }));
+    }
+
+    /// <summary>Typed, or in steps.</summary>
+    /// <param name="name">For screen readers.</param>
+    protected StackPanel Number(string? label, string name, int current, int least, int most, int by, string unit, Action<int> set)
+    {
+        var box = new TextBox { Text = $"{current}{unit}", Width = unit.Length > 1 ? 86 : 58, TextAlignment = TextAlignment.Center, Margin = new(4, 0, 4, 0), Style = (Style)FindResource("Field") };
+        AutomationProperties.SetName(box, $"{name}, {least} to {most}{unit}");
         void Take(int value)
         {
             value = Math.Clamp(value, least, most);
-            box.Text = $"{value}%";
+            box.Text = $"{value}{unit}";
             if (value == current) return;
             set(current = value);
             Changed();
         }
-        void Read() => Take(int.TryParse(box.Text.Trim().TrimEnd('%'), out var typed) ? typed : current);
+        void Read() => Take(int.TryParse(string.Concat(box.Text.Where(char.IsAsciiDigit)), out var typed) ? typed : current);
         // Not while typing: on the way to 500 there is 50.
         box.LostKeyboardFocus += (_, _) => Read();
         box.GotKeyboardFocus += (_, _) => box.Dispatcher.BeginInvoke(box.SelectAll);
         box.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter) Read();
-            else if (e.Key is Key.Up or Key.Down) Take(current + (e.Key == Key.Up ? 10 : -10));
+            else if (e.Key is Key.Up or Key.Down) Take(current + (e.Key == Key.Up ? by : -by));
             else return;
             e.Handled = true;
         };
         var all = new StackPanel { Orientation = Orientation.Horizontal };
         if (label is not null) all.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = Brush("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 8, 0) });
-        all.Children.Add(Step("\u2212", "smaller", -10));
+        all.Children.Add(Step("\u2212", "smaller", -by));
         all.Children.Add(box);
-        all.Children.Add(Step("+", "larger", 10));
+        all.Children.Add(Step("+", "larger", by));
         return all;
 
-        Button Step(string sign, string how, int by)
+        Button Step(string sign, string how, int change)
         {
             var button = new Button { Content = sign, Style = (Style)FindResource("Small"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
             AutomationProperties.SetName(button, $"{name}: {how}");
-            button.Click += (_, _) => { Read(); Take(current + by); };
+            button.Click += (_, _) => { Read(); Take(current + change); };
             return button;
         }
     }

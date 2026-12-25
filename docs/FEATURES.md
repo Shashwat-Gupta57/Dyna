@@ -268,9 +268,9 @@ Connecting the charger shows the battery while a light runs around the edge of t
   (`Settings.Microphones`). Camera and location: **Block in Windows** opens the right settings page, **Close app** ends it.
 - While something is in use, the status island has a small green icon for it. Newer Insider builds don't name the app for location: "An app".
 - **Sensor alerts** (`HeatWatch`, Settings > Notifications > Sensor alerts): only where an extension can read them (`IHeat`, so far ASUS). The CPU at 75, 85 or
-  95 °C (`Settings.HotCpu`, off at first; the chosen step and those above it, `HeatLog`) and fans at full speed (`Settings.FansFull`, on, `FanLog`). Asked
-  every 15 s and 5 s after something was near, as it takes two looks in a row. Laptops don't tell how fast their fans can turn: the fastest ever seen counts, once it
-  stood for 3 minutes and is at least 5000 rpm (`Settings.FanTops`). The same is told again after 10 minutes at the earliest. During games and films it waits.
+  95 °C (`Settings.HotCpu`, off at first; the chosen step and those above it), and a fan at the speed the user chose (`Settings.FanAlert`, 0 = off), asked in the
+  setup and once of those who update (`FansAsk`, `Settings.FansAsked`). Looked at every 15 s and 5 s after something was near, as it takes two looks in a row
+  (`StepLog`). The same is told again after 10 minutes at the earliest. During games and films it waits.
 
 ## Screen time and the time machine
 

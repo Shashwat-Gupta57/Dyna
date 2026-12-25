@@ -27,6 +27,7 @@ public partial class SetupWindow : CardWindow
     public bool Installed => installed;
     bool screenTime = true;
     int glance = 15;
+    int fanAlert;
     bool whatsApp; // only if wanted: it takes memory all the time
     public bool RunHere { get; private set; }
 
@@ -73,6 +74,12 @@ public partial class SetupWindow : CardWindow
 
         Section("WhatsApp");
         Row("Keep WhatsApp Web running", WebWhatsApp.Explanation + " It takes about 400 MB all the time. The WhatsApp app for Windows can only receive calls in Dyna; making calls needs WhatsApp Web.", Switch("Keep WhatsApp Web running in the background", false, on => whatsApp = on));
+
+        if (ExtensionList.Heat is not null)
+        {
+            Section("Fans");
+            Fans(fanAlert, v => fanAlert = v);
+        }
 
         Devices.Start(); // for the phones among them
         PhoneCard();
@@ -154,6 +161,7 @@ public partial class SetupWindow : CardWindow
         s.ScreenTime = screenTime;
         s.GlanceMinutes = glance;
         (s.WhatsAppBackground, s.WhatsAppAsked) = (whatsApp, true);
+        (s.FanAlert, s.FansAsked) = (fanAlert, ExtensionList.Heat is not null);
         (s.Browser, s.BrowsersAdded, s.BrowserAdded, s.BrowsersWanted) = (browsers.Count > 0, [], false, [.. browsers.Select(b => b.Exe)]);
         try
         {

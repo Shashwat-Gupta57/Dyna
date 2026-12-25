@@ -266,6 +266,8 @@ public partial class App : Application
             Updater.Start(automatic: !arguments.Contains(Installer.FailedArgument));
             // Those who had Dyna before it could: asked once whether they want it, as it takes memory all the time.
             if (!Settings.Current.WhatsAppAsked) _ = Dispatcher.BeginInvoke(() => new WhatsAppAsk().Show(), DispatcherPriority.ApplicationIdle);
+            // And whether the fans are worth telling, on a laptop where that can be read.
+            else if (!Settings.Current.FansAsked && ExtensionList.Heat is not null) _ = Dispatcher.BeginInvoke(() => new FansAsk().Show(), DispatcherPriority.ApplicationIdle);
         }
         // Once for each browser until Dyna starts again, however often it connects.
         BrowserTabs.Checked += (exe, old) => Dispatcher.BeginInvoke(() => { if (old && remindedOf.Add(exe)) oldExtensions.Enqueue(exe); });
