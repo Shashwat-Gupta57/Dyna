@@ -36,12 +36,35 @@ sealed unsafe class BlurStage : Forms.NativeWindow, IDisposable
                 queue = Take(controller, MarshalInspectable<object>.FromAbi);
             }
             Compositor = new();
-            Check(D3D11CreateDevice(0, 1 /* the graphics card */, 0, 0x20 /* for BGRA */, 0, 0, 7, out Device, 0, out Context));
+            nint adapter = Driving();
+            int told = D3D11CreateDevice(adapter, adapter == 0 ? 1 /* the graphics card */ : 0 /* that one */, 0, 0x20 /* for BGRA */, 0, 0, 7, out Device, 0, out Context);
+            if (adapter != 0) Marshal.Release(adapter);
+            Check(told);
             nint made;
             using (var interop = Ask(Compositor, new("25297D5C-3AD4-4C9C-B5CF-E36A38512330")))
                 Check(((delegate* unmanaged<nint, nint, nint*, int>)interop[5])(interop.At, Device, &made));
             Graphics = Take(made, CompositionGraphicsDevice.FromAbi);
             Blurs = Compositor.CreateEffectFactory(new Blur(), [Amount]);
+        }
+
+        /// <summary>
+        /// The card the main screen is connected to, or 0. A laptop with two gives programs the strong one, which sleeps on battery: waking it takes up to
+        /// seconds, and every picture has to go from one to the other.
+        /// </summary>
+        static nint Driving()
+        {
+            var screen = new DisplayAdapter();
+            var name = Forms.Screen.PrimaryScreen?.DeviceName ?? "";
+            for (int i = 0; i < Math.Min(31, name.Length); i++) screen.Name[i] = name[i];
+            if (D3DKMTOpenAdapterFromGdiDisplayName(&screen) != 0) return 0;
+            uint opened = screen.Adapter;
+            D3DKMTCloseAdapter(&opened);
+            if (CreateDXGIFactory1(new("1BC6EA02-EF36-464F-BF0C-21CA39E5168A"), out nint factory) != 0) return 0;
+            nint found;
+            Guid adapter = new("2411E7E1-12AC-4CCF-BD14-9798E8534DC0");
+            int told = ((delegate* unmanaged<nint, long, Guid*, nint*, int>)(*(nint**)factory)[26] /* EnumAdapterByLuid */)(factory, screen.Luid, &adapter, &found);
+            Marshal.Release(factory);
+            return told == 0 ? found : 0;
         }
 
         public Card Use()
@@ -66,19 +89,21 @@ sealed unsafe class BlurStage : Forms.NativeWindow, IDisposable
     nint context => card.Context;
     Compositor compositor => card.Compositor;
     readonly DesktopWindowTarget target;
+    readonly bool isSecret;
     readonly ContainerVisual root;
     readonly Warp warp;
     readonly System.Numerics.Vector4[] lines = new System.Numerics.Vector4[Warp.Count];
     CompositionDrawingSurface? live;
     Action? start; // the blur, which then moves by itself
     Scene? scene;
+    (Area Screen, InsetClip Part)? curtain;
     (Area Stage, Area End, float Grain, float Scatter, Edge From, float Radius)? dust;
     (Area Stage, Area End, System.Numerics.Vector3 From, Edge Edge, float Radius)? pull; // null while it is a blur
 
     /// <param name="isSecret">Left out of pictures of the screen. Not in tests, which look at it.</param>
     public BlurStage(Card? card = null, bool isSecret = true)
     {
-        this.card = (card ?? new()).Use();
+        (this.card, this.isSecret) = ((card ?? new()).Use(), isSecret);
         CreateHandle(new()
         {
             Caption = "Dyna opening", Style = unchecked((int)0x80000000) /* popup */, X = -32000, Width = 1, Height = 1,
@@ -228,11 +253,68 @@ sealed unsafe class BlurStage : Forms.NativeWindow, IDisposable
         return below;
     }
 
+    /// <summary>
+    /// A picture of a whole screen, on the graphics card but not seen yet. Windows takes about 50 ms to show anything new, more on battery, but
+    /// <see cref="Drop"/> needs only its next frame.
+    /// </summary>
+    public void Hang(Shot picture)
+    {
+        if (curtain?.Screen != picture.Place)
+        {
+            Clear();
+            live = Surface(picture.Place);
+            var all = compositor.CreateSpriteVisual();
+            (all.Size, all.Brush) = (new(picture.Place.Width, picture.Place.Height), compositor.CreateSurfaceBrush(live));
+            root.Children.InsertAtTop(all);
+            curtain = (picture.Place, compositor.CreateInsetClip());
+            root.Clip = curtain.Value.Part;
+            Cloak(true);
+            Put(picture.Place);
+        }
+        Draw(live!, picture, picture.Place);
+    }
+
+    /// <summary>Shows this part of it, above all that plays. False when it is a picture of another screen.</summary>
+    public bool Drop(Area part)
+    {
+        if (curtain is not var (screen, shown) || part != Openings.Around(part, screen, 0)) return false;
+        shown.LeftInset = part.X - screen.X;
+        shown.TopInset = part.Y - screen.Y;
+        shown.RightInset = screen.X + screen.Width - part.X - part.Width;
+        shown.BottomInset = screen.Y + screen.Height - part.Y - part.Height;
+        Put(screen);
+        Cloak(false);
+        return true;
+    }
+
+    public void Raise() => Cloak(true);
+
+    /// <summary>Until what was put on it is really on the screen.</summary>
+    public Task Shown() => compositor.RequestCommitAsync().AsTask().ContinueWith(_ => { DwmFlush(); DwmFlush(); }, TaskScheduler.Default);
+
+    void Cloak(bool on)
+    {
+        int value = on ? 1 : 0;
+        DwmSetWindowAttribute(Handle, 13 /* cloak */, ref value, sizeof(int));
+    }
+
     void Put(Area stage)
     {
         root.Size = new(stage.Width, stage.Height);
         // The app that opened last is in front, and so is its stage: above the others.
-        SetWindowPos(Handle, Desktop.LowestTopmost(but: stages), stage.X, stage.Y, stage.Width, stage.Height, 0x0050 /* no activate, show */);
+        SetWindowPos(Handle, isSecret ? Desktop.LowestTopmost(but: stages) : -1 /* tests are above all */, stage.X, stage.Y, stage.Width, stage.Height, 0x0050 /* no activate, show */);
+    }
+
+    /// <summary>
+    /// Many apps are on top of all for a moment to get to the front, Chrome and those made like it for example, and then above this cover too.
+    /// It goes right above the app, so that taskbar and islands stay above both.
+    /// </summary>
+    public void StayAbove(nint app)
+    {
+        if ((GetWindowLongW(app, -20) & 8 /* topmost */) == 0) return;
+        nint above = GetWindow(app, 3 /* the one above */);
+        for (nint w = above; w != 0; w = GetWindow(w, 3)) if (w == Handle) return;
+        SetWindowPos(Handle, above == 0 ? -1 : above, 0, 0, 0, 0, 0x0013 /* no move, no size, no activate */);
     }
 
     public void End()
@@ -250,7 +332,7 @@ sealed unsafe class BlurStage : Forms.NativeWindow, IDisposable
         }
         live?.Dispose();
         scene?.Dispose();
-        (live, pull, dust, scene, start, root.Clip) = (null, null, null, null, null, null);
+        (live, pull, dust, scene, start, root.Clip, curtain) = (null, null, null, null, null, null, null);
         root.StopAnimation("Opacity");
         root.Opacity = 1;
     }
@@ -330,6 +412,13 @@ sealed unsafe class BlurStage : Forms.NativeWindow, IDisposable
         public void Dispose() => Marshal.Release(at);
     }
 
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    struct DisplayAdapter { public fixed char Name[32]; public uint Adapter; public long Luid; public uint Source; }
+
+    [DllImport("gdi32")] static extern int D3DKMTOpenAdapterFromGdiDisplayName(DisplayAdapter* screen);
+    [DllImport("gdi32")] static extern int D3DKMTCloseAdapter(uint* adapter);
+    [DllImport("dxgi")] static extern int CreateDXGIFactory1(in Guid what, out nint factory);
+
     [StructLayout(LayoutKind.Sequential)]
     struct QueueOptions { public int Size, Thread, Apartment; }
 
@@ -337,6 +426,10 @@ sealed unsafe class BlurStage : Forms.NativeWindow, IDisposable
     [DllImport("d3d11")] static extern int D3D11CreateDevice(nint adapter, int driver, nint software, uint flags, nint levels, uint count, uint sdk, out nint device, nint level, out nint context);
     [DllImport("user32")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool SetPropW(nint window, string name, nint value);
+    [DllImport("dwmapi")] static extern int DwmFlush();
+    [DllImport("dwmapi")] static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
+    [DllImport("user32")] static extern nint GetWindow(nint window, uint which);
+    [DllImport("user32")] static extern int GetWindowLongW(nint window, int index);
     [DllImport("user32")] static extern bool ShowWindow(nint window, int how);
     [DllImport("user32")] static extern bool SetLayeredWindowAttributes(nint window, uint key, byte alpha, uint flags);
     [DllImport("user32")] static extern bool SetWindowDisplayAffinity(nint window, uint affinity);

@@ -710,6 +710,12 @@ var halves = Directory.CreateTempSubdirectory("dyna-net-").FullName;
 foreach (var (file, text) in new[] { (@"from\same", "1234"), (@"from\deep\cut", "1234"), (@"from\deep\gone", "1"), (@"to\same", "1234"), (@"to\deep\cut", "12"), (@"to\more", "") }) { Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(halves, file))!); File.WriteAllText(Path.Combine(halves, file), text); }
 Check(Installer.Missing(Path.Combine(halves, "from"), Path.Combine(halves, "to")).Order().SequenceEqual([@"deep\cut", @"deep\gone"]) && Installer.Missing(Path.Combine(halves, "from"), Path.Combine(halves, "none")).Count() == 3, "a .NET that was copied halfway is made whole");
 Directory.Delete(halves, true);
+using (Shot screenful = new(new(0, 0, 40, 30)), part = new(new(10, 5, 20, 10)), besides = new(new(30, 5, 20, 10)))
+{
+    unsafe { ((int*)screenful.Pixels)[5 * 40 + 10] = 0x123456; }
+    bool isIn = part.Take(screenful);
+    unsafe { Check(isIn && ((int*)part.Pixels)[0] == 0x123456 && !besides.Take(screenful), "an app that has closed is cut out of the picture from the click before, but not out of one of another screen"); }
+}
 var strange = Settings.Read("""{"Opening":"Teleport","OpeningLeftOut":["Dust","Teleport","Build"],"OpeningSpeed":140,"Closing":false,"FromTheFuture":{"a":1}}""");
 Check(strange is { OpeningSpeed: 140, Closing: false } && strange.Opening == new Settings().Opening && strange.OpeningLeftOut.SequenceEqual([Opening.Dust, Opening.Build]), "a choice this version doesn't know costs only itself, not all settings");
 bool broken = false;

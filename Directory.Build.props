@@ -1,6 +1,6 @@
 <Project>
   <!-- Of Dyna and everything it carries. A release takes the number from its tag instead. -->
   <PropertyGroup>
-    <Version>5.9.1</Version>
+    <Version>5.9.2</Version>
   </PropertyGroup>
 </Project>

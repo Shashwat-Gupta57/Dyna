@@ -332,7 +332,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
   (`Openings.Way`), also with the same random place or side.
 - **Closing** (`Settings.Closing`, on; `Openings.Leave`): the same animation backwards when the app in front is closed or goes to the notification area. Build and Blueprint at twice
   the speed, Build without the right-click. Not for apps closed while others are in front, minimised ones, nor Store apps, which Windows only cloaks.
-- The app isn't seen before its animation: the picture that covers it is taken when its window is made (`Openings.Expect`), and all is done once at the start, unseen (`Openings.Rehearse`).
+- The app isn't seen before its animation: the picture that covers it is taken at the click (`Openings.Glimpse`) and when its window is made (`Openings.Expect`), and waits on the graphics card (`BlurStage.Hang`); an app that closes is in that picture too, and all is done once at the start, unseen (`Openings.Rehearse`).
 - Several at once, up to four, each with a stage of its own (`Openings.Prepare`); the newest is above. One that is covered by a newer one keeps its last picture.
 - Counted as an app: a window with a title bar or frame, no owner, at least 200 x 120 (`IsApp`, `HasFrame`, `IsLarge`), seen in its middle (`IsSeen`) within 800 ms: browsers started anew come to the front about 50 ms after
   they are shown, and the Start menu covers the whole screen until it has gone. Until then the place is covered by how it was. Also one

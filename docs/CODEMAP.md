@@ -18,14 +18,15 @@ Bars.cs 84
  Bars:40 Thickness:42 Gap:42 Playing:47 Fill:48 new:50 Move:60 OnRender:75
 BatteryChart.cs 110
  BatteryChart:10 Left:12 Right:12 Top:12 Below:12 Day:12 new:17 Time:23 X:25 Y:26 OnMouseMove:28 OnMouseLeave:35 Stretches:42 OnRender:51 At:92 Along:94 Words:107
-BlurStage.cs 404
- BlurStage:18 context:66 compositor:67 new:79 Deblur:104 Pull:142 Play:164 Dust:178 Move:195 Fade:206 Show:215 Below:221 Put:231 End:238 Clear:244 Surface:258 Surface:261 Draw:269 Draw:272 Into:278 Dispose:293 Check:305 Take:308 Ask:314
- BlurStage.Card:21 Amount:23 new:31 Use:47 Leave:53
- BlurStage.Interop:326 At:328 Dispose:330
- BlurStage.QueueOptions:333
- Blur:346 Name:351 GetInterface:353
- IGraphicsEffectD2D1Interop:364 GetEffectId:367 GetNamedPropertyMapping:368 GetPropertyCount:369 GetProperty:370 GetSource:371 GetSourceCount:372
- BlurDescription:375 GetEffectId:381 GetNamedPropertyMapping:382 GetPropertyCount:383 GetSourceCount:384 GetSource:385 GetProperty:387
+BlurStage.cs 497
+ BlurStage:18 context:89 compositor:90 new:104 Deblur:129 Pull:167 Play:189 Dust:203 Move:220 Fade:231 Show:240 Below:246 Hang:260 Drop:278 Raise:290 Shown:293 Cloak:295 Put:301 StayAbove:312 End:320 Clear:326 Surface:340 Surface:343 Draw:351 Draw:354 Into:360 Dispose:375 Check:387 Take:390 Ask:396
+ BlurStage.Card:21 Amount:23 new:31 Driving:54 Use:70 Leave:76
+ BlurStage.Interop:408 At:410 Dispose:412
+ BlurStage.DisplayAdapter:415
+ BlurStage.QueueOptions:422
+ Blur:439 Name:444 GetInterface:446
+ IGraphicsEffectD2D1Interop:457 GetEffectId:460 GetNamedPropertyMapping:461 GetPropertyCount:462 GetProperty:463 GetSource:464 GetSourceCount:465
+ BlurDescription:468 GetEffectId:474 GetNamedPropertyMapping:475 GetPropertyCount:476 GetSourceCount:477 GetSource:478 GetProperty:480
 BrowserSetup.cs 78
  BrowserSetup:12 Argument:14 ExtensionId:14 FirefoxId:14 Host:15 Register:24 IsOld:41 IsOld:47 Tell:53 Write:64
 BrowserTabs.cs 183
@@ -210,11 +211,11 @@ Notices.cs 347
  Ring:24
  OneTimeCode:26 Talk:28 Offer:31 Number:35 Named:38 SenderIn:41 Call:44 Mentioned:47 In:49
  Inbox:57 Seen:60 Ringing:63 TurnOn:83 Start:89 Tick:101 ButtonsOf:126 IsPending:129 Press:132 Answer:145 WaitFor:170 Open:179 Invoke:206 InBox:209 MakeWay:222 Ask:232 Reveal:239 Stop:246 Dismiss:253 Read:259 IsBrowser:306 IsCopiedCall:308 Recent:311 NameOf:328 ReadApp:334
-Openings.cs 526
- Openings:15 Length:17 FadesOut:17 Settling:17 Comes:17 Most:17 All:20 ForRandom:23 Next:28 Apply:65 new:73 Run:87 Prepare:104 Rehearse:117 Forget:137 IsOfGraphics:149 OnEvent:151 Expect:183 Watch:205 OnStart:220 ScreenOf:236 IsApp:243 ProcessOf:250 ClassOf:256 HasFrame:263 IsLarge:266 Around:269 Play:275 Leave:391 LengthOf:437 DustFrom:443 Set:447 LengthAt:461 IsSeen:464
- Openings.Way:32 Next:34 Back:37
- Openings.POINT:467
- Shot:485 Place:488 Pixels:489 new:491 Take:501 Read:517 Dispose:519
+Openings.cs 669
+ Openings:15 IsSecret:18 Length:20 FadesOut:20 Settling:20 Comes:20 Most:20 Fresh:20 All:23 ForRandom:26 Next:31 Apply:72 new:80 Run:94 Prepare:114 Rehearse:127 Forget:148 IsOfGraphics:161 OnEvent:163 Expect:202 IsPressed:226 Glimpse:242 Look:255 Drop:279 Note:295 Watch:301 OnStart:316 ScreenOf:332 IsApp:339 ProcessOf:346 ClassOf:352 HasFrame:359 IsLarge:362 Around:365 Play:371 Return:510 Leave:519 LengthOf:572 DustFrom:578 Set:582 LengthAt:596 IsSeen:599
+ Openings.Way:35 Next:37 Back:40
+ Openings.POINT:602
+ Shot:621 Place:625 Pixels:626 Only:628 new:630 Take:640 Take:656 Read:660 Dispose:662
 Orbit.cs 107
  Orbit:7 Round:10 Start:10 Fade:10 End:10 Tail:11 Inset:11 Pieces:12 new:18 Pens:30 Glow:39 Move:46 OnRender:53 Length:78 PointAt:81
 PanelEditor.cs 193
@@ -430,13 +431,13 @@ SamsungExtension.cs 95
 Program.cs 93
  Program:19 Main:24 Unpack:58 ShowUntil:71
 ## Dyna.Tests
-Program.cs 1296
- Fake:1151 Name:1153 WhyNot:1154 Modes:1155
- Promise:1158
- Browser:1161 QueryGetData:1165 GetData:1167 Memory:1189 EnumFormatEtc:1196 GetDataHere:1197 GetCanonicalFormatEtc:1198 SetData:1199 DAdvise:1200 DUnadvise:1201 EnumDAdvise:1202
- FakeButtons:1208 Active:1211 PluggedIn:1212 Set:1214 Of:1215 At:1216 Read:1217 Write:1218 Apply:1219
- ClockCheck:1224 Run:1226 FloatingAway:1282
- ClockCheck.Box:1290
+Program.cs 1302
+ Fake:1157 Name:1159 WhyNot:1160 Modes:1161
+ Promise:1164
+ Browser:1167 QueryGetData:1171 GetData:1173 Memory:1195 EnumFormatEtc:1202 GetDataHere:1203 GetCanonicalFormatEtc:1204 SetData:1205 DAdvise:1206 DUnadvise:1207 EnumDAdvise:1208
+ FakeButtons:1214 Active:1217 PluggedIn:1218 Set:1220 Of:1221 At:1222 Read:1223 Write:1224 Apply:1225
+ ClockCheck:1230 Run:1232 FloatingAway:1288
+ ClockCheck.Box:1296
 ## Dyna.Unins
 Program.cs 181
  Program:16 Name:18 Main:23 CloseDyna:81 Running:94 RemoveLink:104 RemoveFromBrowsers:113 RemoveHelper:133 RemoveAutostart:144 DeleteFolder:150 Retry:156 DeleteSelf:166 Same:173 Fail:175
