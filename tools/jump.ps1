@@ -40,13 +40,21 @@ function Test-Own([string]$version) {
 foreach ($old in $From) {
     Write-Host "From $old to $Version"
     Clear-All
-    gh release download "v$old" --pattern Dyna.exe --dir "old\$old" --clobber
+    gh release download "v$old" --pattern Dyna.exe --pattern "Dyna-update-*.zip" --dir "old\$old" --clobber
     if ($LASTEXITCODE) { throw "No Dyna $old" }
     New-Item -ItemType Directory -Force $folder, (Split-Path $settings) | Out-Null
-    Copy-Item "old\$old\Dyna.exe" $exe
     '{ "AutoUpdate": false }' | Set-Content $settings # a choice that isn't the usual one; also, it must not update by itself here
-    Start-Process $exe '--background'
+    if ($alone = Get-Item "old\$old\Dyna-update-*.zip") {
+        # Since 5.9.0 Dyna.exe only unpacks. Over a copy without its .NET it installs all of it, without asking.
+        Expand-Archive $alone $folder -Force
+        Start-Process "old\$old\Dyna.exe"
+    }
+    else {
+        Copy-Item "old\$old\Dyna.exe" $exe
+        Start-Process $exe '--background'
+    }
     Wait-For "$old runs" { Test-Runs $old }
+    Wait-For 'it has cleaned up after itself' { !(Test-Path "$data\update") }
     Install-New
     Wait-For "$Version took its place" { Test-Runs $Version }
     Test-Own $Version
