@@ -108,6 +108,8 @@ sealed class Settings
     public const int SlowestOpening = 25, FastestOpening = 300;
     /// <summary>The same animation backwards when an app is closed.</summary>
     public bool Closing { get; set; } = true;
+    /// <summary>Also when an app is minimised, and brought back.</summary>
+    public bool Minimising { get; set; } = true;
     public DustEdge DustFrom { get; set; } = DustEdge.Left;
     /// <summary>Where Pull out comes from.</summary>
     public Edge PullEdge { get; set; } = Edge.Bottom;

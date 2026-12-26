@@ -211,11 +211,11 @@ Notices.cs 347
  Ring:24
  OneTimeCode:26 Talk:28 Offer:31 Number:35 Named:38 SenderIn:41 Call:44 Mentioned:47 In:49
  Inbox:57 Seen:60 Ringing:63 TurnOn:83 Start:89 Tick:101 ButtonsOf:126 IsPending:129 Press:132 Answer:145 WaitFor:170 Open:179 Invoke:206 InBox:209 MakeWay:222 Ask:232 Reveal:239 Stop:246 Dismiss:253 Read:259 IsBrowser:306 IsCopiedCall:308 Recent:311 NameOf:328 ReadApp:334
-Openings.cs 669
- Openings:15 IsSecret:18 Length:20 FadesOut:20 Settling:20 Comes:20 Most:20 Fresh:20 All:23 ForRandom:26 Next:31 Apply:72 new:80 Run:94 Prepare:114 Rehearse:127 Forget:148 IsOfGraphics:161 OnEvent:163 Expect:202 IsPressed:226 Glimpse:242 Look:255 Drop:279 Note:295 Watch:301 OnStart:316 ScreenOf:332 IsApp:339 ProcessOf:346 ClassOf:352 HasFrame:359 IsLarge:362 Around:365 Play:371 Return:510 Leave:519 LengthOf:572 DustFrom:578 Set:582 LengthAt:596 IsSeen:599
+Openings.cs 700
+ Openings:15 IsSecret:18 Length:20 FadesOut:20 Settling:20 Comes:20 Flight:20 Most:20 Fresh:20 All:23 ForRandom:26 Next:31 Apply:72 new:80 Run:94 Prepare:114 Rehearse:127 Forget:148 IsOfGraphics:161 OnEvent:163 Expect:207 IsPressed:231 Glimpse:247 Look:260 Drop:285 Note:301 Watch:307 OnStart:322 Minimised:339 ScreenOf:357 IsApp:364 ProcessOf:371 ClassOf:377 HasFrame:384 IsLarge:387 Around:390 Play:396 Return:538 Leave:547 LengthOf:603 DustFrom:609 Set:613 LengthAt:627 IsSeen:630
  Openings.Way:35 Next:37 Back:40
- Openings.POINT:602
- Shot:621 Place:625 Pixels:626 Only:628 new:630 Take:640 Take:656 Read:660 Dispose:662
+ Openings.POINT:633
+ Shot:652 Place:656 Pixels:657 Only:659 new:661 Take:671 Take:687 Read:691 Dispose:693
 Orbit.cs 107
  Orbit:7 Round:10 Start:10 Fade:10 End:10 Tail:11 Inset:11 Pieces:12 new:18 Pens:30 Glow:39 Move:46 OnRender:53 Length:78 PointAt:81
 PanelEditor.cs 193
@@ -295,7 +295,7 @@ Sensors.cs 296
  SensorWatch:67 PlaceShown:69 Current:78 Tick:80 Stop:101 Close:109 Microphones:117 Cameras:142 Places:146 AppOf:153 NameOf:155
  LocationWatch:172 Store:174 Settle:175 News:183 News:189 Read:206 SignalName:223 Count:230
  CameraWatch:241 Processes:246 new:248 OnActivitiesReport:258
-Settings.cs 267
+Settings.cs 269
  Section:10
  BatteryLook:12
  PanelLook:15
@@ -304,11 +304,11 @@ Settings.cs 267
  Opening:25
  NoticeSize:27
  SleepLook:29
- Settings:32 Current:37 Changed:38 TakeNotifications:40 NoticeSize:41 NoticeSizes:43 NoticeApps:45 IslandSizes:47 IslandLengths:49 SmallestIsland:50 LargestIsland:50 ShortestOf:52 ScaleOf:54 LengthOf:55 SizeFor:56 AutoUpdate:57 Focus:59 FocusNow:61 ClockInDyna:63 Ringtone:65 PinTimer:67 MutedNotices:69 MuteKey:70 IsMuted:71 StanexAutoUpdate:73 BatteryPercent:74 BatteryLook:75 PanelLook:76 Accent:78 IslandLook:79 Edge:80 Spot:81 Orientation:83 Upright:84 OneIsland:86 Calls:88 CallNotes:90 SleepAnimation:92 WakeAnimation:94 SleepLook:95 SleepEverywhere:97 SleepByButton:99 SleepLeftOut:101 Opening:103 OpeningLeftOut:105 OpeningSpeed:107 SlowestOpening:108 FastestOpening:108 Closing:110 DustFrom:111 PullEdge:113 PullSpot:114 PullRandom:116 PullLeftOut:118 ChargingBolt:119 SongName:121 ExpandNewAudio:123 StatusWithAudio:125 WhatsAppBackground:127 WhatsAppAsked:129 GlanceMinutes:131 PinStatus:133 StatusOnDesktop:135 ShowDevices:136 Devices:138 Order:139 Hidden:140 MutePauses:142 ShortVideos:144 ScreenTime:146 WindowNames:147 ShowSensors:149 FanAlert:151 FansAsked:153 HotCpu:155 MemoryAlerts:157 BatteryAlerts:158 Microphones:160 SendToPhone:161 LocalSend:163 Browser:165 BrowserAdded:167 BrowsersAdded:169 BrowsersWanted:171 PhoneFolders:173 PhoneRules:175 ExtensionsOff:177 ModesFrom:179 Load:181 Read:206 Complete:229 Save:231
- Autostart:239 RunKey:241 Name:241 Argument:242 Enabled:244 Set:254 Refresh:262
-SettingsWindow.xaml.cs 898
- SettingsWindow:12 Cards:21 Changed:22 QuitClicked:24 BrowserClicked:25 PlaceChosen:26 TimeMachineWanted:28 new:31 Open:77 General:93 ShowButton:106 RandomMix:138 Overview:168 Parts:171 Customisation:181 OpenPart:205 OnOverview:207 OpeningPart:209 PlacePart:238 ThemePart:251 SizePart:259 StatusPart:279 SleepPart:317 Places:339 PullPlaces:360 Screen:391 AudioPage:412 Notifications:424 Bluetooth:563 Extensions:623 WhatsAppPage:771 PerformancePage:802 Reading:833 Live:836 Updates:846 OnBack:880
- Meter:884 Read:889 Read:891
+ Settings:32 Current:37 Changed:38 TakeNotifications:40 NoticeSize:41 NoticeSizes:43 NoticeApps:45 IslandSizes:47 IslandLengths:49 SmallestIsland:50 LargestIsland:50 ShortestOf:52 ScaleOf:54 LengthOf:55 SizeFor:56 AutoUpdate:57 Focus:59 FocusNow:61 ClockInDyna:63 Ringtone:65 PinTimer:67 MutedNotices:69 MuteKey:70 IsMuted:71 StanexAutoUpdate:73 BatteryPercent:74 BatteryLook:75 PanelLook:76 Accent:78 IslandLook:79 Edge:80 Spot:81 Orientation:83 Upright:84 OneIsland:86 Calls:88 CallNotes:90 SleepAnimation:92 WakeAnimation:94 SleepLook:95 SleepEverywhere:97 SleepByButton:99 SleepLeftOut:101 Opening:103 OpeningLeftOut:105 OpeningSpeed:107 SlowestOpening:108 FastestOpening:108 Closing:110 Minimising:112 DustFrom:113 PullEdge:115 PullSpot:116 PullRandom:118 PullLeftOut:120 ChargingBolt:121 SongName:123 ExpandNewAudio:125 StatusWithAudio:127 WhatsAppBackground:129 WhatsAppAsked:131 GlanceMinutes:133 PinStatus:135 StatusOnDesktop:137 ShowDevices:138 Devices:140 Order:141 Hidden:142 MutePauses:144 ShortVideos:146 ScreenTime:148 WindowNames:149 ShowSensors:151 FanAlert:153 FansAsked:155 HotCpu:157 MemoryAlerts:159 BatteryAlerts:160 Microphones:162 SendToPhone:163 LocalSend:165 Browser:167 BrowserAdded:169 BrowsersAdded:171 BrowsersWanted:173 PhoneFolders:175 PhoneRules:177 ExtensionsOff:179 ModesFrom:181 Load:183 Read:208 Complete:231 Save:233
+ Autostart:241 RunKey:243 Name:243 Argument:244 Enabled:246 Set:256 Refresh:264
+SettingsWindow.xaml.cs 899
+ SettingsWindow:12 Cards:21 Changed:22 QuitClicked:24 BrowserClicked:25 PlaceChosen:26 TimeMachineWanted:28 new:31 Open:77 General:93 ShowButton:106 RandomMix:138 Overview:168 Parts:171 Customisation:181 OpenPart:205 OnOverview:207 OpeningPart:209 PlacePart:239 ThemePart:252 SizePart:260 StatusPart:280 SleepPart:318 Places:340 PullPlaces:361 Screen:392 AudioPage:413 Notifications:425 Bluetooth:564 Extensions:624 WhatsAppPage:772 PerformancePage:803 Reading:834 Live:837 Updates:847 OnBack:881
+ Meter:885 Read:890 Read:892
 SetupWindow.xaml.cs 216
  SetupWindow:13 Issues:15 Cards:24 Installed:27 RunHere:32 new:34 OfferSnipper:96 ShowFeatures:110 Ask:133 OnLater:141 OnInstall:153
 SleepWatch.cs 246

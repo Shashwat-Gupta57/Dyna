@@ -217,6 +217,7 @@ public partial class SettingsWindow : CardWindow
         card.Children.Add(mix);
         Row("Speed", "Above 100% it is faster, below it is slower.", Percent(null, "Speed of the opening animation", Math.Clamp(s.OpeningSpeed, Settings.SlowestOpening, Settings.FastestOpening), Settings.SlowestOpening, Settings.FastestOpening, v => s.OpeningSpeed = v));
         Row("Also when an app closes", "The same animation, backwards.", Switch("Animation also when an app closes", s.Closing, v => s.Closing = v));
+        Row("Also when an app is minimised", "Backwards when it goes to the taskbar, and forwards when it comes back. Build and Blueprint are twice as fast then.", Switch("Animation also when an app is minimised", s.Minimising, v => s.Minimising = v));
         if (Motion.Off) Row("Windows' animations are off", "So Dyna plays none either. They are in Windows' settings under Accessibility, Visual effects.");
         int before = Cards.Children.Count;
         Section("Where apps are pulled out of");

@@ -17,7 +17,7 @@ sealed class Openings
     /// <summary>Its windows are left out of pictures of the screen. Not in tests, which look at them.</summary>
     internal static bool IsSecret { get; set; } = true;
 
-    const int Length = 650, FadesOut = 90, Settling = 250, Comes = 800 /* to the front */, Most = 4 /* at once */, Fresh = 1500 /* a picture of the screen */; // ms, the first at 100%; many apps go to their real place just after they have shown up
+    const int Length = 650, FadesOut = 90, Settling = 250, Comes = 800 /* to the front */, Flight = 200 /* of Windows' own animation to the taskbar and back */, Most = 4 /* at once */, Fresh = 1500 /* a picture of the screen */; // ms, the first at 100%; many apps go to their real place just after they have shown up
     static Openings? running;
 
     public static IReadOnlyList<Opening> All { get; } = [.. Enum.GetValues<Opening>().Where(o => o is not (Opening.Off or Opening.Random))];
@@ -94,7 +94,7 @@ sealed class Openings
     void Run()
     {
         known.UnionWith(Desktop.Windows(_ => true));
-        nint[] hooks = [Hook(0x8000 /* made */, 0x8002 /* destroyed, shown */), Hook(0x8003 /* hidden */, 0x8004 /* order */), Hook(0x8017 /* cloaked */, 0x8018 /* uncloaked */)];
+        nint[] hooks = [Hook(0x0016 /* minimised */, 0x0017 /* brought back */), Hook(0x8000 /* made */, 0x8002 /* destroyed, shown */), Hook(0x8003 /* hidden */, 0x8004 /* order */), Hook(0x8017 /* cloaked */, 0x8018 /* uncloaked */)];
         dispatcher.BeginInvoke(Rehearse); // the first app shouldn't have to wait for it
         var keys = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Input, (_, _) => { if (IsPressed()) Glimpse(); }, dispatcher);
         var watch = new DispatcherTimer(TimeSpan.FromMilliseconds(300), DispatcherPriority.Background, (_, _) => Watch(), dispatcher);
@@ -173,13 +173,18 @@ sealed class Openings
             Expect(window);
             return;
         }
+        if (what is 0x0016 or 0x0017)
+        {
+            Minimised(window, isBack: what == 0x0017);
+            return;
+        }
         if (what is 0x8001 or 0x8003 && window == front.Window && !(what == 0x8003 && IsWindowVisible(window)))
         {
             var closed = front;
             front = default;
             changedAt = Environment.TickCount64;
             if (Settings.Current.Closing && !playing.Contains(window) && IsLarge(closed.Place) && !Night.IsGoing && !Desktop.DoNotDisturb)
-                Leave(closed.Place, closed.IsFull, cameBy.TryGetValue(window, out var way) ? way.Back() : Way.Next());
+                Leave(window, closed.Place, closed.IsFull, cameBy.TryGetValue(window, out var way) ? way.Back() : Way.Next());
         }
         if (what is 0x8017 or 0x8018) OnStart(window, opens: what == 0x8018);
         if (what == 0x8001)
@@ -276,9 +281,10 @@ sealed class Openings
     }
 
     /// <summary>Hides what happens at this place behind the picture ahead, for so long at most. Returns what takes it away sooner.</summary>
-    Action Drop(Area place, int most)
+    /// <param name="all">The whole screen: a window flies across it to the taskbar.</param>
+    Action Drop(Area place, int most, bool all = false)
     {
-        if (curtain is not { } hung || Environment.TickCount64 - aheadAt > Fresh || !hung.Drop(Around(place, ScreenOf(place), (int)(90 * Desktop.ScaleAt(place)) /* for the shadow */))) return () => { };
+        if (curtain is not { } hung || Environment.TickCount64 - aheadAt > Fresh || !hung.Drop(all ? ScreenOf(place) : Around(place, ScreenOf(place), (int)(90 * Desktop.ScaleAt(place)) /* for the shadow */))) return () => { };
         bool isOver = false;
         drops++;
         _ = Task.Delay(most).ContinueWith(_ => dispatcher.BeginInvoke(Raise));
@@ -329,6 +335,25 @@ sealed class Openings
         beforeStart = null;
     }
 
+    /// <summary>To the taskbar or back from there. Only the one in front goes with it: Win+D and the like minimise all of them at once.</summary>
+    void Minimised(nint window, bool isBack)
+    {
+        if (!Settings.Current.Minimising || playing.Contains(window) || Night.IsGoing || Desktop.DoNotDisturb) return;
+        if (isBack)
+        {
+            if (!IsApp(window) || Desktop.PlaceOf(window) is { } place && !IsLarge(place)) return;
+            changedAt = Environment.TickCount64;
+            Play(window, isBack: true);
+        }
+        else if (window == front.Window && IsLarge(front.Place))
+        {
+            var gone = front;
+            front = default;
+            changedAt = Environment.TickCount64;
+            Leave(window, gone.Place, gone.IsFull, (cameBy[window] = cameBy.TryGetValue(window, out var way) ? way.Back() : Way.Next()), isMinimised: true);
+        }
+    }
+
     static Area ScreenOf(Area place)
     {
         var bounds = Desktop.MonitorAt((place.X + place.Width / 2, place.Y + place.Height / 2)).Bounds;
@@ -368,25 +393,25 @@ sealed class Openings
         return new(left, top, Math.Min(screen.X + screen.Width, place.X + place.Width + room) - left, Math.Min(screen.Y + screen.Height, place.Y + place.Height + room) - top);
     }
 
-    async void Play(nint window)
+    async void Play(nint window, bool isBack = false)
     {
         Prepare();
         if (!free.TryPop(out var stage)) return;
         playing.Add(window);
-        var (how, from, dustFrom) = cameBy[window] = Way.Next();
+        var (how, from, dustFrom) = cameBy[window] = isBack && cameBy.TryGetValue(window, out var left) ? left.Back() : Way.Next();
         Action raise = () => { };
         Shot? was = null; // the screen without the app: one picture for all, as the app is there when it has moved
         BlurStage? before = null;
         try
         {
-            long began = Environment.TickCount64;
+            long began = Environment.TickCount64, asked = began;
             for (bool again = true, first = true; again; first = false)
             {
                 again = false;
                 if (Desktop.PlaceOf(window) is not { } place) break;
                 newest = (window, place);
                 var over = raise;
-                var enough = raise = Drop(place, 3000); // on a busy PC the cover of the animation takes its time
+                var enough = raise = Drop(place, 3000, all: isBack && Environment.TickCount64 - asked < Flight); // on a busy PC the cover of the animation takes its time
                 over();
                 await Dispatcher.Yield(DispatcherPriority.Send); // that comes first
                 float scale = (float)Desktop.ScaleAt(place), radius = IsZoomed(window) ? 0 : 8 * scale;
@@ -406,6 +431,7 @@ sealed class Openings
                     }
                 }
                 var (length, rate) = LengthOf(how);
+                if (isBack) rate *= 2; // this happens often
                 if (!first)
                 {
                     // It has moved, as many do just after they have shown up. The old cover stays until the new one is there, or the app is seen in between.
@@ -454,6 +480,8 @@ sealed class Openings
                                 if (clock.ElapsedMilliseconds > Comes) break;
                                 continue;
                             }
+                            if (isBack && Environment.TickCount64 - asked < Flight) continue; // it is still on its way, and would be pictured small
+                            if (isBack) raise(); // the rest of the screen lives on
                             isSeen = true;
                             began = Environment.TickCount64;
                             clock.Restart();
@@ -516,8 +544,9 @@ sealed class Openings
     }
 
     /// <summary>The app that was here has just been closed. Windows fades it out for a moment, long enough for a picture of it.</summary>
-    async void Leave(Area place, bool isFull, Way way)
+    async void Leave(nint window, Area place, bool isFull, Way way, bool isMinimised = false)
     {
+        long asked = Environment.TickCount64;
         Prepare();
         if (!free.TryPop(out var stage)) return;
         Action raise = () => { };
@@ -525,7 +554,7 @@ sealed class Openings
         {
             var screen = ScreenOf(place);
             var spot = Around(place, screen, 0);
-            raise = Drop(place, 3000); // the app is still in that picture
+            raise = Drop(place, 3000, all: isMinimised); // the app is still in that picture
             await Dispatcher.Yield(DispatcherPriority.Send);
             using var shot = new Shot(spot);
             // Also from a moment ago: this one is too late, the app has gone already.
@@ -542,13 +571,15 @@ sealed class Openings
                     scene.Hold();
                     var parts = await Task.Run(() => shot.Read(scale));
                     all = scene.TakeApart(parts);
+                    scene.Move(all); // all of it is there before the curtain opens
                     rate *= 2; // nobody waits for it, but it shouldn't be in the way for long
                 }
                 else stage.Move(1);
                 await stage.Shown();
+                if (isMinimised) await Task.Delay((int)Math.Max(0, asked + Flight - Environment.TickCount64));
                 raise();
                 var clock = Stopwatch.StartNew();
-                for (double left = 1; left > 0;)
+                for (double left = 1; left > 0 && !playing.Contains(window) /* it is back already */;)
                 {
                     await Task.Run(DwmFlush);
                     double gone = clock.Elapsed.TotalMilliseconds;

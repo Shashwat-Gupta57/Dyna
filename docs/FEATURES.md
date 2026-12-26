@@ -331,12 +331,15 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - **Random** (`Openings.Next`): another one each time, never the same twice in a row, not from those in `Settings.OpeningLeftOut`. An app closes with the one it opened with
   (`Openings.Way`), also with the same random place or side.
 - **Closing** (`Settings.Closing`, on; `Openings.Leave`): the same animation backwards when the app in front is closed or goes to the notification area. Build and Blueprint at twice
-  the speed, Build without the right-click. Not for apps closed while others are in front, minimised ones, nor Store apps, which Windows only cloaks.
+  the speed, Build without the right-click. Not for apps closed while others are in front, nor Store apps, which Windows only cloaks.
 - The app isn't seen before its animation: the picture that covers it is taken at the click (`Openings.Glimpse`) and when its window is made (`Openings.Expect`), and waits on the graphics card (`BlurStage.Hang`); an app that closes is in that picture too, and all is done once at the start, unseen (`Openings.Rehearse`).
 - Several at once, up to four, each with a stage of its own (`Openings.Prepare`); the newest is above. One that is covered by a newer one keeps its last picture.
 - Counted as an app: a window with a title bar or frame, no owner, at least 200 x 120 (`IsApp`, `HasFrame`, `IsLarge`), seen in its middle (`IsSeen`) within 800 ms: browsers started anew come to the front about 50 ms after
   they are shown, and the Start menu covers the whole screen until it has gone. Until then the place is covered by how it was. Also one
-  that comes back from the notification area; not one that was minimised or comes back with another virtual desktop.
+  that comes back from the notification area; not one that comes back with another virtual desktop.
+- **Minimising** (`Settings.Minimising`, on; `Openings.Minimised`): backwards when the app in front goes to the taskbar, forwards when one comes back, the way it
+  went. Windows' own flight to the taskbar and back (0.2 s, `Flight`) is hidden by the curtain over the whole screen. Build and Blueprint at twice the
+  speed. Not while the app is still opening.
 - Moved within 250 ms, as many apps do: it starts anew at the new place. Later, or when closed: it ends. Not during games, films, presentations and the
   sleep animation, nor when Windows' own animations are off. After three failures of the graphics card it gives up until switched on again.
 - Pictures stay in memory and are gone with the animation. A full HD one takes 18 ms on another thread (measured 2026-12-25).
