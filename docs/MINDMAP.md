@@ -58,7 +58,7 @@ Night.Begin@122 covers + IFading@Dust:6 ; ways Fading.Make@Fadings:35 Nightfall 
 wake (same look+seed backwards) Night.ScreenOff@141 Night.ScreenOn@155 Night.Wake@248 ; covers capture-excluded 0x11 ; after hibernation Night.HandOver@268 waits event Local\Stanex.Covering max 8s
 real Controls.Sleep@102 (!modern standby: SetSuspendState hibernates => monitor off) Controls.Hibernate@160 Controls.ShutDown@128
 Windows' own entries SleepWatch@16 hooks only while Start/Win+X/Alt+F4 in front ; buttons PowerButton@15 <-> service ButtonService@16 ButtonActions@Buttons:24 (!must give buttons back always)
-StanexSetup@13 StanexSetup.Update@44 StanexSetup.SetShell@27 StanexSetup.StartedSince@103 (Kernel-Boot 27: 0 cold 1 fast startup 2 hibernate; sleep none)
+StanexSetup@13 StanexSetup.Update@44 StanexSetup.SetShell@27 StanexSetup.StartedSince@113 (Kernel-Boot 27: 0 cold 1 fast startup 2 hibernate; sleep none)
 
 ## data, system
 screen time ScreenTime@281 Journal@ScreenTime:148 DayUse@ScreenTime:29 Drain@ScreenTime:249 LAD\screentime 30 days ; !names+places only, never pixels ; time machine DeskHistory@55 DeskView@8 LaneView@13 TimeMachineWindow@13

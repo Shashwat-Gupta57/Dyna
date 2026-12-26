@@ -267,6 +267,7 @@ sealed class Night
     /// <summary>Stays black until Stanex's black is up over it, so the desktop isn't seen in between; at most 8 s, should Stanex not play.</summary>
     async void HandOver()
     {
+        StanexSetup.Start();
         var until = Environment.TickCount64 + 8000;
         while (Environment.TickCount64 < until && !StanexSetup.IsCovering) await Task.Delay(100);
         End();

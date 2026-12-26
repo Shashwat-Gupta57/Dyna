@@ -360,7 +360,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - **Stanex** (github.com/Shashwat-Gupta57/Stanex, its own app): after a power-on your desktop builds itself. When the screen comes on and
   Windows started anew meanwhile (Kernel-Boot event 27 newer than the screen going off: waking from hibernation), Dyna's wake animation steps
   aside for it (`StanexSetup.StartedSince`), but its black covers stay until Stanex's own black is up (`HandOver`, the event
-  `Local\Stanex.Covering`, `StanexSetup.IsCovering`; at most 8 s), so the desktop isn't seen before Stanex builds it. With Stanex
+  `Local\Stanex.Covering`, `StanexSetup.IsCovering`; at most 8 s), and Dyna starts it at once (`StanexSetup.Start`; its task comes 3 s later), so the desktop isn't seen before Stanex builds it. With Stanex
   installed, the black covers go up whenever the screen goes off, also with the wake animation off.
 - **Eleven ways**, each an `IFading` whose picture depends only on the time (so it can run backwards): Letters (`Nightfall`), Dust (`Dust`),
   Blur (`Blurring`), Ripple (`Ripple`), Flash (`DarkFlash`), Shred (`Shredding`), Zip (`Zipping`), Fall (`Falling`), Close (`Closing`), Decay

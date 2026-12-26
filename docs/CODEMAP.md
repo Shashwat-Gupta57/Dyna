@@ -193,8 +193,8 @@ Movings.cs 273
 MutePause.cs 65
  Speaker:4
  MutePause:10 Settling:12 Answer:12 Tick:22
-Night.cs 311
- Night:19 Back:21 Waking:21 Rest:21 Preview:21 ToSleep:22 Settled:22 FirstPicture:22 IsDark:26 Capture:29 TakesKeys:32 IsGoing:33 new:35 Begin:122 Begin:138 ScreenOff:141 ScreenOn:155 new:162 Start:187 Move:197 Darken:215 Watch:225 Return:239 Wake:248 HandOver:268 Cancel:276 End:285 Picture:296
+Night.cs 312
+ Night:19 Back:21 Waking:21 Rest:21 Preview:21 ToSleep:22 Settled:22 FirstPicture:22 IsDark:26 Capture:29 TakesKeys:32 IsGoing:33 new:35 Begin:122 Begin:138 ScreenOff:141 ScreenOn:155 new:162 Start:187 Move:197 Darken:215 Watch:225 Return:239 Wake:248 HandOver:268 Cancel:277 End:286 Picture:297
  Night.Cover:48 Length:57 Place:58 new:60 Handle:82 Cling:84 Uncover:89 Renew:92 Draw:99 Set:107
 Nightfall.cs 221
  Nightfall:14 Letters:16 Series:17 Between:18 Appear:18 Restless:18 GlowTime:18 Closing:18 Settled:19 GlowRed:20 GlowGreen:20 GlowBlue:20 Length:42 new:46 Draw:65 Part:82 Burn:144 Draw:169 Blur:199
@@ -329,8 +329,8 @@ Spread.cs 40
 Spreadings.cs 277
  Decaying:6 Spread:8 Ill:8 Clean:8 Block:9 Places:9 Length:14 new:16 Average:49 Draw:61 Row:67
  Disco:94 Down:96 Work:96 Wait:96 Up:96 Turn:97 Row:97 LastOn:97 Melt:97 Reach:98 Spot:98 Uneven:98 Mirrors:99 RowsAbove:99 Rows:99 Beams:99 Between:100 Radius:100 Deep:100 Length:106 new:108 Turned:131 When:134 Prepare:137 Soften:171 Draw:187 Wall:201 Beam:238 Ball:245
-StanexSetup.cs 114
- StanexSetup:13 IsInstalled:18 InstalledVersion:21 IsShell:24 SetShell:27 CheckNow:34 Update:44 Find:52 Install:59 IsCovering:83 Try:93 StartedSince:103
+StanexSetup.cs 124
+ StanexSetup:13 IsInstalled:18 InstalledVersion:21 IsShell:24 SetShell:27 CheckNow:34 Update:44 Find:52 Install:59 IsCovering:83 Start:96 Try:103 StartedSince:113
 Status.cs 40
  Status:10 Read:12 ReadWifi:19 Watch:31
 StatusIcons.xaml.cs 106

@@ -89,6 +89,16 @@ static class StanexSetup
         }
     }
 
+    /// <summary>
+    /// The PC is back from hibernation: Stanex looks whether there is something to play, and is black within a moment. Its own task does the same, but
+    /// about three seconds later. Versions before 1.4 have only that.
+    /// </summary>
+    public static void Start()
+    {
+        try { Process.Start(new ProcessStartInfo(Path.Combine(Path.GetDirectoryName(Exe)!, "StanexStart.exe"), "--start") { UseShellExecute = false })?.Dispose(); }
+        catch (Win32Exception) { }
+    }
+
     /// <summary>Plays it now.</summary>
     public static void Try()
     {
