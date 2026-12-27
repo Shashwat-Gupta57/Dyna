@@ -221,6 +221,7 @@ public partial class App : Application
         })), () => Settings.Current is { SleepAnimation: true, SleepEverywhere: true } && !Motion.Off).Start();
         powerButton = new(() => Dispatcher.Invoke(() => Night.Begin(Controls.Sleep)));
         // Covers wait while the screen is off, and it comes back with the animation backwards.
+        PowerButton.LidClosed += () => Dispatcher.BeginInvoke(Night.Hurry, DispatcherPriority.Send);
         PowerButton.ScreenChanged += on => Dispatcher.BeginInvoke(() => { if (on) Night.ScreenOn(); else Night.ScreenOff(); });
         inbox = new(n => Dispatcher.BeginInvoke(() => Arrive(n)));
         inbox.Seen += app => Dispatcher.BeginInvoke(() =>

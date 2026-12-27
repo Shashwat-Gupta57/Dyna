@@ -108,7 +108,9 @@ sealed class Night
     }
 
     readonly List<Cover> covers = [];
-    readonly Action? sleep;
+    Action? sleep;
+    bool IsSleep => sleep == Controls.Sleep;
+    nint awake; // asks Windows to let this go on when the lid is closed
     readonly Stopwatch clock = Stopwatch.StartNew();
     double time, before, speed = Back;
     int waiting; // for the first pictures
@@ -142,6 +144,12 @@ sealed class Night
     {
         if (current is { } night)
         {
+            if (!night.dark && !night.back)
+            {
+                // The lid closed in the middle of it. Windows sleeps already, so only what goes further is still asked for, or it would sleep again once it is opened.
+                if (night.IsSleep) night.sleep = null;
+                night.Darken();
+            }
             if (night.dark) (night.asleep, night.asleepAt) = (true, DateTime.UtcNow);
             return;
         }
@@ -149,6 +157,15 @@ sealed class Night
         if (!(Settings.Current.WakeAnimation && Settings.Current.SleepAnimation || StanexSetup.IsInstalled) || Motion.Off) return;
         try { Begin([.. Desktop.Screens().Select(s => (s, new int[s.Width * s.Height]))], null, blackOnly: true); }
         catch (Exception e) when (e is ExternalException or ArgumentException or OutOfMemoryException or InvalidOperationException) { current?.End(); }
+    }
+
+    /// <summary>
+    /// The lid closes in the middle of the animation: Windows is about to sleep, and the rest of it, with what it is for, would only come once the PC is
+    /// opened again. So the PC is shut down or hibernated now.
+    /// </summary>
+    public static void Hurry()
+    {
+        if (current is { dark: false, back: false, sleep: not null, IsSleep: false } night) night.Darken();
     }
 
     /// <summary>The screen is on again.</summary>
@@ -163,6 +180,7 @@ sealed class Night
     {
         (this.sleep, this.blackOnly) = (sleep, blackOnly);
         watch.Tick += (_, _) => Watch();
+        if (sleep is not null && !IsSleep) awake = KeepGoing();
         waiting = screens.Count;
         var look = Fading.Next(); // the same on all monitors
         foreach (var (place, picture) in screens)
@@ -217,6 +235,7 @@ sealed class Night
         (dark, time, darkAt, inputThen) = (true, covers.Max(c => c.Length), Environment.TickCount64, Desktop.LastInput);
         // Nothing more is drawn while dark: a sleeping PC must not be kept busy.
         CompositionTarget.Rendering -= Move;
+        foreach (var cover in covers) cover.Draw(cover.Length); // it may have been hurried
         watch.Start();
         if (sleep is not null) Task.Run(sleep);
     }
@@ -291,7 +310,26 @@ sealed class Night
         watch.Stop();
         foreach (var cover in covers) cover.Close();
         if (current == this) current = null;
+        if (awake != 0) CloseHandle(awake);
+        awake = 0;
     }
+
+    /// <summary>With the lid closed Windows suspends programs within seconds, unless they have asked for this. Closing it takes it back.</summary>
+    static nint KeepGoing()
+    {
+        var why = new Reason { Flags = 1 /* a text */, Text = "The PC is about to shut down or hibernate" };
+        nint request = PowerCreateRequest(ref why);
+        if (request is 0 or -1) return 0;
+        PowerSetRequest(request, 1 /* the PC */);
+        PowerSetRequest(request, 3 /* this program */);
+        return request;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct Reason { public uint Version, Flags; [MarshalAs(UnmanagedType.LPWStr)] public string Text; nint a, b; }
+    [DllImport("kernel32")] static extern nint PowerCreateRequest(ref Reason why);
+    [DllImport("kernel32")] static extern bool PowerSetRequest(nint request, int kind);
+    [DllImport("kernel32")] static extern bool CloseHandle(nint handle);
 
     /// <summary>What is on this monitor now. It is never saved.</summary>
     static int[] Picture(Area screen)

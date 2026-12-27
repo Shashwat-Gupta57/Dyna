@@ -18,7 +18,7 @@ sealed class PowerButton
     const int AfterWaking = 1500, Again = 5000, KeyId = 1;
 
     readonly Action pressed;
-    readonly Told told;
+    readonly Told told, lid;
     volatile NamedPipeClientStream? link;
     volatile bool isLocked, isOff;
     long litSince, next;
@@ -48,13 +48,26 @@ sealed class PowerButton
             ScreenChanged?.Invoke(!isOff);
             return 0;
         };
-        var display = new Guid("6fe69556-704a-47a0-8f24-c28d936fda47");
-        var how = new Callback { Call = Marshal.GetFunctionPointerForDelegate(told) };
-        _ = PowerSettingRegisterNotification(ref display, 2 /* a callback */, ref how, out _);
+        lid = (_, _, setting) =>
+        {
+            if (Marshal.ReadInt32(setting, 20) == 0) LidClosed?.Invoke();
+            return 0;
+        };
+        Listen(new("6fe69556-704a-47a0-8f24-c28d936fda47"), told);
+        Listen(new("ba3e0f4d-b817-4094-a2d1-d56379e6a0f3"), lid);
+
+        static void Listen(Guid setting, Told call)
+        {
+            var how = new Callback { Call = Marshal.GetFunctionPointerForDelegate(call) };
+            _ = PowerSettingRegisterNotification(ref setting, 2 /* a callback */, ref how, out _);
+        }
     }
 
     /// <summary>The screen went off (false) or came on (true), for whatever reason. Raised on any thread.</summary>
     public static event Action<bool>? ScreenChanged;
+
+    /// <summary>A laptop was closed, or is closed at the start. Raised on any thread, before Windows puts it to sleep.</summary>
+    public static event Action? LidClosed;
 
     /// <summary>The service is there.</summary>
     public static bool IsInstalled
