@@ -31,6 +31,7 @@ A list of six pages: Place and layout, Theme, Size and length, Status island, Op
 | Opening apps: Animation | How apps open: Deblur, Pull out, Build, Dust, Blueprint or Random | Off |
 | Speed | Of that animation, 25% to 300% | 100% |
 | Also when an app closes | The same animation, backwards | On |
+| Also when an app is minimised | Backwards when it goes to the taskbar, forwards when it comes back | On |
 | Where apps are pulled out of | For Pull out: one of 12 places, or random ones | Bottom, centre |
 | Where the dust begins | For Dust: left, right, top, bottom or random | Left |
 | Sleep: Animation | The animation before sleep, with **Try it** | On |
