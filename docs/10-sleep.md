@@ -10,6 +10,8 @@ Before your PC sleeps, hibernates or shuts down, the screen goes with an animati
 
 **Restart** is left alone, and closing the lid goes straight to sleep.
 
+You don't have to wait for the animation: if you close the lid while the PC is about to shut down or hibernate, it does so at once.
+
 ### Eleven ways
 
 | Name | What happens |
