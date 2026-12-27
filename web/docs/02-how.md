@@ -32,6 +32,7 @@ Every common question with its answer. Text like {Notifications > Ringtone} is t
 | choose another battery | {Customisation > Status island > Battery} |
 | change or reorder the controls | {Customisation > Status island > Expanded} |
 | keep the status island on the screen | {Customisation > Status island > Always on the screen} |
+| see it with the Windows key | {Customisation > Status island > With the Windows key} |
 | see it whenever I look at the desktop | {Customisation > Status island > On the empty desktop} |
 | see the island every 30 minutes | {Customisation > Status island > Every so often} |
 
