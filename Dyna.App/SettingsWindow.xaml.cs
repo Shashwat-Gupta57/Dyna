@@ -281,6 +281,7 @@ public partial class SettingsWindow : CardWindow
     {
         Section("When it shows");
         Row("Always on the screen", "Pinned: it stays there, also over your windows. Only games, films and presentations have the screen to themselves.", Switch("Status island always on the screen", s.PinStatus, v => s.PinStatus = v));
+        Row("With the Windows key", "It comes with the Start menu, beside the islands that are out already, and leaves with it. The Start button does the same.", Switch("Status island with the Start menu", s.StatusWithStart, v => s.StatusWithStart = v));
         Row("On the empty desktop", "It comes when every window is minimised or closed, and leaves when you open one.", Switch("Status island on the empty desktop", s.StatusOnDesktop, v => s.StatusOnDesktop = v));
         Glances(s.GlanceMinutes, v => s.GlanceMinutes = v);
         var status = Status.Read(); // once for all pictures

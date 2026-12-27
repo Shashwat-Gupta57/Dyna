@@ -133,6 +133,8 @@ sealed class Settings
     public int GlanceMinutes { get; set; }
     /// <summary>The status island never leaves, except for games, films and presentations.</summary>
     public bool PinStatus { get; set; }
+    /// <summary>It comes with the Start menu, and leaves with it.</summary>
+    public bool StatusWithStart { get; set; } = true;
     /// <summary>It is there while no window is: everything is minimised or closed.</summary>
     public bool StatusOnDesktop { get; set; }
     public bool ShowDevices { get; set; } = true;

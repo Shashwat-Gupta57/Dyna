@@ -225,6 +225,23 @@ static class Desktop
         !IsIconic(window) && IsBoxShown(window) && DwmGetWindowAttribute(window, 9 /* extended frame bounds */, out RECT r, Marshal.SizeOf<RECT>()) == 0 && r.Right > r.Left && r.Bottom > r.Top
             ? new(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top) : null;
 
+    static (nint Window, bool IsStart) front;
+
+    /// <summary>The Start menu, or the search it opens with, if it is open: then it has the keyboard. 0 otherwise.</summary>
+    public static nint StartMenu()
+    {
+        nint window = GetForegroundWindow();
+        if (window != front.Window) // the program is only looked up when another window is in front
+        {
+            GetWindowThreadProcessId(window, out int process);
+            front = (window, IsStart(ProgramOf(process)));
+        }
+        return front.IsStart ? window : 0;
+    }
+
+    internal static bool IsStart(string? program) => Path.GetFileNameWithoutExtension(program) is { } name
+        && (name.Equals("StartMenuExperienceHost", StringComparison.OrdinalIgnoreCase) || name.Equals("SearchHost", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Only the desktop is seen on this monitor: every window is minimised, closed or elsewhere.</summary>
     public static bool IsBare(Monitor monitor)
     {

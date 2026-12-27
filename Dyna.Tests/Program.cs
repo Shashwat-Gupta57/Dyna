@@ -716,6 +716,7 @@ using (Shot screenful = new(new(0, 0, 40, 30)), part = new(new(10, 5, 20, 10)), 
     bool isIn = part.Take(screenful);
     unsafe { Check(isIn && ((int*)part.Pixels)[0] == 0x123456 && !besides.Take(screenful), "an app that has closed is cut out of the picture from the click before, but not out of one of another screen"); }
 }
+Check(Desktop.IsStart(@"C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe") && Desktop.IsStart("searchhost.exe") && !Desktop.IsStart(@"C:\Windows\explorer.exe") && !Desktop.IsStart(null), "the status island comes with the Start menu and its search, and with nothing else");
 var strange = Settings.Read("""{"Opening":"Teleport","OpeningLeftOut":["Dust","Teleport","Build"],"OpeningSpeed":140,"Closing":false,"FromTheFuture":{"a":1}}""");
 Check(strange is { OpeningSpeed: 140, Closing: false } && strange.Opening == new Settings().Opening && strange.OpeningLeftOut.SequenceEqual([Opening.Dust, Opening.Build]), "a choice this version doesn't know costs only itself, not all settings");
 bool broken = false;

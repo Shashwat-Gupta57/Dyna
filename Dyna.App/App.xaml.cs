@@ -476,6 +476,14 @@ public partial class App : Application
             place ??= StatusItem.Name;
             if (news) stay.Announce(now);
         }
+        // The Windows key, but not a shortcut with it. Asked for, so also beside music, which stays as it is.
+        nint menu = Settings.Current.StatusWithStart && !quiet ? Desktop.StartMenu() : 0;
+        if (menu != 0)
+        {
+            stay ??= new(now, announced: false);
+            place ??= StatusItem.Name;
+            stay.Announce(now, 400);
+        }
         if (stay?.ShouldLeave(On(place) || place == StatusItem.Name && atEdge, now) == true) CloseStatus();
         // The audio island it was opened from has gone.
         if (place is not null && place != StatusItem.Name && !playing.Any(m => m.Source == place)) place = StatusItem.Name;
@@ -540,7 +548,7 @@ public partial class App : Application
             return;
         }
         bool opens = island is null;
-        island ??= Create(asked || dragged ? monitor : Desktop.MonitorAt((0, 0)), announcing: !asked && !dragged, now);
+        island ??= Create(asked || dragged ? monitor : menu != 0 && Desktop.PlaceOf(menu) is { } on ? Desktop.MonitorAt((on.X + on.Width / 2, on.Y + on.Height / 2)) : Desktop.MonitorAt((0, 0)), announcing: !asked && !dragged && menu == 0, now);
         island.ControlPanel.HasMusic = audio.Any;
         island.ShowUses(InUse, call is { Stage: CallStage.Talking });
         island.Show(items);

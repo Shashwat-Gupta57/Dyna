@@ -68,6 +68,9 @@ Keep this file true: a change to a feature changes its section here, in the same
   monitor (`Desktop.IsBare`, twice a second, 0.1 ms); overlays that let the mouse through, the Start menu and Alt+Tab don't count. While nothing
   else is out (`kept`): the edge of another monitor brings it there, an update installs, and it takes little: a new time each minute, battery and
   Wi-Fi every 10 s (`RefreshNowAndThen`), as reading them takes 20 ms. Timers, which come at the edge, come with the mouse on it.
+- **With the Windows key** (`Settings.StatusWithStart`, on): while the Start menu or its search is in front (`Desktop.StartMenu`, so not for shortcuts such as Win+E,
+  but also for the Start button), and 0.4 s longer. Beside an audio island that is out, whatever `Settings.StatusWithAudio` says; that one stays as it is. On the monitor of
+  the menu, unless islands are out on another. Not over games and films. Windows draws the Start menu above all other programs, so at the bottom, centre it hides the island.
 - **Every so often**, 4 s: every 15 min, 30 min, 1 h or a custom number of minutes (`Settings.GlanceMinutes`, 0 = off; set in the setup,
   where it starts at 15, and in Settings > Customisation > Status island). Only when no island is out and no game or film runs; the count starts
   over whenever an island is out (`Glance`).
