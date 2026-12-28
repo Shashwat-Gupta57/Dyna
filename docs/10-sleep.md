@@ -1,7 +1,7 @@
 # Sleep, hibernate, shut down
 group: Using Dyna
 
-Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. Any key or click stops it. When the PC wakes up, the same animation runs backwards, also a random one.
+Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. **Esc** stops it at once, and the PC stays on; any other key or click plays it backwards. When the PC wakes up, the same animation runs backwards, also a random one.
 
 ### When it plays
 - The moon and the snowflake in the controls
@@ -10,7 +10,7 @@ Before your PC sleeps, hibernates or shuts down, the screen goes with an animati
 
 **Restart** is left alone, and closing the lid goes straight to sleep.
 
-You don't have to wait for the animation: if you close the lid while the PC is about to shut down or hibernate, it does so at once.
+You don't have to wait for the animation: if you close the lid while the PC is about to shut down or hibernate, it does so at once. Dyna switches off sleeping by the lid for that moment, and back on afterwards. If something keeps the PC on, such as a question about unsaved work, it sleeps after half a minute.
 
 ### Eleven ways
 

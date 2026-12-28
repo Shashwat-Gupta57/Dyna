@@ -510,7 +510,7 @@ Dyna never touches the app itself. It shows the animation in a window above it t
 ## Sleep, hibernate, shut down
 https://dyna.talken.in/docs.html#sleep
 
-Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. Any key or click stops it. When the PC wakes up, the same animation runs backwards, also a random one.
+Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. **Esc** stops it at once, and the PC stays on; any other key or click plays it backwards. When the PC wakes up, the same animation runs backwards, also a random one.
 
 ### When it plays
 - The moon and the snowflake in the controls
@@ -519,7 +519,7 @@ Before your PC sleeps, hibernates or shuts down, the screen goes with an animati
 
 **Restart** is left alone, and closing the lid goes straight to sleep.
 
-You don't have to wait for the animation: if you close the lid while the PC is about to shut down or hibernate, it does so at once.
+You don't have to wait for the animation: if you close the lid while the PC is about to shut down or hibernate, it does so at once. Dyna switches off sleeping by the lid for that moment, and back on afterwards. If something keeps the PC on, such as a question about unsaved work, it sleeps after half a minute.
 
 ### Eleven ways
 
@@ -776,10 +776,12 @@ Eight cursors, each in its own colour, put it together on a black canvas. They d
 - In the setup, switch on **Also install Stanex**, or later {Extensions > Stanex} and **Install**.
 - Without Dyna: download `Stanex.exe` from [its releases](https://github.com/Shashwat-Gupta57/Stanex/releases/latest) and open it.
 
-It installs for you only, without administrator rights. **Try it** plays it right away, and Esc skips it.
+It installs for you only, without administrator rights. **Try it** plays it right away.
 
 ### When it plays
 After a real power-on: from shutdown or from hibernation. Not after sleep, and not after unlocking.
+
+**Esc** quits it at any time and shows your desktop at once, also while the screen is still black.
 
 ### Black before the desktop
 So that you don't see your desktop before it is built, Stanex starts in place of Explorer when you sign in, and then starts Explorer itself. Switch it off in {Extensions > Black before the desktop}; your desktop is then seen for a few seconds first.
@@ -833,6 +835,7 @@ Your settings are kept in case you come back. Your screen time and recent calls 
 | Your settings | `%APPDATA%\Dyna\settings.json` |
 | Screen time, 30 days | `%LOCALAPPDATA%\Dyna\screentime` |
 | Recent calls | `%LOCALAPPDATA%\Dyna\recent-calls.json` |
+| When the PC was shut down or hibernated, only times | `%LOCALAPPDATA%\Dyna\power.txt` |
 | WhatsApp Web's sign-in, if you use it | `%LOCALAPPDATA%\Dyna\whatsapp` |
 
 ### Start it without the settings
