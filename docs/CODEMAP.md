@@ -159,6 +159,10 @@ LaneView.cs 244
  LaneView:13 Names:15 Right:15 Ruler:15 Lane:15 Map:15 MapGap:15 Day:16 History:25 IconOf:26 Moved:28 new:30 VisualChildrenCount:39 GetVisualChild:40 Show:42 Now:50 Room:61 Span:62 Bottom:63 Visible:64 X:65 MapX:66 Scroll:68 Follow:75 OnMouseLeftButtonDown:80 OnMouseMove:90 OnMouseLeftButtonUp:95 Drag:97 Move:110 OnMouseWheel:116 OnKeyDown:134 Lit:151 IsIn:153 OnRender:159 DrawHand:215 Of:229 Frozen:230 Words:237
 Level.cs 168
  Level:9 Lines:12 Marks:12 First:13 Sweep:13 Left:14 Right:14 Thickness:14 Lit:18 Icon:24 Look:26 Apply:38 new:40 Value:49 Shown:60 OnMouseLeftButtonDown:63 OnMouseMove:70 OnMouseLeftButtonUp:75 Drag:82 OnDial:99 OnRender:105 DrawDial:140 Frozen:161
+Lid.cs 147
+ Lid:12 Nothing:22 RunOnce:23 Name:23 Argument:25 Plan:32 Folder:33 Sleep:35 Kept:36 Notes:37 Hold:40 GiveBack:60 Moved:79 Late:91 Note:104
+ Lid.IPlan:15 Active:17 Read:18 Write:19
+ Lid.Windows:114 Active:118 Read:129 Write:131
 Lines.cs 164
  Lines:10 Between:12 Around:12 Seconds:12 Bounce:12 Most:15 FromBottom:17 Moving:19 Pack:31 From:82 MeasureOverride:88 Aim:110 All:117 ArrangeOverride:119 Begin:132 Step:140
  Lines.Moved:21

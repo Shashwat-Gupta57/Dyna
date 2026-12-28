@@ -54,7 +54,7 @@ phone link calls: deliberately dropped Inbox.IsCopiedCall@Notices:308 ; plan = t
 diagnose: S.CallNotes -> LAD\calls.txt
 
 ## sleep, power, stanex
-Night.Begin@125 covers + IFading@Dust:6 ; ways Fading.Make@Fadings:35 Nightfall Dust Fadings Movings Spreadings ; Night.Darken@241 !stop drawing when dark, else standby drains ; lid: Lid.Hold@ (action=nothing before shutdown/hibernate, else standby wins the race) Lid.GiveBack@ Lid.Late@ + Night.Hurry@167 ; what happened: LAD\Dyna\power.txt ; Esc = hotkey id 2 Night.Quit@345
+Night.Begin@125 covers + IFading@Dust:6 ; ways Fading.Make@Fadings:35 Nightfall Dust Fadings Movings Spreadings ; Night.Darken@241 !stop drawing when dark, else standby drains ; lid: Lid.Hold@40 (action=nothing before shutdown/hibernate, else standby wins the race) Lid.GiveBack@60 Lid.Late@91 + Night.Hurry@167 ; what happened: LAD\Dyna\power.txt ; Esc = hotkey id 2 Night.Quit@345
 wake (same look+seed backwards) Night.ScreenOff@144 Night.ScreenOn@175 Night.Wake@275 ; covers capture-excluded 0x11 ; after hibernation Night.HandOver@297 waits event Local\Stanex.Covering max 8s
 real Controls.Sleep@102 (!modern standby: SetSuspendState hibernates => monitor off) Controls.Hibernate@162 Controls.ShutDown@128
 Windows' own entries SleepWatch@16 hooks only while Start/Win+X/Alt+F4 in front ; buttons PowerButton@15 <-> service ButtonService@16 ButtonActions@Buttons:24 (!must give buttons back always)
