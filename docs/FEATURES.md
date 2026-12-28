@@ -224,7 +224,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
   calls ring at once, and sound allowed without a click (`--autoplay-policy=no-user-gesture-required`): nobody clicks in that page, Dyna's Accept
   is a script's click, and a call stayed in Connecting without it. Signed in once with the QR code (the window comes up while WhatsApp asks for it), kept in `%LOCALAPPDATA%\Dyna\whatsapp`
   (deleted by the uninstaller). Microphone, camera and notifications are allowed only for web.whatsapp.com; its notifications come to the
-  notification island as WhatsApp (a click shows its window), with WhatsApp's sign, drawn when its app isn't installed (`LogoOf`). Dyna gives that permission itself, as WhatsApp asks for it only after a click on its own
+  notification island as WhatsApp (what a click opens: below), with WhatsApp's sign, drawn when its app isn't installed (`LogoOf`). Dyna gives that permission itself, as WhatsApp asks for it only after a click on its own
   hint. WhatsApp's own switch for messages, which it puts off for good when it starts without the permission, is put on once (`TurnOn`). While
   WhatsApp Web is also open in a browser with the extension, Dyna's own is ended (`State.InBrowser`; `Tick`, `Next`), as both would ring; not during a
   call or while its window is shown. It starts again 20 s after the browser's is gone (`Patience`: a page loaded anew takes some seconds). The extension
@@ -243,6 +243,10 @@ Connecting the charger shows the battery while a light runs around the edge of t
   second page process is WhatsApp's service worker, not a spare one: neither `SpareRendererForSitePerProcess` nor a process limit removes it. Asked in the
   setup; those who update get the question once (`WhatsAppAsk`, `Settings.WhatsAppAsked`). Settings > WhatsApp shows its state, memory and
   processor, a switch and Show.
+- **A click on a message of WhatsApp Web** (`WhatsAppLink`, `App.OpenNotice`; on its logo, or in the bell's list): one from a browser (`IsFromWeb`, by the page's address in Windows' notification) is
+  clicked in Windows too, so the page opens the chat, and its tab and window come to the front (`webshow` to the extension, since 1.11). One of Dyna's own shows WhatsApp Web's tab in a browser,
+  the default one first, or opens the page there. `Settings.WhatsAppBrowser` (automatic, a browser, or Dyna's window) and `WhatsAppPage`, any web page, change that (`Decide`, tested). Without the
+  extension, or with an older one, the page is opened in that browser.
 - **Others:** only if they send a Windows notification of the scenario `incomingCall` (`CallWords.InNotification`).
 - **Notes:** `Settings.CallNotes` writes the structure of call windows to `%LOCALAPPDATA%\Dyna\calls.txt` (names of parts, never who calls). That
   file is how new WhatsApp versions are fixed.

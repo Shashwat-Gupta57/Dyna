@@ -787,6 +787,11 @@ public partial class SettingsWindow : CardWindow
         AutomationProperties.SetName(show, "Show the window of WhatsApp Web");
         show.Click += (_, _) => WebWhatsApp.Instance.Show();
         Row("Its window", "To sign in again with the QR code, or to look at WhatsApp Web there.", show);
+        Section("When you click a message");
+        List<(string, string)> choices = [("Automatic", ""), .. Browsers.Find().Select(b => (b.Name.Replace("Google ", "").Replace("Microsoft ", "").Replace("Mozilla ", ""), b.Exe)), ("Dyna's window", WhatsAppLink.Own)];
+        Choice("Open it in", [.. choices], choices.Any(c => c.Item2 == s.WhatsAppBrowser) ? s.WhatsAppBrowser : "", v => s.WhatsAppBrowser = v,
+            "Of WhatsApp Web, in a browser or in Dyna. Automatic: the tab it runs in comes to the front, or else your default browser opens. With Dyna's extension the tab is found; without it, the page is opened anew.", below: true);
+        Row("Page", "What is opened when there is no tab of WhatsApp Web. With another page than WhatsApp's, always that one.", Line("Page for messages of WhatsApp", s.WhatsAppPage, WhatsAppLink.Clean, v => s.WhatsAppPage = v));
         Section("Good to know");
         Row("The WhatsApp app for Windows", "Dyna can only receive its calls. Calling back from the recent calls needs WhatsApp Web: here, or in a browser with Dyna's extension.");
         Row("Signing in", "Once, with WhatsApp on your phone: Linked devices, then Link a device. It stays signed in when switched off, and counts as one of your linked devices.");

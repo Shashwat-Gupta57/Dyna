@@ -279,6 +279,7 @@ Saved data, for whoever comes from an old version:
 | `Dyna.App/AudioSources.cs`, `AudioView` | Which audio islands there are, and what is in one |
 | `Dyna.App/Media.cs` | What is playing, controls, loudness, VLC |
 | `Dyna.App/Bars.cs`, `Marquee.cs` | The moving bars; text that runs past when it is too long |
+| `Dyna.App/WhatsAppLink.cs` | What a click on a message of WhatsApp Web opens |
 | `Dyna.App/Lid.cs` | Closing the lid does nothing while the PC is about to go off |
 | `Dyna.App/ControlPanel`, `Level.cs`, `ModeGlyph.cs` | The control panel, its sliders, and the moving drawings of the modes |
 | `Dyna.App/Controls.cs`, `WindowsModes.cs` | The Windows calls behind it |

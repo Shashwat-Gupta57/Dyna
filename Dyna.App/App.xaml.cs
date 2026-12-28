@@ -771,8 +771,7 @@ public partial class App : Application
         {
             if (notices.Find(n => n.Key == key) is not { } notice) return;
             notices.Remove(notice);
-            if (notice.What.AppId == WebWhatsApp.AppId) WebWhatsApp.Instance.Show();
-            else inbox.Open(notice.What);
+            OpenNotice(notice.What, () => inbox.Open(notice.What), () => inbox.Open(notice.What, orApp: false));
         };
         window.Pressed += (key, number) =>
         {
@@ -839,10 +838,25 @@ public partial class App : Application
         window.RecentOpened += notice =>
         {
             recentOpen = null;
-            Task.Run(() => { if (NoticeOpen.Open(notice.AppId, notice.Id)) Inbox.Dismiss(notice); });
+            void Open(bool orApp) { if (NoticeOpen.Open(notice.AppId, notice.Id, orApp)) Inbox.Dismiss(notice); }
+            OpenNotice(notice, () => Open(true), () => Open(false));
         };
         window.ControlPanel.Done += CloseStatus;
         return window;
+    }
+
+    /// <summary>What it opens. One of WhatsApp Web, in a browser or in Dyna, goes where the settings say.</summary>
+    /// <param name="click">As a click on Windows' own box: WhatsApp's page then opens the chat, but its browser stays where it is.</param>
+    void OpenNotice(Notice notice, Action open, Action click)
+    {
+        void ShowOwn() => Dispatcher.BeginInvoke(WebWhatsApp.Instance.Show);
+        bool isOwn = notice.AppId == WebWhatsApp.AppId;
+        Task.Run(() =>
+        {
+            if (!isOwn && !WhatsAppLink.IsFromWeb(notice)) { open(); return; }
+            if (!isOwn) click();
+            WhatsAppLink.Open(isOwn ? null : notice, ShowOwn);
+        });
     }
 
     async void Leave(IslandWindow window)

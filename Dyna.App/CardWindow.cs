@@ -122,6 +122,30 @@ public abstract partial class CardWindow : Window
         }));
     }
 
+    /// <summary>A line to type in.</summary>
+    /// <param name="read">What it is taken as; null for what can't be, and then the last one comes back.</param>
+    protected TextBox Line(string name, string current, Func<string, string?> read, Action<string> set)
+    {
+        var box = new TextBox { Text = current, Width = 260, Style = (Style)FindResource("Field") };
+        AutomationProperties.SetName(box, name);
+        void Take()
+        {
+            var value = read(box.Text) ?? current;
+            box.Text = value;
+            if (value == current) return;
+            set(current = value);
+            Changed();
+        }
+        box.LostKeyboardFocus += (_, _) => Take();
+        box.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter) return;
+            Take();
+            e.Handled = true;
+        };
+        return box;
+    }
+
     /// <summary>Typed, or in steps.</summary>
     /// <param name="name">For screen readers.</param>
     protected StackPanel Number(string? label, string name, int current, int least, int most, int by, string unit, Action<int> set)

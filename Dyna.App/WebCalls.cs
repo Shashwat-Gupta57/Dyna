@@ -34,6 +34,7 @@ sealed class WebCalls : ICalls
     readonly ConcurrentDictionary<string, Known> calls = new();
     /// <summary>The browsers with the extension, whether WhatsApp Web is open and signed in there, and whether its messages come as notifications.</summary>
     readonly ConcurrentDictionary<string, (Action<object> Send, bool WhatsApp, bool Notices)> browsers = new();
+    readonly ConcurrentDictionary<string, (string? Program, bool CanShow)> programs = new();
     /// <summary>Who called last in each tab. The page tells of a picture only when its address changes, so not again when the same person calls again.</summary>
     readonly ConcurrentDictionary<string, (string Name, BitmapSource Photo)> faces = new();
     bool isOn = true;
@@ -77,6 +78,20 @@ sealed class WebCalls : ICalls
 
     public void Browser(string browser, Action<object> send) => browsers[browser] = (send, false, false);
 
+    /// <summary>Which browser it is, and whether its extension can bring a tab to the front.</summary>
+    public void Program(string browser, string? program, bool canShow) => programs[browser] = (program, canShow);
+
+    /// <summary>The browsers in which WhatsApp Web is open.</summary>
+    public IEnumerable<WhatsAppLink.Tab> OpenTabs => browsers.Where(b => b.Value.WhatsApp).Select(b => new WhatsAppLink.Tab(b.Key, programs.TryGetValue(b.Key, out var p) ? p.Program : null, p.CanShow));
+
+    /// <summary>Its tab of WhatsApp Web comes to the front. Returns the browser's program, or null when it has gone.</summary>
+    public string? Show(string browser, string page)
+    {
+        if (!browsers.TryGetValue(browser, out var known) || !programs.TryGetValue(browser, out var its)) return null;
+        known.Send(new { type = "webshow", url = page });
+        return its.Program;
+    }
+
     /// <summary>On any thread.</summary>
     public event Action? BrowsersChanged;
 
@@ -113,6 +128,7 @@ sealed class WebCalls : ICalls
     /// <summary>The browser has gone, with its tabs.</summary>
     public void Gone(string browser)
     {
+        programs.TryRemove(browser, out _);
         if (browsers.TryRemove(browser, out var known) && known.WhatsApp) BrowsersChanged?.Invoke();
         foreach (var key in calls.Keys.Where(k => k.StartsWith(browser))) calls.TryRemove(key, out _);
     }

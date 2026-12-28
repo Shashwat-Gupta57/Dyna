@@ -21,6 +21,7 @@ function connect() {
       tellWhatsApp();
       for (const [tab, known] of calls) tellCall(tab, known);
     } else if (m.type === 'do') pages.get(m.id)?.port.postMessage({ what: m.what, to: m.to });
+    else if (m.type === 'webshow') showWhatsApp(m.url);
     else if (m.type === 'webdial') {
       const known = calls.values().next().value;
       if (known) known.port.postMessage({ dial: m.name, video: m.video });
@@ -43,6 +44,18 @@ function connect() {
     dyna = null;
     if (pages.size > 0 || calls.size > 0) waiting = setTimeout(connect, 10000);
   });
+}
+
+/** The tab of WhatsApp Web comes to the front, with its window. A tab the browser has put to sleep is found by its address; without any, the page is opened. */
+async function showWhatsApp(url) {
+  const known = [...calls.values()].reverse();
+  const tab = (known.find(c => c.ready) ?? known[0])?.tab ?? (await chrome.tabs.query({ url: 'https://web.whatsapp.com/*' }))[0]?.id;
+  try {
+    const { windowId } = await chrome.tabs.update(tab, { active: true });
+    await chrome.windows.update(windowId, { focused: true });
+  } catch {
+    if (/^https?:/.test(url)) await chrome.tabs.create({ url }).catch(() => chrome.windows.create({ url }));
+  }
 }
 
 /** Without anything to play, nothing has to run. */

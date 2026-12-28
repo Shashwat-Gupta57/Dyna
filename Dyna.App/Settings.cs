@@ -125,6 +125,9 @@ sealed class Settings
     public bool ExpandNewAudio { get; set; }
     /// <summary>The edge opens the status island also while there are audio islands. They have a way to it themselves.</summary>
     public bool StatusWithAudio { get; set; }
+    /// <summary>What a click on a message of WhatsApp Web opens: empty is its own tab, or else the default browser; otherwise a browser's program, or <see cref="WhatsAppLink.Own"/>.</summary>
+    public string WhatsAppBrowser { get; set; } = "";
+    public string WhatsAppPage { get; set; } = WhatsAppLink.Page;
     /// <summary>Dyna keeps WhatsApp Web running in the background (<see cref="WebWhatsApp"/>), for calls and notifications without a browser.</summary>
     public bool WhatsAppBackground { get; set; }
     /// <summary>The user has been asked about it, in the setup or once after updating.</summary>
@@ -189,6 +192,8 @@ sealed class Settings
             var s = Read(File.ReadAllText(FilePath));
             s.Order = Complete(s.Order);
             s.Hidden ??= [];
+            s.WhatsAppBrowser ??= "";
+            s.WhatsAppPage = WhatsAppLink.Clean(s.WhatsAppPage ?? "") ?? WhatsAppLink.Page;
             s.ExtensionsOff ??= [];
             s.Devices ??= [];
             s.LocalSend ??= [];

@@ -84,7 +84,7 @@ sealed class BrowserTabs(Action changed)
         {
             Found?.Invoke(browser);
             // It says its version at once, but the first ones say nothing.
-            _ = Task.Delay(3000).ContinueWith(_ => { if (!link.Told && connected.ContainsKey(number)) Check(link, null); });
+            _ = Task.Delay(3000).ContinueWith(_ => { if (!link.Told && connected.ContainsKey(number)) Check(link, number, null); });
         }
         try
         {
@@ -101,8 +101,9 @@ sealed class BrowserTabs(Action changed)
         changed();
     }
 
-    static void Check(Link link, string? version)
+    static void Check(Link link, int number, string? version)
     {
+        WebCalls.Instance.Program($"{number}.", link.Program, Version.TryParse(version, out var its) && its >= new Version(1, 11));
         (link.Told, link.IsOld) = (true, BrowserSetup.IsOld(version));
         if (link.Program is { } browser) Checked?.Invoke(browser, link.IsOld);
     }
@@ -128,7 +129,7 @@ sealed class BrowserTabs(Action changed)
         if (type is "callnotes" or "webcall" && link.IsOld) WebCalls.Instance.HasWhatsApp($"{number}.", notices: false);
         if (type == "webwhatsapp") WebCalls.Instance.HasWhatsApp($"{number}.", m.GetProperty("open").ValueKind == JsonValueKind.True, m.TryGetProperty("notices", out var tells) && tells.ValueKind == JsonValueKind.True);
         if (type == "callnotes" && m.GetProperty("text").GetString() is { Length: < 20_001 } notes) CallWindows.NoteWeb(notes);
-        if (type == "browser") Check(link, m.TryGetProperty("version", out var version) ? version.GetString() : null);
+        if (type == "browser") Check(link, number, m.TryGetProperty("version", out var version) ? version.GetString() : null);
         if (!m.TryGetProperty("id", out var tab)) return false; // only says that it is there
         var id = tab.GetString()!;
         link.Tabs.TryGetValue(id, out var before);

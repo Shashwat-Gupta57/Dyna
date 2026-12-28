@@ -176,7 +176,7 @@ sealed class Inbox(Action<Notice> arrived)
     }
 
     /// <summary>The same as a click on Windows' own box: that one is clicked while it is there, and later Windows' list tells what it would have opened.</summary>
-    public void Open(Notice notice)
+    public void Open(Notice notice, bool orApp = true)
     {
         var window = box;
         Task.Run(() =>
@@ -190,7 +190,7 @@ sealed class Inbox(Action<Notice> arrived)
                 // It goes when Windows has taken the click. While it is still moving, Windows says nothing and does nothing.
                 for (int wait = 0; wait < 20 && !(clicked = Find() is null); wait++) Thread.Sleep(50);
             }
-            if (!clicked && NoticeOpen.Open(notice.AppId, notice.Id)) Dismiss(notice);
+            if (!clicked && NoticeOpen.Open(notice.AppId, notice.Id, orApp)) Dismiss(notice);
         });
 
         AutomationElement? Find() => !Desktop.IsBoxShown(window) ? null : Ask(() =>

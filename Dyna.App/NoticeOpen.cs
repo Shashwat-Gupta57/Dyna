@@ -17,8 +17,9 @@ static class NoticeOpen
 {
     const string AppsFolder = @"shell:AppsFolder\";
 
+    /// <param name="orApp">Where that isn't known. Not for a browser whose tab is shown anyway: it would open another window.</param>
     /// <returns>False when not even the app could be opened.</returns>
-    public static bool Open(string app, uint id)
+    public static bool Open(string app, uint id, bool orApp = true)
     {
         if (app.Length == 0) return false;
         AllowSetForegroundWindow(-1 /* anyone: the app has to come to the front, and the user has just clicked */);
@@ -28,7 +29,7 @@ static class NoticeOpen
             if (isAddress) return Start(launch);
             if (CallbackOf(app) is { } callback && Call(callback, app, launch)) return true;
         }
-        return app.Contains('!') && Activate(app, launch ?? "") || Start(AppsFolder + app);
+        return orApp && (app.Contains('!') && Activate(app, launch ?? "") || Start(AppsFolder + app));
     }
 
     /// <summary>An address such as ms-settings:… is opened by whatever Windows opens it with, but never a file.</summary>
