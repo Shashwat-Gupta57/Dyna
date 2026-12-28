@@ -27,6 +27,7 @@ Your settings are kept in case you come back. Your screen time and recent calls 
 | Your settings | `%APPDATA%\Dyna\settings.json` |
 | Screen time, 30 days | `%LOCALAPPDATA%\Dyna\screentime` |
 | Recent calls | `%LOCALAPPDATA%\Dyna\recent-calls.json` |
+| When the PC was shut down or hibernated, only times | `%LOCALAPPDATA%\Dyna\power.txt` |
 | WhatsApp Web's sign-in, if you use it | `%LOCALAPPDATA%\Dyna\whatsapp` |
 
 ### Start it without the settings

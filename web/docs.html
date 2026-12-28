@@ -294,11 +294,11 @@
 </section>
 
 <section id="sleep" class="chapter"><h2>Sleep, hibernate, shut down</h2>
-<p>Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. Any key or click stops it. When the PC wakes up, the same animation runs backwards, also a random one.</p>
+<p>Before your PC sleeps, hibernates or shuts down, the screen goes with an animation. <b>Esc</b> stops it at once, and the PC stays on; any other key or click plays it backwards. When the PC wakes up, the same animation runs backwards, also a random one.</p>
 <h3 id="sleep-when-it-plays"><a href="#sleep-when-it-plays">When it plays</a></h3>
 <ul><li>The moon and the snowflake in the controls</li><li>Sleep, Hibernate and Shut down in the Start menu, and in the window Alt+F4 opens on the desktop</li><li>The power and sleep buttons, if you allow it once</li></ul>
 <p><b>Restart</b> is left alone, and closing the lid goes straight to sleep.</p>
-<p>You don't have to wait for the animation: if you close the lid while the PC is about to shut down or hibernate, it does so at once.</p>
+<p>You don't have to wait for the animation: if you close the lid while the PC is about to shut down or hibernate, it does so at once. Dyna switches off sleeping by the lid for that moment, and back on afterwards. If something keeps the PC on, such as a question about unsaved work, it sleeps after half a minute.</p>
 <h3 id="sleep-eleven-ways"><a href="#sleep-eleven-ways">Eleven ways</a></h3>
 <div class="table"><table><thead><tr><th scope="col">Name</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row">Letters</th><td>Letters of darkness fall over the screen</td></tr>
 <tr><th scope="row">Dust</th><td>It turns to dust</td></tr>
@@ -461,9 +461,10 @@
 <p>Eight cursors, each in its own colour, put it together on a black canvas. They drag out your open windows, type their texts letter by letter, pop in the icons, toss in your wallpaper and build the taskbar. Then it is your desktop, as it was.</p>
 <h3 id="stanex-install-it"><a href="#stanex-install-it">Install it</a></h3>
 <ul><li>In the setup, switch on <b>Also install Stanex</b>, or later <span class="path"><span>Extensions</span><span>Stanex</span></span> and <b>Install</b>.</li><li>Without Dyna: download <code>Stanex.exe</code> from <a href="https://github.com/Shashwat-Gupta57/Stanex/releases/latest">its releases</a> and open it.</li></ul>
-<p>It installs for you only, without administrator rights. <b>Try it</b> plays it right away, and Esc skips it.</p>
+<p>It installs for you only, without administrator rights. <b>Try it</b> plays it right away.</p>
 <h3 id="stanex-when-it-plays"><a href="#stanex-when-it-plays">When it plays</a></h3>
 <p>After a real power-on: from shutdown or from hibernation. Not after sleep, and not after unlocking.</p>
+<p><b>Esc</b> quits it at any time and shows your desktop at once, also while the screen is still black.</p>
 <h3 id="stanex-black-before-the-desktop"><a href="#stanex-black-before-the-desktop">Black before the desktop</a></h3>
 <p>So that you don't see your desktop before it is built, Stanex starts in place of Explorer when you sign in, and then starts Explorer itself. Switch it off in <span class="path"><span>Extensions</span><span>Black before the desktop</span></span>; your desktop is then seen for a few seconds first.</p>
 <p class="note">If you ever sign in to a black screen without a taskbar: press Ctrl+Shift+Esc, choose <b>Run new task</b>, type <code>explorer</code> and press Enter.</p>
@@ -493,6 +494,7 @@
 <tr><th scope="row">Your settings</th><td><code>%APPDATA%\Dyna\settings.json</code></td></tr>
 <tr><th scope="row">Screen time, 30 days</th><td><code>%LOCALAPPDATA%\Dyna\screentime</code></td></tr>
 <tr><th scope="row">Recent calls</th><td><code>%LOCALAPPDATA%\Dyna\recent-calls.json</code></td></tr>
+<tr><th scope="row">When the PC was shut down or hibernated, only times</th><td><code>%LOCALAPPDATA%\Dyna\power.txt</code></td></tr>
 <tr><th scope="row">WhatsApp Web's sign-in, if you use it</th><td><code>%LOCALAPPDATA%\Dyna\whatsapp</code></td></tr></tbody></table></div>
 <h3 id="updates-start-it-without-the-settings"><a href="#updates-start-it-without-the-settings">Start it without the settings</a></h3>
 <p><code>Dyna.exe --background</code> starts Dyna without opening its settings.</p>

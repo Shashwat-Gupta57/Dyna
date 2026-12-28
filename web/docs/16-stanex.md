@@ -9,10 +9,12 @@ Eight cursors, each in its own colour, put it together on a black canvas. They d
 - In the setup, switch on **Also install Stanex**, or later {Extensions > Stanex} and **Install**.
 - Without Dyna: download `Stanex.exe` from [its releases](https://github.com/Shashwat-Gupta57/Stanex/releases/latest) and open it.
 
-It installs for you only, without administrator rights. **Try it** plays it right away, and Esc skips it.
+It installs for you only, without administrator rights. **Try it** plays it right away.
 
 ### When it plays
 After a real power-on: from shutdown or from hibernation. Not after sleep, and not after unlocking.
+
+**Esc** quits it at any time and shows your desktop at once, also while the screen is still black.
 
 ### Black before the desktop
 So that you don't see your desktop before it is built, Stanex starts in place of Explorer when you sign in, and then starts Explorer itself. Switch it off in {Extensions > Black before the desktop}; your desktop is then seen for a few seconds first.
