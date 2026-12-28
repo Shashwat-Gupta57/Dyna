@@ -30,22 +30,40 @@ static class StanexSetup
         catch (Win32Exception e) { return e.Message; }
     }
 
-    /// <summary>The button in the settings: looks on GitHub now, and installs a newer one. Says how it went.</summary>
-    public static async Task<string> CheckNow()
+    /// <summary>How the update is going, or how the last one went. Everything on the window thread.</summary>
+    public static string Status { get; private set; } = "";
+    public static bool IsBusy { get; private set; }
+    public static event Action? Changed;
+
+    static void Show(string status, bool busy = false)
     {
-        if (InstalledVersion is not { } have) return "";
-        var (release, problem) = await Find(CancellationToken.None);
-        if (release is null) return problem ?? "";
-        if (!(release.Version > have)) return "Up to date";
-        return await Install(new Progress<string>(), CancellationToken.None) ?? $"Updated to {release.Version.ToString(3)}";
+        (Status, IsBusy) = (status, busy);
+        Changed?.Invoke();
+    }
+
+    /// <summary>The button in the settings, and once an hour: looks on GitHub now, and installs a newer one.</summary>
+    public static async Task CheckNow()
+    {
+        if (IsBusy || InstalledVersion is not { } have) return;
+        Show("Checking…", busy: true);
+        try
+        {
+            var (release, problem) = await Find(CancellationToken.None);
+            if (release is null) Show(problem ?? "");
+            else if (!(release.Version > have)) Show("Up to date");
+            else
+            {
+                string? wrong = await Install(new Progress<string>(p => { if (IsBusy) Show(p, busy: true); }), CancellationToken.None);
+                Show(wrong ?? $"Updated to {release.Version.ToString(3)}");
+            }
+        }
+        finally { if (IsBusy) Show(""); }
     }
 
     /// <summary>Once an hour (<see cref="Settings.StanexAutoUpdate"/>): a newer Stanex replaces the installed one, quietly. Not where data costs money (it is large).</summary>
     public static async Task Update()
     {
-        if (InstalledVersion is not { } have || Updater.IsMetered()) return;
-        var (release, _) = await Find(CancellationToken.None);
-        if (release?.Version > have) await Install(new Progress<string>(), CancellationToken.None); // a playing Stanex can't be replaced: next hour
+        if (!Updater.IsMetered()) await CheckNow(); // a playing Stanex can't be replaced: next hour
     }
 
     /// <summary>The release to install, or why there is none.</summary>

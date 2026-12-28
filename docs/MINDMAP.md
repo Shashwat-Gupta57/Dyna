@@ -10,7 +10,7 @@ timing rules, pure+tested: EdgeTrigger@Triggers:6 50ms rest, Stay@Triggers:18 40
 where: Place@9 Place.IsAsked@28; !atEdge needs over==null, so an island under the mouse blocks opening by edge
 quiet (game/film/fullscreen): Desktop.DoNotDisturb@42, checked 1/s
 !button in top 52px of a frameless window drags it unless named in Frameless.Apply@28
-settings: Settings@32 %APPDATA%\Dyna\settings.json; new one = property there + Row in SettingsWindow page. pages: SettingsWindow.General@93 SettingsWindow.Customisation@181 (list) -> SettingsWindow.Parts@171 SettingsWindow.AudioPage@414 SettingsWindow.Notifications@426 SettingsWindow.Bluetooth@565 SettingsWindow.Extensions@625 SettingsWindow.WhatsAppPage@773 SettingsWindow.PerformancePage@804 SettingsWindow.Updates@848 ; ScreenTimePage.cs + Phone/PhoneRows.cs are partials
+settings: Settings@32 %APPDATA%\Dyna\settings.json; new one = property there + Row in SettingsWindow page. pages: SettingsWindow.General@93 SettingsWindow.Customisation@181 (list) -> SettingsWindow.Parts@171 SettingsWindow.AudioPage@414 SettingsWindow.Notifications@426 SettingsWindow.Bluetooth@565 SettingsWindow.Extensions@625 SettingsWindow.WhatsAppPage@779 SettingsWindow.PerformancePage@810 SettingsWindow.Updates@854 ; ScreenTimePage.cs + Phone/PhoneRows.cs are partials
 rows: CardWindow.Row@179 CardWindow.Choice@28 (!>5 options + note => below:true, else the note is squeezed to nothing) CardWindow.Switch@166 CardWindow.Pictures@47
 motion: Motion@40 springs, Motion.Off@49 = Windows' animations off. icons Glyph.Make@55 (E708 moon E7ED bell-off EA8F bell E916 stopwatch E718/E77A pin/unpin)
 exit: App.OnExit@856 must give back: notification box, call windows, Clock's timer, muted ring
@@ -58,14 +58,14 @@ Night.Begin@125 covers + IFading@Dust:6 ; ways Fading.Make@Fadings:35 Nightfall 
 wake (same look+seed backwards) Night.ScreenOff@144 Night.ScreenOn@175 Night.Wake@275 ; covers capture-excluded 0x11 ; after hibernation Night.HandOver@297 waits event Local\Stanex.Covering max 8s
 real Controls.Sleep@102 (!modern standby: SetSuspendState hibernates => monitor off) Controls.Hibernate@162 Controls.ShutDown@128
 Windows' own entries SleepWatch@16 hooks only while Start/Win+X/Alt+F4 in front ; buttons PowerButton@15 <-> service ButtonService@16 ButtonActions@Buttons:24 (!must give buttons back always)
-StanexSetup@13 StanexSetup.Update@44 StanexSetup.SetShell@27 StanexSetup.StartedSince@113 (Kernel-Boot 27: 0 cold 1 fast startup 2 hibernate; sleep none)
+StanexSetup@13 StanexSetup.Update@64 StanexSetup.SetShell@27 StanexSetup.StartedSince@131 (Kernel-Boot 27: 0 cold 1 fast startup 2 hibernate; sleep none)
 
 ## data, system
 screen time ScreenTime@281 Journal@ScreenTime:148 DayUse@ScreenTime:29 Drain@ScreenTime:249 LAD\screentime 30 days ; !names+places only, never pixels ; time machine DeskHistory@55 DeskView@8 LaneView@13 TimeMachineWindow@13
 brands ExtensionList@Extensions:15 IExtension@7 Dyna.Asus/Lenovo/Hp/Samsung ; admin helper Dyna.Power Firmware@9 PowerHelper@12 ; fallback WindowsModes@7
-quick settings Controls@11 ; Win32 Desktop@13 Desktop.HideBox@165 Desktop.MemoryOf@465 (private RAM; !PrivateMemorySize64 = commit, 2x too much) Meter@SettingsWindow:886
+quick settings Controls@11 ; Win32 Desktop@13 Desktop.HideBox@165 Desktop.MemoryOf@465 (private RAM; !PrivateMemorySize64 = commit, 2x too much) Meter@SettingsWindow:892
 updates: Dyna.Setup (net48, carries Dyna.exe + runtime\<.NET>) ; Installer.SmallUpdate@23 Installer.Copy@97 (runtime first, exe last) Installer.CleanUp@86 ; !never change repo name, asset name Dyna.exe, install path, Quit/Settings signals: old versions need them (ARCHITECTURE "Updates and old versions") ; !new SDK in global.json = 85 MB for everybody ; Settings.Read@210 drops only unknown choices
-setup SetupWindow@13 PcCheck@12 Installer@13 ; update Updater.Start@29 Updater.Look@49 GitHub.Latest@26 GitHub.Download@54 sha256 ; browser ext BrowserSetup.Register@24 guide BrowserWindow@11 ; old ext: BrowserTabs.Checked@44 <- BrowserSetup.IsOld@41 -> App.RemindToReload@354 (!bump manifest.json version with every ext change) ; Dyna.Unins
+setup SetupWindow@13 PcCheck@12 Installer@13 ; update Updater.Start@29 Updater.Look@49 GitHub.Latest@27 GitHub.Download@55 sha256 ; browser ext BrowserSetup.Register@24 guide BrowserWindow@11 ; old ext: BrowserTabs.Checked@44 <- BrowserSetup.IsOld@41 -> App.RemindToReload@354 (!bump manifest.json version with every ext change) ; Dyna.Unins
 
 ## work
 test: Dyna.Tests (no args all; `clock` = live Clock app, rings/starts sessions, reset after). !run the built exe with args, dotnet run may drop them

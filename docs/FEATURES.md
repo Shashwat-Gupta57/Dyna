@@ -155,7 +155,7 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - `StanexSetup`: downloads `Stanex.exe` from its GitHub releases (`GitHub.Latest("Stanex")`) and runs it with `--quiet-install` (it installs
   itself for the user, with a Task Scheduler task and an Apps entry). Offered in the setup (off unless chosen) and under Settings > Extensions
   (Install, or Try it, which closes the settings and runs `--try`; the installed version is shown). Removed in Windows' Apps.
-- Its options in Settings > Extensions: the installed version with Check for updates (`StanexSetup.CheckNow`), Keep Stanex up to date
+- Its options in Settings > Extensions: the installed version with Check for updates (`StanexSetup.CheckNow`, with its progress in `Status`; the hourly one is the same), Keep Stanex up to date
   (`Settings.StanexAutoUpdate`, on by default), Black before the desktop (Stanex's shell mode, read from `HKCU\...\Winlogon\Shell`, changed with
   `--shell-on` / `--shell-off`: `StanexSetup.IsShell`, `SetShell`) and Try it.
 - Kept up to date once an hour when that switch is on and the connection isn't metered: a newer release

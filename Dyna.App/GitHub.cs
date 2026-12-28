@@ -13,6 +13,7 @@ sealed record Release(Version Version, string Url, string Sha256, long Size);
 static class GitHub
 {
     static readonly HttpClient http = NewClient();
+    internal static TimeSpan Stalled { get; set; } = TimeSpan.FromSeconds(60);
 
     static HttpClient NewClient()
     {
@@ -62,11 +63,20 @@ static class GitHub
             var buffer = new byte[1 << 17];
             long done = 0;
             int told = -1;
-            for (int n; (n = await from.ReadAsync(buffer, stop)) > 0;)
+            using var patience = CancellationTokenSource.CreateLinkedTokenSource(stop);
+            for (int n; (n = await Next()) > 0;)
             {
                 await to.WriteAsync(buffer.AsMemory(0, n), stop);
                 int now = (int)Math.Min(100, (done += n) * 100 / Math.Max(1, release.Size));
                 if (now != told) percent.Report(told = now);
+            }
+
+            // The time limit of the client ends with the first answer; a connection that has died would be waited for forever.
+            async Task<int> Next()
+            {
+                patience.CancelAfter(Stalled);
+                try { return await from.ReadAsync(buffer, patience.Token); }
+                catch (OperationCanceledException) when (!stop.IsCancellationRequested) { throw new HttpRequestException("Nothing came any more."); }
             }
         }
         await using (var file = File.OpenRead(path))

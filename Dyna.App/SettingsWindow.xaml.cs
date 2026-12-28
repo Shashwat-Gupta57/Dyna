@@ -720,13 +720,19 @@ public partial class SettingsWindow : CardWindow
                 var checkStatus = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 200, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right, Margin = new(0, 0, 10, 0) };
                 AutomationProperties.SetLiveSetting(checkStatus, AutomationLiveSetting.Polite);
                 var check = new Button { Content = "Check for updates", Style = (Style)FindResource("Tinted"), Margin = new(0, 0, 8, 0) };
-                check.Click += async (_, _) =>
+                check.Click += async (_, _) => await StanexSetup.CheckNow();
+                var shown = StanexSetup.InstalledVersion;
+                void ShowUpdate()
                 {
-                    (check.IsEnabled, checkStatus.Text) = (false, "Checking…");
-                    checkStatus.Text = await StanexSetup.CheckNow();
-                    check.IsEnabled = true;
-                };
-                Row($"Stanex {StanexSetup.InstalledVersion?.ToString(3)}", what + " Remove it in Windows' Apps.", checkStatus, check, play);
+                    (check.IsEnabled, checkStatus.Text) = (!StanexSetup.IsBusy, StanexSetup.Status);
+                    if (StanexSetup.IsBusy || StanexSetup.InstalledVersion == shown) return;
+                    StanexSetup.Changed -= ShowUpdate;
+                    ShowStanex(stanex); // with the new version
+                }
+                StanexSetup.Changed += ShowUpdate;
+                Closed += (_, _) => StanexSetup.Changed -= ShowUpdate;
+                ShowUpdate();
+                Row($"Stanex {shown?.ToString(3)}", what + " Remove it in Windows' Apps.", checkStatus, check, play);
                 Row("Keep Stanex up to date", "Once an hour, from its GitHub releases. Not on metered connections.", Switch("Keep Stanex up to date", s.StanexAutoUpdate, v => s.StanexAutoUpdate = v));
                 var shellStatus = new TextBlock { Foreground = Brush("Muted"), MaxWidth = 200, TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 10, 0) };
                 Row("Black before the desktop", "After a start from shutdown, Stanex starts before Explorer when you sign in, so your desktop isn't seen before it is built. Off: it is seen for a few seconds first.",

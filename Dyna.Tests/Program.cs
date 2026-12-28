@@ -753,6 +753,26 @@ Check(!File.Exists(Path.Combine(Lid.Folder, "lid.txt")) && lid.Now == (0, 0), "a
 Lid.GiveBack();
 Directory.Delete(Lid.Folder, true);
 (Lid.Plan, Lid.Folder, Lid.Sleep) = (realLid, realFolder, realSleep);
+// A download whose connection dies in the middle.
+var dying = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+dying.Start();
+_ = Task.Run(async () =>
+{
+    using var guest = await dying.AcceptTcpClientAsync();
+    await guest.GetStream().WriteAsync("HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nhalf"u8.ToArray());
+    await Task.Delay(5000);
+});
+var patient = GitHub.Stalled;
+GitHub.Stalled = TimeSpan.FromMilliseconds(400);
+var halfFile = Path.Combine(Path.GetTempPath(), $"dyna-half-{Guid.NewGuid():N}", "a.exe");
+bool gaveUp = false;
+try { await GitHub.Download(new(new(1, 0, 0), $"http://127.0.0.1:{((System.Net.IPEndPoint)dying.LocalEndpoint).Port}/", "ab", 1000), halfFile, new Progress<int>(), CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(4)); }
+catch (System.Net.Http.HttpRequestException) { gaveUp = true; }
+catch (TimeoutException) { }
+GitHub.Stalled = patient;
+dying.Stop();
+Directory.Delete(Path.GetDirectoryName(halfFile)!, true);
+Check(gaveUp, "a download that stands still is given up, instead of waiting forever");
 var strange = Settings.Read("""{"Opening":"Teleport","OpeningLeftOut":["Dust","Teleport","Build"],"OpeningSpeed":140,"Closing":false,"FromTheFuture":{"a":1}}""");
 Check(strange is { OpeningSpeed: 140, Closing: false } && strange.Opening == new Settings().Opening && strange.OpeningLeftOut.SequenceEqual([Opening.Dust, Opening.Build]), "a choice this version doesn't know costs only itself, not all settings");
 bool broken = false;

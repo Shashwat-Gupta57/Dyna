@@ -127,9 +127,9 @@ FansAsk.xaml.cs 38
 Frameless.cs 45
  ClickedAway:9 Watch:12
  Frameless:26 Apply:28
-GitHub.cs 78
+GitHub.cs 88
  Release:10
- GitHub:13 NewClient:17 Latest:26 IsUnreachable:35 Read:37 Download:54
+ GitHub:13 Stalled:16 NewClient:18 Latest:27 IsUnreachable:36 Read:38 Download:55
 Glyph.cs 69
  Glyph:11 Earbuds:13 Pin:13 Snowflake:13 Heat:13 Fan:13 Memory:13 BatteryAt:16 Answer:19 HangUp:19 Camera:19 Person:19 Solid:22 Make:55
 Heat.cs 82
@@ -311,9 +311,9 @@ Settings.cs 271
  SleepLook:29
  Settings:32 Current:37 Changed:38 TakeNotifications:40 NoticeSize:41 NoticeSizes:43 NoticeApps:45 IslandSizes:47 IslandLengths:49 SmallestIsland:50 LargestIsland:50 ShortestOf:52 ScaleOf:54 LengthOf:55 SizeFor:56 AutoUpdate:57 Focus:59 FocusNow:61 ClockInDyna:63 Ringtone:65 PinTimer:67 MutedNotices:69 MuteKey:70 IsMuted:71 StanexAutoUpdate:73 BatteryPercent:74 BatteryLook:75 PanelLook:76 Accent:78 IslandLook:79 Edge:80 Spot:81 Orientation:83 Upright:84 OneIsland:86 Calls:88 CallNotes:90 SleepAnimation:92 WakeAnimation:94 SleepLook:95 SleepEverywhere:97 SleepByButton:99 SleepLeftOut:101 Opening:103 OpeningLeftOut:105 OpeningSpeed:107 SlowestOpening:108 FastestOpening:108 Closing:110 Minimising:112 DustFrom:113 PullEdge:115 PullSpot:116 PullRandom:118 PullLeftOut:120 ChargingBolt:121 SongName:123 ExpandNewAudio:125 StatusWithAudio:127 WhatsAppBackground:129 WhatsAppAsked:131 GlanceMinutes:133 PinStatus:135 StatusWithStart:137 StatusOnDesktop:139 ShowDevices:140 Devices:142 Order:143 Hidden:144 MutePauses:146 ShortVideos:148 ScreenTime:150 WindowNames:151 ShowSensors:153 FanAlert:155 FansAsked:157 HotCpu:159 MemoryAlerts:161 BatteryAlerts:162 Microphones:164 SendToPhone:165 LocalSend:167 Browser:169 BrowserAdded:171 BrowsersAdded:173 BrowsersWanted:175 PhoneFolders:177 PhoneRules:179 ExtensionsOff:181 ModesFrom:183 Load:185 Read:210 Complete:233 Save:235
  Autostart:243 RunKey:245 Name:245 Argument:246 Enabled:248 Set:258 Refresh:266
-SettingsWindow.xaml.cs 900
- SettingsWindow:12 Cards:21 Changed:22 QuitClicked:24 BrowserClicked:25 PlaceChosen:26 TimeMachineWanted:28 new:31 Open:77 General:93 ShowButton:106 RandomMix:138 Overview:168 Parts:171 Customisation:181 OpenPart:205 OnOverview:207 OpeningPart:209 PlacePart:239 ThemePart:252 SizePart:260 StatusPart:280 SleepPart:319 Places:341 PullPlaces:362 Screen:393 AudioPage:414 Notifications:426 Bluetooth:565 Extensions:625 WhatsAppPage:773 PerformancePage:804 Reading:835 Live:838 Updates:848 OnBack:882
- Meter:886 Read:891 Read:893
+SettingsWindow.xaml.cs 906
+ SettingsWindow:12 Cards:21 Changed:22 QuitClicked:24 BrowserClicked:25 PlaceChosen:26 TimeMachineWanted:28 new:31 Open:77 General:93 ShowButton:106 RandomMix:138 Overview:168 Parts:171 Customisation:181 OpenPart:205 OnOverview:207 OpeningPart:209 PlacePart:239 ThemePart:252 SizePart:260 StatusPart:280 SleepPart:319 Places:341 PullPlaces:362 Screen:393 AudioPage:414 Notifications:426 Bluetooth:565 Extensions:625 WhatsAppPage:779 PerformancePage:810 Reading:841 Live:844 Updates:854 OnBack:888
+ Meter:892 Read:897 Read:899
 SetupWindow.xaml.cs 216
  SetupWindow:13 Issues:15 Cards:24 Installed:27 RunHere:32 new:34 OfferSnipper:96 ShowFeatures:110 Ask:133 OnLater:141 OnInstall:153
 SleepWatch.cs 246
@@ -335,8 +335,8 @@ Spread.cs 40
 Spreadings.cs 277
  Decaying:6 Spread:8 Ill:8 Clean:8 Block:9 Places:9 Length:14 new:16 Average:49 Draw:61 Row:67
  Disco:94 Down:96 Work:96 Wait:96 Up:96 Turn:97 Row:97 LastOn:97 Melt:97 Reach:98 Spot:98 Uneven:98 Mirrors:99 RowsAbove:99 Rows:99 Beams:99 Between:100 Radius:100 Deep:100 Length:106 new:108 Turned:131 When:134 Prepare:137 Soften:171 Draw:187 Wall:201 Beam:238 Ball:245
-StanexSetup.cs 124
- StanexSetup:13 IsInstalled:18 InstalledVersion:21 IsShell:24 SetShell:27 CheckNow:34 Update:44 Find:52 Install:59 IsCovering:83 Start:96 Try:103 StartedSince:113
+StanexSetup.cs 142
+ StanexSetup:13 IsInstalled:18 InstalledVersion:21 IsShell:24 SetShell:27 Status:34 IsBusy:35 Changed:36 Show:38 CheckNow:45 Update:64 Find:70 Install:77 IsCovering:101 Start:114 Try:121 StartedSince:131
 Status.cs 40
  Status:10 Read:12 ReadWifi:19 Watch:31
 StatusIcons.xaml.cs 106
@@ -436,14 +436,14 @@ SamsungExtension.cs 95
 Program.cs 93
  Program:19 Main:24 Unpack:58 ShowUntil:71
 ## Dyna.Tests
-Program.cs 1347
- Fake:1194 Name:1196 WhyNot:1197 Modes:1198
- Promise:1201
- Browser:1204 QueryGetData:1208 GetData:1210 Memory:1232 EnumFormatEtc:1239 GetDataHere:1240 GetCanonicalFormatEtc:1241 SetData:1242 DAdvise:1243 DUnadvise:1244 EnumDAdvise:1245
- FakeButtons:1251 Active:1254 PluggedIn:1255 Set:1257 Of:1258 At:1259 Read:1260 Write:1261 Apply:1262
- ClockCheck:1267 Run:1269 FloatingAway:1325
- ClockCheck.Box:1333
- FakeLid:1340 Active:1343 Read:1344 Write:1345
+Program.cs 1367
+ Fake:1214 Name:1216 WhyNot:1217 Modes:1218
+ Promise:1221
+ Browser:1224 QueryGetData:1228 GetData:1230 Memory:1252 EnumFormatEtc:1259 GetDataHere:1260 GetCanonicalFormatEtc:1261 SetData:1262 DAdvise:1263 DUnadvise:1264 EnumDAdvise:1265
+ FakeButtons:1271 Active:1274 PluggedIn:1275 Set:1277 Of:1278 At:1279 Read:1280 Write:1281 Apply:1282
+ ClockCheck:1287 Run:1289 FloatingAway:1345
+ ClockCheck.Box:1353
+ FakeLid:1360 Active:1363 Read:1364 Write:1365
 ## Dyna.Unins
 Program.cs 183
  Program:16 Name:18 Main:23 CloseDyna:83 Running:96 RemoveLink:106 RemoveFromBrowsers:115 RemoveHelper:135 RemoveAutostart:146 DeleteFolder:152 Retry:158 DeleteSelf:168 Same:175 Fail:177
