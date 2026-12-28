@@ -353,7 +353,7 @@ Notifications come as a slim line in the island instead of Windows' box. They al
 | Click | What happens |
 |---|---|
 | The notification | It opens so you can read all of it. Click again to put it away |
-| The app's logo | Opens the app or that chat, as a click on Windows' own box would |
+| The app's logo | Opens the app or that chat, as a click on Windows' own box would. For WhatsApp Web, see *Messages of WhatsApp Web* below |
 | ✕ | Removes it, also from Windows' list |
 | The bell with a line through it | Never shows it again: this title from this app |
 | Its buttons | Press them, for as long as Windows keeps its own box open, usually 6 seconds |
@@ -372,6 +372,11 @@ A code is shown as *OTP is: 123456 from SENDER*, so you don't have to look for i
 - Anything Windows keeps open until you answer it, after 35 seconds
 
 Windows' do not disturb, and apps you switched off in Windows, work as before.
+
+### Messages of WhatsApp Web
+A click on the logo brings your browser to the front, with the tab WhatsApp Web runs in. That needs [Dyna's extension](https://dyna.talken.in/docs.html#browser) in the browser; without it, the page is opened anew. A message of the WhatsApp that Dyna keeps in the background opens WhatsApp Web in your default browser.
+
+In {WhatsApp > When you click a message} you can choose another browser, Dyna's own window, or another page.
 
 ### Recent notifications
 The bell in the controls lists up to 30, newest first. Click one to open it.
@@ -690,6 +695,8 @@ A list of six pages: Place and layout, Theme, Size and length, Status island, Op
 | Setting | What it does | At first |
 |---|---|---|
 | Keep WhatsApp Web running | Calls and messages with the browser closed | Off |
+| Open it in | What a click on a message of WhatsApp Web opens: its own tab or your default browser, a certain browser, or Dyna's window | Automatic |
+| Page | The page that is opened when there is no tab | web.whatsapp.com |
 | Memory and processor | What it uses now | |
 | Its window | **Show** it, to sign in again | |
 
