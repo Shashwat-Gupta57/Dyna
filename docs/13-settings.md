@@ -99,6 +99,8 @@ A list of six pages: Place and layout, Theme, Size and length, Status island, Op
 | Setting | What it does | At first |
 |---|---|---|
 | Keep WhatsApp Web running | Calls and messages with the browser closed | Off |
+| Open it in | What a click on a message of WhatsApp Web opens: its own tab or your default browser, a certain browser, or Dyna's window | Automatic |
+| Page | The page that is opened when there is no tab | web.whatsapp.com |
 | Memory and processor | What it uses now | |
 | Its window | **Show** it, to sign in again | |
 

@@ -8,7 +8,7 @@ Notifications come as a slim line in the island instead of Windows' box. They al
 | Click | What happens |
 |---|---|
 | The notification | It opens so you can read all of it. Click again to put it away |
-| The app's logo | Opens the app or that chat, as a click on Windows' own box would |
+| The app's logo | Opens the app or that chat, as a click on Windows' own box would. For WhatsApp Web, see *Messages of WhatsApp Web* below |
 | ✕ | Removes it, also from Windows' list |
 | The bell with a line through it | Never shows it again: this title from this app |
 | Its buttons | Press them, for as long as Windows keeps its own box open, usually 6 seconds |
@@ -27,6 +27,11 @@ A code is shown as *OTP is: 123456 from SENDER*, so you don't have to look for i
 - Anything Windows keeps open until you answer it, after 35 seconds
 
 Windows' do not disturb, and apps you switched off in Windows, work as before.
+
+### Messages of WhatsApp Web
+A click on the logo brings your browser to the front, with the tab WhatsApp Web runs in. That needs [Dyna's extension](#browser) in the browser; without it, the page is opened anew. A message of the WhatsApp that Dyna keeps in the background opens WhatsApp Web in your default browser.
+
+In {WhatsApp > When you click a message} you can choose another browser, Dyna's own window, or another page.
 
 ### Recent notifications
 The bell in the controls lists up to 30, newest first. Click one to open it.
