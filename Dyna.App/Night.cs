@@ -20,6 +20,7 @@ sealed class Night
 {
     const double Back = 3.2 /* times as fast */, Waking = 1.4, Rest = 0.35, Preview = 0.8;
     const int ToSleep = 15_000 /* at most, then something has kept it awake */, Settled = 2500 /* the hand may still be on the mouse */, FirstPicture = 2000;
+    const int EscapeId = 2; // PowerButton has 1
     static Night? current;
 
     /// <summary>The PC is about to sleep, or has just slept.</summary>
@@ -165,7 +166,9 @@ sealed class Night
     /// </summary>
     public static void Hurry()
     {
-        if (current is { dark: false, back: false, sleep: not null, IsSleep: false } night) night.Darken();
+        if (current is not { dark: false, back: false, sleep: not null, IsSleep: false } night) return;
+        Lid.Note("the rest of the animation is skipped");
+        night.Darken();
     }
 
     /// <summary>The screen is on again.</summary>
@@ -180,7 +183,12 @@ sealed class Night
     {
         (this.sleep, this.blackOnly) = (sleep, blackOnly);
         watch.Tick += (_, _) => Watch();
-        if (sleep is not null && !IsSleep) awake = KeepGoing();
+        if (sleep is not null && !IsSleep)
+        {
+            awake = KeepGoing();
+            holding = Task.Run(Lid.Hold); // takes 30 ms, and the lid takes longer
+        }
+        if (!blackOnly) TakeEscape();
         waiting = screens.Count;
         var look = Fading.Next(); // the same on all monitors
         foreach (var (place, picture) in screens)
@@ -267,6 +275,7 @@ sealed class Night
     void Wake()
     {
         asleep = false;
+        FreeLid();
         // Woken from hibernation, Windows started anew: Stanex builds the desktop then, so this one steps aside.
         if (StanexSetup.IsInstalled && StanexSetup.StartedSince(asleepAt)) { HandOver(); return; }
         if (!started || !Settings.Current.WakeAnimation || Motion.Off) // never shown, with the screen off; or not wanted
@@ -278,6 +287,7 @@ sealed class Night
         {
             foreach (var cover in covers) cover.Renew(Capture(cover.Place));
             time = covers.Max(c => c.Length);
+            TakeEscape();
             Return(Waking);
         }
         catch (Exception e) when (e is ExternalException or ArgumentException or OutOfMemoryException or InvalidOperationException) { End(); }
@@ -296,11 +306,48 @@ sealed class Night
     void Cancel()
     {
         if (!started || asleep) return;
+        if (holding is not null) Lid.Note("stopped with a key or a click");
         if (dark) Return(Back);
         else back = true;
     }
 
-    bool ended;
+    bool ended, hasEscape;
+    Task? holding; // the lid
+
+    void FreeLid() => holding?.ContinueWith(_ => Lid.GiveBack());
+
+    /// <summary>The PC may sleep, whatever was asked for.</summary>
+    public static void LetGo()
+    {
+        if (current is not { awake: not 0 } night) return;
+        CloseHandle(night.awake);
+        night.awake = 0;
+    }
+
+    /// <summary>
+    /// Esc shows the screen at once, and the PC stays on. Taken from Windows while the animation runs, as another program may have the keyboard.
+    /// Once the PC is really going, it is too late.
+    /// </summary>
+    void TakeEscape()
+    {
+        if (!TakesKeys || hasEscape || !RegisterHotKey(0, EscapeId, 0x4000 /* once */, 0x1B)) return;
+        hasEscape = true;
+        ComponentDispatcher.ThreadFilterMessage += OnEscape;
+    }
+
+    void OnEscape(ref MSG message, ref bool handled)
+    {
+        if (message.message != 0x0312 /* hot key */ || message.wParam != EscapeId) return;
+        handled = true;
+        Quit();
+    }
+
+    internal void Quit()
+    {
+        if (dark && !asleep && sleep is not null) return;
+        if (holding is not null) Lid.Note("stopped with Esc");
+        End();
+    }
 
     void End()
     {
@@ -312,6 +359,10 @@ sealed class Night
         if (current == this) current = null;
         if (awake != 0) CloseHandle(awake);
         awake = 0;
+        FreeLid();
+        if (!hasEscape) return;
+        UnregisterHotKey(0, EscapeId);
+        ComponentDispatcher.ThreadFilterMessage -= OnEscape;
     }
 
     /// <summary>With the lid closed Windows suspends programs within seconds, unless they have asked for this. Closing it takes it back.</summary>
@@ -343,6 +394,8 @@ sealed class Night
         return pixels;
     }
 
+    [DllImport("user32")] static extern bool RegisterHotKey(nint window, int id, uint modifiers, uint key);
+    [DllImport("user32")] static extern bool UnregisterHotKey(nint window, int id);
     [DllImport("user32")] static extern bool SetWindowDisplayAffinity(nint window, uint affinity);
     [DllImport("dwmapi")] static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
     [DllImport("user32")] static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);

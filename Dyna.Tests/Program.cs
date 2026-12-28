@@ -717,6 +717,42 @@ using (Shot screenful = new(new(0, 0, 40, 30)), part = new(new(10, 5, 20, 10)), 
     unsafe { Check(isIn && ((int*)part.Pixels)[0] == 0x123456 && !besides.Take(screenful), "an app that has closed is cut out of the picture from the click before, but not out of one of another screen"); }
 }
 Check(Desktop.IsStart(@"C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe") && Desktop.IsStart("searchhost.exe") && !Desktop.IsStart(@"C:\Windows\explorer.exe") && !Desktop.IsStart(null), "the status island comes with the Start menu and its search, and with nothing else");
+// The lid does nothing while the PC goes off, and what it did before comes back in any case.
+var lid = new FakeLid();
+(Lid.IPlan realLid, string realFolder, Action realSleep) = (Lid.Plan, Lid.Folder, Lid.Sleep);
+(Lid.Plan, Lid.Folder) = (lid, Directory.CreateTempSubdirectory("dyna-lid-").FullName);
+int slept = 0;
+Lid.Sleep = () => slept++;
+Lid.Hold();
+bool heldLid = lid.Now == (0, 0);
+Lid.Hold(); // again, as after a crash: it must not take "nothing" for the choice
+Lid.GiveBack();
+Check(heldLid && lid.Now == (1, 2) && !File.Exists(Path.Combine(Lid.Folder, "lid.txt")), "closing the lid does nothing while the PC is about to go off, and then what it did before");
+Lid.Hold();
+lid.Now = (3, 0); // chosen by somebody meanwhile
+Lid.GiveBack();
+Check(lid.Now == (3, 2), "but not over something that was chosen meanwhile");
+lid.Now = (1, 1);
+Lid.Moved(true);
+Lid.Late();
+bool leftAlone2 = slept == 0;
+Lid.Moved(false);
+Lid.Hold();
+Lid.Moved(true);
+Lid.Late();
+bool saved2 = slept == 1 && lid.Now == (1, 1);
+Lid.Hold();
+Lid.Moved(true);
+Lid.Moved(false);
+Lid.Late();
+Check(saved2 && slept == 1, "a PC that is still on in a closed bag sleeps after all, and one that was opened doesn't");
+Lid.GiveBack();
+lid.Now = (0, 0);
+Lid.Hold();
+Check(!File.Exists(Path.Combine(Lid.Folder, "lid.txt")) && lid.Now == (0, 0), "a lid that does nothing anyway is left alone");
+Lid.GiveBack();
+Directory.Delete(Lid.Folder, true);
+(Lid.Plan, Lid.Folder, Lid.Sleep) = (realLid, realFolder, realSleep);
 var strange = Settings.Read("""{"Opening":"Teleport","OpeningLeftOut":["Dust","Teleport","Build"],"OpeningSpeed":140,"Closing":false,"FromTheFuture":{"a":1}}""");
 Check(strange is { OpeningSpeed: 140, Closing: false } && strange.Opening == new Settings().Opening && strange.OpeningLeftOut.SequenceEqual([Opening.Dust, Opening.Build]), "a choice this version doesn't know costs only itself, not all settings");
 bool broken = false;
@@ -1299,4 +1335,12 @@ static class ClockCheck
     [System.Runtime.InteropServices.DllImport("user32")] static extern bool EnumWindows(Each e, nint d);
     [System.Runtime.InteropServices.DllImport("user32", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetClassNameW(nint w, System.Text.StringBuilder s, int n);
     [System.Runtime.InteropServices.DllImport("user32")] static extern int GetWindowTextLengthW(nint w);
+}
+
+sealed class FakeLid : Lid.IPlan
+{
+    public (uint PluggedIn, uint Battery) Now = (1, 2);
+    public Guid Active { get; } = Guid.NewGuid();
+    public (uint, uint)? Read(Guid plan) => plan == Active ? Now : null;
+    public uint Write(Guid plan, (uint, uint) action) { Now = action; return 0; }
 }

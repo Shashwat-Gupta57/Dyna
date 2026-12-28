@@ -130,7 +130,9 @@ static class Controls
         bool fast = Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", 0) is 1;
         Allow("SeShutdownPrivilege");
         uint how = 0x8 /* power off */ | (updates ? 0x40u /* install updates */ : fast ? 0x200u /* hybrid, for fast startup */ : 0);
-        if (InitiateShutdownW(null, null, 0, how, 0x80000000 /* planned */) == 0) return;
+        uint told = InitiateShutdownW(null, null, 0, how, 0x80000000 /* planned */);
+        Lid.Note($"shut down, Windows says {told}");
+        if (told == 0) return;
         // Windows' own command, should it be refused.
         try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/s /t 0") { CreateNoWindow = true })?.Dispose(); }
         catch (System.ComponentModel.Win32Exception) { }
@@ -159,14 +161,16 @@ static class Controls
     /// <summary>Everything that is open is saved to the disk, and the PC goes off.</summary>
     public static void Hibernate()
     {
+        Lid.Note("hibernate");
         if (SetSuspendState(true, false, false)) return;
+        Lid.Note($"hibernating was refused: {Marshal.GetLastPInvokeError()}");
         // Windows' own command, should it be refused.
         try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/h") { CreateNoWindow = true })?.Dispose(); }
         catch (System.ComponentModel.Win32Exception) { }
     }
 
     [DllImport("powrprof")] static extern byte GetPwrCapabilities(byte[] capabilities);
-    [DllImport("powrprof")] [return: MarshalAs(UnmanagedType.U1)] static extern bool SetSuspendState([MarshalAs(UnmanagedType.U1)] bool hibernate, [MarshalAs(UnmanagedType.U1)] bool force, [MarshalAs(UnmanagedType.U1)] bool noWake);
+    [DllImport("powrprof", SetLastError = true)] [return: MarshalAs(UnmanagedType.U1)] static extern bool SetSuspendState([MarshalAs(UnmanagedType.U1)] bool hibernate, [MarshalAs(UnmanagedType.U1)] bool force, [MarshalAs(UnmanagedType.U1)] bool noWake);
     [DllImport("user32")] static extern bool PostMessageW(nint window, int message, nint w, nint l);
     [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern nint CreateFileW(string name, uint access, uint share, nint security, uint how, uint flags, nint template);
     [DllImport("kernel32")] static extern bool DeviceIoControl(nint device, uint code, byte[]? send, int sendLength, byte[]? receive, int receiveLength, out int received, nint overlapped);

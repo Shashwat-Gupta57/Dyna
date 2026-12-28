@@ -372,9 +372,12 @@ Connecting the charger shows the battery while a light runs around the edge of t
   Blur (`Blurring`), Ripple (`Ripple`), Flash (`DarkFlash`), Shred (`Shredding`), Zip (`Zipping`), Fall (`Falling`), Close (`Closing`), Decay
   (`Decaying`), Disco (`Disco`). Made by `Fading.Make`. **Random** picks one each time, never the same twice in a row, from those not left out
   (`Fading.Next`, `Settings.SleepLeftOut`). Previews in the settings run the same code small (`FadingPreview`).
-- **Closing the lid during the animation** (`Night.Hurry`, `PowerButton.LidClosed`, GUID_LIDSWITCH_STATE_CHANGE): the rest is skipped, and the PC shuts down or hibernates at
-  once. Before 5.9.4 Windows went to sleep, and the shutdown only came once the lid was open again (seen on 2026-12-27). Should only the screen going off be told, that does the
-  same (`Night.ScreenOff`). Sleep itself is left to Windows then. Until it is done, Windows is asked not to suspend Dyna (`Night.KeepGoing`).
+- **Closing the lid during the animation** (`Lid`, `Night.Hurry`, `PowerButton.LidMoved`): before Shut down and Hibernate, closing the lid is set to do nothing in Windows'
+  active power plan (no administrator needed), so Windows doesn't begin to sleep. Then the rest of the animation is skipped and the PC goes off at once. 5.9.4 only did the latter,
+  and lost the race against Windows' sleep. What the lid did is written to `%LOCALAPPDATA%\Dyna\lid.txt` first and given back when it is over, on waking, or at Dyna's next start
+  (without autostart by `--lid` in RunOnce). A PC still on 30 s after the lid closed gets it back and sleeps (`Lid.Late`). Times and Windows' answers are in `power.txt` next to it.
+- **Esc** during these animations, also on waking up, shows the screen at once, and the PC stays on (`Night.Quit`). It is a hot key while the animation runs (`TakeEscape`), as another
+  program may have the keyboard. Too late once the PC is really going. Any other key or a click plays the animation backwards.
 - **Windows' own Sleep, Hibernate and Shut down** (`SleepWatch`, `PowerAct`, `Settings.SleepEverywhere`): while the Start menu, the Win+X
   menu or the shutdown window of Alt+F4 is in front, mouse and keyboard hooks watch for these and take that click or key; then the animation, then
   `Controls.Sleep`, `Controls.Hibernate` or `Controls.ShutDown` (`InitiateShutdown`, with fast startup when `HiberbootEnabled`, installing updates

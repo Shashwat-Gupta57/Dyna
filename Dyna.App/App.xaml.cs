@@ -13,6 +13,7 @@ public partial class App : Application
 {
     const string OpenEvent = @"Local\Dyna.Settings", QuitEvent = @"Local\Dyna.Quit";
     EventWaitHandle? openSignal, quitSignal;
+    bool isEnding; // Windows is
     SetupWindow? setup;
     SettingsWindow? settings;
     BrowserWindow? guide;
@@ -93,6 +94,12 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.Contains(Lid.Argument))
+        {
+            Lid.GiveBack();
+            Shutdown();
+            return;
+        }
         Theme.Apply();
         int after = Array.IndexOf(e.Args, Installer.AfterArgument);
         if (after >= 0 && after + 1 < e.Args.Length) Installer.WaitForExit(int.Parse(e.Args[after + 1]));
@@ -221,7 +228,17 @@ public partial class App : Application
         })), () => Settings.Current is { SleepAnimation: true, SleepEverywhere: true } && !Motion.Off).Start();
         powerButton = new(() => Dispatcher.Invoke(() => Night.Begin(Controls.Sleep)));
         // Covers wait while the screen is off, and it comes back with the animation backwards.
-        PowerButton.LidClosed += () => Dispatcher.BeginInvoke(Night.Hurry, DispatcherPriority.Send);
+        PowerButton.LidMoved += closed =>
+        {
+            Lid.Moved(closed);
+            if (closed) Dispatcher.BeginInvoke(Night.Hurry, DispatcherPriority.Send);
+        };
+        Lid.Sleep = () => Dispatcher.BeginInvoke(() =>
+        {
+            Night.LetGo();
+            Controls.Sleep();
+        });
+        Task.Run(Lid.GiveBack); // the PC was off since
         PowerButton.ScreenChanged += on => Dispatcher.BeginInvoke(() => { if (on) Night.ScreenOn(); else Night.ScreenOff(); });
         inbox = new(n => Dispatcher.BeginInvoke(() => Arrive(n)));
         inbox.Seen += app => Dispatcher.BeginInvoke(() =>
@@ -246,6 +263,7 @@ public partial class App : Application
         }, DispatcherPriority.ApplicationIdle);
         Devices.Changed += () => { if (!leaving) island?.Rearrange(status); };
         Devices.Start();
+        SessionEnding += (_, e) => isEnding = true;
         SessionEnding += (_, e) => ScreenTime.Stop(e.ReasonSessionEnding == ReasonSessionEnding.Shutdown ? "shutdown" : "signed out");
         Autostart.Refresh();
         WebWhatsApp.Instance.Notified += (title, body) => Arrive(new("WhatsApp", RecentCallsView.LogoOf("WhatsApp"), DateTimeOffset.Now, title, body) { AppId = WebWhatsApp.AppId });
@@ -837,6 +855,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        if (!isEnding) Lid.GiveBack(); // or the lid could still put the PC to sleep on its way
         inbox?.Stop();
         foreach (var c in calls) c.Stop(); // its window must not stay hidden
         clock.Restore(); // and the Clock app's small timer

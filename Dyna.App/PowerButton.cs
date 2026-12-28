@@ -50,7 +50,7 @@ sealed class PowerButton
         };
         lid = (_, _, setting) =>
         {
-            if (Marshal.ReadInt32(setting, 20) == 0) LidClosed?.Invoke();
+            LidMoved?.Invoke(Marshal.ReadInt32(setting, 20) == 0);
             return 0;
         };
         Listen(new("6fe69556-704a-47a0-8f24-c28d936fda47"), told);
@@ -66,8 +66,8 @@ sealed class PowerButton
     /// <summary>The screen went off (false) or came on (true), for whatever reason. Raised on any thread.</summary>
     public static event Action<bool>? ScreenChanged;
 
-    /// <summary>A laptop was closed, or is closed at the start. Raised on any thread, before Windows puts it to sleep.</summary>
-    public static event Action? LidClosed;
+    /// <summary>A laptop was closed (true) or opened; also told once at the start. Raised on any thread.</summary>
+    public static event Action<bool>? LidMoved;
 
     /// <summary>The service is there.</summary>
     public static bool IsInstalled
