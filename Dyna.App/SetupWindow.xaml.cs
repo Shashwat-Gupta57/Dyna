@@ -28,6 +28,7 @@ public partial class SetupWindow : CardWindow
     bool screenTime = true;
     int glance = 15;
     int fanAlert;
+    BarsLook bars = BarsLook.Beat;
     bool whatsApp; // only if wanted: it takes memory all the time
     public bool RunHere { get; private set; }
 
@@ -68,6 +69,9 @@ public partial class SetupWindow : CardWindow
             foreach (var b in browsers.ToList())
                 Row(b.Name, "An audio island for every tab that plays something. After the setup, a short guide shows the last step in the browser.", Switch($"Browser extension for {b.Name}", true, on => { if (on) browsers.Add(b); else browsers.Remove(b); }));
         }
+
+        Section("Visualiser");
+        BarsChoice(bars, v => bars = v);
 
         Section("Sleep");
         Row("Power and sleep buttons", "Your chosen animation comes before the PC sleeps, also when you press them. Windows asks you once for permission, for a small helper. Windows has the buttons back whenever Dyna isn't running.", Switch("Animation also for the power and sleep buttons", true, on => button = on));
@@ -160,6 +164,7 @@ public partial class SetupWindow : CardWindow
         s.ExtensionsOff = [.. off];
         s.ScreenTime = screenTime;
         s.GlanceMinutes = glance;
+        s.Bars = bars;
         (s.WhatsAppBackground, s.WhatsAppAsked) = (whatsApp, true);
         (s.FanAlert, s.FansAsked) = (fanAlert, ExtensionList.Heat is not null);
         (s.Browser, s.BrowsersAdded, s.BrowserAdded, s.BrowsersWanted) = (browsers.Count > 0, [], false, [.. browsers.Select(b => b.Exe)]);

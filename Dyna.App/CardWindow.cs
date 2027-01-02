@@ -74,6 +74,14 @@ public abstract partial class CardWindow : Window
         card.Children.Add(row);
     }
 
+    /// <summary>What the bars of the audio island follow, shown with a made-up song.</summary>
+    protected void BarsChoice(BarsLook current, Action<BarsLook> set)
+    {
+        Row("The moving bars", "The small bars that dance in the audio island while something plays. Watch the drum: with Beat, the bars on the left jump with every hit. With Volume, they only move more when it gets louder.");
+        Pictures("What they follow", current, set, look => new BarsDemo(look), 112);
+        card.Children.Add(new TextBlock { Text = "For Beat, Dyna hears what this PC plays, never the microphone. Nothing is saved or sent.", FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(14, 0, 14, 12) });
+    }
+
     /// <summary>How often the status island shows itself: never, a preset, or any number of minutes.</summary>
     protected void Glances(int current, Action<int> set)
     {

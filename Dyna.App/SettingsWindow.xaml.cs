@@ -420,6 +420,8 @@ public partial class SettingsWindow : CardWindow
         Row("Only when its window is out of sight", "No audio island while you can see the app or browser tab that plays. It comes when that is minimised, covered by other windows, or behind another tab. Suggested by Akrit P. Rawat.", Switch("Audio island only when its window is out of sight", s.OnlyUnseenAudio, v => s.OnlyUnseenAudio = v));
         Row("Status island next to it", "When off, the edge of the screen doesn't open it while something plays. Rest the mouse on the audio island and click the icons at its top right instead.", Switch("Status island next to the audio island", s.StatusWithAudio, v => s.StatusWithAudio = v));
         Row("Mute button pauses the music", "What was playing goes on when you press it again, but not when you turn the volume up.", Switch("Mute button pauses the music", s.MutePauses, v => s.MutePauses = v));
+        Section("Visualiser");
+        BarsChoice(s.Bars, v => s.Bars = v);
         Section("Browsers");
         Row("An island for every tab", "With the extension for your browser, on the page Extensions. Without it, Windows tells of only one tab.");
         Row("Short videos", "An island also for YouTube Shorts, Instagram, TikTok and Facebook Reels. Only the browser extension can tell them apart from other videos.", Switch("Audio island for short videos", s.ShortVideos, v => s.ShortVideos = v));

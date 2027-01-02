@@ -9,6 +9,8 @@ namespace Dyna.App;
 /// <summary>The parts of the control panel. Their order is the one they start with.</summary>
 public enum Section { Clock, Levels, Modes, Switches }
 
+public enum BarsLook { Beat, Volume }
+
 public enum BatteryLook { Full, Detailed, Number }
 
 /// <summary>The designs of the expanded status island.</summary>
@@ -121,6 +123,8 @@ sealed class Settings
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;
+    /// <summary>What the moving bars follow: each its own part of the sound (<see cref="Hearing"/>), or all of them how loud the PC is.</summary>
+    public BarsLook Bars { get; set; } = BarsLook.Beat;
     /// <summary>An audio island is expanded for a moment when something new plays.</summary>
     public bool ExpandNewAudio { get; set; }
     /// <summary>No audio island for what plays in a window that is seen (<see cref="OnScreen"/>). Suggested by Akrit P. Rawat.</summary>

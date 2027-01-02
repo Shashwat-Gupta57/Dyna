@@ -110,7 +110,10 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - **Leaving:** 8 s after pausing (`Presence`), a gap between songs is bridged. The arrow hides one until it stops (`AudioSources.Hide`).
 - **Sources** (`Player` in `Media.cs`): Windows' media sessions; names are also read twice a second because Chrome signals new songs late
   (`Player.Look`). While an app closes, Windows may answer with nothing: `Player.Read` leaves that app out. VLC tells Windows nothing, so its window title, its audio session and media keys are used (`Vlc`): no position, no loop.
-- **Bars** follow the loudness of the whole PC, each in its own random way (`Bars`, `Loudness`). Long titles scroll (`Marquee`) and
+- **Bars** (`Bars`, `Settings.Bars`, chosen in the setup and under Audio with moving pictures, `BarsDemo`): **Beat**, the start, gives each of the six
+  its own part of the sound, from the kick of a drum to cymbals (`Hearing`, `Spectrum`); **Volume** has all of them follow the loudness of the whole
+  PC, each in its own random way (`Loudness`). That is also what comes until something is heard, and where it can't be.
+- Long titles scroll (`Marquee`) and
   fade out at the ends by an opacity mask, never by painting over them: that would show on every look that isn't black.
 - **Loop:** the button on the left (`AudioView.OnLoop`, `Media.Loop`, `Media.Looping`). Three ways, in this order: the extension sets `loop` of the
   player in the page, and keeps it on for the next player of that page (`page.js`); apps that offer repeat to Windows are asked

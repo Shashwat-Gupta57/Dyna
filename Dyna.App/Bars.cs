@@ -61,6 +61,13 @@ public sealed class Bars : FrameworkElement
     {
         if (step++ % 2 != 0) return; // half as often is enough for them
         if (!Playing && levels.All(l => l < 0.01)) return;
+        // Each bar its own part of the sound. Until it is heard, and where it can't be, they follow the loudness.
+        if (Playing && !Motion.Off && Settings.Current.Bars == BarsLook.Beat && Hearing.Now() is { } parts)
+        {
+            for (int i = 0; i < levels.Length; i++) levels[i] += (parts[i] - levels[i]) * (parts[i] > levels[i] ? 0.75 : 0.3); // up with the hit, and down slower
+            InvalidateVisual();
+            return;
+        }
         double loudness = !Playing ? 0 : Motion.Off ? 0.4 : Math.Sqrt(Loudness.Now());
         bool next = step % 8 == 1;
         for (int i = 0; i < levels.Length; i++)

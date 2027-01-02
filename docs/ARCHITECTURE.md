@@ -55,7 +55,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 - VLC 3 reports nothing. Its window title, its sound session and the media keys are used instead, so there is no position.
 - Looping: the extension sets `loop` of the player in the page, and apps that offer repeating to Windows are asked for it. For all others that can jump to a position, Dyna jumps to the start up to 0.6 s before the end (`AudioSources.Rewind`), because at the end most of them already go on to the next one. Pages such as YouTube Shorts repeat by themselves without using `loop`, so there the button is off and can't stop it. VLC tells neither its position nor whether it repeats, so it has no loop button.
 - Other apps that only make sound are not shown.
-- The bars follow the loudness of everything the PC plays, each in its own random way, also with several audio islands. They are not a spectrum.
+- The bars (`Hearing`) take what goes to the speakers (WASAPI loopback of the default output, everything mixed, also with several audio islands), and a Fourier transform over 43 ms splits it into six parts. Each part is measured against its own loudest of the last seconds and its usual level, so a hit stands out from a bass line, and quiet music moves them as much as loud music. Bluetooth is heard about 0.15 s later than it is played, so for outputs whose bus begins with `BTH` they wait as long; that number is a guess, headphones differ. Listening stops 3 s after the last bars moved. Measured 2027-01-02: about 1% of one core, 0.025 ms for a look.
 - One spring (`Openness` in `AudioView`) moves the size, the cover and the bars together.
 
 - A long title is drawn once as a picture and moved with the screen's refresh (`Pulse`), at most 60 times a second.

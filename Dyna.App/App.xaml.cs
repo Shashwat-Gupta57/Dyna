@@ -458,6 +458,7 @@ public partial class App : Application
         {
             nextLook = now + 500;
             player.Look();
+            Hearing.Tick(now);
             audio.Look(Settings.Current.OnlyUnseenAudio && audio.Any ? OnScreen.Look() : null);
             island?.KeepOnTop();
             bare = Settings.Current is { StatusOnDesktop: true, PinStatus: false } && Desktop.IsBare(island?.Monitor ?? Desktop.MonitorAt((0, 0)));

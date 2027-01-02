@@ -231,6 +231,35 @@ Check(Shown(null, 800) == "Chrome 0 tab 1 6.0" && audio.Introduce(800) is null, 
 audio.Report([new("Next", "", true) { Source = "tab 1 5.0" }]);
 Check(audio.Tick(null, 900)[0] is { Title: "Next", Source: "Chrome 0" }, "and goes on in it");
 
+// Bars that follow the beat
+double[][] Hear(Func<double, double> sound, double seconds)
+{
+    var ears = new Spectrum();
+    var moments = new List<double[]>();
+    const int step = Spectrum.Rate / 30;
+    for (int at = 0; at < seconds * Spectrum.Rate; at += step)
+    {
+        var part = new float[step * 2];
+        for (int i = 0; i < step; i++) part[2 * i] = part[2 * i + 1] = (float)sound((at + i) / (double)Spectrum.Rate);
+        ears.Add(part);
+        moments.Add(ears.Read(0, 1 / 30.0));
+    }
+    return [.. moments];
+}
+double Tone(double hertz, double at) => Math.Sin(2 * Math.PI * hertz * at);
+double Kick(double at) => Math.Exp(-(at % 0.5) * 18) * Tone(60, at % 0.5);
+double Singing(double at) => 0.5 * Tone(500, at) + 0.3 * Tone(1500, at);
+var songBars = Hear(at => 0.5 * Kick(at) + 0.4 * Singing(at), 6)[90..]; // after 3 s it knows the song
+double[] Of(int part) => [.. songBars.Select(m => m[part])];
+var onKick = songBars.Chunk(15).Average(beat => beat[..3].Max(m => m[0])); // two kicks a second
+var between = songBars.Where((_, i) => i % 15 is >= 9 and <= 13).Average(m => m[0]);
+Check(onKick > 0.7 && between < 0.2, $"the first bar jumps with every kick, also under a voice ({onKick:0.00} and {between:0.00})");
+Check(Of(2).Max() - Of(2).Min() < 0.15 && Of(3).Max() - Of(3).Min() < 0.15, "and the bars for the voice don't");
+var quietly = Hear(at => 0.01 * (0.5 * Kick(at) + 0.4 * Singing(at)), 6)[90..];
+Check(quietly.Zip(songBars).All(m => Math.Abs(m.First[0] - m.Second[0]) < 0.05), "quiet music moves them as much as loud music");
+Check(Hear(_ => 0, 1).All(m => m.All(l => l == 0)) && Hear(at => Tone(9000, at), 1)[^1] is [< 0.5, .., > 0.3], "silence moves nothing, and a high sound the last bar");
+Check(Enumerable.Range(0, 300).Select(i => BarsDemo.Song(i / 50.0)).All(s => s.Drum is >= 0 and <= 1 && s.Voice is >= 0 and <= 1 && s.Cymbal is >= 0 and <= 1), "the song of the picture stays within the bars");
+
 // Over a full-screen app
 var visit = new Visit();
 Check(!visit.Tick(false, true, true, 0) && !visit.Is, "over a full-screen app nothing comes unless it is wanted");
