@@ -138,6 +138,8 @@ sealed class Settings
     public int GlanceMinutes { get; set; }
     /// <summary>The status island never leaves, except for games, films and presentations.</summary>
     public bool PinStatus { get; set; }
+    /// <summary>The edge opens the islands also over a film or a page in full screen (<see cref="Visit"/>). Suggested by Akrit P. Rawat.</summary>
+    public bool OverFullScreen { get; set; }
     /// <summary>It comes with the Start menu, and leaves with it.</summary>
     public bool StatusWithStart { get; set; } = true;
     /// <summary>It is there while no window is: everything is minimised or closed.</summary>

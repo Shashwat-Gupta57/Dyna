@@ -31,6 +31,26 @@ sealed class Stay
     }
 }
 
+/// <summary>Over a full-screen app the islands come when the mouse asks for them, if that is wanted, and only for as long as it stays.</summary>
+sealed class Visit
+{
+    Stay? stay;
+
+    public bool Is => stay is not null;
+
+    /// <param name="may">It is wanted, and the app in front allows it.</param>
+    /// <param name="asked">The mouse rests at the edge.</param>
+    /// <param name="mouseOn">The mouse is at the edge or on an island.</param>
+    /// <returns>Whether it has just ended.</returns>
+    public bool Tick(bool may, bool asked, bool mouseOn, long now)
+    {
+        if (asked && may) stay ??= new(now, announced: false);
+        if (stay?.ShouldLeave(mouseOn, now) != true) return false;
+        stay = null;
+        return true;
+    }
+}
+
 /// <summary>Shows the status island by itself every so many minutes, counted from when nothing was out.</summary>
 sealed class Glance
 {

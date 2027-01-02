@@ -231,6 +231,16 @@ Check(Shown(null, 800) == "Chrome 0 tab 1 6.0" && audio.Introduce(800) is null, 
 audio.Report([new("Next", "", true) { Source = "tab 1 5.0" }]);
 Check(audio.Tick(null, 900)[0] is { Title: "Next", Source: "Chrome 0" }, "and goes on in it");
 
+// Over a full-screen app
+var visit = new Visit();
+Check(!visit.Tick(false, true, true, 0) && !visit.Is, "over a full-screen app nothing comes unless it is wanted");
+visit.Tick(true, true, true, 0);
+bool camesIn = visit.Is;
+visit.Tick(false, false, true, 5000); // on the island, which the app in front no longer counts for
+bool staysOn = visit.Is && !visit.Tick(false, false, false, 5300) && visit.Is;
+Check(camesIn && staysOn && visit.Tick(false, false, false, 5500) && !visit.Is, "it comes when the mouse rests at the edge, and leaves a moment after the mouse");
+Check(Desktop.MayOpenOver(2, true) && Desktop.MayOpenOver(4, true) && !Desktop.MayOpenOver(2, false) && !Desktop.MayOpenOver(3, true) && !Desktop.MayOpenOver(1, true), "not over a game that has the screen or hides the mouse, nor the lock screen");
+
 // Only what plays in a window that isn't seen
 bool inSight = true;
 audio = new AudioSources();

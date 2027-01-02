@@ -41,6 +41,26 @@ static class Desktop
     /// </summary>
     public static bool DoNotDisturb => SHQueryUserNotificationState(out int state) == 0 && state is >= 1 and <= 4 && !IsSnipper(GetForegroundWindow());
 
+    /// <summary>
+    /// The app in front is one to open islands over when the mouse asks for them: a film or a page in full screen. Not the lock screen, and not a game that has the
+    /// screen for itself, which could be minimised by that. Games that don't take it mostly hide the mouse.
+    /// </summary>
+    public static bool LetsIslandsIn
+    {
+        get
+        {
+            var cursor = new CURSORINFO { Size = Marshal.SizeOf<CURSORINFO>() };
+            return SHQueryUserNotificationState(out int state) == 0 && MayOpenOver(state, GetCursorInfo(ref cursor) && (cursor.Flags & 1 /* showing */) != 0);
+        }
+    }
+
+    internal static bool MayOpenOver(int state, bool hasMouse) => hasMouse && state is (2 /* full screen */ or 4 /* presentation */);
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct CURSORINFO { public int Size, Flags; public nint Cursor; public POINT At; }
+
+    [DllImport("user32")] static extern bool GetCursorInfo(ref CURSORINFO cursor);
+
     static bool IsSnipper(nint window)
     {
         var title = new StringBuilder(16);

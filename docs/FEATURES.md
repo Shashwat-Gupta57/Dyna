@@ -29,6 +29,8 @@ Keep this file true: a change to a feature changes its section here, in the same
   than 2 s are not told).
 - Settings: `Settings` in `%APPDATA%\Dyna\settings.json`, saved on every change. Everything else Dyna keeps is in `%LOCALAPPDATA%\Dyna`.
 - Never over full-screen apps, games or presentations (`Desktop.DoNotDisturb`), except calls and notifications that Windows itself shows there.
+  With `Settings.OverFullScreen` (off at first; suggested by Akrit P. Rawat) the edge opens them over films and pages in full screen, until the
+  mouse leaves (`Visit`, `Desktop.LetsIslandsIn`): not over Direct3D games with the screen to themselves, and not while the mouse is hidden.
 
 - **Temp:** .NET unpacks a few libraries of `Dyna.exe` into `%TEMP%\.net\Dyna`, into a new folder for each version. At its start Dyna deletes those of
   older versions, except where a copy still runs from them (`Installer.CleanTemp`).

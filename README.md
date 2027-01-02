@@ -102,7 +102,7 @@ You need Windows 11, 64-bit. Nothing else: .NET and everything Dyna needs is ins
 - **Short videos:** YouTube Shorts, Instagram, TikTok and Facebook Reels get no island, unless you switch that on in the settings, under Audio. This needs the browser extension.
 - **Mute button:** pauses what plays, and pressed again it goes on. Only what was playing, and not when the volume is turned up instead.
 - **Bluetooth devices:** one that connects or disconnects is shown by its icon and name. While connected, it has an icon next to the time. Dyna tells earbuds, headsets, mice, keyboards and others apart. Many sound devices all call themselves a headset; for those you can choose in the settings what they are, or give any device one of 15 other icons.
-- **Not** over full-screen apps, games or presentations.
+- **Not** over full-screen apps, games or presentations. If you like, resting the mouse at the edge opens it over a film or video in full screen: in the settings under Customisation, Status island. Suggested by Akrit P. Rawat.
 - **Quit:** right-click its icon in the notification area, then Exit.
 
 ## Notifications and privacy

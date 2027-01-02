@@ -79,6 +79,7 @@ public partial class App : Application
     IslandWindow? island;
     Stay? stay, details; // for the status island, and for the expanded audio island
     bool leaving, quiet, panel;
+    readonly Visit visit = new(); // over a full-screen app
     bool hello; // shows itself once: just installed, or at a new place
     long opened, nextRead, nextCheck, nextLook, nextTidy = Environment.TickCount64 + 60_000;
 
@@ -420,6 +421,12 @@ public partial class App : Application
         else if (Settings.Current.OneIsland && over != lastOver) slid = true;
         bool rested = hover.ShouldOpen(over is not null && over == lastOver && !slid && !Desktop.MouseButtonDown, now);
         (lastOver, lastMouse) = (over, mouse);
+        if (visit.Tick(asked && quiet && Settings.Current.OverFullScreen && Desktop.LetsIslandsIn, asked, over is not null || atEdge, now))
+        {
+            quiet = Desktop.DoNotDisturb;
+            if (quiet) CloseStatus();
+        }
+        else if (visit.Is) quiet = false;
         // There, what is open stays open while the mouse is anywhere on it.
         bool On(string? key) => over is not null && (over == key || Settings.Current.OneIsland);
 
@@ -437,9 +444,9 @@ public partial class App : Application
         if (now >= nextCheck)
         {
             nextCheck = now + 1000;
-            quiet = Desktop.DoNotDisturb;
+            quiet = !visit.Is && Desktop.DoNotDisturb;
             player.Poll();
-            if (!quiet && guide is null && Calling is null && !Night.IsGoing && oldExtensions.TryDequeue(out var exe)) RemindToReload(exe);
+            if (!quiet && !visit.Is && guide is null && Calling is null && !Night.IsGoing && oldExtensions.TryDequeue(out var exe)) RemindToReload(exe);
         }
         // About 11 ms, so only while nobody is using an island and nothing large moves.
         if (now >= nextTidy && over is null && settings is null && Calling is null && !Night.IsGoing)
@@ -451,7 +458,7 @@ public partial class App : Application
         {
             nextLook = now + 500;
             player.Look();
-            if (!quiet) audio.Look(Settings.Current.OnlyUnseenAudio && audio.Any ? OnScreen.Look() : null);
+            audio.Look(Settings.Current.OnlyUnseenAudio && audio.Any ? OnScreen.Look() : null);
             island?.KeepOnTop();
             bare = Settings.Current is { StatusOnDesktop: true, PinStatus: false } && Desktop.IsBare(island?.Monitor ?? Desktop.MonitorAt((0, 0)));
         }
@@ -525,7 +532,7 @@ public partial class App : Application
         if (!playing.Any(m => m.Source == expanded) || details?.ShouldLeave(On(expanded), now) == true) (details, expanded) = (null, null);
 
         // Windows has already decided that a notification may be shown now. The others keep away from games and films.
-        if (island is null && !quiet && (playing.Count > 0 || stay is not null || keeps || arrivals.Count > 0 || sensed is not null || sharing.Rows.Count > 0)) quiet = Desktop.DoNotDisturb;
+        if (island is null && !quiet && !visit.Is && (playing.Count > 0 || stay is not null || keeps || arrivals.Count > 0 || sensed is not null || sharing.Rows.Count > 0)) quiet = Desktop.DoNotDisturb;
         List<IslandItem> items = [];
         // Also over games and films: its own window would have come there too.
         var call = CurrentCall;
@@ -563,12 +570,12 @@ public partial class App : Application
         {
             if (island is not null) Leave(island);
             // Nothing of Dyna is on screen, and no game or presentation is running.
-            else if (Updater.IsReady && settings is null && machine is null && !quiet) Updater.Install();
+            else if (!visit.Is && Updater.IsReady && settings is null && machine is null && !quiet) Updater.Install();
             return;
         }
         kept = stay is null && items is [StatusItem];
         // It would never be gone, so an update comes while nobody uses it.
-        if (kept && over is null && Updater.IsReady && settings is null && machine is null && !quiet)
+        if (kept && over is null && !visit.Is && Updater.IsReady && settings is null && machine is null && !quiet)
         {
             Updater.Install();
             return;
