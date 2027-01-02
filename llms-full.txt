@@ -334,6 +334,16 @@ It leaves 8 seconds after you pause.
 ### An island for every browser tab
 Windows knows only one playing tab per browser. Dyna's extension gives every tab its own island with its own controls. See [Browser extension](https://dyna.talken.in/docs.html#browser).
 
+### Only when you can't see the player
+Switch on {Audio > Only when its window is out of sight}, and the island comes only for what plays in the background. It goes when you bring the player to the front.
+
+- Out of sight is: minimised, in the notification area, on another virtual desktop, or covered by other windows so that only a small part is left.
+- On a second monitor it counts as seen.
+- In a browser the tab itself has to be in front. A video in picture in picture counts as seen. For that, the browser needs Dyna's extension 1.12: reload it once after the update.
+- Dyna waits about a second before the island comes or goes. When it can't tell which window plays, the island is there.
+
+You can still open the music from the controls at any time. Suggested by Akrit P. Rawat.
+
 ### The mute button
 The mute button on your keyboard pauses what plays. Press it again and the music goes on. Only what was playing comes back, and not if you turn the volume up instead. Switch it off with {Audio > Mute button pauses the music}.
 
