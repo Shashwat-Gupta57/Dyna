@@ -111,7 +111,7 @@ sealed class TimerView : Grid, IIslandView
         top.Children.Add(Ring(60, 4, countdown.Focus ? "\uE7ED" : "\uE916", 20));
         var words = new StackPanel { Margin = new(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         time = Text("", 34, FontWeights.Light);
-        time.FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI");
+        time.SetResourceReference(TextBlock.FontFamilyProperty, "IslandDigits");
         words.Children.Add(time);
         ends = Text("", 12, FontWeights.Normal, "Muted");
         words.Children.Add(ends);

@@ -102,6 +102,7 @@ public partial class App : Application
             return;
         }
         Theme.Apply();
+        IslandFont.Apply();
         int after = Array.IndexOf(e.Args, Installer.AfterArgument);
         if (after >= 0 && after + 1 < e.Args.Length) Installer.WaitForExit(int.Parse(e.Args[after + 1]));
         // Started with Windows from where it is, it has been told before not to install.
@@ -272,6 +273,7 @@ public partial class App : Application
             first.Close();
             drag.Prepare();
             Phone.Dragged.Clean();
+            IslandFont.Clean();
             Task.Run(() => Installer.CleanTemp((AppContext.GetData("NATIVE_DLL_SEARCH_DIRECTORIES") as string ?? "").Split(Path.PathSeparator)));
         }, DispatcherPriority.ApplicationIdle);
         Devices.Changed += () => { if (!leaving) island?.Rearrange(status); };

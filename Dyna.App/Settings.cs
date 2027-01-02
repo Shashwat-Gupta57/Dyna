@@ -123,6 +123,10 @@ sealed class Settings
     public bool ChargingBolt { get; set; }
     /// <summary>In the small island. The open one always has it.</summary>
     public bool SongName { get; set; } = true;
+    /// <summary>The islands' font, see <see cref="IslandFont"/>. Empty is Dyna's own.</summary>
+    public string Font { get; set; } = "";
+    /// <summary>Those that were added from a file.</summary>
+    public List<string> Fonts { get; set; } = [];
     /// <summary>What the moving bars follow: each its own part of the sound (<see cref="Hearing"/>), or all of them how loud the PC is.</summary>
     public BarsLook Bars { get; set; } = BarsLook.Beat;
     /// <summary>An audio island is expanded for a moment when something new plays.</summary>

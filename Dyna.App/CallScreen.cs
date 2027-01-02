@@ -13,7 +13,7 @@ sealed class CallScreen : Window
     public CallScreen(Desktop.Monitor monitor)
     {
         (WindowStyle, ResizeMode, ShowInTaskbar, Topmost, WindowStartupLocation, Title) = (WindowStyle.None, ResizeMode.NoResize, false, true, WindowStartupLocation.Manual, "Dyna call");
-        (Background, Foreground, FontFamily, FontSize) = (Brushes.Black, (Brush)FindResource("Text"), new("Segoe UI Variable Text, Segoe UI"), 14);
+        (Background, Foreground, FontFamily, FontSize) = (Brushes.Black, (Brush)FindResource("Text"), (FontFamily)FindResource("IslandFont"), 14);
         Content = View;
         SourceInitialized += (_, _) =>
         {

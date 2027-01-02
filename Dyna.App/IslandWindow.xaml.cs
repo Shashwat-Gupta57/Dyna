@@ -12,6 +12,7 @@ public partial class IslandWindow : Window
     bool hasFilm; // until it leaves, or the film would be cut off while it closes
     readonly Place place = Place.Chosen;
     readonly bool upright = Settings.Current.Upright;
+    readonly string font = Settings.Current.Font;
     /// <summary>All in one: its shape, and what is in it. Null when each has its own island.</summary>
     readonly Island? hull;
     readonly Lines? lines;
@@ -44,7 +45,7 @@ public partial class IslandWindow : Window
     internal ControlPanel ControlPanel => panel;
     internal Desktop.Monitor Monitor => monitor;
     /// <summary>Where and how the settings want it.</summary>
-    internal bool IsAsChosen => place == Place.Chosen && upright == Settings.Current.Upright && hull is not null == Settings.Current.OneIsland;
+    internal bool IsAsChosen => place == Place.Chosen && upright == Settings.Current.Upright && font == Settings.Current.Font && hull is not null == Settings.Current.OneIsland;
 
     /// <param name="announcing">It opens by itself, so it comes in more slowly.</param>
     internal IslandWindow(Desktop.Monitor monitor, Status status, bool announcing)

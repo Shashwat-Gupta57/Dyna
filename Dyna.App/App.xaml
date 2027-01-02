@@ -4,6 +4,9 @@
              ShutdownMode="OnExplicitShutdown">
     <!-- Dyna looks like its icon: a black island, white, and one green. Other colours only where they say something, such as a low battery. -->
     <Application.Resources>
+        <!-- The islands' own, from the settings (IslandFont). Everything else takes the font of its window. -->
+        <FontFamily x:Key="IslandFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+        <FontFamily x:Key="IslandDigits">Segoe UI Variable Display, Segoe UI</FontFamily>
         <SolidColorBrush x:Key="Text" Color="#FFF3F3F3" />
         <SolidColorBrush x:Key="Muted" Color="#FFA1A1A8" />
         <SolidColorBrush x:Key="Page" Color="#FF131314" />
@@ -230,7 +233,6 @@
             <Setter Property="Foreground" Value="{DynamicResource Accent}" />
             <Setter Property="Background" Value="{DynamicResource AccentFaint}" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="14,5,14,6" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
@@ -289,7 +291,6 @@
 
         <Style x:Key="Segment" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource Text}" />
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Template">
@@ -360,7 +361,6 @@
         <Style x:Key="Field" TargetType="TextBox">
             <Setter Property="Foreground" Value="{StaticResource Text}" />
             <Setter Property="CaretBrush" Value="{StaticResource Text}" />
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -378,7 +378,6 @@
         <!-- A row or column that can be clicked. -->
         <Style x:Key="Clickable" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource Text}" />
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="2,4" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />

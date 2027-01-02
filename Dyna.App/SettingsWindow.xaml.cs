@@ -172,6 +172,7 @@ public partial class SettingsWindow : CardWindow
     [
         ("Place and layout", "\uE7F4", "Where the islands are, one or several, upright or not", PlacePart),
         ("Theme", "\uE771", "Accent colour, and what the islands are made of", ThemePart),
+        ("Font", "\uE8D2", "Of the text in the islands: a few to choose from, all of this PC, or your own file", FontPart),
         ("Size and length", "\uE740", "For each kind of island", SizePart),
         ("Status island", "\uE823", "When it shows, its battery, and its controls when expanded", StatusPart),
         ("Opening apps", "\uE8A7", "An animation for every app you open", OpeningPart),
@@ -255,6 +256,129 @@ public partial class SettingsWindow : CardWindow
         Choice("Accent", [.. Theme.Accents.Select(a => (a.Name, a.Name))], s.Accent, v => { s.Accent = v; Theme.Apply(); }, "For switches, chosen buttons and what is in use. Windows: the accent colour of Windows' own settings.", below: true);
         Choice("Islands", [("Black", IslandLook.Black), ("Graphite", IslandLook.Graphite), ("Glass", IslandLook.Glass), ("Wallpaper", IslandLook.Wallpaper), ("Liquid glass", IslandLook.Liquid)], s.IslandLook, v => { s.IslandLook = v; Theme.Apply(); },
             "Black as Dyna's icon, a softer graphite, see-through glass, a dark tint of your wallpaper's colour, or liquid glass, which bends and softens what is behind it. That one takes more of the processor while something moves behind an island.", below: true);
+    }
+
+    void FontPart()
+    {
+        Section("Font of the islands");
+        var tiles = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new(10, 10, 10, 4) };
+        foreach (var (name, font) in IslandFont.Ready) tiles.Children.Add(FontTile(name, font));
+        card.Children.Add(tiles);
+        card.Children.Add(new TextBlock { Text = "Every font is fitted to the islands, and letters it doesn't have, such as Hindi, come from Windows' own. Icons stay as they are. For larger text, see Size and length.", FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(14, 0, 14, 12) });
+
+        Section("Your own");
+        var own = card;
+        ShowOwn(null);
+
+        Section("All fonts on this PC");
+        var find = new TextBox { Width = 200, Style = (Style)FindResource("Field") };
+        AutomationProperties.SetName(find, "Find a font by its name");
+        Row("Find", "Also those you install in Windows later.", find);
+        var list = new StackPanel { Margin = new(10, 4, 10, 10) };
+        card.Children.Add(list);
+        const int Step = 8;
+        int most = Step;
+        List<string> all = [];
+        find.TextChanged += (_, _) => { most = Step; ShowAll(); };
+        list.Children.Add(new TextBlock { Text = "Looking…", Foreground = Brush("Muted"), Margin = new(4, 4, 4, 4) });
+        // After the page is there: looking at every font takes a moment.
+        Dispatcher.BeginInvoke(() => { all = IslandFont.Installed(); ShowAll(); }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+
+        void ShowAll()
+        {
+            var found = all.Where(n => n.Contains(find.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
+            list.Children.Clear();
+            foreach (var name in found.Take(most)) list.Children.Add(FontLine(name, name));
+            if (found.Count == 0) list.Children.Add(new TextBlock { Text = "No font with this name.", Foreground = Brush("Muted"), Margin = new(4, 4, 4, 4) });
+            if (found.Count <= most) return;
+            var more = new Button { Content = $"Show more ({found.Count - most})", Style = (Style)FindResource("Tinted"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new(4, 8, 0, 0) };
+            more.Click += (_, _) => { most += 3 * Step; ShowAll(); };
+            list.Children.Add(more);
+        }
+
+        void ShowOwn(string? problem)
+        {
+            card = own;
+            own.Children.Clear();
+            var add = new Button { Content = "Add a font…", Style = (Style)FindResource("Tinted") };
+            AutomationProperties.SetName(add, "Add a font file");
+            add.Click += (_, _) =>
+            {
+                var pick = new Microsoft.Win32.OpenFileDialog { Title = "Font for the islands", Filter = "Fonts|*.ttf;*.otf;*.ttc|All files|*.*" };
+                if (pick.ShowDialog(this) != true) return;
+                var (choice, wrong) = IslandFont.Add(pick.FileName);
+                if (choice is not null)
+                {
+                    if (!s.Fonts.Contains(choice)) s.Fonts.Add(choice);
+                    Choose(choice);
+                }
+                ShowOwn(wrong);
+            };
+            Row("From a file", "A .ttf or .otf file, such as one you downloaded. Dyna keeps a copy, so you can delete the file.", add);
+            if (problem is not null)
+            {
+                var words = new TextBlock { Text = problem, Foreground = Brush("Saver"), TextWrapping = TextWrapping.Wrap, Margin = new(14, 0, 14, 12) };
+                AutomationProperties.SetLiveSetting(words, AutomationLiveSetting.Assertive);
+                own.Children.Add(words);
+            }
+            foreach (var choice in s.Fonts.ToList())
+            {
+                var remove = new Button { Content = "Remove", Style = (Style)FindResource("Small"), FontSize = 12, Margin = new(8, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+                AutomationProperties.SetName(remove, $"Remove {IslandFont.NameOf(choice)}");
+                remove.Click += (_, _) =>
+                {
+                    s.Fonts.Remove(choice);
+                    if (s.Font == choice) ((RadioButton)tiles.Children[0]).IsChecked = true; // back to Dyna's own
+                    Changed();
+                    ShowOwn(null);
+                };
+                DockPanel.SetDock(remove, Dock.Right);
+                own.Children.Add(new DockPanel { Margin = new(10, 0, 8, 8), Children = { remove, FontLine(IslandFont.NameOf(choice), choice) } });
+            }
+        }
+    }
+
+    void Choose(string font)
+    {
+        if (s.Font == font) return;
+        s.Font = font;
+        IslandFont.Apply();
+        Changed();
+        PlaceChosen?.Invoke(); // the island comes and shows it
+    }
+
+    RadioButton FontTile(string name, string font)
+    {
+        var made = font.Length == 0 ? new FontFamily("Segoe UI Variable Text, Segoe UI") : IslandFont.Make(font);
+        var content = new StackPanel
+        {
+            Margin = new(0, 2, 0, 0),
+            Children =
+            {
+                new TextBlock { Text = "10:24", FontSize = 19, FontWeight = FontWeights.SemiBold, FontFamily = made ?? FontFamily, HorizontalAlignment = HorizontalAlignment.Center },
+                new TextBlock { Text = "Song name", FontSize = 12.5, FontFamily = made ?? FontFamily, HorizontalAlignment = HorizontalAlignment.Center },
+                new TextBlock { Text = name, FontSize = 11.5, Foreground = Brush("Muted"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 7, 0, 0) },
+            },
+        };
+        return FontButton(content, name, font, new(4, 0, 4, 8));
+    }
+
+    RadioButton FontLine(string name, string font)
+    {
+        var made = IslandFont.Make(font);
+        var sample = new TextBlock { Text = made is null ? "No longer there" : "10:24  Song name", FontSize = 14, FontFamily = made ?? FontFamily, Foreground = Brush(made is null ? "Muted" : "Text"), VerticalAlignment = VerticalAlignment.Center };
+        DockPanel.SetDock(sample, Dock.Right);
+        var button = FontButton(new DockPanel { Margin = new(10, 1, 10, 0), Children = { sample, new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 0, 12, 0) } } }, name, font, new(0, 0, 0, 4));
+        (button.HorizontalContentAlignment, button.IsEnabled) = (HorizontalAlignment.Stretch, made is not null);
+        return button;
+    }
+
+    RadioButton FontButton(FrameworkElement content, string name, string font, Thickness margin)
+    {
+        var button = new RadioButton { Content = content, GroupName = "Font", IsChecked = s.Font == font, Style = (Style)FindResource("Picture"), Margin = margin };
+        AutomationProperties.SetName(button, $"Font: {name}");
+        button.Checked += (_, _) => Choose(font);
+        return button;
     }
 
     void SizePart()

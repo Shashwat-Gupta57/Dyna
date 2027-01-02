@@ -231,6 +231,32 @@ Check(Shown(null, 800) == "Chrome 0 tab 1 6.0" && audio.Introduce(800) is null, 
 audio.Report([new("Next", "", true) { Source = "tab 1 5.0" }]);
 Check(audio.Tick(null, 900)[0] is { Title: "Next", Source: "Chrome 0" }, "and goes on in it");
 
+// The font of the islands
+IslandFont.Folder = Path.Combine(Path.GetTempPath(), "Dyna Tests é " + Guid.NewGuid().ToString("N")); // many user names have a space or an accent
+var fontsOfWindows = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+var (georgia, noProblem) = IslandFont.Add(Path.Combine(fontsOfWindows, "georgia.ttf"));
+Check(georgia is not null && noProblem is null && IslandFont.NameOf(georgia) == "Georgia" && File.Exists(Path.Combine(IslandFont.Folder, georgia[..georgia.IndexOf('#')])), "a font file is taken, and Dyna has a copy");
+Check(IslandFont.Add(Path.Combine(fontsOfWindows, "georgia.ttf")).Choice == georgia && Directory.GetFiles(IslandFont.Folder).Length == 1, "the same one again is the same");
+var notFont = Path.Combine(IslandFont.Folder, "..", "Dyna.Tests.not a font.ttf");
+File.WriteAllText(notFont, "This is no font.");
+Check(IslandFont.Add(notFont) is { Choice: null, Problem: { } damaged } && damaged.Contains("can't read") && IslandFont.Add("x.woff2").Problem!.Contains("websites") && IslandFont.Add("x.zip").Problem!.Contains(".zip") && IslandFont.Add(Path.Combine(fontsOfWindows, "gone.ttf")).Choice is null, "what is no font is refused, and it says why");
+Check(IslandFont.Add(Path.Combine(fontsOfWindows, "webdings.ttf")).Problem?.Contains("no normal letters") == true && Directory.GetFiles(IslandFont.Folder).Length <= 2, "so is one with signs only");
+File.Delete(notFont);
+double Wide(System.Windows.Media.FontFamily family, string text) => new System.Windows.Media.FormattedText(text, System.Globalization.CultureInfo.InvariantCulture, System.Windows.FlowDirection.LeftToRight, new(family, System.Windows.FontStyles.Normal, System.Windows.FontWeights.Normal, System.Windows.FontStretches.Normal), 14, System.Windows.Media.Brushes.White, 1).Width;
+var dynas = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI");
+foreach (var (fontName, font) in IslandFont.Ready.Skip(1).Append(("file", georgia!)))
+{
+    var fitted = IslandFont.Make(font)!;
+    double part = Wide(fitted, "10:24 Midnight City") / Wide(dynas, "10:24 Midnight City");
+    Check(Math.Abs(fitted.LineSpacing - dynas.LineSpacing) < 0.001 && part is > 0.7 and < 1.25 && Math.Abs(part - 1) > 0.0001, $"{fontName} fits where Dyna's own font was ({part:0.00} as wide)");
+}
+Check(Math.Abs(Wide(IslandFont.Make("Georgia")!, "Midnight") - Wide(IslandFont.Make(georgia!)!, "Midnight")) < 0.01, "the added one is really used, not another in its place");
+var print = IslandFont.Add(Path.Combine(fontsOfWindows, "segoepr.ttf")).Choice!;
+Check(IslandFont.NameOf(print) == "Segoe Print" && Math.Abs(Wide(IslandFont.Make(print)!, "Midnight") - Wide(IslandFont.Make("Segoe Print")!, "Midnight")) < 0.01 && Wide(IslandFont.Make(print)!, "तुम") > 5, "also one with a space in its name, and what it can't write comes from Windows");
+Check(IslandFont.Make("No Such Font") is null && IslandFont.Make("gone.ttf#Gone") is null, "one that is gone isn't used");
+Check(IslandFont.ScaleFor(0.5, 10, 0.5, 10) == 1 && IslandFont.ScaleFor(0.25, 10, 0.5, 10) == 1.1 && IslandFont.ScaleFor(1, 50, 0.5, 10) == 0.6 && IslandFont.ScaleFor(0, 0, 0.5, 10) == 1, "small ones are fitted larger, and wide ones smaller");
+try { Directory.Delete(IslandFont.Folder, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // Windows has them open until this ends
+
 // Bars that follow the beat
 double[][] Hear(Func<double, double> sound, double seconds)
 {

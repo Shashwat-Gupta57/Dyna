@@ -8,7 +8,9 @@ namespace Dyna.App;
 /// <summary>Sets a value by dragging. A ruler of fine lines that is lit up to it and rises around it, the same bent to a dial, or a slim line.</summary>
 public sealed class Level : FrameworkElement
 {
-    static readonly Typeface Icons = new("Segoe Fluent Icons"), Digits = new("Segoe UI Variable Text, Segoe UI"), Number = new(new("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.Light, FontStretches.Normal);
+    static readonly Typeface Icons = new("Segoe Fluent Icons");
+    Typeface Digits => new((FontFamily)FindResource("IslandFont"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+    Typeface Number => new((FontFamily)FindResource("IslandDigits"), FontStyles.Normal, FontWeights.Light, FontStretches.Normal);
     const int Lines = 49, Marks = 41; // of the ruler, and of the dial
     const double First = 135, Sweep = 270; // of the dial, in degrees, clockwise from the right
     const double Left = 30, Right = 34, Thickness = 2; // room for the icon and the number

@@ -6,7 +6,7 @@
     <!-- The four parts are put in the order of the settings: see Arrange. -->
     <Grid x:Name="Top" Margin="28,10,24,4">
         <StackPanel HorizontalAlignment="Left">
-            <TextBlock x:Name="Clock" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Light" FontSize="32" LineHeight="38" LineStackingStrategy="BlockLineHeight" />
+            <TextBlock x:Name="Clock" FontFamily="{DynamicResource IslandDigits}" FontWeight="Light" FontSize="32" LineHeight="38" LineStackingStrategy="BlockLineHeight" />
             <!-- The date, or what is under the mouse. -->
             <TextBlock x:Name="Caption" FontSize="12" Foreground="{DynamicResource IslandMuted}" Margin="1,0,0,0" />
         </StackPanel>
