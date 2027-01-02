@@ -264,7 +264,7 @@ public partial class SettingsWindow : CardWindow
         var tiles = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new(10, 10, 10, 4) };
         foreach (var (name, font) in IslandFont.Ready) tiles.Children.Add(FontTile(name, font));
         card.Children.Add(tiles);
-        card.Children.Add(new TextBlock { Text = "Every font is fitted to the islands, and letters it doesn't have, such as Hindi, come from Windows' own. Icons stay as they are. For larger text, see Size and length.", FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(14, 0, 14, 12) });
+        card.Children.Add(new TextBlock { Text = "Every font is fitted to the islands, and letters it doesn't have, such as Hindi, come from Windows' own. Icons stay as they are. For larger text, see Size and length. Suggested by Ishaan D. Upadhyay.", FontSize = 11.5, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new(14, 0, 14, 12) });
 
         Section("Your own");
         var own = card;
