@@ -74,15 +74,16 @@ async function tell(id) {
   const page = pages.get(id);
   if (!page || !dyna) return;
   const state = page.state;
-  let { art, named, title, artist, ...rest } = state;
+  let { art, named, title, artist, page: name, ...rest } = state;
   // A player inside another page, and one without a cover, are known by their tab.
-  if (!named || !art) {
+  if (!named || !art || page.frame > 0) {
     const tab = await chrome.tabs.get(page.tab).catch(() => null);
     if (!dyna || pages.get(id)?.state !== state) return; // something newer is being told
     if (!named && page.frame > 0 && tab?.title) [title, artist] = [tab.title.replace(/^\(\d+\) /, ''), new URL(tab.url).hostname.replace(/^www\./, '')];
     art ??= tab?.favIconUrl;
+    if (page.frame > 0) name = tab?.title;
   }
-  dyna.postMessage({ type: 'tab', id, title, artist, ...rest });
+  dyna.postMessage({ type: 'tab', id, title, artist, page: name, ...rest });
   if (art === page.art) return;
   page.art = art;
   const cover = await picture(art);

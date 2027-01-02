@@ -97,6 +97,11 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - **Expanded** when the mouse rests on it: title, artist, timeline (click to jump), previous, play or pause, next, loop, hide, and the time (small,
   `SmallClock`) with the status icons, which open the expanded status island in its place. One spring moves size, cover and bars together (`AudioView.SetOpenness`).
 - **Something new** stays sleek (`Settings.ExpandNewAudio` off); on, it expands for a few seconds (`AudioSources.Introduce`).
+- **Only when its window is out of sight** (`Settings.OnlyUnseenAudio`, off at first; suggested by Akrit P. Rawat): `OnScreen` looks every half second
+  which part of the player's window is on a monitor and under no other window. From 30% on it is seen, below 20% no longer. Minimised, in the
+  notification area and on another virtual desktop is not seen. A browser tab is seen only when the window has its title, or in picture in picture
+  (`page` and `floats` from the extension since 1.12; without it, the name of the song has to be in the title). `AudioSources.Look` waits for 2 or 3
+  equal looks, keeps an island that is under the mouse, and one that was asked for from the status island. What can't be told has its island.
 - **Short videos** (YouTube Shorts, all of Instagram and TikTok, Facebook Reels) get no island unless `Settings.ShortVideos`. `page.js` knows them by
   the page's address (`isShort`) and `BrowserTabs.Wanted` drops them, after `Covers` has dropped what Windows tells of the same browser. Without the
   extension they can't be told apart.

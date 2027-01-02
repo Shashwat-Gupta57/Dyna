@@ -151,7 +151,7 @@ sealed class BrowserTabs(Action changed)
                 return true;
             case "tab":
                 var now = Describe(m, what => link.Send(new { type = "do", id, what }), to => link.Send(new { type = "do", id, what = "seek", to = to.TotalSeconds }), on => link.Send(new { type = "do", id, what = "loop", to = on }));
-                link.Tabs[id] = now with { Source = $"tab {number} {id}", Cover = before?.Cover, Tint = before?.Tint ?? Brushes.White };
+                link.Tabs[id] = now with { Source = $"tab {number} {id}", App = link.Program ?? "", Cover = before?.Cover, Tint = before?.Tint ?? Brushes.White };
                 return true;
             default: return false;
         }
@@ -177,6 +177,8 @@ sealed class BrowserTabs(Action changed)
             // A browser keeps the extension of an older Dyna until its next start, and that can't loop.
             Loop = m.TryGetProperty("loop", out var looping) ? loop : null,
             Looping = looping.ValueKind == JsonValueKind.True,
+            Page = m.TryGetProperty("page", out var page) && page.GetString() is { Length: > 0 } tab ? tab[..Math.Min(tab.Length, 200)] : null,
+            Floats = m.TryGetProperty("floats", out var floats) && floats.ValueKind == JsonValueKind.True,
             Short = m.TryGetProperty("short", out var isShort) && isShort.ValueKind == JsonValueKind.True, // older extensions don't tell
         };
     }

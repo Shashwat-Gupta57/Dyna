@@ -18,6 +18,12 @@ sealed record Media(string Title, string Artist, bool Playing)
 {
     /// <summary>The app it comes from. One app may play several things.</summary>
     public string Source { get; init; } = "";
+    /// <summary>The name Windows has for the app, or the program of the browser. For finding its window.</summary>
+    public string App { get; init; } = "";
+    /// <summary>The title of the browser tab, if the extension has told it.</summary>
+    public string? Page { get; init; }
+    /// <summary>It is in a little window above all others (picture in picture).</summary>
+    public bool Floats { get; init; }
     public BitmapSource? Cover { get; init; }
     public Brush Tint { get; init; } = Brushes.White;
     public TimeSpan Position { get; init; }
@@ -196,6 +202,7 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
         return new(info.Title, info.Artist, playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
         {
             Source = app,
+            App = app,
             Cover = cover,
             Tint = cover is null ? Brushes.White : TintOf(cover),
             Position = timeline.Position - timeline.StartTime,
@@ -338,6 +345,7 @@ readonly record struct Vlc(nint Window, string Title, bool Playing)
         return new(Title, "VLC", Playing)
         {
             Source = "VLC",
+            App = "vlc.exe",
             Cover = icon ??= ReadIcon(window),
             Tint = Orange,
             Previous = () => Desktop.SendMediaKey(window, 12),

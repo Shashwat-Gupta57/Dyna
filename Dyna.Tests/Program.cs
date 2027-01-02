@@ -231,6 +231,48 @@ Check(Shown(null, 800) == "Chrome 0 tab 1 6.0" && audio.Introduce(800) is null, 
 audio.Report([new("Next", "", true) { Source = "tab 1 5.0" }]);
 Check(audio.Tick(null, 900)[0] is { Title: "Next", Source: "Chrome 0" }, "and goes on in it");
 
+// Only what plays in a window that isn't seen
+bool inSight = true;
+audio = new AudioSources();
+void LookAt(int times) { for (int i = 0; i < times; i++) audio.Look((_, _) => inSight); }
+audio.Look((_, _) => inSight);
+audio.Report([Plays("Spotify")]);
+Check(Shown(null, 0) == "" && audio.Any, "before anybody has looked at its window, no island flashes up");
+LookAt(1);
+Check(Shown(null, 500) == "" && audio.Introduce(5000) is null, "what plays in a window that is seen has no island");
+inSight = false;
+LookAt(2);
+bool tooSoon = Shown(null, 1500) == "";
+LookAt(1);
+Check(tooSoon && Shown(null, 2000) == "Spotify", "it comes when the window stays out of sight");
+inSight = true;
+LookAt(4);
+Check(Shown("Spotify", 4000) == "Spotify" && Shown(null, 4060) == "", "and goes when the window is back, but not from under the mouse");
+audio.Bring(4100);
+Check(Shown(null, 4200) == "Spotify", "asked for, it comes although the window is seen");
+audio.Hide("Spotify");
+Check(Shown(null, 4300) == "", "and can be put away again");
+audio.Look(null);
+audio.Report([Plays("Spotify"), Plays("VLC")]);
+Check(Shown(null, 4400) == "VLC", "without the option the window doesn't matter");
+
+Area[] oneScreen = [new(0, 0, 1920, 1080)], twoScreens = [.. oneScreen, new(1920, 0, 1920, 1080)];
+Area wholeScreen = new(0, 0, 1920, 1080), leftHalf = new(0, 0, 960, 1080), rightHalf = new(960, 0, 960, 1080);
+double Free(Area w, Area[] above, Area[]? on = null) => Math.Round(OnScreen.Uncovered(w, above, on ?? oneScreen), 3);
+Check(Free(wholeScreen, []) == 1 && Free(wholeScreen, [wholeScreen]) == 0 && Free(wholeScreen, [leftHalf]) == 0.5 && Free(wholeScreen, [leftHalf, rightHalf]) == 0 && Free(wholeScreen, [leftHalf, leftHalf]) == 0.5, "counts what other windows leave of a window, and two that overlap only once");
+Check(Free(wholeScreen, [new(480, 270, 960, 540)]) == 0.75 && Free(new(1900, 0, 1000, 1000), []) == 0.02 && Free(new(1900, 0, 1000, 1000), [], twoScreens) == 1 && Free(new(-5000, 0, 800, 600), []) == 0, "with a window in the middle, over the edge of the screen, and on the second monitor");
+HashSet<string> someBrowsers = ["chrome.exe"];
+AppWindow spotify = new(wholeScreen, @"C:\Apps\Spotify.exe", [], "Ann - Song"), editor = new(new(0, 0, 1900, 1080), @"C:\Apps\Code.exe", [], "x"), chromeWindow = new(wholeScreen, @"C:\Apps\chrome.exe", ["Chrome"], "(2) Song  One - YouTube - Google Chrome");
+bool Sees(Media m, bool was, params AppWindow[] w) => OnScreen.IsSeen(m, was, w, oneScreen, someBrowsers);
+Media ofSpotify = Plays("a") with { App = "Spotify.exe" };
+Check(Sees(ofSpotify, false, spotify) && !Sees(ofSpotify, true, editor, spotify) && Sees(ofSpotify, false, spotify, editor) && !Sees(ofSpotify, false, editor), "a strip of a few pixels beside another window isn't seeing it, and neither is a closed window");
+AppWindow quarter = editor with { Place = new(0, 0, 1440, 1080) };
+Check(Sees(ofSpotify, true, quarter, spotify) && !Sees(ofSpotify, false, quarter, spotify), "a window at the limit stays what it was");
+Media webTab = Plays("b") with { App = @"C:\Apps\chrome.exe", Page = "(3) Song One - YouTube" };
+Check(Sees(webTab, false, chromeWindow) && !Sees(webTab, true, chromeWindow with { Title = "Mail - Google Chrome" }) && Sees(webTab with { Floats = true }, false, editor), "a tab is seen only when it is the one in front, or in the little window above all others");
+Check(Sees(webTab with { Page = null, App = "Chrome", Title = "Song One" }, false, chromeWindow) && !Sees(webTab with { Page = null, App = "Chrome", Title = "Another" }, true, chromeWindow) && !Sees(webTab with { App = "" }, true, chromeWindow), "without the extension the name of the song has to do, and what isn't known counts as not seen");
+Check(OnScreen.IsOf("SpotifyAB.SpotifyMusic_z!Spotify", spotify) && OnScreen.IsOf("com.squirrel.TIDAL.TIDAL", spotify with { Program = @"C:\x\TIDAL.exe" }) && OnScreen.IsOf("Com.Github.youtube-music", spotify with { Program = @"C:\x\YouTube Music.exe" }) && !OnScreen.IsOf("Spotify.exe", editor) && OnScreen.IsOf("A_b!App", new(wholeScreen, @"C:\x\Microsoft.Media.Player.exe", ["A_b!App"], "")), "apps are known by any of their names");
+
 audio = new AudioSources();
 int jumps = 0;
 var began = DateTimeOffset.Now;
@@ -275,6 +317,7 @@ var tab = FromTab("""{"title":"A\nB","artist":"C","playing":true,"length":100,"r
 tab.Next!(); tab.Seek!(TimeSpan.FromSeconds(50));
 Check(tab is { Title: "A B", Artist: "C", Playing: true, Previous: null, Length.TotalSeconds: 100 } && sent.SequenceEqual(["next", "seek 50"]), "reads what a tab plays, and controls it");
 Check(FromTab($$"""{"title":"{{new string('x', 5000)}}","artist":null,"playing":false,"length":1e300,"rate":-5,"previous":false,"next":false,"position":-3}""") is { Title.Length: 300, Rate: 0, Position.Ticks: 0 } && FromTab("""{"title":"","artist":"site.com","playing":true,"length":0,"rate":1,"previous":false,"next":false,"position":5}""") is { Title: "site.com", Seek: null }, "nonsense from a page does no harm");
+Check(tab is { Page: null, Floats: false } && FromTab("""{"title":"A","artist":"C","playing":true,"length":100,"rate":1,"previous":false,"next":true,"position":10,"page":"(1) A - Site","floats":true}""") is { Page: "(1) A - Site", Floats: true }, "the extension tells the tab's title and picture in picture, and an older one doesn't");
 var looped = FromTab("""{"title":"A","artist":"C","playing":true,"length":100,"rate":1,"previous":false,"next":true,"position":10,"loop":true}""");
 looped.Loop!(false);
 Check(looped.Looping && sent[^1] == "loop False" && tab is { Loop: null, Looping: false }, "a tab loops by itself, unless its extension is an older one");
@@ -1117,6 +1160,7 @@ Check(askedForText && sharing.Rows.FirstOrDefault() is { Stage: ShareStage.Offer
 var toClipboard = new PhoneTarget(PhoneWay.Clipboard, "", "A");
 sharing.Send(words, toClipboard);
 bool named = sharing.Rows.FirstOrDefault() is { Stage: ShareStage.Sending, Title: "Grüße, from here" };
+await Task.Delay(50); // its progress comes on another thread here, which the app has only one of
 work.SetResult();
 await Task.Delay(50);
 Check(named && sharing.Rows.FirstOrDefault() is { Stage: ShareStage.Sent, Done: "Copied" } && !File.Exists(words[0]), "it says what was copied, and leaves nothing behind");

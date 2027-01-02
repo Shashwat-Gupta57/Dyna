@@ -13,7 +13,18 @@ sealed class AudioSources
         /// <summary>Dyna itself plays it again, and the end it is waiting for is the next one.</summary>
         public bool Loops, Waiting;
         public long Came;
+        /// <summary>Its window is on screen. Null until somebody has looked.</summary>
+        public bool? Seen;
+        /// <summary>How many times in a row it has looked otherwise.</summary>
+        public int Differs;
+        /// <summary>Wanted although its window is seen.</summary>
+        public bool Asked;
+        /// <summary>Its island is there.</summary>
+        public bool Out;
     }
+
+    /// <summary>Only what plays in a window that isn't seen has an island.</summary>
+    bool onlyUnseen;
 
     readonly List<Item> items = [];
 
@@ -84,6 +95,27 @@ sealed class AudioSources
         }
     }
 
+    /// <summary>Looks where the windows are. Has to be done every half a second.</summary>
+    /// <param name="isSeen">Whether the window of this can be seen, given whether it was. Null when that doesn't matter.</param>
+    public void Look(Func<Media, bool, bool>? isSeen)
+    {
+        onlyUnseen = isSeen is not null;
+        foreach (var item in items)
+        {
+            if (isSeen is null)
+            {
+                (item.Seen, item.Differs, item.Asked) = (null, 0, false);
+                continue;
+            }
+            bool seen = isSeen(item.Media, item.Seen == true);
+            item.Differs = seen == item.Seen ? 0 : item.Differs + 1;
+            // Not for a window that only passes by. A tab may say its new title a second after its window has it.
+            if (item.Seen is not null && item.Differs < (seen ? 2 : 3)) continue;
+            (item.Seen, item.Differs) = (seen, 0);
+            if (!seen) item.Asked = false;
+        }
+    }
+
     /// <summary>The ones to show.</summary>
     /// <param name="mouseOn">The source whose island the mouse is on.</param>
     public List<Media> Tick(string? mouseOn, long now)
@@ -94,15 +126,16 @@ sealed class AudioSources
             if (here && !item.Here) item.Came = now;
             if (!here) item.Hidden = item.Introduced = false;
             item.Here = here;
+            item.Out = here && !item.Hidden && (!onlyUnseen || item.Seen == false || item.Asked || item.Out && mouseOn == item.Media.Source);
         }
         items.RemoveAll(i => !i.Exists && !i.Here);
-        return [.. items.Where(i => i.Here && !i.Hidden).OrderBy(i => i.Came).Select(i => i.Media)];
+        return [.. items.Where(i => i.Out).OrderBy(i => i.Came).Select(i => i.Media)];
     }
 
     /// <summary>One that has not been shown expanded yet, a moment after it came.</summary>
     public string? Introduce(long now)
     {
-        var item = items.Where(i => i.Here && !i.Hidden && !i.Introduced && now - i.Came >= 700).MinBy(i => i.Came);
+        var item = items.Where(i => i.Out && !i.Introduced && now - i.Came >= 700).MinBy(i => i.Came);
         if (item is null) return null;
         item.Introduced = true;
         return item.Media.Source;
@@ -111,7 +144,7 @@ sealed class AudioSources
     /// <summary>Until it stops, or is asked for.</summary>
     public void Hide(string source)
     {
-        if (items.Find(i => i.Media.Source == source) is { } item) item.Hidden = true;
+        if (items.Find(i => i.Media.Source == source) is { } item) (item.Hidden, item.Out, item.Asked) = (true, false, false);
     }
 
     /// <summary>Brings back what is hidden, or else what was paused long ago. Returns the one to expand.</summary>
@@ -122,7 +155,7 @@ sealed class AudioSources
         var wanted = hidden.FirstOrDefault() ?? items.Where(i => i.Here).MinBy(i => i.Came) ?? items.Find(i => i.Exists);
         if (wanted is null) return null;
         wanted.Presence.Bring(now);
-        wanted.Introduced = true;
+        wanted.Introduced = wanted.Asked = true;
         return wanted.Media.Source;
     }
 }

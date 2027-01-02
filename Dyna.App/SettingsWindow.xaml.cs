@@ -416,6 +416,7 @@ public partial class SettingsWindow : CardWindow
         Section("Audio island");
         Row("Song name in the sleek audio island", "Without it, the island is half as long.", Switch("Song name in the sleek audio island", s.SongName, v => s.SongName = v));
         Row("Expand for something new", "Shows the cover and the buttons for a few seconds when another app or tab starts to play. When off, the island stays sleek until the mouse rests on it.", Switch("Expand the audio island for something new", s.ExpandNewAudio, v => s.ExpandNewAudio = v));
+        Row("Only when its window is out of sight", "No audio island while you can see the app or browser tab that plays. It comes when that is minimised, covered by other windows, or behind another tab. Suggested by Akrit P. Rawat.", Switch("Audio island only when its window is out of sight", s.OnlyUnseenAudio, v => s.OnlyUnseenAudio = v));
         Row("Status island next to it", "When off, the edge of the screen doesn't open it while something plays. Rest the mouse on the audio island and click the icons at its top right instead.", Switch("Status island next to the audio island", s.StatusWithAudio, v => s.StatusWithAudio = v));
         Row("Mute button pauses the music", "What was playing goes on when you press it again, but not when you turn the volume up.", Switch("Mute button pauses the music", s.MutePauses, v => s.MutePauses = v));
         Section("Browsers");

@@ -245,16 +245,74 @@ static class Desktop
     /// <summary>Only the desktop is seen on this monitor: every window is minimised, closed or elsewhere.</summary>
     public static bool IsBare(Monitor monitor)
     {
-        var type = new StringBuilder(64);
         return !Windows(_ => false).Any(window =>
         {
             if (PlaceOf(window) is not { } at || !Meets(at, monitor.Bounds)) return false;
-            // Overlays that let the mouse through or can't be used, such as those of graphics drivers.
-            if ((GetWindowLongW(window, -20) & (0x20 | 0x08000000)) != 0) return false;
-            GetClassNameW(window, type, type.Capacity);
-            return type.ToString() is not ("Windows.UI.Core.CoreWindow" or "XamlExplorerHostIslandWindow"); // the Start menu, search, and Alt+Tab
+            return !IsOverlay(window);
         });
     }
+
+    /// <summary>Not a window of an app: overlays that let the mouse through or can't be used, such as those of graphics drivers, the Start menu, search, and Alt+Tab.</summary>
+    public static bool IsOverlay(nint window)
+    {
+        if ((GetWindowLongW(window, -20) & (0x20 | 0x08000000)) != 0) return true;
+        var type = new StringBuilder(64);
+        GetClassNameW(window, type, type.Capacity);
+        return type.ToString() is "Windows.UI.Core.CoreWindow" or "XamlExplorerHostIslandWindow";
+    }
+
+    public static int ProcessOf(nint window)
+    {
+        GetWindowThreadProcessId(window, out int process);
+        return process;
+    }
+
+    public static string TitleOf(nint window)
+    {
+        var title = new StringBuilder(512);
+        GetWindowTextW(window, title, title.Capacity);
+        return title.ToString();
+    }
+
+    /// <summary>The app user model ID a window has been given. Browsers and the frames of Store apps have one.</summary>
+    public static string? AppOfWindow(nint window)
+    {
+        var kind = typeof(IPropertyStore).GUID;
+        if (SHGetPropertyStoreForWindow(window, ref kind, out var store) != 0) return null;
+        var key = new PROPERTYKEY { Format = new("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), Id = 5 /* app user model ID */ };
+        if (store.GetValue(ref key, out var value) != 0) return null;
+        try { return value.Type == 31 /* text */ ? Marshal.PtrToStringUni(value.Value) : null; }
+        finally { PropVariantClear(ref value); }
+    }
+
+    /// <summary>The app user model ID of a packaged app. Null for all others.</summary>
+    public static string? AppOfProcess(int id)
+    {
+        nint process = OpenProcess(0x1000 /* limited information */, false, id);
+        if (process == 0) return null;
+        var app = new StringBuilder(256);
+        int length = app.Capacity;
+        bool has = GetApplicationUserModelId(process, ref length, app) == 0;
+        CloseHandle(process);
+        return has ? app.ToString() : null;
+    }
+
+    [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPropertyStore
+    {
+        [PreserveSig] int GetCount(out int count);
+        [PreserveSig] int GetAt(int index, out PROPERTYKEY key);
+        [PreserveSig] int GetValue(ref PROPERTYKEY key, out PROPVARIANT value);
+    }
+
+    struct PROPERTYKEY { public Guid Format; public int Id; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct PROPVARIANT { public ushort Type, A, B, C; public nint Value, More; }
+
+    [DllImport("shell32")] static extern int SHGetPropertyStoreForWindow(nint window, ref Guid kind, out IPropertyStore store);
+    [DllImport("ole32")] static extern int PropVariantClear(ref PROPVARIANT value);
+    [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern int GetApplicationUserModelId(nint process, ref int length, StringBuilder id);
 
     /// <summary>More than the few pixels a maximised window reaches over to the next monitor.</summary>
     internal static bool Meets(Area window, RECT screen) =>

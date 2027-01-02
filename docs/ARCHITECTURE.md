@@ -32,6 +32,7 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 - Every app that plays has its own audio island, in the order they came (`AudioSources`). Only one is expanded at a time.
 - A browser reports only one of its tabs to Windows, so without the extension two tabs of one browser are one audio island.
+- Finding the window of what plays (`OnScreen`): a media session only has the app user model ID. Windows give that ID for Store apps and browsers (`SHGetPropertyStoreForWindow`, `GetApplicationUserModelId`), other programs only as the name of their file, and those made with Electron often set one nobody can ask for, so the program's name is looked for in it.
 - Every answer of a media session may be null, not only an error: while an app closes, mostly after the PC wakes up. Unchecked, this crashed Dyna up to 5.9.6.
 - After a crash Dyna starts itself again (`App.StartAgain`), but only if it had run for a minute, so it can't crash in a loop. Windows' own `RegisterApplicationRestart` was tried on 2027-01-02 and started nothing. Crashes inside Windows' own code, outside .NET, are not caught.
 - VLC must get its commands sent, not posted: 3.0.24 crashes on a posted `WM_APPCOMMAND`.

@@ -77,6 +77,8 @@
       next: handlers.has('nexttrack'),
       loop: media.loop,
       short: isShort(location),
+      page: document.title,
+      floats: !!document.pictureInPictureElement || !!window.documentPictureInPicture?.window,
       position: media.currentTime,
     };
   }

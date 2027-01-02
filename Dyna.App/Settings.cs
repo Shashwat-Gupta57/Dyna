@@ -123,6 +123,8 @@ sealed class Settings
     public bool SongName { get; set; } = true;
     /// <summary>An audio island is expanded for a moment when something new plays.</summary>
     public bool ExpandNewAudio { get; set; }
+    /// <summary>No audio island for what plays in a window that is seen (<see cref="OnScreen"/>). Suggested by Akrit P. Rawat.</summary>
+    public bool OnlyUnseenAudio { get; set; }
     /// <summary>The edge opens the status island also while there are audio islands. They have a way to it themselves.</summary>
     public bool StatusWithAudio { get; set; }
     /// <summary>What a click on a message of WhatsApp Web opens: empty is its own tab, or else the default browser; otherwise a browser's program, or <see cref="WhatsAppLink.Own"/>.</summary>
