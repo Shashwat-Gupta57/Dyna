@@ -20,7 +20,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - Status island: time, Wi-Fi, battery. Expanded: brightness, volume, laptop modes (ASUS, Lenovo, HP, Samsung), Wi-Fi, Bluetooth, airplane mode, Focus, sleep, hibernate.
 - Sensor alerts (Notifications > Sensor alerts): when 75, 90, 95 or 100% of the RAM is used, and when 50, 30 or 10% of the battery is left. On ASUS laptops also when the CPU reaches 75, 85 or 95 °C and when the fans reach the RPM the user chose.
 - Apps open with an animation, and close with it backwards: Deblur, Pull out, Build, Dust, Blueprint or Random. Off at first (Customisation > Opening apps).
-- Audio islands: one for every app that plays, and with the browser extension one for every tab. Skip, jump, loop.
+- Audio islands: one for every app that plays, and with the browser extension one for every tab. Skip, jump, loop. Bars that follow the beat. Optional: only when the window that plays is out of sight (suggested by Akrit P. Rawat), and no island for chosen websites and apps such as YouTube or Instagram (suggested by Ishaan D. Upadhyay).
+- Font of the islands: eight ready ones, any on the PC, or a file of your own.
 - Notifications in the island instead of Windows' box, with mute, one-time passwords and buttons.
 - WhatsApp and Telegram calls in the island: answer, mute, camera, share the screen, own ringtone.
 - Timers and focus sessions of Windows' Clock app.
@@ -274,6 +275,11 @@ In {Customisation > Size and length}, each kind of island has its own size and l
 
 An island is never stretched beyond its share of the edge. When all of them together are still too large for the screen, they become smaller to fit. Large islands take more of the processor.
 
+### Font
+Under {Customisation > Font} choose how the text in the islands looks: one of eight ready fonts, any font on your PC, or your own `.ttf`, `.otf` or `.ttc` file with **Add a font**. Dyna keeps a copy of the file, so you can delete yours.
+
+Every font is fitted to the islands. Letters it doesn't have, such as Hindi, come from Windows' own font, and icons stay as they are. To go back, choose the first one, **Dyna**.
+
 ### When it comes by itself
 For about 4 seconds, when:
 - the charger is disconnected
@@ -349,6 +355,19 @@ Switch on {Audio > Only when its window is out of sight}, and the island comes o
 
 You can still open the music from the controls at any time. Suggested by Akrit P. Rawat.
 
+### No island for what you choose
+Every website and app has its own switch under {Audio > Audio island for}: YouTube, YouTube Music, Instagram, TikTok, Facebook, Twitch, Spotify, Netflix and more. Switched off, it plays as always but never gets an island. Anything else is listed there while it plays.
+
+Websites can be told apart only with Dyna's browser extension, 1.13 or newer: reload it once after the update. Instagram and TikTok also need {Audio > Short videos} to be on. Suggested by Ishaan D. Upadhyay.
+
+### The bars
+The bars of the island are a small visualiser: a picture of the sound. Choose what they follow under {Audio > Visualiser}, where a moving picture shows both.
+
+- **Beat:** each bar has its own part of the sound. The left ones jump with drums and bass, the middle ones with voices, the right ones with cymbals.
+- **Volume:** all bars only move more when it gets louder.
+
+For Beat, Dyna hears what your PC plays, never the microphone. Nothing of it is saved or sent.
+
 ### The mute button
 The mute button on your keyboard pauses what plays. Press it again and the music goes on. Only what was playing comes back, and not if you turn the volume up instead. Switch it off with {Audio > Mute button pauses the music}.
 
@@ -356,7 +375,8 @@ The mute button on your keyboard pauses what plays. Press it again and the music
 - **VLC** tells Windows nothing, so its island has no timeline and no loop.
 - **Short videos** (YouTube Shorts, Instagram, TikTok and Facebook Reels) get no island. {Audio > Short videos} turns them on. Only the browser extension can tell them apart.
 - **YouTube Shorts** repeat by themselves. Dyna's loop button can't stop that.
-- The bars follow how loud the whole PC is. Each island moves in its own way, but they aren't a true spectrum.
+- All islands hear the same sound, so with two songs at once their bars move alike.
+- With Bluetooth headphones the bars wait a moment, because you hear the sound later. How long differs from one to another, so they may be a little early or late.
 
 ## Notifications
 https://dyna.talken.in/docs.html#notifications
@@ -631,7 +651,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | This PC | Your PC's model and Dyna's version | |
 
 ### Customisation
-A list of six pages: Place and layout, Theme, Size and length, Status island, Opening apps, and Sleep. The arrow at the top leads back to it.
+A list of seven pages: Place and layout, Theme, Font, Size and length, Status island, Opening apps, and Sleep. The arrow at the top leads back to it.
 
 | Setting | What it does | At first |
 |---|---|---|
@@ -640,6 +660,7 @@ A list of six pages: Place and layout, Theme, Size and length, Status island, Op
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
 | Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
+| Font | Of the text in the islands: a ready one, any on this PC, or your own file | Dyna |
 | Size and length | Size, 50% to 500%, and length, 100% to 500% (audio from 50%), for each kind of island | 100% |
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
@@ -676,9 +697,12 @@ A list of six pages: Place and layout, Theme, Size and length, Status island, Op
 |---|---|---|
 | Song name in the sleek audio island | Without it, the island is half as long | On |
 | Expand for something new | A new song opens for a few seconds | Off |
+| Only when its window is out of sight | No audio island while you can see the app or tab that plays | Off |
 | Status island next to it | The edge opens the status island also while something plays | Off |
 | Mute button pauses the music | | On |
+| Visualiser | The bars follow the beat or the volume | Beat |
 | Short videos | An island also for YouTube Shorts, Instagram, TikTok and Facebook Reels | Off |
+| Audio island for | A switch for each website and app, such as YouTube, Instagram or Twitch | On |
 
 ### Notifications
 
@@ -883,6 +907,9 @@ Dyna has no account and no server. What it sees stays on your PC.
 | Names, titles and places of windows, if you switch on screen time | 30 days, on this PC |
 | Which app uses the microphone, camera or location | Only which microphones you stopped. It never opens any of them itself |
 | The picture of the screen, for the sleep animation, the opening animations and the liquid glass look | Nothing. It is only in memory |
+| What the PC plays, for bars that follow the beat. Never the microphone | Nothing. Less than a second of it is in memory, only while the bars move |
+| Which website a browser tab plays from, for the audio island | Only the websites you switched off |
+| A font file you add | A copy, on this PC |
 | Calls, to show them | The last 50, on this PC |
 
 ### When it goes online
