@@ -13,6 +13,14 @@ Set them up in {Phone}. With more than one, the others are offered when one does
 | Bluetooth | Small files without Wi-Fi | A paired phone |
 | Clipboard | Text | Windows' clipboard sync, see below |
 
+### Send more at once
+You don't have to wait for the first files. Drag the next ones while something is still being sent, and the island opens the places to drop on again. Every drop gets its own line in the same island, the newest on top, with a button to stop only that one.
+
+Phone Link takes them all at the same time. With LocalSend and Bluetooth the phone takes one drop after the other, so the next one says **Waiting** and starts by itself.
+
+### When it is slow
+With Phone Link, Windows does the sending, and Dyna can't make that faster. For large files try LocalSend, which sends straight to the phone over your Wi-Fi.
+
 ### Set up Phone Link
 1. In Windows' settings open **Bluetooth & devices**, then **Mobile devices**, and add your phone.
 2. Switch on **Show mobile device in File Explorer** there.

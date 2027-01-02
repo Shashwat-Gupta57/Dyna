@@ -24,7 +24,7 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - Notifications in the island instead of Windows' box, with mute, one-time passwords and buttons.
 - WhatsApp and Telegram calls in the island: answer, mute, camera, share the screen, own ringtone.
 - Timers and focus sessions of Windows' Clock app.
-- Sending files, pictures and text to a phone by dragging them (Phone Link, LocalSend, Bluetooth).
+- Sending files, pictures and text to a phone by dragging them (Phone Link, LocalSend, Bluetooth), several drops at once.
 - Eleven screen animations before sleep, hibernate and shut down, and backwards on waking up.
 - Screen time with a "time machine" that rebuilds the desktop of any moment from names and places, never from screenshots.
 - A sign when an app uses the microphone, camera or location, and a button to stop it from hearing.

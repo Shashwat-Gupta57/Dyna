@@ -6,7 +6,7 @@ group: Reference
 - It stays away over full-screen apps, games and presentations.
 - While music plays, the edge doesn't open it. Turn that on with {Audio > Status island next to it}.
 - Look in {Customisation > Place and layout} where it is. Between two monitors there is no edge to push against, so choose another place.
-- Is Dyna running? Open it from the Start menu.
+- Is Dyna running? Open it from the Start menu. Before version 5.10 it could close by itself some time after the PC woke up. That is fixed, and after a crash Dyna now starts itself again.
 
 ### Notifications still come in Windows' box
 Switch on {Notifications > Show notifications in Dyna}. Alarms and some calls keep Windows' box on purpose.
