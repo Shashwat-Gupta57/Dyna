@@ -20,8 +20,8 @@ This file is for AI assistants that read this site or are asked about Dyna. The 
 - Status island: time, Wi-Fi, battery. Expanded: brightness, volume, laptop modes (ASUS, Lenovo, HP, Samsung), Wi-Fi, Bluetooth, airplane mode, Focus, sleep, hibernate.
 - Sensor alerts (Notifications > Sensor alerts): when 75, 90, 95 or 100% of the RAM is used, and when 50, 30 or 10% of the battery is left. On ASUS laptops also when the CPU reaches 75, 85 or 95 °C and when the fans reach the RPM the user chose.
 - Apps open with an animation, and close with it backwards: Deblur, Pull out, Build, Dust, Blueprint or Random. Off at first (Customisation > Opening apps).
-- Audio islands: one for every app that plays, and with the browser extension one for every tab. Skip, jump, loop. Bars that follow the beat. Optional: only when the window that plays is out of sight (suggested by Akrit P. Rawat), and no island for chosen websites and apps such as YouTube or Instagram (suggested by Ishaan D. Upadhyay).
-- Font of the islands: eight ready ones, any on the PC, or a file of your own.
+- Audio islands: one for every app that plays, and with the browser extension one for every tab. Skip, jump, loop. Bars that follow the beat (suggested by Ishaan D. Upadhyay). Optional: only when the window that plays is out of sight (suggested by Akrit P. Rawat), and no island for chosen websites and apps such as YouTube or Instagram (suggested by Ishaan D. Upadhyay).
+- Font of the islands: eight ready ones, any on the PC, or a file of your own (suggested by Ishaan D. Upadhyay).
 - Notifications in the island instead of Windows' box, with mute, one-time passwords and buttons.
 - WhatsApp and Telegram calls in the island: answer, mute, camera, share the screen, own ringtone.
 - Timers and focus sessions of Windows' Clock app.
@@ -278,7 +278,7 @@ An island is never stretched beyond its share of the edge. When all of them toge
 ### Font
 Under {Customisation > Font} choose how the text in the islands looks: one of eight ready fonts, any font on your PC, or your own `.ttf`, `.otf` or `.ttc` file with **Add a font**. Dyna keeps a copy of the file, so you can delete yours.
 
-Every font is fitted to the islands. Letters it doesn't have, such as Hindi, come from Windows' own font, and icons stay as they are. To go back, choose the first one, **Dyna**.
+Every font is fitted to the islands. Letters it doesn't have, such as Hindi, come from Windows' own font, and icons stay as they are. To go back, choose the first one, **Dyna**. Suggested by Ishaan D. Upadhyay.
 
 ### When it comes by itself
 For about 4 seconds, when:
@@ -366,7 +366,7 @@ The bars of the island are a small visualiser: a picture of the sound. Choose wh
 - **Beat:** each bar has its own part of the sound. The left ones jump with drums and bass, the middle ones with voices, the right ones with cymbals.
 - **Volume:** all bars only move more when it gets louder.
 
-For Beat, Dyna hears what your PC plays, never the microphone. Nothing of it is saved or sent.
+For Beat, Dyna hears what your PC plays, never the microphone. Nothing of it is saved or sent. Suggested by Ishaan D. Upadhyay.
 
 ### The mute button
 The mute button on your keyboard pauses what plays. Press it again and the music goes on. Only what was playing comes back, and not if you turn the volume up instead. Switch it off with {Audio > Mute button pauses the music}.
