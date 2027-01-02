@@ -20,6 +20,8 @@ sealed record Media(string Title, string Artist, bool Playing)
     public string Source { get; init; } = "";
     /// <summary>The name Windows has for the app, or the program of the browser. For finding its window.</summary>
     public string App { get; init; } = "";
+    /// <summary>The website of a browser tab, such as www.youtube.com, if the extension has told it.</summary>
+    public string Site { get; init; } = "";
     /// <summary>The title of the browser tab, if the extension has told it.</summary>
     public string? Page { get; init; }
     /// <summary>It is in a little window above all others (picture in picture).</summary>
@@ -172,6 +174,8 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
             found.AddRange(BrowserTabs.Wanted(told.Playing, Settings.Current.ShortVideos));
         }
         if (vlc is { } v) found.Add(v.ToMedia());
+        AudioFrom.Playing = [.. found.Select(AudioFrom.NameOf).Where(n => n.Length > 0).Distinct()];
+        found.RemoveAll(AudioFrom.IsOff);
         return found;
     }
 

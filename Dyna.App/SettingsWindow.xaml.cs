@@ -549,6 +549,14 @@ public partial class SettingsWindow : CardWindow
         Section("Browsers");
         Row("An island for every tab", "With the extension for your browser, on the page Extensions. Without it, Windows tells of only one tab.");
         Row("Short videos", "An island also for YouTube Shorts, Instagram, TikTok and Facebook Reels. Only the browser extension can tell them apart from other videos.", Switch("Audio island for short videos", s.ShortVideos, v => s.ShortVideos = v));
+        Section("Audio island for");
+        Row("Switch off what you never want there", "It still plays, it only gets no island. Websites can be told apart only with Dyna's browser extension. Instagram and TikTok also need Short videos to be on. Another app or website is listed here while it plays. Suggested by Ishaan D. Upadhyay.");
+        foreach (var from in AudioFrom.Known.Concat(s.AudioOff).Concat(AudioFrom.Playing).Distinct(StringComparer.OrdinalIgnoreCase).ToList())
+            Row(from, null, Switch($"Audio island for {from}", !s.AudioOff.Contains(from, StringComparer.OrdinalIgnoreCase), on =>
+            {
+                s.AudioOff.RemoveAll(o => o.Equals(from, StringComparison.OrdinalIgnoreCase));
+                if (!on) s.AudioOff.Add(from);
+            }));
     }
 
     void Notifications()

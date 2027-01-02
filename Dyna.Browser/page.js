@@ -77,6 +77,7 @@
       next: handlers.has('nexttrack'),
       loop: media.loop,
       short: isShort(location),
+      site: location.hostname,
       page: document.title,
       floats: !!document.pictureInPictureElement || !!window.documentPictureInPicture?.window,
       position: media.currentTime,

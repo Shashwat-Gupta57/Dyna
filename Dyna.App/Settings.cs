@@ -159,6 +159,8 @@ sealed class Settings
     public List<Section> Hidden { get; set; } = [];
     /// <summary>The mute button pauses what plays.</summary>
     public bool MutePauses { get; set; } = true;
+    /// <summary>Websites and apps that never get an audio island, by <see cref="AudioFrom.NameOf"/>. Suggested by Ishaan D. Upadhyay.</summary>
+    public List<string> AudioOff { get; set; } = [];
     /// <summary>YouTube Shorts, Instagram, TikTok and Facebook Reels get an audio island too.</summary>
     public bool ShortVideos { get; set; }
     /// <summary>Off until somebody has chosen it, in the setup or the settings: an update must not start to count.</summary>

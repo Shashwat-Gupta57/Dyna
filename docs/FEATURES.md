@@ -99,6 +99,10 @@ Connecting the charger shows the battery while a light runs around the edge of t
 - **Expanded** when the mouse rests on it: title, artist, timeline (click to jump), previous, play or pause, next, loop, hide, and the time (small,
   `SmallClock`) with the status icons, which open the expanded status island in its place. One spring moves size, cover and bars together (`AudioView.SetOpenness`).
 - **Something new** stays sleek (`Settings.ExpandNewAudio` off); on, it expands for a few seconds (`AudioSources.Introduce`).
+- **Without an island** (`AudioFrom`, `Settings.AudioOff`; suggested by Ishaan D. Upadhyay): a switch for each well-known website and app, and for whatever
+  plays while the settings are open. YouTube and YouTube Music are two; Spotify's app and website are one. The website comes from the extension
+  (`site`, since 1.13), so without it only the whole browser can be switched off. Dropped in `Player.Read`, after `BrowserTabs.Covers`. Websites that
+  play are not written down, as that would be a history; only those switched off are.
 - **Only when its window is out of sight** (`Settings.OnlyUnseenAudio`, off at first; suggested by Akrit P. Rawat): `OnScreen` looks every half second
   which part of the player's window is on a monitor and under no other window. From 30% on it is seen, below 20% no longer. Minimised, in the
   notification area and on another virtual desktop is not seen. A browser tab is seen only when the window has its title, or in picture in picture

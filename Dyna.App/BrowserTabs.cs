@@ -177,6 +177,7 @@ sealed class BrowserTabs(Action changed)
             // A browser keeps the extension of an older Dyna until its next start, and that can't loop.
             Loop = m.TryGetProperty("loop", out var looping) ? loop : null,
             Looping = looping.ValueKind == JsonValueKind.True,
+            Site = m.TryGetProperty("site", out var site) && site.GetString() is { Length: > 0 and < 254 } host ? host : "",
             Page = m.TryGetProperty("page", out var page) && page.GetString() is { Length: > 0 } tab ? tab[..Math.Min(tab.Length, 200)] : null,
             Floats = m.TryGetProperty("floats", out var floats) && floats.ValueKind == JsonValueKind.True,
             Short = m.TryGetProperty("short", out var isShort) && isShort.ValueKind == JsonValueKind.True, // older extensions don't tell

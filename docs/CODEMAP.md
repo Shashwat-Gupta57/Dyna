@@ -6,6 +6,8 @@ App.xaml.cs 913
  App.Throttling:907
 ArrivalView.xaml.cs 39
  ArrivalView:10 Arrival:12 new:14 Parts:16 Update:18 Show:20
+AudioFrom.cs 53
+ AudioFrom:9 Known:19 Playing:22 NameOf:24 Short:37 Letters:49 IsOff:51
 AudioOutputs.cs 43
  AudioOutputs:7 All:9 Use:25
 AudioSources.cs 162
@@ -31,7 +33,7 @@ BlurStage.cs 497
  BlurDescription:468 GetEffectId:474 GetNamedPropertyMapping:475 GetPropertyCount:476 GetSourceCount:477 GetSource:478 GetProperty:480
 BrowserSetup.cs 78
  BrowserSetup:12 Argument:14 ExtensionId:14 FirefoxId:14 Host:15 Register:24 IsOld:41 IsOld:47 Tell:53 Write:64
-BrowserTabs.cs 186
+BrowserTabs.cs 187
  BrowserTabs:14 Longest:16 Found:41 Checked:44 PipeName:46 Start:48 Read:64 Covers:71 Wanted:75 Serve:77 Check:104 ReadMessage:111 Take:123 Describe:161
  BrowserTabs.Link:19 Send:27
 BrowserWindow.xaml.cs 89
@@ -188,11 +190,11 @@ LivePicture.cs 101
  LivePicture.Properties:92
 Marquee.cs 115
  Marquee:11 Gap:13 Speed:13 FadeWidth:13 Rest:13 new:20 Text:32 Line:46 Fits:50 OnPropertyChanged:52 Strip:59 Run:74 Move:82 MeasureOverride:90 OnRender:92 Seen:107
-Media.cs 374
- Media:17 Source:20 App:22 Page:24 Floats:26 Cover:27 Tint:28 Position:29 Length:30 PositionAt:31 Rate:32 Previous:33 Toggle:34 Next:35 Seek:36 Loop:38 Looping:39 Short:41 PositionNow:44
- Player:52 Start:62 Follow:74 OnMedia:98 OnPlayback:99 OnTimeline:100 Poll:103 Look:123 Refresh:148 Read:156 Each:182 Read:194 Do:221 ReadCover:227 Decode:240 TintOf:257
- Loudness:278 Device:285 Now:297 Speaker:304
- Vlc:312 Find:317 IsHeard:324 ToMedia:342 Frozen:357 ReadIcon:364
+Media.cs 378
+ Media:17 Source:20 App:22 Site:24 Page:26 Floats:28 Cover:29 Tint:30 Position:31 Length:32 PositionAt:33 Rate:34 Previous:35 Toggle:36 Next:37 Seek:38 Loop:40 Looping:41 Short:43 PositionNow:46
+ Player:54 Start:64 Follow:76 OnMedia:100 OnPlayback:101 OnTimeline:102 Poll:105 Look:125 Refresh:150 Read:158 Each:186 Read:198 Do:225 ReadCover:231 Decode:244 TintOf:261
+ Loudness:282 Device:289 Now:301 Speaker:308
+ Vlc:316 Find:321 IsHeard:328 ToMedia:346 Frozen:361 ReadIcon:368
 ModeGlyph.cs 188
  ModeGlyph:8 Colour:16 new:18 IsLive:27 Run:40 Move:47 OnRender:54 Blaze:95 Flame:124 At:138 Arc:141 Line:152 Parse:163 Solid:165 Vertical:172 HeatFrom:179
 Motion.cs 242
@@ -315,7 +317,7 @@ Sensors.cs 296
  SensorWatch:67 PlaceShown:69 Current:78 Tick:80 Stop:101 Close:109 Microphones:117 Cameras:142 Places:146 AppOf:153 NameOf:155
  LocationWatch:172 Store:174 Settle:175 News:183 News:189 Read:206 SignalName:223 Count:230
  CameraWatch:241 Processes:246 new:248 OnActivitiesReport:258
-Settings.cs 288
+Settings.cs 290
  Section:10
  BarsLook:12
  BatteryLook:14
@@ -325,11 +327,11 @@ Settings.cs 288
  Opening:27
  NoticeSize:29
  SleepLook:31
- Settings:34 Current:39 Changed:40 TakeNotifications:42 NoticeSize:43 NoticeSizes:45 NoticeApps:47 IslandSizes:49 IslandLengths:51 SmallestIsland:52 LargestIsland:52 ShortestOf:54 ScaleOf:56 LengthOf:57 SizeFor:58 AutoUpdate:59 Focus:61 FocusNow:63 ClockInDyna:65 Ringtone:67 PinTimer:69 MutedNotices:71 MuteKey:72 IsMuted:73 StanexAutoUpdate:75 BatteryPercent:76 BatteryLook:77 PanelLook:78 Accent:80 IslandLook:81 Edge:82 Spot:83 Orientation:85 Upright:86 OneIsland:88 Calls:90 CallNotes:92 SleepAnimation:94 WakeAnimation:96 SleepLook:97 SleepEverywhere:99 SleepByButton:101 SleepLeftOut:103 Opening:105 OpeningLeftOut:107 OpeningSpeed:109 SlowestOpening:110 FastestOpening:110 Closing:112 Minimising:114 DustFrom:115 PullEdge:117 PullSpot:118 PullRandom:120 PullLeftOut:122 ChargingBolt:123 SongName:125 Font:127 Fonts:129 Bars:131 ExpandNewAudio:133 OnlyUnseenAudio:135 StatusWithAudio:137 WhatsAppBrowser:139 WhatsAppPage:140 WhatsAppBackground:142 WhatsAppAsked:144 GlanceMinutes:146 PinStatus:148 OverFullScreen:150 StatusWithStart:152 StatusOnDesktop:154 ShowDevices:155 Devices:157 Order:158 Hidden:159 MutePauses:161 ShortVideos:163 ScreenTime:165 WindowNames:166 ShowSensors:168 FanAlert:170 FansAsked:172 HotCpu:174 MemoryAlerts:176 BatteryAlerts:177 Microphones:179 SendToPhone:180 LocalSend:182 Browser:184 BrowserAdded:186 BrowsersAdded:188 BrowsersWanted:190 PhoneFolders:192 PhoneRules:194 ExtensionsOff:196 ModesFrom:198 Load:200 Read:227 Complete:250 Save:252
- Autostart:260 RunKey:262 Name:262 Argument:263 Enabled:265 Set:275 Refresh:283
-SettingsWindow.xaml.cs 1039
- SettingsWindow:12 Cards:21 Changed:22 QuitClicked:24 BrowserClicked:25 PlaceChosen:26 TimeMachineWanted:28 new:31 Open:77 General:93 ShowButton:106 RandomMix:138 Overview:168 Parts:171 Customisation:182 OpenPart:206 OnOverview:208 OpeningPart:210 PlacePart:240 ThemePart:253 FontPart:261 Choose:341 FontTile:350 FontLine:366 FontButton:376 SizePart:384 StatusPart:404 SleepPart:444 Places:466 PullPlaces:487 Screen:518 AudioPage:539 Notifications:554 Bluetooth:693 Extensions:753 WhatsAppPage:907 PerformancePage:943 Reading:974 Live:977 Updates:987 OnBack:1021
- Meter:1025 Read:1030 Read:1032
+ Settings:34 Current:39 Changed:40 TakeNotifications:42 NoticeSize:43 NoticeSizes:45 NoticeApps:47 IslandSizes:49 IslandLengths:51 SmallestIsland:52 LargestIsland:52 ShortestOf:54 ScaleOf:56 LengthOf:57 SizeFor:58 AutoUpdate:59 Focus:61 FocusNow:63 ClockInDyna:65 Ringtone:67 PinTimer:69 MutedNotices:71 MuteKey:72 IsMuted:73 StanexAutoUpdate:75 BatteryPercent:76 BatteryLook:77 PanelLook:78 Accent:80 IslandLook:81 Edge:82 Spot:83 Orientation:85 Upright:86 OneIsland:88 Calls:90 CallNotes:92 SleepAnimation:94 WakeAnimation:96 SleepLook:97 SleepEverywhere:99 SleepByButton:101 SleepLeftOut:103 Opening:105 OpeningLeftOut:107 OpeningSpeed:109 SlowestOpening:110 FastestOpening:110 Closing:112 Minimising:114 DustFrom:115 PullEdge:117 PullSpot:118 PullRandom:120 PullLeftOut:122 ChargingBolt:123 SongName:125 Font:127 Fonts:129 Bars:131 ExpandNewAudio:133 OnlyUnseenAudio:135 StatusWithAudio:137 WhatsAppBrowser:139 WhatsAppPage:140 WhatsAppBackground:142 WhatsAppAsked:144 GlanceMinutes:146 PinStatus:148 OverFullScreen:150 StatusWithStart:152 StatusOnDesktop:154 ShowDevices:155 Devices:157 Order:158 Hidden:159 MutePauses:161 AudioOff:163 ShortVideos:165 ScreenTime:167 WindowNames:168 ShowSensors:170 FanAlert:172 FansAsked:174 HotCpu:176 MemoryAlerts:178 BatteryAlerts:179 Microphones:181 SendToPhone:182 LocalSend:184 Browser:186 BrowserAdded:188 BrowsersAdded:190 BrowsersWanted:192 PhoneFolders:194 PhoneRules:196 ExtensionsOff:198 ModesFrom:200 Load:202 Read:229 Complete:252 Save:254
+ Autostart:262 RunKey:264 Name:264 Argument:265 Enabled:267 Set:277 Refresh:285
+SettingsWindow.xaml.cs 1047
+ SettingsWindow:12 Cards:21 Changed:22 QuitClicked:24 BrowserClicked:25 PlaceChosen:26 TimeMachineWanted:28 new:31 Open:77 General:93 ShowButton:106 RandomMix:138 Overview:168 Parts:171 Customisation:182 OpenPart:206 OnOverview:208 OpeningPart:210 PlacePart:240 ThemePart:253 FontPart:261 Choose:341 FontTile:350 FontLine:366 FontButton:376 SizePart:384 StatusPart:404 SleepPart:444 Places:466 PullPlaces:487 Screen:518 AudioPage:539 Notifications:562 Bluetooth:701 Extensions:761 WhatsAppPage:915 PerformancePage:951 Reading:982 Live:985 Updates:995 OnBack:1029
+ Meter:1033 Read:1038 Read:1040
 SetupWindow.xaml.cs 221
  SetupWindow:13 Issues:15 Cards:24 Installed:27 RunHere:33 new:35 OfferSnipper:100 ShowFeatures:114 Ask:137 OnLater:145 OnInstall:157
 SleepWatch.cs 246
@@ -407,8 +409,8 @@ background.js 215
  connect:8 showWhatsApp:50 rest:62 tell:73 tellWhatsApp:94 givesNotices:100 sign:113 tellCall:122 picture:132 gone:179 greet:198
 calls.js 291
  words:10 told:13 kind:16 labelOf:23 isOwn:29 outline:35 partsOf:44 snapshot:77 shown:92 callIn:97 find:99 byId:102 label:113 call:125 film:134 area:142 act:158 pause:167 until:168 press:178 type:183 searchBox:195 dial:199 step:200 fail:201 send:221 sign:244 look:250 watch:270
-page.js 119
- heard:32 isShort:35 listen:40 look:54 read:62 size:67 report:86 ask:103
+page.js 120
+ heard:32 isShort:35 listen:40 look:54 read:62 size:67 report:87 ask:104
 relay.js 28
  send:7
 ## Dyna.Extensions
@@ -457,14 +459,14 @@ SamsungExtension.cs 95
 Program.cs 93
  Program:19 Main:24 Unpack:58 ShowUntil:71
 ## Dyna.Tests
-Program.cs 1521
- Fake:1368 Name:1370 WhyNot:1371 Modes:1372
- Promise:1375
- Browser:1378 QueryGetData:1382 GetData:1384 Memory:1406 EnumFormatEtc:1413 GetDataHere:1414 GetCanonicalFormatEtc:1415 SetData:1416 DAdvise:1417 DUnadvise:1418 EnumDAdvise:1419
- FakeButtons:1425 Active:1428 PluggedIn:1429 Set:1431 Of:1432 At:1433 Read:1434 Write:1435 Apply:1436
- ClockCheck:1441 Run:1443 FloatingAway:1499
- ClockCheck.Box:1507
- FakeLid:1514 Active:1517 Read:1518 Write:1519
+Program.cs 1532
+ Fake:1379 Name:1381 WhyNot:1382 Modes:1383
+ Promise:1386
+ Browser:1389 QueryGetData:1393 GetData:1395 Memory:1417 EnumFormatEtc:1424 GetDataHere:1425 GetCanonicalFormatEtc:1426 SetData:1427 DAdvise:1428 DUnadvise:1429 EnumDAdvise:1430
+ FakeButtons:1436 Active:1439 PluggedIn:1440 Set:1442 Of:1443 At:1444 Read:1445 Write:1446 Apply:1447
+ ClockCheck:1452 Run:1454 FloatingAway:1510
+ ClockCheck.Box:1518
+ FakeLid:1525 Active:1528 Read:1529 Write:1530
 ## Dyna.Unins
 Program.cs 183
  Program:16 Name:18 Main:23 CloseDyna:83 Running:96 RemoveLink:106 RemoveFromBrowsers:115 RemoveHelper:135 RemoveAutostart:146 DeleteFolder:152 Retry:158 DeleteSelf:168 Same:175 Fail:177

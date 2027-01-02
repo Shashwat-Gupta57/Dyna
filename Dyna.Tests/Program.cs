@@ -231,6 +231,16 @@ Check(Shown(null, 800) == "Chrome 0 tab 1 6.0" && audio.Introduce(800) is null, 
 audio.Report([new("Next", "", true) { Source = "tab 1 5.0" }]);
 Check(audio.Tick(null, 900)[0] is { Title: "Next", Source: "Chrome 0" }, "and goes on in it");
 
+// Websites and apps without an audio island
+string PlaysFrom(string site, string app = "") => AudioFrom.NameOf(Plays("x") with { Site = site, App = app });
+Check(PlaysFrom("www.youtube.com") == "YouTube" && PlaysFrom("m.youtube.com") == "YouTube" && PlaysFrom("www.youtube-nocookie.com") == "YouTube" && PlaysFrom("music.youtube.com") == "YouTube Music" && PlaysFrom("player.twitch.tv") == "Twitch" && PlaysFrom("www.instagram.com") == "Instagram", "websites are known by their names, and YouTube Music isn't YouTube");
+Check(PlaysFrom("notyoutube.com") == "notyoutube.com" && PlaysFrom("www.netflix.com.evil.example") == "netflix.com.evil.example" && PlaysFrom("www.Example.org") == "example.org" && PlaysFrom("x.com") == "X" && PlaysFrom("max.com") == "max.com", "and no other for one of them");
+Check(PlaysFrom("", "SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify") == "Spotify" && PlaysFrom("", "Spotify.exe") == "Spotify" && PlaysFrom("open.spotify.com", @"C:\x\chrome.exe") == "Spotify" && PlaysFrom("", "com.github.th-ch.youtube-music") == "YouTube Music" && PlaysFrom("", "vlc.exe") == "VLC", "an app and its website are one");
+Check(PlaysFrom("", "Maker.ZunePlayer_8wekyb3d8bbwe!App") == "ZunePlayer" && PlaysFrom("", "foobar2000.exe") == "foobar2000" && PlaysFrom("", "Chrome") == "Chrome", "apps nobody has heard of have a name too");
+Settings.Current.AudioOff = ["YouTube"];
+Check(AudioFrom.IsOff(Plays("x") with { Site = "www.youtube.com" }) && !AudioFrom.IsOff(Plays("x") with { Site = "music.youtube.com" }) && !AudioFrom.IsOff(Plays("x")), "what is switched off has no island, and the others have");
+Settings.Current.AudioOff = [];
+
 // The font of the islands
 IslandFont.Folder = Path.Combine(Path.GetTempPath(), "Dyna Tests é " + Guid.NewGuid().ToString("N")); // many user names have a space or an accent
 var fontsOfWindows = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
@@ -384,6 +394,7 @@ Check(tab is { Title: "A B", Artist: "C", Playing: true, Previous: null, Length.
 Check(FromTab($$"""{"title":"{{new string('x', 5000)}}","artist":null,"playing":false,"length":1e300,"rate":-5,"previous":false,"next":false,"position":-3}""") is { Title.Length: 300, Rate: 0, Position.Ticks: 0 } && FromTab("""{"title":"","artist":"site.com","playing":true,"length":0,"rate":1,"previous":false,"next":false,"position":5}""") is { Title: "site.com", Seek: null }, "nonsense from a page does no harm");
 Check(tab is { Page: null, Floats: false } && FromTab("""{"title":"A","artist":"C","playing":true,"length":100,"rate":1,"previous":false,"next":true,"position":10,"page":"(1) A - Site","floats":true}""") is { Page: "(1) A - Site", Floats: true }, "the extension tells the tab's title and picture in picture, and an older one doesn't");
 var looped = FromTab("""{"title":"A","artist":"C","playing":true,"length":100,"rate":1,"previous":false,"next":true,"position":10,"loop":true}""");
+Check(FromTab("""{"title":"A","artist":"C","playing":true,"length":100,"rate":1,"previous":false,"next":true,"position":10,"site":"www.twitch.tv"}""") is { Site: "www.twitch.tv" } && looped.Site == "", "the extension tells the website, and an older one doesn't");
 looped.Loop!(false);
 Check(looped.Looping && sent[^1] == "loop False" && tab is { Loop: null, Looping: false }, "a tab loops by itself, unless its extension is an older one");
 var aShort = FromTab("""{"title":"A","artist":"C","playing":true,"length":30,"rate":1,"previous":false,"next":true,"position":1,"short":true}""");
