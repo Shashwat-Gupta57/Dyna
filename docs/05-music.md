@@ -36,7 +36,7 @@ The bars of the island are a small visualiser: a picture of the sound. Choose wh
 - **Beat:** each bar has its own part of the sound. The left ones jump with drums and bass, the middle ones with voices, the right ones with cymbals.
 - **Volume:** all bars only move more when it gets louder.
 
-For Beat, Dyna hears what your PC plays, never the microphone. Nothing of it is saved or sent.
+For Beat, Dyna hears what your PC plays, never the microphone. Nothing of it is saved or sent. Suggested by Ishaan D. Upadhyay.
 
 ### The mute button
 The mute button on your keyboard pauses what plays. Press it again and the music goes on. Only what was playing comes back, and not if you turn the volume up instead. Switch it off with {Audio > Mute button pauses the music}.
