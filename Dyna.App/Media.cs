@@ -69,13 +69,16 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
     {
         lock (gate)
         {
+            List<Session> now;
+            try { now = [.. manager!.GetSessions()]; }
+            catch (COMException) { return; } // Windows is just starting it again
             foreach (var s in sessions)
             {
                 s.MediaPropertiesChanged -= OnMedia;
                 s.PlaybackInfoChanged -= OnPlayback;
                 s.TimelinePropertiesChanged -= OnTimeline;
             }
-            sessions = [.. manager!.GetSessions()];
+            sessions = now;
             foreach (var s in sessions)
             {
                 s.MediaPropertiesChanged += OnMedia;
@@ -184,10 +187,8 @@ sealed class Player(Action<IReadOnlyList<Media>> changed)
 
     static async Task<Media?> Read(Session session)
     {
-        // Before anything is waited for: see Each.
-        if (session.GetPlaybackInfo() is not { } playback) return null;
-        var timeline = session.GetTimelineProperties();
-        var can = playback.Controls;
+        // Before anything is waited for: see Each. Each of them may be missing while an app closes, above all after the PC wakes up.
+        if (session.GetPlaybackInfo() is not { } playback || session.GetTimelineProperties() is not { } timeline || playback.Controls is not { } can) return null;
         var app = session.SourceAppUserModelId;
         var info = await session.TryGetMediaPropertiesAsync();
         if (info is null || string.IsNullOrEmpty(info.Title)) return null;

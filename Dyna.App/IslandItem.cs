@@ -34,7 +34,7 @@ sealed record NoticeItem(Notice Notice, bool Open, IReadOnlyList<string> Buttons
 }
 
 /// <summary>Files for the phone: where to drop them, and how far they are.</summary>
-sealed record ShareItem(Phone.ShareState State) : IslandItem(Name)
+sealed record ShareItem(IReadOnlyList<Phone.ShareState> Rows) : IslandItem(Name)
 {
     public const string Name = "share";
 }

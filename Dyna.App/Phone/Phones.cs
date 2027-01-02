@@ -208,6 +208,7 @@ static class Phones
             copies.Add((copy, new FileInfo(file).Length));
         }
         // Measured: about 4 MB a second. Waits as long as it would take at a tenth of that, and a while longer.
+        double all = Math.Max(1, copies.Sum(c => c.Length));
         long until = Environment.TickCount64 + patience * 1000 + copies.Sum(c => c.Length) / 400;
         while (copies.Count > 0)
         {
@@ -215,7 +216,10 @@ static class Phones
             for (int i = copies.Count - 1; i >= 0; i--)
                 switch (await stateOf(copies[i].Path))
                 {
-                    case InSync: copies.RemoveAt(i); break;
+                    case InSync:
+                        copies.RemoveAt(i);
+                        if (files.Count > 1) progress(1 - (double)copies.Sum(c => c.Length) / all); // of one file it can't be told
+                        break;
                     case Error: throw new IOException("Phone Link could not send it.");
                 }
             if (copies.Count > 0 && Environment.TickCount64 > until) throw new IOException("Phone Link isn't sending. It may follow when the phone is connected again.");

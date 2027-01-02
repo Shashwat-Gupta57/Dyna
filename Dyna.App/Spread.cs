@@ -10,15 +10,18 @@ namespace Dyna.App;
 /// </summary>
 public class Spread : StackPanel
 {
-    double more;
+    double more, natural;
 
     /// <summary>The first part that moves to the end. None at -1: then it stays as long as its content.</summary>
     public int Far { get; set; } = -1;
+    /// <summary>The end is at the end of the room it gets, as below a longer line.</summary>
+    public bool Fills { get; set; }
 
     protected override Size MeasureOverride(Size available)
     {
         var size = base.MeasureOverride(available);
         double length = Orientation == Orientation.Horizontal ? size.Width : size.Height;
+        natural = length;
         more = Far < 0 ? 0 : Math.Max(0, Math.Min(length * (double)GetValue(Slot.LengthProperty), (double)GetValue(Slot.ShareProperty)) - length);
         return Orientation == Orientation.Horizontal ? new(size.Width + more, size.Height) : new(size.Width, size.Height + more);
     }
@@ -26,6 +29,7 @@ public class Spread : StackPanel
     protected override Size ArrangeOverride(Size size)
     {
         size = base.ArrangeOverride(size);
+        if (Fills && Orientation == Orientation.Horizontal) more = Math.Max(0, size.Width - natural);
         if (more > 0)
             for (int i = Far; i < Children.Count; i++)
             {

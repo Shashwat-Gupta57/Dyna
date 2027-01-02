@@ -167,6 +167,14 @@ public partial class App : Application
         setup.Activate();
     }
 
+    /// <summary>After a crash, or it would be gone until somebody notices. Not when it crashes at once, which would go on forever.</summary>
+    void StartAgain()
+    {
+        if (isEnding || Environment.ProcessPath != Installer.Exe || DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime < TimeSpan.FromMinutes(1)) return;
+        try { Installer.StartInstalled(Autostart.Argument); }
+        catch (System.ComponentModel.Win32Exception) { } // it stays closed, as before
+    }
+
     /// <summary>This is a newer download. Settings and links stay as they are.</summary>
     async void Replace()
     {
@@ -248,7 +256,11 @@ public partial class App : Application
             Settings.Current.Save();
         });
         inbox.TurnOn(Settings.Current.TakeNotifications);
-        AppDomain.CurrentDomain.UnhandledException += (_, _) => { inbox.Stop(); foreach (var c in calls) c.Stop(); clock.Restore(); };
+        AppDomain.CurrentDomain.UnhandledException += (_, _) =>
+        {
+            try { inbox.Stop(); foreach (var c in calls) c.Stop(); clock.Restore(); }
+            finally { StartAgain(); }
+        };
         clock.FocusChanged += () => Dispatcher.BeginInvoke(() => { if (!leaving) island?.Rearrange(status); }); // islands take their Focus look
         // Loads and compiles what the first opening needs.
         _ = Dispatcher.BeginInvoke(() =>
@@ -512,7 +524,7 @@ public partial class App : Application
         if (!playing.Any(m => m.Source == expanded) || details?.ShouldLeave(On(expanded), now) == true) (details, expanded) = (null, null);
 
         // Windows has already decided that a notification may be shown now. The others keep away from games and films.
-        if (island is null && !quiet && (playing.Count > 0 || stay is not null || keeps || arrivals.Count > 0 || sensed is not null || sharing.State is not null)) quiet = Desktop.DoNotDisturb;
+        if (island is null && !quiet && (playing.Count > 0 || stay is not null || keeps || arrivals.Count > 0 || sensed is not null || sharing.Rows.Count > 0)) quiet = Desktop.DoNotDisturb;
         List<IslandItem> items = [];
         // Also over games and films: its own window would have come there too.
         var call = CurrentCall;
@@ -540,7 +552,7 @@ public partial class App : Application
             bool timers = Settings.Current.PinTimer || place == StatusItem.Name || timerShown is not null;
             items.AddRange(countdowns.Where(c => timers || c.Key == timerOpen).Select(c => new TimerItem(c, c.Key == timerOpen)));
             items.AddRange(arrivals.Select(a => new ArrivalItem(a.What)));
-            if (sharing.State is { } share) items.Add(new ShareItem(share));
+            if (sharing.Rows is { Count: > 0 } shares) items.Add(new ShareItem(shares));
         }
         if (recentOpen is not null) items.Add(new RecentItem(recent));
         if (callsOpen is not null && call is null) items.Add(new RecentCallsItem(history.All));

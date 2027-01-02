@@ -32,6 +32,8 @@ The states are called islands: the **status**, **audio** and **notification** is
 
 - Every app that plays has its own audio island, in the order they came (`AudioSources`). Only one is expanded at a time.
 - A browser reports only one of its tabs to Windows, so without the extension two tabs of one browser are one audio island.
+- Every answer of a media session may be null, not only an error: while an app closes, mostly after the PC wakes up. Unchecked, this crashed Dyna up to 5.9.6.
+- After a crash Dyna starts itself again (`App.StartAgain`), but only if it had run for a minute, so it can't crash in a loop. Windows' own `RegisterApplicationRestart` was tried on 2027-01-02 and started nothing. Crashes inside Windows' own code, outside .NET, are not caught.
 - VLC must get its commands sent, not posted: 3.0.24 crashes on a posted `WM_APPCOMMAND`.
 
 ### Browser extension
@@ -199,8 +201,8 @@ WhatsApp and Telegram have no interface for calls.
 - A picture in a browser, or the attachment of a mail, is no file on the disk. Such programs describe it (`FileGroupDescriptorW`) and hand it over (`FileContents`), and `Dragged` saves it to `%TEMP%\Dyna\shared` for at most about an hour. Nothing is downloaded. Links come the same way, as a `.url` file, and are left alone.
 - Text becomes a file in `%TEMP%\Dyna\shared`, which is deleted once it is sent, so all ways can take it. LocalSend gets it as a message (`preview`). No app can write to the clipboard of a phone from a PC by itself: for that, Dyna puts it in Windows' clipboard, marked with `CanUploadToCloudClipboard`, and Windows passes it on if that is set up (`Phones.PassesClipboard`). Whether it has arrived can't be told.
 - The phones are found, never assumed: those of Phone Link in Windows' list of synced folders (`SyncRootManager`, names beginning with `CrossDevice`), those of Bluetooth among the paired devices, and those of LocalSend were chosen by the user.
-- **Phone Link** shows the phone as a folder. A copy into it (`Phones.FolderOn` says where, by the type of the file) is done at once, but then Windows still has to send it. `System.StorageProviderState` tells: 4 and 10 while it waits, 2 when the phone has it. Measured on one phone: 40 MB in 10 s. There is no progress to read, and Dyna can't delete there.
-- **LocalSend** has a public protocol (version 2). A phone is known by the fingerprint of its certificate, not by its address or name. Dyna only calls and never listens, so the firewall has nothing to ask. The network is searched only when the user asks, or when a chosen phone doesn't answer at its last address.
+- **Phone Link** shows the phone as a folder. A copy into it (`Phones.FolderOn` says where, by the type of the file) is done at once, but then Windows still has to send it. `System.StorageProviderState` tells: 4 and 10 while it waits, 2 when the phone has it. Measured on one phone: 40 MB in 10 s. There is no progress to read of one file; of several, Dyna counts those that have arrived. Dyna can't delete there.
+- **LocalSend** has a public protocol (version 2). It answers "busy" during another transfer, so `Sharing` lets one drop after the other through, as with Bluetooth. A phone is known by the fingerprint of its certificate, not by its address or name. Dyna only calls and never listens, so the firewall has nothing to ask. The network is searched only when the user asks, or when a chosen phone doesn't answer at its last address.
 - **Bluetooth** is OBEX Object Push (`ObexPush`), which phones have had since before apps.
 - Only the Phone Link way has been tried with a real phone so far. The other two are tested against the other side of their protocols in `Dyna.Tests`.
 - **Quick Share** is not built. Windows can send the Bluetooth call that wakes it, but no phone has answered yet. Its own protocol is documented by [NearDrop](https://github.com/grishka/NearDrop/blob/master/PROTOCOL.md).
