@@ -42,6 +42,11 @@ In {Customisation > Size and length}, each kind of island has its own size and l
 
 An island is never stretched beyond its share of the edge. When all of them together are still too large for the screen, they become smaller to fit. Large islands take more of the processor.
 
+### Font
+Under {Customisation > Font} choose how the text in the islands looks: one of eight ready fonts, any font on your PC, or your own `.ttf`, `.otf` or `.ttc` file with **Add a font**. Dyna keeps a copy of the file, so you can delete yours.
+
+Every font is fitted to the islands. Letters it doesn't have, such as Hindi, come from Windows' own font, and icons stay as they are. To go back, choose the first one, **Dyna**.
+
 ### When it comes by itself
 For about 4 seconds, when:
 - the charger is disconnected

@@ -12,7 +12,7 @@ Open the settings with the gear in the controls, with Dyna's icon in the notific
 | This PC | Your PC's model and Dyna's version | |
 
 ### Customisation
-A list of six pages: Place and layout, Theme, Size and length, Status island, Opening apps, and Sleep. The arrow at the top leads back to it.
+A list of seven pages: Place and layout, Theme, Font, Size and length, Status island, Opening apps, and Sleep. The arrow at the top leads back to it.
 
 | Setting | What it does | At first |
 |---|---|---|
@@ -21,6 +21,7 @@ A list of six pages: Place and layout, Theme, Size and length, Status island, Op
 | Orientation | Stands the status, audio and charging islands upright. Those with sentences stay horizontal | Horizontal |
 | Accent | The colour of switches and chosen buttons: Dyna, Windows, Blue, Purple, Pink, Orange, Red or Teal | Dyna (green) |
 | Islands | Black, Graphite, Glass, Wallpaper or Liquid glass | Black |
+| Font | Of the text in the islands: a ready one, any on this PC, or your own file | Dyna |
 | Size and length | Size, 50% to 500%, and length, 100% to 500% (audio from 50%), for each kind of island | 100% |
 | Battery | One of three batteries: Full, Detailed or Number | Full |
 | Percentage next to the battery | | Off |
@@ -57,9 +58,12 @@ A list of six pages: Place and layout, Theme, Size and length, Status island, Op
 |---|---|---|
 | Song name in the sleek audio island | Without it, the island is half as long | On |
 | Expand for something new | A new song opens for a few seconds | Off |
+| Only when its window is out of sight | No audio island while you can see the app or tab that plays | Off |
 | Status island next to it | The edge opens the status island also while something plays | Off |
 | Mute button pauses the music | | On |
+| Visualiser | The bars follow the beat or the volume | Beat |
 | Short videos | An island also for YouTube Shorts, Instagram, TikTok and Facebook Reels | Off |
+| Audio island for | A switch for each website and app, such as YouTube, Instagram or Twitch | On |
 
 ### Notifications
 

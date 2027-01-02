@@ -25,6 +25,19 @@ Switch on {Audio > Only when its window is out of sight}, and the island comes o
 
 You can still open the music from the controls at any time. Suggested by Akrit P. Rawat.
 
+### No island for what you choose
+Every website and app has its own switch under {Audio > Audio island for}: YouTube, YouTube Music, Instagram, TikTok, Facebook, Twitch, Spotify, Netflix and more. Switched off, it plays as always but never gets an island. Anything else is listed there while it plays.
+
+Websites can be told apart only with Dyna's browser extension, 1.13 or newer: reload it once after the update. Instagram and TikTok also need {Audio > Short videos} to be on. Suggested by Ishaan D. Upadhyay.
+
+### The bars
+The bars of the island are a small visualiser: a picture of the sound. Choose what they follow under {Audio > Visualiser}, where a moving picture shows both.
+
+- **Beat:** each bar has its own part of the sound. The left ones jump with drums and bass, the middle ones with voices, the right ones with cymbals.
+- **Volume:** all bars only move more when it gets louder.
+
+For Beat, Dyna hears what your PC plays, never the microphone. Nothing of it is saved or sent.
+
 ### The mute button
 The mute button on your keyboard pauses what plays. Press it again and the music goes on. Only what was playing comes back, and not if you turn the volume up instead. Switch it off with {Audio > Mute button pauses the music}.
 
@@ -32,4 +45,5 @@ The mute button on your keyboard pauses what plays. Press it again and the music
 - **VLC** tells Windows nothing, so its island has no timeline and no loop.
 - **Short videos** (YouTube Shorts, Instagram, TikTok and Facebook Reels) get no island. {Audio > Short videos} turns them on. Only the browser extension can tell them apart.
 - **YouTube Shorts** repeat by themselves. Dyna's loop button can't stop that.
-- The bars follow how loud the whole PC is. Each island moves in its own way, but they aren't a true spectrum.
+- All islands hear the same sound, so with two songs at once their bars move alike.
+- With Bluetooth headphones the bars wait a moment, because you hear the sound later. How long differs from one to another, so they may be a little early or late.
