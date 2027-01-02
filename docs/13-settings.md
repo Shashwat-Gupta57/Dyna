@@ -27,6 +27,7 @@ A list of six pages: Place and layout, Theme, Size and length, Status island, Op
 | Lightning while charging | | Off |
 | Always on the screen | Pins the status island, except over games, films and presentations | Off |
 | With the Windows key | The status island comes and goes with the Start menu | On |
+| At the edge over full-screen apps | Resting the mouse at the edge opens Dyna over a film or video in full screen | Off |
 | On the empty desktop | The status island is there while every window is minimised or closed | Off |
 | Every so often | Shows the island every 15 min, 30 min, 1 h or your own number of minutes | As chosen in the setup |
 | Opening apps: Animation | How apps open: Deblur, Pull out, Build, Dust, Blueprint or Random | Off |
