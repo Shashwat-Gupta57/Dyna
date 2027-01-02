@@ -54,7 +54,7 @@ Please don't:
 
 - Is it safe? The code is open, it has no server, and what it sees stays on the PC. Windows warns because the file has no paid signature.
 - How much memory does it use? Settings > Performance shows it live. WhatsApp in the background, which is off unless chosen, takes a few hundred MB more, and rests while WhatsApp Web is open in a browser with the extension.
-- Does it work in games? It stays away over full-screen apps, games and presentations.
+- Does it work in games? It stays away over full-screen apps, games and presentations. Optional, off at first: the mouse at the edge opens it over films and videos in full screen (suggested by Akrit P. Rawat).
 - Can I move it? Yes, Customisation > Place and layout: 4 edges with 3 spots each.
 - Does it have a light mode? Not yet.
 - Does it replace the taskbar? No. It changes nothing in Windows for good, and gives Windows its notification box back when it closes.
@@ -281,7 +281,12 @@ For about 4 seconds, when:
 - Wi-Fi is lost for more than a short moment, or comes back
 
 ### When it stays away
-Dyna never opens over full-screen apps, games or presentations. Calls and notifications are the exception, and only when Windows itself would show them there.
+Dyna doesn't open over full-screen apps, games or presentations. Calls and notifications are the exception, and only when Windows itself would show them there.
+
+### Over a film in full screen
+Switch on {Customisation > Status island > At the edge over full-screen apps}. Then rest the mouse at the edge, and Dyna comes down over a film or video in full screen, such as in VLC or on YouTube. It leaves a moment after the mouse does, and never comes there by itself.
+
+Games that have the screen to themselves are left alone, and so is everything that hides the mouse pointer. Some games in a borderless window look like a film to Windows, so Dyna may open over those. Suggested by Akrit P. Rawat.
 
 ## The controls
 https://dyna.talken.in/docs.html#controls
@@ -641,6 +646,7 @@ A list of six pages: Place and layout, Theme, Size and length, Status island, Op
 | Lightning while charging | | Off |
 | Always on the screen | Pins the status island, except over games, films and presentations | Off |
 | With the Windows key | The status island comes and goes with the Start menu | On |
+| At the edge over full-screen apps | Resting the mouse at the edge opens Dyna over a film or video in full screen | Off |
 | On the empty desktop | The status island is there while every window is minimised or closed | Off |
 | Every so often | Shows the island every 15 min, 30 min, 1 h or your own number of minutes | As chosen in the setup |
 | Opening apps: Animation | How apps open: Deblur, Pull out, Build, Dust, Blueprint or Random | Off |
@@ -894,7 +900,7 @@ https://dyna.talken.in/docs.html#trouble
 
 ### The island doesn't open
 - Rest the mouse at the edge for a moment; passing by isn't enough.
-- It stays away over full-screen apps, games and presentations.
+- It stays away over full-screen apps, games and presentations. For films and videos you can change that with {Customisation > Status island > At the edge over full-screen apps}.
 - While music plays, the edge doesn't open it. Turn that on with {Audio > Status island next to it}.
 - Look in {Customisation > Place and layout} where it is. Between two monitors there is no edge to push against, so choose another place.
 - Is Dyna running? Open it from the Start menu. Before version 5.10 it could close by itself some time after the PC woke up. That is fixed, and after a crash Dyna now starts itself again.

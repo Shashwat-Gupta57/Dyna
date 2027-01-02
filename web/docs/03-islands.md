@@ -49,4 +49,9 @@ For about 4 seconds, when:
 - Wi-Fi is lost for more than a short moment, or comes back
 
 ### When it stays away
-Dyna never opens over full-screen apps, games or presentations. Calls and notifications are the exception, and only when Windows itself would show them there.
+Dyna doesn't open over full-screen apps, games or presentations. Calls and notifications are the exception, and only when Windows itself would show them there.
+
+### Over a film in full screen
+Switch on {Customisation > Status island > At the edge over full-screen apps}. Then rest the mouse at the edge, and Dyna comes down over a film or video in full screen, such as in VLC or on YouTube. It leaves a moment after the mouse does, and never comes there by itself.
+
+Games that have the screen to themselves are left alone, and so is everything that hides the mouse pointer. Some games in a borderless window look like a film to Windows, so Dyna may open over those. Suggested by Akrit P. Rawat.

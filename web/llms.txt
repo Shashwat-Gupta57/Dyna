@@ -54,7 +54,7 @@ Please don't:
 
 - Is it safe? The code is open, it has no server, and what it sees stays on the PC. Windows warns because the file has no paid signature.
 - How much memory does it use? Settings > Performance shows it live. WhatsApp in the background, which is off unless chosen, takes a few hundred MB more, and rests while WhatsApp Web is open in a browser with the extension.
-- Does it work in games? It stays away over full-screen apps, games and presentations.
+- Does it work in games? It stays away over full-screen apps, games and presentations. Optional, off at first: the mouse at the edge opens it over films and videos in full screen (suggested by Akrit P. Rawat).
 - Can I move it? Yes, Customisation > Place and layout: 4 edges with 3 spots each.
 - Does it have a light mode? Not yet.
 - Does it replace the taskbar? No. It changes nothing in Windows for good, and gives Windows its notification box back when it closes.
